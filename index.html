@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Astro Night Planner</title>
-<meta name="claude:search" content="An astrophotography planner that ranks the galaxies, nebulae and clusters worth imaging tonight from your location, equipment, moon and clouds. It lists upcoming eclipses, oppositions, conjunctions and meteor showers, suggests filters and exposure settings, and keeps a log of captures with a Messier progress grid. Dark observatory look with altitude tracks from dusk to dawn and a red-light mode.">
+<meta name="claude:search" content="An astrophotography planner with a built-in telescope and camera catalogue that ranks the galaxies, nebulae and clusters worth imaging tonight from your location, equipment, moon and clouds. It lists upcoming eclipses, oppositions, conjunctions and meteor showers, suggests filters and exposure settings, and keeps a log of captures with a Messier progress grid. Dark observatory look with altitude tracks from dusk to dawn and a red-light mode.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#060a14">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -266,8 +266,10 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     <div class="panel"><div class="row" style="justify-content:space-between"><h3>Rigs</h3><div class="row"><select id="r-pick" style="width:auto" aria-label="Rig to edit"></select><button class="btn sm" id="r-new">New rig</button></div></div>
       <div class="form" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
         <label class="w4">Rig name<input id="r-name"></label>
-        <label>Telescope / lens<input id="r-scope"></label>
-        <label>Camera<input id="r-cam"></label>
+        <label>Telescope / lens<input id="r-scope" list="scopelist" placeholder="Type a model, e.g. RedCat 51"></label>
+        <label>Camera<input id="r-cam" list="camlist" placeholder="e.g. ASI2600MC or Canon R6"></label>
+        <small class="w4" id="r-lookup">Type a make and model and pick it from the list: the numbers below fill in. Smart scopes (Seestar, Vespera, Dwarf, Origin) fill the whole rig.</small>
+        <datalist id="scopelist"></datalist><datalist id="camlist"></datalist>
         <label>Aperture (mm)<input id="r-ap" type="number" step="any" min="1"></label>
         <label>Focal length (mm)<input id="r-fl" type="number" step="any" min="1"></label>
         <label>Reducer / Barlow ×<input id="r-red" type="number" step="0.01" min="0.2"></label>
@@ -497,6 +499,179 @@ const sbOf=o=>o.mag==null?({EN:14,SNR:15.5,RN:14.5,MW:12}[o.type]||14):o.mag+2.5
 
 /* ---------- storage: Claude account (db) when available, this browser always ---------- */
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ---------- gear catalogue: published specs; check against your own spec sheet ---------- */
+// telescopes and lenses: name|aperture mm|focal length mm
+const SCOPES=`William Optics RedCat 51|51|250
+William Optics RedCat 61|61|300
+William Optics RedCat 71|71|350
+William Optics RedCat 91|91|500
+William Optics Zenithstar 61 II|61|360
+William Optics Zenithstar 73 III|73|430
+William Optics Zenithstar 81|81|559
+William Optics Zenithstar 103|103|710
+William Optics GT71|71|420
+William Optics GT81|81|478
+William Optics FLT 91|91|540
+William Optics FLT 120|120|840
+William Optics Pleiades 68|68|260
+Askar FRA300 Pro|60|300
+Askar FRA400|72|400
+Askar FRA500|90|500
+Askar FRA600|108|600
+Askar 71F|71|490
+Askar 103APO|103|700
+Askar 107PHQ|107|749
+Askar 120APO|120|840
+Askar 130PHQ|130|1000
+Askar SQA55|55|264
+Sky-Watcher Evostar 72ED|72|420
+Sky-Watcher Evostar 80ED|80|600
+Sky-Watcher Evostar 100ED|100|900
+Sky-Watcher Evostar 120ED|120|900
+Sky-Watcher Evostar 150ED|150|1200
+Sky-Watcher Esprit 80ED|80|400
+Sky-Watcher Esprit 100ED|100|550
+Sky-Watcher Esprit 120ED|120|840
+Sky-Watcher Esprit 150ED|150|1050
+Sky-Watcher Quattro 150P|150|600
+Sky-Watcher Quattro 200P|200|800
+Sky-Watcher Quattro 250P|250|1000
+Sky-Watcher 130PDS|130|650
+Sky-Watcher 150PDS|150|750
+Sky-Watcher 200PDS (Explorer 200P)|200|1000
+Sky-Watcher Skymax 102 Maksutov|102|1300
+Sky-Watcher Skymax 127 Maksutov|127|1500
+Sky-Watcher Skymax 180 Maksutov|180|2700
+Sky-Watcher Classic 200P Dobsonian|200|1200
+Sky-Watcher Skyliner 250P Dobsonian|250|1200
+Celestron EdgeHD 8|203|2032
+Celestron EdgeHD 9.25|235|2350
+Celestron EdgeHD 11|280|2800
+Celestron EdgeHD 14|356|3910
+Celestron C6 SCT (NexStar 6SE)|150|1500
+Celestron C8 SCT (NexStar 8SE)|203|2032
+Celestron C9.25 SCT|235|2350
+Celestron C11 SCT|280|2800
+Celestron NexStar 5SE|125|1250
+Celestron NexStar 4SE Maksutov|102|1325
+Celestron RASA 8|203|400
+Celestron RASA 11|279|620
+Celestron StarSense Explorer DX 130|130|650
+Meade 8 inch SCT (LX90 / LX200 / LX850)|203|2000
+Meade 10 inch SCT (LX200 / LX600)|254|2500
+Meade ETX125 Maksutov|127|1900
+Explore Scientific ED80 FCD100|80|480
+Explore Scientific ED102 FCD100|102|714
+Explore Scientific ED127 FCD100|127|952
+Orion ED80T CF|80|480
+Orion 8 inch f/3.9 Astrograph|203|800
+Orion SkyQuest XT8 Dobsonian|203|1200
+Takahashi FSQ-85EDX|85|450
+Takahashi FSQ-106EDX4|106|530
+Takahashi FC-76DCU|76|570
+Takahashi FC-100DF|100|740
+Takahashi FOA-60|60|525
+Takahashi TOA-130|130|1000
+Takahashi Epsilon-130D|130|430
+Takahashi Epsilon-160ED|160|530
+Stellarvue SVX80T|80|480
+Stellarvue SVX102T|102|714
+Astro-Tech AT72EDII|72|430
+Astro-Tech AT80EDT|80|480
+Astro-Tech AT115EDT|115|805
+Astro-Tech AT6RC Ritchey-Chretien|152|1370
+Astro-Tech AT8RC / GSO RC8 Ritchey-Chretien|203|1624
+Samyang/Rokinon 135mm f/2 lens|67.5|135
+Samyang/Rokinon 14mm f/2.8 lens|5|14
+Samyang/Rokinon 24mm f/1.4 lens|17|24
+Sigma 105mm f/1.4 Art lens|75|105
+Sigma 40mm f/1.4 Art lens|28.6|40
+Canon EF 200mm f/2.8L lens|71|200
+Canon EF 100-400mm at 400mm f/5.6|71|400
+50mm f/1.8 lens|28|50`.split('\n').map(l=>{const [n,a,f]=l.split('|');return {n,ap:+a,fl:+f}});
+// cameras: name|sensor width mm|height mm|pixel um|type
+const CAMS=`ZWO ASI2600MC Pro|23.5|15.7|3.76|osc
+ZWO ASI2600MC Duo|23.5|15.7|3.76|osc
+ZWO ASI2600MC Air|23.5|15.7|3.76|osc
+ZWO ASI2600MM Pro|23.5|15.7|3.76|mono
+ZWO ASI533MC Pro|11.31|11.31|3.76|osc
+ZWO ASI533MM Pro|11.31|11.31|3.76|mono
+ZWO ASI294MC Pro|19.1|13.0|4.63|osc
+ZWO ASI294MM Pro|19.1|13.0|2.32|mono
+ZWO ASI183MC Pro|13.2|8.8|2.4|osc
+ZWO ASI183MM Pro|13.2|8.8|2.4|mono
+ZWO ASI1600MM Pro|17.7|13.4|3.8|mono
+ZWO ASI071MC Pro|23.6|15.6|4.78|osc
+ZWO ASI6200MC Pro|36|24|3.76|osc
+ZWO ASI6200MM Pro|36|24|3.76|mono
+ZWO ASI2400MC Pro|36|24|5.94|osc
+ZWO ASI585MC|11.2|6.3|2.9|osc
+ZWO ASI676MC|7.1|7.1|2.0|osc
+ZWO ASI678MC|7.7|4.3|2.0|osc
+ZWO ASI662MC|5.6|3.2|2.9|osc
+ZWO ASI462MC|5.6|3.2|2.9|osc
+ZWO ASI224MC|4.9|3.7|3.75|osc
+ZWO ASI120MM Mini|4.8|3.6|3.75|mono
+Player One Poseidon-C Pro|23.5|15.7|3.76|osc
+Player One Poseidon-M Pro|23.5|15.7|3.76|mono
+Player One Ares-C Pro|11.31|11.31|3.76|osc
+Player One Ares-M Pro|11.31|11.31|3.76|mono
+Player One Uranus-C|11.2|6.3|2.9|osc
+QHY268C|23.5|15.7|3.76|osc
+QHY268M|23.5|15.7|3.76|mono
+QHY533C|11.31|11.31|3.76|osc
+QHY533M|11.31|11.31|3.76|mono
+QHY600M|36|24|3.76|mono
+QHY294C Pro|19.1|13.0|4.63|osc
+QHY183C|13.2|8.8|2.4|osc
+Canon EOS Ra|36|24|5.36|dslr
+Canon EOS R|36|24|5.36|dslr
+Canon EOS R5|36|24|4.39|dslr
+Canon EOS R6|35.9|23.9|6.56|dslr
+Canon EOS R6 Mark II|35.9|23.9|5.98|dslr
+Canon EOS R8|35.9|23.9|5.98|dslr
+Canon EOS RP|35.9|24|5.75|dslr
+Canon EOS R7|22.3|14.8|3.2|dslr
+Canon EOS R10|22.3|14.9|3.72|dslr
+Canon EOS R50|22.3|14.9|3.72|dslr
+Canon EOS 6D|35.8|23.9|6.55|dslr
+Canon EOS 6D Mark II|35.9|24|5.67|dslr
+Canon EOS 5D Mark IV|36|24|5.36|dslr
+Canon EOS 90D|22.3|14.8|3.2|dslr
+Canon EOS 80D|22.3|14.9|3.7|dslr
+Canon EOS Rebel T7i / 800D|22.3|14.9|3.72|dslr
+Canon EOS Rebel T7 / 2000D|22.3|14.9|3.72|dslr
+Canon EOS Rebel SL3 / 250D|22.3|14.9|3.72|dslr
+Canon EOS Rebel T6i / 750D|22.3|14.9|3.72|dslr
+Nikon Z6 / Z6 II|35.9|23.9|5.94|dslr
+Nikon Z5|35.9|23.9|5.94|dslr
+Nikon Z f|35.9|23.9|5.94|dslr
+Nikon Z7 / Z7 II|35.9|23.9|4.35|dslr
+Nikon Z8 / Z9|35.9|23.9|4.35|dslr
+Nikon D850|35.9|23.9|4.35|dslr
+Nikon D810 / D810A|35.9|24|4.88|dslr
+Nikon D750|35.9|24|5.97|dslr
+Nikon D7500|23.5|15.7|4.2|dslr
+Nikon D5300 / D5600|23.5|15.6|3.89|dslr
+Nikon Z50|23.5|15.7|4.22|dslr
+Sony a7 III|35.6|23.8|5.93|dslr
+Sony a7 IV|35.9|23.9|5.12|dslr
+Sony a7S III|35.6|23.8|8.4|dslr
+Sony a7R IV / a7R V|35.7|23.8|3.76|dslr
+Sony a6000 / a6400|23.5|15.6|3.9|dslr
+Fujifilm X-T4 / X-T30|23.5|15.6|3.76|dslr
+Fujifilm X-T5|23.5|15.6|3.04|dslr`.split('\n').map(l=>{const [n,w,h,px,c]=l.split('|');return {n,sw:+w,sh:+h,px:+px,color:c}});
+// smart telescopes: name|aperture|focal length|sensor w|h|pixel|longest sub s
+const SMART=`ZWO Seestar S50|50|250|5.6|3.2|2.9|20
+ZWO Seestar S30|30|150|5.6|3.2|2.9|20
+Dwarflab Dwarf 3|35|150|7.7|4.3|2.0|15
+Vaonis Vespera II|50|250|11.2|6.3|2.9|10
+Vaonis Vespera Pro|50|250|7.1|7.1|2.0|10
+Celestron Origin|152|335|7.4|5.0|2.4|10`.split('\n').map(l=>{const [n,a,f,w,h,px,u]=l.split('|');return {n,ap:+a,fl:+f,sw:+w,sh:+h,px:+px,unguided:+u,smart:true}});
+const gnorm=t=>String(t||'').toLowerCase().replace(/rokinon|samyang|eos|rebel/g,'').replace(/[^a-z0-9.]/g,'');
+function gearFind(q,list,same){gearFind.many=0;const k=gnorm(q);if(k.length<3)return null;const ex=list.find(g=>gnorm(g.n)===k);if(ex)return ex;
+  const hits=list.filter(g=>{const n=gnorm(g.n);return n.includes(k)||k.includes(n)||g.n.split(/\s*[\/()]\s*/).some(p=>{const pn=gnorm(p);return pn.length>=3&&(pn===k||k.endsWith(pn))})});
+  if(hits.length&&hits.every(h=>same(h,hits[0])))return hits[0];gearFind.many=hits.length;return null}
 const FILTERS=[['uvir','UV/IR cut'],['lp','Light-pollution'],['duo','Dual-band (Ha+OIII)'],['ha','Ha'],['oiii','OIII'],['sii','SII'],['lrgb','LRGB set']];
 function sampleProfile(){return {v:1,sample:true,loc:{name:'Example: suburban Colorado',lat:39.74,lon:-104.99,elev:1600,bortle:6,tz:'America/Denver'},prefs:{minAlt:30,seeing:2.5,hideCap:false},activeRig:'r1',clouds:{},
  rigs:[{id:'r1',name:'Wide refractor',scope:'RedCat 51',cam:'ASI2600MC Pro',ap:51,fl:250,red:1,color:'osc',sw:23.5,sh:15.7,px:3.76,guided:true,unguided:60,filters:['uvir','duo']},
@@ -966,6 +1141,24 @@ siteFields.forEach(s=>$(s).addEventListener('change',()=>{const n=(id,d,lo,hi)=>
 $('#s-geo').onclick=()=>locate(true);
 $('#geobtn').onclick=()=>locate(true);
 $('#s-follow').onchange=e=>{P.prefs.follow=e.target.checked;saveProfile();if(e.target.checked)locate(true)};
+$('#scopelist').innerHTML=[...SMART,...SCOPES].map(g=>`<option value="${esc(g.n)}">`).join('');
+$('#camlist').innerHTML=CAMS.map(g=>`<option value="${esc(g.n)}">`).join('');
+const setV=(id,v)=>{$(id).value=v};
+$('#r-scope').addEventListener('change',()=>{const q=$('#r-scope').value;if(!q.trim())return;
+  const g=gearFind(q,[...SMART,...SCOPES],(a,b)=>a.ap===b.ap&&a.fl===b.fl&&!!a.smart===!!b.smart);
+  if(!g){$('#r-lookup').textContent=gearFind.many>1?`“${q}” matches ${gearFind.many} models: pick the exact one from the list.`:`“${q}” isn’t in the built-in list, so enter its aperture and focal length from the maker’s spec sheet.`;return}
+  setV('#r-scope',g.n);setV('#r-ap',g.ap);setV('#r-fl',g.fl);
+  if(g.smart){setV('#r-cam',g.n+' camera');setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color','osc');setV('#r-red',1);$('#r-guided').checked=false;setV('#r-unguided',g.unguided);
+    $('#r-lookup').textContent=`Filled the whole rig from the ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}), built-in sensor, ${g.unguided} s subs on its alt-az mount.`}
+  else $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.ap} mm aperture, ${g.fl} mm focal length (f/${(g.fl/g.ap).toFixed(1)}). Set Reducer / Barlow if you use one.`;
+  if(/^new rig$/i.test($('#r-name').value.trim()))setV('#r-name',g.n.replace(/ \(.*\)/,''));
+  readRig()});
+$('#r-cam').addEventListener('change',()=>{const q=$('#r-cam').value;if(!q.trim()||/ camera$/.test(q))return;
+  const g=gearFind(q,CAMS,(a,b)=>a.sw===b.sw&&a.sh===b.sh&&a.px===b.px&&a.color===b.color);
+  if(!g){$('#r-lookup').textContent=gearFind.many>1?`“${q}” matches ${gearFind.many} models: pick the exact one from the list.`:`“${q}” isn’t in the built-in list, so enter its sensor size and pixel size from the maker’s spec sheet.`;return}
+  setV('#r-cam',g.n);setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color',g.color);
+  $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.sw} × ${g.sh} mm sensor, ${g.px} µm pixels, ${g.color==='mono'?'mono':g.color==='dslr'?'camera body':'one-shot colour'}.`;
+  readRig()});
 ['#r-name','#r-scope','#r-cam','#r-ap','#r-fl','#r-red','#r-color','#r-sw','#r-sh','#r-px','#r-unguided','#r-guided'].forEach(s=>$(s).addEventListener('change',readRig));
 $('#r-filters').addEventListener('change',readRig);
 $('#r-pick').onchange=e=>{rigEdit=e.target.value;renderSetup()};
