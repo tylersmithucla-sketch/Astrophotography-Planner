@@ -2,166 +2,205 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Astro Night Planner</title>
-<meta name="claude:search" content="An astrophotography planner that ranks the galaxies, nebulae and clusters worth imaging tonight from your location, equipment, moon and clouds. It lists upcoming eclipses, oppositions, conjunctions and meteor showers, suggests filters and exposure settings, and keeps a log of captures with a Messier progress grid. Dark observatory look with altitude tracks from dusk to dawn and a red-light mode.">
+<meta name="claude:search" content="A stargazing and astrophotography planner that ranks the galaxies, nebulae, clusters and double stars worth photographing or viewing tonight from your location, telescope, camera or eyepieces, moon and clouds. It lists upcoming eclipses, oppositions, conjunctions and meteor showers, suggests filters and exposure settings, and keeps a log of photo sessions and visual observations with a Messier progress grid. Sleek dark night-sky look with altitude tracks from dusk to dawn, a phone tab bar and a red-light mode.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#060a14">
+<meta name="theme-color" content="#05070d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* VOICE everyday hobby tool, quiet and exact, used outdoors at night
-   IDEA an observatory night log: the night drawn as altitude tracks from dusk to dawn
-   PICTURE the night timeline: twilight bands, the moon's arc, the best targets' tracks, a cloud strip
-   COLOUR deep night ground, starlight ink, hydrogen-alpha red accent, OIII teal support; red-light mode
-   TYPE Saira display + Inter text
-   LAYOUT laptop: night figures beside the timeline, week strip, ranked picks; phone: figures, chart, picks */
-:root{color-scheme:dark;--bg:#060a14;--bg2:#0a1120;--panel:#0e1628;--line:#1e2944;--ink:#e8edf7;--mute:#9ba7c0;--acc:#ff5a6e;--sup:#3fd3c8;--moon:#d8deea;--c1:#ff5a6e;--c2:#3fd3c8;--c3:#9db2ff;--c4:#f2a1d4;--c5:#cfe874;--good:#3fd3c8}
-:root.red{--bg:#000;--bg2:#070000;--panel:#110202;--line:#3a0b0b;--ink:#ff6b5c;--mute:#b0443b;--acc:#ff3b2f;--sup:#e0503f;--moon:#c9493f;--c1:#ff3b2f;--c2:#e06a3c;--c3:#c2443a;--c4:#ff7d6e;--c5:#9e2f28;--good:#e0503f}
+/* VOICE everyday hobby tool, calm and exact, used outside at night on a phone
+   IDEA a premium night-sky instrument app: soft glass panels floating over a deep sky with a faint horizon glow
+   PICTURE the night timeline: twilight bands, the moon's arc and the best targets' tracks from dusk to dawn
+   COLOUR near-black sky blue, starlight ink, hydrogen-alpha red accent, OIII teal support; red-light mode
+   TYPE Inter Tight display + Inter text, tabular figures
+   LAYOUT laptop: pill nav, figures beside the timeline, week strip, ranked picks; phone: chart first, bottom tab bar */
+:root{color-scheme:dark;--bg:#05070d;--glow:rgba(70,95,200,.20);--surf:rgba(255,255,255,.035);--surf2:rgba(255,255,255,.07);--field:rgba(255,255,255,.05);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#eef2fb;--mute:#8e99b0;--acc:#ff5c70;--sup:#46d9cf;--moon:#dfe5f1;--c1:#ff5c70;--c2:#46d9cf;--c3:#9fb3ff;--c4:#f4a3d6;--c5:#d2ea7a;--solid:#0b0f19;--r:16px}
+:root.red{--bg:#000;--glow:rgba(120,0,0,.18);--surf:rgba(255,40,30,.05);--surf2:rgba(255,40,30,.10);--field:rgba(255,40,30,.06);--line:rgba(255,60,50,.16);--line2:rgba(255,60,50,.28);--ink:#ff6b5c;--mute:#b0443b;--acc:#ff3b2f;--sup:#e0503f;--moon:#c9493f;--c1:#ff3b2f;--c2:#e06a3c;--c3:#c2443a;--c4:#ff7d6e;--c5:#9e2f28;--solid:#0a0000}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Saira,Inter,sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0}
-h2{font-size:clamp(26px,3.2vw,36px);font-weight:700}
-h3{font-size:20px;font-weight:600}
-a{color:var(--sup)}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;background:radial-gradient(1100px 520px at 50% -140px,var(--glow),transparent 72%) no-repeat,var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;font-weight:600}
+h2{font-size:clamp(28px,3.4vw,40px)}
+h3{font-size:19px}
+a{color:var(--sup);text-underline-offset:3px}
 small,.mute{color:var(--mute)}
 small{font-size:13px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:500}
-.btn:hover{border-color:var(--mute)}
+.btn{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surf2);font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--line2);background:color-mix(in srgb,var(--surf2) 100%,#fff 4%)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 :root.red .btn.pri{color:#000}
-.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.sm{min-height:38px;padding:4px 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--sup);outline-offset:2px}
-input,select,textarea{font-size:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+input,select,textarea{font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--sup);outline:none}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+select option{background:var(--solid);color:var(--ink)}
 textarea{min-height:90px}
-label{display:block;font-size:14px;color:var(--mute)}
-label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
-.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:36px}
+label{display:block;font-size:13px;color:var(--mute);font-weight:500}
+label>input,label>select,label>textarea{margin-top:6px;color:var(--ink);font-weight:400}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:40px;font-weight:400}
 .chk input{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--acc)}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .fig{position:relative;min-height:340px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .scroll{overflow-x:auto}
-svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px Inter,sans-serif;fill:var(--mute)}
+svg text{paint-order:stroke;stroke:var(--solid);stroke-width:4px;font:500 12.5px Inter,sans-serif;fill:var(--mute)}
+.panel,.pick,.day,.stat,.chart{background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
+.panel{padding:20px}
 /* top bar */
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(4vw,16px)}
-.brand{font:700 20px Saira,sans-serif;display:flex;align-items:center;gap:10px;white-space:nowrap}
-.brand svg{width:26px;height:26px}
-nav{display:flex;gap:2px;flex-wrap:wrap}
-nav a{color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;min-height:44px;display:flex;align-items:center}
-nav a[aria-current]{color:var(--ink);background:var(--panel)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(4vw,16px)}
+.brand{font:600 18px "Inter Tight",sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand svg{width:28px;height:28px}
+nav#nav{display:flex;gap:2px;padding:4px;background:var(--surf);border:1px solid var(--line);border-radius:999px}
+nav#nav a{color:var(--mute);text-decoration:none;padding:7px 15px;border-radius:999px;font-weight:500;font-size:15px;min-height:38px;display:flex;align-items:center}
+nav#nav a:hover{color:var(--ink)}
+nav#nav a[aria-current]{color:var(--ink);background:var(--surf2);box-shadow:inset 0 0 0 1px var(--line)}
 .tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--mute);white-space:nowrap;min-height:38px}
 .chip b{color:var(--ink);font-weight:500}
-.sample{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-bottom:1px solid var(--line);padding:8px max(4vw,16px);font-size:14px;text-align:center}
-.sample button{background:none;border:0;color:var(--sup);text-decoration:underline;padding:0 4px}
+.chip svg{width:14px;height:14px}
+.tabbar{display:none}
+.sample{max-width:1240px;margin:14px auto 0;width:calc(100% - 2*max(4vw,16px));background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:14px;padding:10px 16px;font-size:14px;text-align:center}
+.sample button{background:none;border:0;color:var(--sup);text-decoration:underline;text-underline-offset:3px;padding:0 4px;min-height:32px}
 /* tonight */
-.nightnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.nightnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
 .nightnav h2{margin-right:auto}
-.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:stretch}
-.figs{display:grid;gap:14px;align-content:start}
-.big{font:700 clamp(40px,5vw,56px)/1 Saira,sans-serif;letter-spacing:-.02em}
-.big small{font:500 16px Inter,sans-serif;display:block;margin-top:6px;letter-spacing:0}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;border-top:1px solid var(--line);padding-top:12px}
+.nightnav .stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:stretch}
+.figs{display:grid;gap:14px;align-content:start;padding:20px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
+.big{font:600 clamp(44px,5.4vw,60px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font:400 15px/1.4 Inter,sans-serif;display:block;margin-top:8px;letter-spacing:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px;border-top:1px solid var(--line);padding-top:14px;margin:0}
 .kv dt{color:var(--mute)}
-.kv dd{margin:0;text-align:right;white-space:nowrap}
-.moonrow{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
-.chart{background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:470px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px;color:var(--mute)}
+.kv dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.moonrow{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+.chart{min-height:470px;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px;color:var(--mute)}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:22px}
-.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;display:grid;gap:6px;text-align:left;cursor:pointer}
-.day[aria-pressed=true]{border-color:var(--acc)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:20px}
+.day{padding:12px;font-size:14px;display:grid;gap:7px;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.day:hover{background:var(--surf2)}
+.day[aria-pressed=true]{border-color:color-mix(in srgb,var(--acc) 70%,transparent);background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .day b{font-weight:600;white-space:nowrap}
 .day .m{display:flex;gap:6px;align-items:center;color:var(--mute);white-space:nowrap}
-.day select{min-height:34px;padding:4px 6px;font-size:13px}
-.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--sup)}
-.meter.acc i{background:var(--acc)}
-.sect{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 12px}
-.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:none;padding:8px 12px;min-height:40px;color:var(--mute);font-size:14px}
-.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
-.picks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.pick{display:grid;grid-template-columns:34px minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr);gap:14px;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.pick:hover{border-color:var(--mute)}
-.rk{font:700 22px Saira,sans-serif;color:var(--mute);text-align:center}
+.day select{min-height:34px;padding:4px 28px 4px 8px;font-size:13px;border-radius:10px}
+.meter{height:5px;background:var(--surf2);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sup);border-radius:3px}
+.meter.acc i{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 60%,transparent),var(--acc))}
+.sect{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:36px 0 14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;padding:3px;gap:2px;background:var(--surf);border:1px solid var(--line);border-radius:999px}
+.seg button{border:0;background:none;padding:6px 14px;min-height:36px;color:var(--mute);font-size:14px;font-weight:500;border-radius:999px}
+.seg button[aria-pressed=true]{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.seg.big2 button{font-size:15px;padding:8px 18px;min-height:40px}
+.seg.big2 button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:none}
+:root.red .seg.big2 button[aria-pressed=true]{color:#000}
+.picks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.pick{display:grid;grid-template-columns:34px minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr);gap:14px;align-items:center;padding:14px 16px;cursor:pointer;transition:background .15s,border-color .15s}
+.pick:hover{background:var(--surf2);border-color:var(--line2)}
+.rk{font:600 20px "Inter Tight",sans-serif;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
 .pick b{font-weight:600}
 .pick small{display:block}
-.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-.tag{display:inline-block;font-size:12px;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.tag.got{border-color:var(--sup);color:var(--sup)}
-.tag.rare{border-color:var(--acc);color:var(--acc)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-left:7px;vertical-align:2px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap;font-weight:500}
+.tag.got{border-color:color-mix(in srgb,var(--sup) 50%,transparent);color:var(--sup);background:color-mix(in srgb,var(--sup) 8%,transparent)}
+.tag.rare{border-color:color-mix(in srgb,var(--acc) 50%,transparent);color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.list li .r{text-align:right;white-space:nowrap}
-.empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list li .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{padding:18px;border:1px dashed var(--line2);border-radius:14px;color:var(--mute)}
 /* events */
-.ev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
-.ev .when{font:600 20px/1.1 Saira,sans-serif;white-space:nowrap}
+.ev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ev .when{font:600 20px/1.1 "Inter Tight",sans-serif;white-space:nowrap}
 .ev .when small{display:block;font:400 13px Inter,sans-serif;margin-top:4px}
-.month{font:600 15px Saira,sans-serif;color:var(--mute);margin-top:26px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.month{font:600 14px Inter,sans-serif;color:var(--mute);margin-top:28px;padding-bottom:6px;border-bottom:1px solid var(--line2)}
 /* tables */
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:500;color:var(--mute);font-size:13px;white-space:nowrap}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr{cursor:pointer}
-tbody tr:hover td{background:var(--panel)}
+tbody tr:hover td{background:var(--surf)}
 /* log */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-.stat b{display:block;font:700 30px/1.1 Saira,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:18px 0}
+.stat{padding:16px}
+.stat b{display:block;font:600 30px/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .mgrid{display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:4px}
-.mgrid span{aspect-ratio:1;border-radius:4px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--mute);cursor:pointer}
+.mgrid span{aspect-ratio:1;border-radius:7px;background:var(--surf);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--mute);cursor:pointer;font-variant-numeric:tabular-nums}
+.mgrid span.obs{border-color:var(--sup);color:var(--sup);background:color-mix(in srgb,var(--sup) 10%,transparent)}
 .mgrid span.on{background:var(--acc);border-color:var(--acc);color:#fff}
 :root.red .mgrid span.on{color:#000}
-.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mkey{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.mkey i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px;border:1px solid var(--line2)}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .form .w2{grid-column:span 2}
 .form .w4{grid-column:1/-1}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.derived{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:14px}
-.derived div{background:var(--bg2);border-radius:8px;padding:10px}
-.derived b{display:block;font:600 20px Saira,sans-serif}
+.derived{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin-top:16px}
+.derived div{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.derived b{display:block;font:600 19px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.eplist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.eplist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 8px 8px 14px;background:var(--surf);border:1px solid var(--line);border-radius:12px}
+.eplist li span.n{color:var(--mute);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eptbl td,.eptbl th{padding:7px 6px;font-size:14px}
+.eptbl tr.sel td{color:var(--ink);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.eptbl tbody tr{cursor:default}
 /* drawer */
-.scrim{position:fixed;inset:0;background:#0009;z-index:40;display:none}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:41;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease;padding:20px 22px 40px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:40;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--solid);border-left:1px solid var(--line);border-radius:20px 0 0 20px;z-index:41;overflow-y:auto;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(40px + env(safe-area-inset-bottom,0px))}
 .open .drawer{transform:none}
 .open .scrim{display:block}
-.drawer .x{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1}
-.drawer h3{margin-top:26px;margin-bottom:8px}
-.frame{background:var(--bg2);border:1px solid var(--line);border-radius:10px;height:230px;position:relative}
+.drawer .x{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surf2);font-size:20px;line-height:1;z-index:2}
+.drawer h3{margin-top:28px;margin-bottom:10px}
+.frame{background:var(--surf);border:1px solid var(--line);border-radius:14px;height:230px;position:relative}
 .frame svg{position:absolute;inset:0;width:100%;height:100%}
-.planrow{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 14px;font-size:15px}
+.planrow{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0}
 .planrow dt{color:var(--mute)}
 .planrow dd{margin:0}
-.nights{display:flex;align-items:end;gap:2px;height:90px;margin-top:6px}
-.nights i{flex:1;background:var(--sup);border-radius:2px 2px 0 0;min-height:2px}
+.nights{display:flex;align-items:end;gap:2px;height:90px;margin-top:8px}
+.nights i{flex:1;background:color-mix(in srgb,var(--sup) 70%,transparent);border-radius:3px 3px 0 0;min-height:2px}
 .nights i.best{background:var(--acc)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;z-index:60;display:none;gap:12px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--solid);border:1px solid var(--line2);border-radius:999px;padding:8px 10px 8px 18px;z-index:60;display:none;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
 .toast.on{display:flex}
-footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+footer{color:var(--mute);font-size:13px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.drawer{transition:none}}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div:last-child{order:-1}.figs{grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.pick{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}.pick .ps{display:none}.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:28px minmax(0,1fr)}.pick .pw,.pick .pp{grid-column:2}.chart{min-height:300px}.ev{grid-template-columns:minmax(0,1fr);gap:4px}.mgrid{grid-template-columns:repeat(11,minmax(0,1fr))}.tools{margin-left:0}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.form{grid-template-columns:minmax(0,1fr)}.form .w2{grid-column:auto}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div:last-child{order:-1}.figs{grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.pick{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}.pick .ps{display:none}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{min-height:380px}}
+@media(max-width:720px){
+nav#nav{display:none}
+.top .wrap{padding:8px 16px}
+.brand{font-size:17px}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--solid) 88%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:50px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500;border-radius:12px}
+.tabbar a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current]{color:var(--ink)}
+.tabbar a[aria-current] svg{stroke:var(--acc)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+.drawer{border-radius:0;border-left:0}
+.nightnav input[type=date]{flex:1 1 140px}
+}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:26px minmax(0,1fr);padding:14px 14px}.pick .pw,.pick .pp{grid-column:2}.chart{min-height:300px}.ev{grid-template-columns:minmax(0,1fr);gap:4px}.mgrid{grid-template-columns:repeat(11,minmax(0,1fr))}.tools{margin-left:auto}#locchip .lbl{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.form{grid-template-columns:minmax(0,1fr)}.form .w2{grid-column:auto}.panel{padding:16px}.figs{padding:16px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M2 19 Q13 1 24 19" fill="none" stroke="var(--acc)" stroke-width="2.2"/><circle cx="13" cy="10" r="2.2" fill="var(--ink)"/></svg>Astro Night Planner</div>
+  <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2550"/><stop offset="1" stop-color="#070a14"/></linearGradient></defs><rect width="28" height="28" rx="8" fill="url(#bg1)"/><path d="M5 20 Q14 4 23 20" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="11.5" r="2.4" fill="#eef2fb"/><circle cx="8" cy="7" r=".9" fill="#eef2fb"/><circle cx="21" cy="6" r=".7" fill="#eef2fb"/></svg>Astro Night Planner</div>
   <nav id="nav"><a href="#tonight">Tonight</a><a href="#events">Events</a><a href="#targets">Targets</a><a href="#log">Log</a><a href="#setup">Setup</a></nav>
-  <div class="tools"><span class="chip" id="locchip">Location <b id="locname">…</b></span><button class="btn sm" id="redbtn" aria-pressed="false">Red light</button></div>
+  <div class="tools"><span class="chip" id="locchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="lbl">Location</span> <b id="locname">…</b></span><button class="btn sm" id="redbtn" aria-pressed="false">Red light</button></div>
 </div></header>
 <div class="sample" id="geobar" hidden><span id="geobartxt"></span> <button id="geobtn">Use my location</button><details id="geohelp" style="margin-top:6px;text-align:left;max-width:640px;margin-inline:auto"><summary style="cursor:pointer">How to allow location</summary><ol style="margin:6px 0 0;padding-left:20px">
 <li>iPhone: Settings → Privacy &amp; Security → Location Services → turn it on, then Safari Websites → While Using the App (and Precise Location on).</li>
@@ -174,8 +213,9 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 <main>
 <section id="v-tonight" class="band"><div class="wrap">
   <div class="nightnav"><h2 id="nighttitle">Tonight</h2>
-    <button class="btn sm" id="prevn" aria-label="Previous night">‹ Prev</button><button class="btn sm" id="todayn">Tonight</button><button class="btn sm" id="nextn" aria-label="Next night">Next ›</button>
-    <input type="date" id="nightdate" style="width:auto">
+    <div class="seg big2" id="modeseg" role="group" aria-label="Mode"><button data-m="photo" aria-pressed="true">Photograph</button><button data-m="visual" aria-pressed="false">Observe</button></div>
+    <div class="stepper"><button class="btn sm" id="prevn" aria-label="Previous night">‹</button><button class="btn sm" id="todayn">Tonight</button><button class="btn sm" id="nextn" aria-label="Next night">›</button>
+    <input type="date" id="nightdate" style="width:auto"></div>
   </div>
   <div class="hero">
     <div class="figs" id="figs"><p class="mute">Working out the sky…</p></div>
@@ -183,12 +223,12 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   </div>
   <div class="week" id="week"></div>
   <div class="sect"><div><h3>Best targets for this night</h3><small id="picknote"></small></div>
-    <div class="filters"><div class="seg" id="typeseg"><button data-t="all" aria-pressed="true">All</button><button data-t="gal">Galaxies</button><button data-t="neb">Nebulae</button><button data-t="clu">Clusters</button></div>
+    <div class="filters"><div class="seg" id="typeseg"><button data-t="all" aria-pressed="true">All</button><button data-t="gal">Galaxies</button><button data-t="neb">Nebulae</button><button data-t="clu">Clusters</button><button data-t="dbl" id="dblbtn" hidden>Double stars</button></div>
     <select id="rigsel" style="width:auto" aria-label="Rig"></select>
-    <label class="chk"><input type="checkbox" id="hidecap">Hide captured</label></div></div>
+    <label class="chk"><input type="checkbox" id="hidecap"><span id="hidecaplbl">Hide captured</span></label></div></div>
   <ol class="picks" id="picks"></ol>
   <div class="cols" style="margin-top:34px">
-    <div><h3>Planets and the moon</h3><small>For planetary work: short video, best near the meridian.</small><ul class="list" id="planets"></ul></div>
+    <div><h3>Planets and the moon</h3><small id="plannote">For planetary work: short video, best near the meridian.</small><ul class="list" id="planets"></ul></div>
     <div><h3>Coming up</h3><small>Rare or time-limited sights in the next weeks. <a href="#events">All events</a></small><ul class="list" id="soon"></ul></div>
   </div>
 </div></section>
@@ -213,34 +253,38 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 </div></section>
 
 <section id="v-log" class="band" hidden><div class="wrap">
-  <div class="sect" style="margin-top:0"><h2>Capture log</h2><div class="row"><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div></div>
+  <div class="sect" style="margin-top:0"><h2>Log</h2><div class="row"><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div></div>
   <div id="importbox" class="panel" hidden><label>Paste a backup copied from this app<textarea id="importtxt"></textarea></label><div class="row" style="margin-top:10px"><button class="btn pri sm" id="importgo">Replace my data with this backup</button><button class="btn sm" id="importx">Cancel</button><small id="importmsg"></small></div></div>
   <div class="stats" id="stats"></div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="mtitle">Messier progress</h3><small>Click a square to open the object</small></div><div class="mgrid" id="mgrid" style="margin-top:12px"></div></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="mtitle">Messier progress</h3><div class="mkey"><span><i style="background:var(--acc);border-color:var(--acc)"></i>Photographed</span><span><i style="border-color:var(--sup);background:color-mix(in srgb,var(--sup) 10%,transparent)"></i>Observed</span><span>Tap a square to open it</span></div></div><div class="mgrid" id="mgrid" style="margin-top:12px"></div></div>
   <div class="panel" style="margin-top:20px">
     <div class="row" style="justify-content:space-between"><h3 id="formtitle">Add a capture</h3><small id="formhint"></small></div>
     <form id="capform" class="form" style="margin-top:12px" autocomplete="off">
+      <div class="w4"><div class="seg" id="kindseg" role="group" aria-label="Kind of session"><button type="button" data-k="photo" aria-pressed="true">Photo session</button><button type="button" data-k="visual" aria-pressed="false">Visual observation</button></div></div>
       <label class="w2">Target<input id="f-target" list="targetlist" required placeholder="M42 or Orion Nebula"></label>
       <label>Date of night<input type="date" id="f-date" required></label>
       <label>Rig<select id="f-rig"></select></label>
       <label>Filter<input id="f-filter" placeholder="Dual-band"></label>
-      <label>Sub length (s)<input id="f-sub" type="number" min="0" step="any" required></label>
-      <label>Subs kept<input id="f-count" type="number" min="0" step="1" required></label>
-      <label>Gain / ISO<input id="f-gain"></label>
-      <label>Offset<input id="f-offset"></label>
-      <label>Sensor temp (°C)<input id="f-temp" type="number" step="any"></label>
-      <label>Binning<select id="f-bin"><option>1</option><option>2</option><option>3</option></select></label>
+      <label class="vi w2">Eyepiece and power<input id="f-eye" list="eyelist" placeholder="17 mm (71×)"></label><datalist id="eyelist"></datalist>
+      <label class="vi">Seeing (1 poor – 5 steady)<select id="f-vsee"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="vi">Transparency (1–5)<select id="f-vtr"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="ph">Sub length (s)<input id="f-sub" type="number" min="0" step="any" required></label>
+      <label class="ph">Subs kept<input id="f-count" type="number" min="0" step="1" required></label>
+      <label class="ph">Gain / ISO<input id="f-gain"></label>
+      <label class="ph">Offset<input id="f-offset"></label>
+      <label class="ph">Sensor temp (°C)<input id="f-temp" type="number" step="any"></label>
+      <label class="ph">Binning<select id="f-bin"><option>1</option><option>2</option><option>3</option></select></label>
       <label>Bortle at site<input id="f-bortle" type="number" min="1" max="9"></label>
-      <label>Seeing / guiding RMS<input id="f-seeing" placeholder='0.6" RMS'></label>
-      <label>Result<select id="f-rating"><option value="5">5 Keeper</option><option value="4">4 Good</option><option value="3" selected>3 OK</option><option value="2">2 Needs more data</option><option value="1">1 Failed</option></select></label>
+      <label class="ph">Seeing / guiding RMS<input id="f-seeing" placeholder='0.6" RMS'></label>
+      <label>Result<select id="f-rating"><option value="5">5 Keeper</option><option value="4">4 Good</option><option value="3" selected>3 OK</option><option value="2">2 Needs more time</option><option value="1">1 Not seen / failed</option></select></label>
       <label class="w4">Notes<textarea id="f-notes" placeholder="Focus, guiding, gradients, what to change next time"></textarea></label>
       <div class="w4 row"><button class="btn pri" type="submit" id="f-save">Save capture</button><button class="btn" type="button" id="f-cancel" hidden>Cancel edit</button><small id="f-int"></small></div>
     </form>
     <datalist id="targetlist"></datalist>
   </div>
   <div class="sect"><h3>Sessions</h3><input id="lq" placeholder="Filter by target, filter, notes" style="max-width:280px" aria-label="Filter sessions"></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Night</th><th>Target</th><th>Rig</th><th>Filter</th><th class="n">Subs</th><th class="n">Total</th><th>Gain</th><th class="n">Temp</th><th class="n">Result</th><th></th></tr></thead><tbody id="logbody"></tbody></table></div>
-  <h3 style="margin-top:34px">Settings that worked</h3><small>Your best-rated settings for each rig, filter and kind of target.</small>
+  <div class="scroll"><table class="stack"><thead><tr><th>Night</th><th>Target</th><th>Rig</th><th>Filter</th><th class="n">Subs / eyepiece</th><th class="n">Total</th><th>Gain</th><th class="n">Temp</th><th class="n">Result</th><th></th></tr></thead><tbody id="logbody"></tbody></table></div>
+  <h3 style="margin-top:34px">Settings that worked</h3><small>Your best-rated camera settings for each rig, filter and kind of target.</small>
   <ul class="list" id="worked"></ul>
 </div></section>
 
@@ -265,28 +309,49 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
     </div>
     <div class="panel"><div class="row" style="justify-content:space-between"><h3>Rigs</h3><div class="row"><select id="r-pick" style="width:auto" aria-label="Rig to edit"></select><button class="btn sm" id="r-new">New rig</button></div></div>
       <div class="form" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
-        <label class="w4">Rig name<input id="r-name"></label>
-        <label>Telescope / lens<input id="r-scope"></label>
-        <label>Camera<input id="r-cam"></label>
+        <label class="w2">Rig name<input id="r-name"></label>
+        <label class="w2">Used for<select id="r-kind"><option value="imaging">Photography (camera)</option><option value="visual">Viewing (eyepieces)</option></select></label>
+        <label>Telescope / lens<input id="r-scope" list="scopelist" placeholder="Type a model, e.g. RedCat 51"></label>
+        <label class="camonly">Camera<input id="r-cam" list="camlist" placeholder="e.g. ASI2600MC or Canon R6"></label>
+        <small class="w4" id="r-lookup">Type a make and model and pick it from the list: the numbers below fill in. Smart scopes (Seestar, Vespera, Dwarf, Origin) fill the whole rig.</small>
+        <datalist id="scopelist"></datalist><datalist id="camlist"></datalist>
         <label>Aperture (mm)<input id="r-ap" type="number" step="any" min="1"></label>
         <label>Focal length (mm)<input id="r-fl" type="number" step="any" min="1"></label>
-        <label>Reducer / Barlow ×<input id="r-red" type="number" step="0.01" min="0.2"></label>
-        <label>Sensor type<select id="r-color"><option value="osc">One-shot colour</option><option value="mono">Mono</option><option value="dslr">DSLR / mirrorless</option></select></label>
-        <label>Sensor width (mm)<input id="r-sw" type="number" step="any" min="1"></label>
-        <label>Sensor height (mm)<input id="r-sh" type="number" step="any" min="1"></label>
-        <label>Pixel size (µm)<input id="r-px" type="number" step="any" min="0.5"></label>
-        <label>Longest unguided sub (s)<input id="r-unguided" type="number" min="1"></label>
-        <label class="chk w4"><input type="checkbox" id="r-guided">Guided mount</label>
-        <div class="w4"><small>Filters you own</small><div class="row" id="r-filters"></div></div>
+        <label class="camonly">Reducer / Barlow ×<input id="r-red" type="number" step="0.01" min="0.2"></label>
+        <label class="camonly">Sensor type<select id="r-color"><option value="osc">One-shot colour</option><option value="mono">Mono</option><option value="dslr">DSLR / mirrorless</option></select></label>
+        <label class="camonly">Sensor width (mm)<input id="r-sw" type="number" step="any" min="1"></label>
+        <label class="camonly">Sensor height (mm)<input id="r-sh" type="number" step="any" min="1"></label>
+        <label class="camonly">Pixel size (µm)<input id="r-px" type="number" step="any" min="0.5"></label>
+        <label class="camonly">Longest unguided sub (s)<input id="r-unguided" type="number" min="1"></label>
+        <label class="chk w4 camonly"><input type="checkbox" id="r-guided">Guided mount</label>
+        <div class="w4 camonly"><small>Filters you own</small><div class="row" id="r-filters"></div></div>
       </div>
       <div class="derived" id="r-derived"></div>
       <div class="row" style="margin-top:14px"><button class="btn sm" id="r-active">Use for tonight's picks</button><button class="btn sm" id="r-del">Delete rig</button><small id="r-msg"></small></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:20px"><div class="row" style="justify-content:space-between"><div><h3>Eyepieces and viewing accessories</h3><small>Used by Observe mode to pick the right eyepiece for each object.</small></div><button class="btn sm" id="ep-kit">Add Celestron 1.25″ accessory kit</button></div>
+    <ul class="eplist" id="eplist"></ul>
+    <div class="form" style="margin-top:14px">
+      <label class="w2">Eyepiece name<input id="ep-name" placeholder="25 mm Plössl"></label>
+      <label>Focal length (mm)<input id="ep-fl" type="number" min="1" step="any" placeholder="25"></label>
+      <label>Apparent field (°)<input id="ep-afov" type="number" min="20" max="120" step="1" placeholder="50"></label>
+      <div class="w4 row"><button class="btn sm" id="ep-add">Add eyepiece</button><small>Plössls are about 50°, wide-angle eyepieces 65–82°.</small></div>
+      <label class="w2">Barlow lenses (×, comma-separated)<input id="ep-barlows" placeholder="2"></label>
+      <div class="w4"><small>Viewing filters you own</small><div class="row" id="vf-list"></div></div>
     </div>
   </div>
 </div></section>
 </main>
 <footer class="band"><div class="wrap">Times are shown in the site's time zone, set in Setup. Positions from Astronomy Engine (MIT); deep-sky positions are J2000 and good to about a third of a degree. Forecasts from Open-Meteo and place names from BigDataCloud when the page can reach them. Exposure and integration figures are starting points, not rules.</div></footer>
 
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+<a href="#tonight"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Tonight</a>
+<a href="#events"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Events</a>
+<a href="#targets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Targets</a>
+<a href="#log"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Log</a>
+<a href="#setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Setup</a>
+</nav>
 <div id="dwrap"><div class="scrim" id="scrim"></div><aside class="drawer" id="drawer" aria-label="Target details"></aside></div>
 <div class="toast" id="toast"><span id="toastmsg"></span><button class="btn sm" id="toastbtn" hidden>Undo</button></div>
 
@@ -485,28 +550,221 @@ MW Core|Milky Way core|MW|17 45.6|-29 00|2.0|1800x1200|Sgr
 NGC 3372|Carina Nebula|EN|10 45.1|-59 52|1.0|120|Car
 NGC 104|47 Tucanae|GC|0 24.1|-72 05|4.1|31|Tuc
 LMC|Large Magellanic Cloud|G|5 23.6|-69 45|0.9|650x550|Dor
-SMC|Small Magellanic Cloud|G|0 52.7|-72 50|2.7|320x185|Tuc`;
+SMC|Small Magellanic Cloud|G|0 52.7|-72 50|2.7|320x185|Tuc
+Albireo|Albireo, gold and blue|DS|19 30.7|+27 58|3.1|0.573|Cyg
+Mizar|Mizar and Alcor|DS|13 23.9|+54 56|2.2|0.24|UMa
+EpsLyr|Double Double (ε Lyrae)|DS|18 44.3|+39 40|4.7|0.04|Lyr
+Almach|Almach (γ Andromedae)|DS|2 03.9|+42 20|2.3|0.16|And
+Castor|Castor|DS|7 34.6|+31 53|1.9|0.09|Gem
+Polaris|Polaris and its companion|DS|2 31.8|+89 16|2.0|0.3|UMi
+Rigel|Rigel and its companion|DS|5 14.5|-08 12|0.1|0.158|Ori
+CorCaroli|Cor Caroli|DS|12 56.0|+38 19|2.9|0.32|CVn
+Izar|Izar (ε Boötis)|DS|14 45.0|+27 04|2.4|0.048|Boo
+GamDel|γ Delphini|DS|20 46.7|+16 07|4.4|0.15|Del
+Achird|Achird (η Cassiopeiae)|DS|0 49.1|+57 49|3.4|0.22|Cas`;
 const CAT=RAW.split('\n').map(l=>{const [id,name,type,ra,dec,mag,size,con]=l.split('|');const [rh,rm]=ra.split(' ').map(Number);const s=dec[0]==='-'?-1:1;const [dd,dm]=dec.slice(1).split(' ').map(Number);const [a,b]=size.split('x').map(Number);return {id,name:name||'',type,ra:rh+rm/60,dec:s*(dd+dm/60),mag:mag===''?null:+mag,a,b:b||a,con}});
 const BYID=new Map(CAT.map(o=>[o.id.toLowerCase(),o]));
-const TYPES={G:'Galaxy',GG:'Galaxy group',EN:'Emission nebula',SNR:'Supernova remnant',PN:'Planetary nebula',RN:'Reflection nebula',OC:'Open cluster',GC:'Globular cluster',MW:'Milky Way field',AST:'Asterism'};
+const TYPES={G:'Galaxy',GG:'Galaxy group',EN:'Emission nebula',SNR:'Supernova remnant',PN:'Planetary nebula',RN:'Reflection nebula',OC:'Open cluster',GC:'Globular cluster',MW:'Milky Way field',AST:'Asterism',DS:'Double star'};
 const NB=new Set(['EN','SNR','PN']);
-const GROUP={gal:['G','GG'],neb:['EN','SNR','PN','RN','MW'],clu:['OC','GC','AST']};
+const GROUP={gal:['G','GG'],neb:['EN','SNR','PN','RN','MW'],clu:['OC','GC','AST'],dbl:['DS']};
+const sizeTxt=(o,short)=>o.type==='DS'?`${+(o.a*60).toFixed(1)}″ apart`:short||o.b===o.a?`${o.a}′`:`${o.a}′×${o.b}′`;
 const label=o=>o.name?(o.id.includes(' ')||/^M\d/.test(o.id)?`${o.id} ${o.name}`:o.name):o.id;
 const findTarget=q=>{q=String(q||'').trim().toLowerCase();if(!q)return null;if(BYID.has(q))return BYID.get(q);if(BYID.has(q.replace(/^m\s+/,'m')))return BYID.get(q.replace(/^m\s+/,'m'));return CAT.find(o=>o.name.toLowerCase()===q)||CAT.find(o=>label(o).toLowerCase()===q)||null};
 const sbOf=o=>o.mag==null?({EN:14,SNR:15.5,RN:14.5,MW:12}[o.type]||14):o.mag+2.5*Math.log10(Math.PI/4*o.a*o.b);
 
 /* ---------- storage: Claude account (db) when available, this browser always ---------- */
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ---------- gear catalogue: published specs; check against your own spec sheet ---------- */
+// telescopes and lenses: name|aperture mm|focal length mm
+const SCOPES=`William Optics RedCat 51|51|250
+William Optics RedCat 61|61|300
+William Optics RedCat 71|71|350
+William Optics RedCat 91|91|500
+William Optics Zenithstar 61 II|61|360
+William Optics Zenithstar 73 III|73|430
+William Optics Zenithstar 81|81|559
+William Optics Zenithstar 103|103|710
+William Optics GT71|71|420
+William Optics GT81|81|478
+William Optics FLT 91|91|540
+William Optics FLT 120|120|840
+William Optics Pleiades 68|68|260
+Askar FRA300 Pro|60|300
+Askar FRA400|72|400
+Askar FRA500|90|500
+Askar FRA600|108|600
+Askar 71F|71|490
+Askar 103APO|103|700
+Askar 107PHQ|107|749
+Askar 120APO|120|840
+Askar 130PHQ|130|1000
+Askar SQA55|55|264
+Sky-Watcher Evostar 72ED|72|420
+Sky-Watcher Evostar 80ED|80|600
+Sky-Watcher Evostar 100ED|100|900
+Sky-Watcher Evostar 120ED|120|900
+Sky-Watcher Evostar 150ED|150|1200
+Sky-Watcher Esprit 80ED|80|400
+Sky-Watcher Esprit 100ED|100|550
+Sky-Watcher Esprit 120ED|120|840
+Sky-Watcher Esprit 150ED|150|1050
+Sky-Watcher Quattro 150P|150|600
+Sky-Watcher Quattro 200P|200|800
+Sky-Watcher Quattro 250P|250|1000
+Sky-Watcher 130PDS|130|650
+Sky-Watcher 150PDS|150|750
+Sky-Watcher 200PDS (Explorer 200P)|200|1000
+Sky-Watcher Skymax 102 Maksutov|102|1300
+Sky-Watcher Skymax 127 Maksutov|127|1500
+Sky-Watcher Skymax 180 Maksutov|180|2700
+Sky-Watcher Classic 200P Dobsonian|200|1200|manual
+Sky-Watcher Skyliner 250P Dobsonian|250|1200|manual
+Celestron EdgeHD 8|203|2032
+Celestron EdgeHD 9.25|235|2350
+Celestron EdgeHD 11|280|2800
+Celestron EdgeHD 14|356|3910
+Celestron C6 SCT (NexStar 6SE)|150|1500
+Celestron C8 SCT (NexStar 8SE)|203|2032
+Celestron C9.25 SCT|235|2350
+Celestron C11 SCT|280|2800
+Celestron NexStar 5SE|125|1250
+Celestron NexStar 4SE Maksutov|102|1325
+Celestron RASA 8|203|400
+Celestron RASA 11|279|620
+Celestron StarSense Explorer DX 130|130|650|manual
+Celestron StarSense Explorer 8 inch Dobsonian|203|1200|manual
+Celestron StarSense Explorer 10 inch Dobsonian|254|1200|manual
+Meade 8 inch SCT (LX90 / LX200 / LX850)|203|2000
+Meade 10 inch SCT (LX200 / LX600)|254|2500
+Meade ETX125 Maksutov|127|1900
+Explore Scientific ED80 FCD100|80|480
+Explore Scientific ED102 FCD100|102|714
+Explore Scientific ED127 FCD100|127|952
+Orion ED80T CF|80|480
+Orion 8 inch f/3.9 Astrograph|203|800
+Orion SkyQuest XT8 Dobsonian|203|1200|manual
+Takahashi FSQ-85EDX|85|450
+Takahashi FSQ-106EDX4|106|530
+Takahashi FC-76DCU|76|570
+Takahashi FC-100DF|100|740
+Takahashi FOA-60|60|525
+Takahashi TOA-130|130|1000
+Takahashi Epsilon-130D|130|430
+Takahashi Epsilon-160ED|160|530
+Stellarvue SVX80T|80|480
+Stellarvue SVX102T|102|714
+Astro-Tech AT72EDII|72|430
+Astro-Tech AT80EDT|80|480
+Astro-Tech AT115EDT|115|805
+Astro-Tech AT6RC Ritchey-Chretien|152|1370
+Astro-Tech AT8RC / GSO RC8 Ritchey-Chretien|203|1624
+Samyang/Rokinon 135mm f/2 lens|67.5|135
+Samyang/Rokinon 14mm f/2.8 lens|5|14
+Samyang/Rokinon 24mm f/1.4 lens|17|24
+Sigma 105mm f/1.4 Art lens|75|105
+Sigma 40mm f/1.4 Art lens|28.6|40
+Canon EF 200mm f/2.8L lens|71|200
+Canon EF 100-400mm at 400mm f/5.6|71|400
+50mm f/1.8 lens|28|50`.split('\n').map(l=>{const [n,a,f,m]=l.split('|');return {n,ap:+a,fl:+f,manual:m==='manual'}});
+// cameras: name|sensor width mm|height mm|pixel um|type
+const CAMS=`ZWO ASI2600MC Pro|23.5|15.7|3.76|osc
+ZWO ASI2600MC Duo|23.5|15.7|3.76|osc
+ZWO ASI2600MC Air|23.5|15.7|3.76|osc
+ZWO ASI2600MM Pro|23.5|15.7|3.76|mono
+ZWO ASI533MC Pro|11.31|11.31|3.76|osc
+ZWO ASI533MM Pro|11.31|11.31|3.76|mono
+ZWO ASI294MC Pro|19.1|13.0|4.63|osc
+ZWO ASI294MM Pro|19.1|13.0|2.32|mono
+ZWO ASI183MC Pro|13.2|8.8|2.4|osc
+ZWO ASI183MM Pro|13.2|8.8|2.4|mono
+ZWO ASI1600MM Pro|17.7|13.4|3.8|mono
+ZWO ASI071MC Pro|23.6|15.6|4.78|osc
+ZWO ASI6200MC Pro|36|24|3.76|osc
+ZWO ASI6200MM Pro|36|24|3.76|mono
+ZWO ASI2400MC Pro|36|24|5.94|osc
+ZWO ASI585MC|11.2|6.3|2.9|osc
+ZWO ASI676MC|7.1|7.1|2.0|osc
+ZWO ASI678MC|7.7|4.3|2.0|osc
+ZWO ASI662MC|5.6|3.2|2.9|osc
+ZWO ASI462MC|5.6|3.2|2.9|osc
+ZWO ASI224MC|4.9|3.7|3.75|osc
+ZWO ASI120MM Mini|4.8|3.6|3.75|mono
+Player One Poseidon-C Pro|23.5|15.7|3.76|osc
+Player One Poseidon-M Pro|23.5|15.7|3.76|mono
+Player One Ares-C Pro|11.31|11.31|3.76|osc
+Player One Ares-M Pro|11.31|11.31|3.76|mono
+Player One Uranus-C|11.2|6.3|2.9|osc
+QHY268C|23.5|15.7|3.76|osc
+QHY268M|23.5|15.7|3.76|mono
+QHY533C|11.31|11.31|3.76|osc
+QHY533M|11.31|11.31|3.76|mono
+QHY600M|36|24|3.76|mono
+QHY294C Pro|19.1|13.0|4.63|osc
+QHY183C|13.2|8.8|2.4|osc
+Canon EOS Ra|36|24|5.36|dslr
+Canon EOS R|36|24|5.36|dslr
+Canon EOS R5|36|24|4.39|dslr
+Canon EOS R6|35.9|23.9|6.56|dslr
+Canon EOS R6 Mark II|35.9|23.9|5.98|dslr
+Canon EOS R8|35.9|23.9|5.98|dslr
+Canon EOS RP|35.9|24|5.75|dslr
+Canon EOS R7|22.3|14.8|3.2|dslr
+Canon EOS R10|22.3|14.9|3.72|dslr
+Canon EOS R50|22.3|14.9|3.72|dslr
+Canon EOS 6D|35.8|23.9|6.55|dslr
+Canon EOS 6D Mark II|35.9|24|5.67|dslr
+Canon EOS 5D Mark IV|36|24|5.36|dslr
+Canon EOS 90D|22.3|14.8|3.2|dslr
+Canon EOS 80D|22.3|14.9|3.7|dslr
+Canon EOS Rebel T7i / 800D|22.3|14.9|3.72|dslr
+Canon EOS Rebel T7 / 2000D|22.3|14.9|3.72|dslr
+Canon EOS Rebel SL3 / 250D|22.3|14.9|3.72|dslr
+Canon EOS Rebel T6i / 750D|22.3|14.9|3.72|dslr
+Nikon Z6 / Z6 II|35.9|23.9|5.94|dslr
+Nikon Z5|35.9|23.9|5.94|dslr
+Nikon Z f|35.9|23.9|5.94|dslr
+Nikon Z7 / Z7 II|35.9|23.9|4.35|dslr
+Nikon Z8 / Z9|35.9|23.9|4.35|dslr
+Nikon D850|35.9|23.9|4.35|dslr
+Nikon D810 / D810A|35.9|24|4.88|dslr
+Nikon D750|35.9|24|5.97|dslr
+Nikon D7500|23.5|15.7|4.2|dslr
+Nikon D5300 / D5600|23.5|15.6|3.89|dslr
+Nikon Z50|23.5|15.7|4.22|dslr
+Sony a7 III|35.6|23.8|5.93|dslr
+Sony a7 IV|35.9|23.9|5.12|dslr
+Sony a7S III|35.6|23.8|8.4|dslr
+Sony a7R IV / a7R V|35.7|23.8|3.76|dslr
+Sony a6000 / a6400|23.5|15.6|3.9|dslr
+Fujifilm X-T4 / X-T30|23.5|15.6|3.76|dslr
+Fujifilm X-T5|23.5|15.6|3.04|dslr`.split('\n').map(l=>{const [n,w,h,px,c]=l.split('|');return {n,sw:+w,sh:+h,px:+px,color:c}});
+// smart telescopes: name|aperture|focal length|sensor w|h|pixel|longest sub s
+const SMART=`ZWO Seestar S50|50|250|5.6|3.2|2.9|20
+ZWO Seestar S30|30|150|5.6|3.2|2.9|20
+Dwarflab Dwarf mini|30|150|5.6|3.1|2.9|15
+Dwarflab Dwarf 3|35|150|7.7|4.3|2.0|15
+Vaonis Vespera II|50|250|11.2|6.3|2.9|10
+Vaonis Vespera Pro|50|250|7.1|7.1|2.0|10
+Celestron Origin|152|335|7.4|5.0|2.4|10`.split('\n').map(l=>{const [n,a,f,w,h,px,u]=l.split('|');return {n,ap:+a,fl:+f,sw:+w,sh:+h,px:+px,unguided:+u,smart:true}});
+const gnorm=t=>String(t||'').toLowerCase().replace(/rokinon|samyang|eos|rebel/g,'').replace(/[^a-z0-9.]/g,'');
+function gearFind(q,list,same){gearFind.many=0;const k=gnorm(q);if(k.length<3)return null;const ex=list.find(g=>gnorm(g.n)===k);if(ex)return ex;
+  const hits=list.filter(g=>{const n=gnorm(g.n);return n.includes(k)||k.includes(n)||g.n.split(/\s*[\/()]\s*/).some(p=>{const pn=gnorm(p);return pn.length>=3&&(pn===k||k.endsWith(pn))})});
+  if(hits.length&&hits.every(h=>same(h,hits[0])))return hits[0];gearFind.many=hits.length;return null}
 const FILTERS=[['uvir','UV/IR cut'],['lp','Light-pollution'],['duo','Dual-band (Ha+OIII)'],['ha','Ha'],['oiii','OIII'],['sii','SII'],['lrgb','LRGB set']];
+const EPKIT=[{name:'32 mm Plössl',fl:32,afov:50},{name:'17 mm Plössl',fl:17,afov:50},{name:'13 mm Plössl',fl:13,afov:50},{name:'8 mm Plössl',fl:8,afov:50},{name:'6 mm Plössl',fl:6,afov:50}];
 function sampleProfile(){return {v:1,sample:true,loc:{name:'Example: suburban Colorado',lat:39.74,lon:-104.99,elev:1600,bortle:6,tz:'America/Denver'},prefs:{minAlt:30,seeing:2.5,hideCap:false},activeRig:'r1',clouds:{},
  rigs:[{id:'r1',name:'Wide refractor',scope:'RedCat 51',cam:'ASI2600MC Pro',ap:51,fl:250,red:1,color:'osc',sw:23.5,sh:15.7,px:3.76,guided:true,unguided:60,filters:['uvir','duo']},
-       {id:'r2',name:'8-inch SCT',scope:'EdgeHD 8 with 0.7× reducer',cam:'ASI533MC Pro',ap:203,fl:2032,red:0.7,color:'osc',sw:11.3,sh:11.3,px:3.76,guided:true,unguided:15,filters:['uvir']}]}}
+       {id:'r2',name:'8-inch SCT',scope:'EdgeHD 8 with 0.7× reducer',cam:'ASI533MC Pro',ap:203,fl:2032,red:0.7,color:'osc',sw:11.3,sh:11.3,px:3.76,guided:true,unguided:15,filters:['uvir']},
+       {id:'r3',kind:'visual',name:'10-inch Dobsonian',scope:'Celestron StarSense Explorer 10 inch Dobsonian',cam:'',ap:254,fl:1200,red:1,color:'osc',sw:23.5,sh:15.7,px:3.76,guided:false,unguided:1,filters:[]}],
+ activeVisual:'r3',eyepieces:EPKIT.map((e,i)=>({id:'e'+i,...e})),barlows:[2],vfilters:['moon','80a','21','25','12','58a']}}
 function sampleCaps(){return [
  {id:'s1',date:'2026-01-17',target:'M42',rig:'r1',filter:'UV/IR cut',sub:30,count:240,gain:'100',offset:'50',temp:-10,bin:1,bortle:6,seeing:'',rating:5,notes:'Short subs kept the Trapezium core. Blend with 180 s set next time.'},
  {id:'s2',date:'2025-10-21',target:'M31',rig:'r1',filter:'UV/IR cut',sub:120,count:95,gain:'100',offset:'50',temp:-10,bin:1,bortle:6,seeing:'',rating:4,notes:'Gradient from town glow to the east; crop and DBE.'},
  {id:'s3',date:'2026-08-15',target:'NGC 7000',rig:'r1',filter:'Dual-band (Ha+OIII)',sub:300,count:44,gain:'100',offset:'50',temp:-10,bin:1,bortle:6,seeing:'',rating:4,notes:'Moon 60% and still clean with the dual-band.'},
  {id:'s4',date:'2026-04-12',target:'M51',rig:'r2',filter:'UV/IR cut',sub:180,count:52,gain:'100',offset:'50',temp:-10,bin:1,bortle:6,seeing:'1.1" RMS',rating:3,notes:'Needs another 3 h; arms noisy.'},
- {id:'s5',date:'2026-06-20',target:'M13',rig:'r2',filter:'UV/IR cut',sub:60,count:90,gain:'100',offset:'50',temp:-5,bin:1,bortle:6,seeing:'0.8" RMS',rating:5,notes:''}]}
+ {id:'s5',date:'2026-06-20',target:'M13',rig:'r2',filter:'UV/IR cut',sub:60,count:90,gain:'100',offset:'50',temp:-5,bin:1,bortle:6,seeing:'0.8" RMS',rating:5,notes:''},
+ {id:'s6',kind:'visual',date:'2026-09-12',target:'M57',rig:'r3',filter:'',eye:'8 mm Plössl (150×)',vsee:'4',vtr:'3',bortle:6,rating:4,notes:'Smoke ring obvious at 150×; central star not seen.'},
+ {id:'s7',kind:'visual',date:'2026-09-12',target:'Albireo',rig:'r3',filter:'',eye:'32 mm Plössl (38×)',vsee:'4',vtr:'3',bortle:6,rating:5,notes:'Gold and blue, lovely at low power.'}]}
 let P=LS.get('anp.profile')||sampleProfile();
 if(P.loc&&!P.loc.tz)P.loc.tz=DEVTZ;
 let CAPS=LS.get('anp.caps');let capsSample=!CAPS;if(!CAPS)CAPS=sampleCaps();
@@ -528,7 +786,7 @@ async function connect(){
     const id=user&&await user.id();if(!id)return;
     S.db=db;S.uid=id;
     const ps=await db.collection('data/users/'+id).doc('profile').get();
-    if(ps.exists){P=JSON.parse(JSON.stringify(ps.data()));P.sample=false;LS.set('anp.profile',P)}
+    if(ps.exists){P=normP(JSON.parse(JSON.stringify(ps.data())));P.sample=false;LS.set('anp.profile',P)}
     const cs=await capCol().get();
     if(cs.docs.length){CAPS=cs.docs.map(d=>({...d.data()}));capsSample=false;saveCaps()}
     syncMsg('Your site, rigs and log are saved to your Claude account.');
@@ -537,6 +795,19 @@ async function connect(){
 }
 const rigs=()=>P.rigs||[];
 const rigById=id=>rigs().find(r=>r.id===id)||rigs()[0]||null;
+const kindOf=r=>r&&r.kind==='visual'?'visual':'imaging';
+const isVis=r=>kindOf(r)==='visual';
+let mode=(()=>{try{return localStorage.getItem('anp.mode')==='visual'?'visual':'photo'}catch(e){return 'photo'}})();
+const MODE=()=>mode;
+const curRigId=()=>MODE()==='visual'?P.activeVisual:P.activeRig;
+function fixActives(){const im=rigs().filter(x=>!isVis(x)),vi=rigs().filter(isVis);if(!im.some(x=>x.id===P.activeRig))P.activeRig=(im[0]||rigs()[0]||{}).id||'';if(!vi.some(x=>x.id===P.activeVisual))P.activeVisual=(vi[0]||{}).id||''}
+function normP(p){p.prefs=p.prefs||{};p.rigs=p.rigs||[];p.eyepieces=p.eyepieces||[];p.barlows=p.barlows||[];p.vfilters=p.vfilters||[];const keep=P;P=p;fixActives();P=keep;return p}
+normP(P);
+const VFILT=[['moon','Moon filter'],['uhc','UHC / nebula'],['oiii','OIII'],['80a','#80A blue'],['21','#21 orange'],['25','#25 red'],['12','#12 yellow'],['58a','#58A green']];
+const VFNAME=Object.fromEntries(VFILT);
+const hasVF=k=>(P.vfilters||[]).includes(k);
+function eyeOpts(r){const out=[];const bs=[1,...(P.barlows||[]).filter(b=>b>1)];for(const ep of P.eyepieces||[])for(const b of bs){const m=r.fl*b/ep.fl;out.push({ep,b,m,tf:(ep.afov||50)/m,xp:r.ap/m,name:`${ep.name||ep.fl+' mm'}${b>1?` + ${b}× Barlow`:''}`})}return out.sort((a,c)=>a.m-c.m)}
+const maxMag=r=>Math.min(2*r.ap,clamp(250*2.5/(+P.prefs.seeing||2.5),150,400));
 const efl=r=>r.fl*(r.red||1);
 const rigStats=r=>{const f=efl(r);return {efl:f,fr:f/r.ap,fw:3437.75*r.sw/f,fh:3437.75*r.sh/f,scale:206.265*r.px/f}};
 
@@ -600,12 +871,32 @@ function fitOf(o,r){if(!r)return {fill:null,f:1,txt:'—'};const st=rigStats(r);
   if(fill<.2)return {fill,f:.75,txt:`${Math.round(fill*100)}% of frame`};
   return {fill,f:1,txt:`Fills ${Math.round(fill*100)}% of frame`}}
 const hasNB=r=>r&&(r.filters||[]).some(f=>['duo','ha','oiii','sii'].includes(f));
+function bestEye(o,r){const all=eyeOpts(r);if(!all.length)return {all,opt:null,fill:null,txt:'Add eyepieces in Setup'};
+  const ok=all.filter(x=>x.xp<=7.5&&x.m<=maxMag(r));const pool=ok.length?ok:all;const deg=o.a/60;
+  if(o.type==='DS'){const need=Math.max(25,180/(o.a*60));const c=pool.filter(x=>x.m>=need);const opt=c.length?c[0]:pool[pool.length-1];return {all,opt,fill:null,split:opt.m>=need,txt:opt.m>=need?`Splits at ${Math.round(opt.m)}×`:`Needs about ${Math.round(need)}× to split`}}
+  const tgt=['G','GG','EN','SNR','RN'].includes(o.type)?.28:o.type==='PN'?.35:.45;let best=null,bs=-1e9;for(const x of pool){const f=deg/x.tf;let sc=-Math.abs(Math.log(f/tgt));if(x.xp<2&&['G','GG','EN','SNR','RN'].includes(o.type))sc-=.4;if(f>1)sc-=1.5*(f-1);if(x.xp<1.2&&!['PN','GC'].includes(o.type))sc-=.6;if(sc>bs){bs=sc;best=x}}
+  const fill=deg/best.tf;return {all,opt:best,fill,txt:fill>1.05?`Wider than the view (${best.tf.toFixed(2)}°): sweep across it`:`Fills ${Math.max(1,Math.round(fill*100))}% of the view`}}
+function visEval(o,N,r,b){
+  const bort=+P.loc.bortle||5,moonUp=b.good?b.mUp/b.good:0,nbF=NB.has(o.type)&&(hasVF('uhc')||hasVF('oiii'));
+  const sens=NB.has(o.type)?(nbF?.4:.9):['OC','GC','DS','AST'].includes(o.type)?.35:1;
+  const pen=N.ill*sens*(b.ms<35?1:b.ms<70?.75:.5)*moonUp;
+  const sky=22-(bort-1)*.5-pen*3,lim=2.7+5*Math.log10(r.ap)-(bort-2)*.3-pen*1.5;
+  let vis;
+  if(o.type==='DS')vis=o.mag<=lim?1:.2;
+  else if(['OC','GC','AST'].includes(o.type))vis=clamp(1-((o.mag??8)-(lim-5.5))*.3,.15,1);
+  else{let d=sbOf(o)-(sky-8.89+.3+.6*Math.log2(r.ap/100));if(nbF)d-=1;vis=clamp(.85-d*.3,.1,1)}
+  if(o.type==='MW')vis=Math.min(vis,.5);
+  const eye=bestEye(o,r),fitF=!eye.opt?1:o.type==='DS'?(eye.split?1:.5):eye.fill>1.05?.8:1;
+  const cloudF=b.cloud==null?1:clamp(1-(b.cloud-15)/70,.05,1);
+  const score=b.good?Math.round(100*clamp(b.hours/4,.15,1)*vis*fitF*cloudF*(.6+.4*clamp((b.maxAlt-20)/50,0,1))):0;
+  return {...b,pen,vis,diff:vis>=.8?'Easy':vis>=.55?'Moderate':vis>=.3?'Challenging':'Very hard',eye,fit:{txt:eye.txt,f:fitF},score,visual:true}}
 function evalT(o,N,r){
   const lat=+P.loc.lat,min=+P.prefs.minAlt||30;let maxAlt=-90,tMax=null,good=0,first=null,last=null,cs=0,cn=0,mUp=0,alts=[];
   for(const s of N.samples){const a=altOf(o.ra,o.dec,s.lst,lat);alts.push(a);
     if(s.dark&&a>maxAlt){maxAlt=a;tMax=s.d}
     if(s.dark&&a>=min){good++;if(!first)first=s.d;last=s.d;if(s.cloud!=null){cs+=s.cloud;cn++}if(s.moon>0)mUp++}}
   const hours=good/6,cloud=cn?cs/cn:null,ms=sep(o.ra,o.dec,N.mra,N.mdec);
+  if(isVis(r))return visEval(o,N,r,{o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,alts,good,mUp});
   const sens=NB.has(o.type)?(hasNB(r)?.25:.8):(['OC','GC','AST'].includes(o.type)?.45:1);
   const pen=good?N.ill*sens*(ms<35?1:ms<70?.75:.5)*(mUp/good):0;
   const fit=fitOf(o,r);
@@ -616,6 +907,7 @@ function evalT(o,N,r){
   return {o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,pen,fit,sbF,score,alts}
 }
 const capsFor=id=>CAPS.filter(c=>{const t=findTarget(c.target);return t&&t.id===id});
+const seenFor=id=>capsFor(id).some(c=>c.kind==='visual');
 const intFor=id=>capsFor(id).reduce((a,c)=>a+(+c.sub||0)*(+c.count||0),0);
 const NICE=[5,10,15,20,30,45,60,90,120,180,240,300,360,420,480,600];
 const nice=v=>NICE.reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b,NICE[0]);
@@ -689,9 +981,15 @@ function drawFrame(box,o,r){const W=box.clientWidth,Hh=box.clientHeight;if(!W||!
 /* ---------- views ---------- */
 let nightKey=todayKey();
 let typeF='all',EV=null,curEvals=[];
-function rigNow(){return rigById($('#rigsel').value||P.activeRig)}
+function rigNow(){const r=rigById($('#rigsel').value||curRigId());return r&&isVis(r)===(MODE()==='visual')?r:null}
 function evalAll(N,r){return CAT.map(o=>evalT(o,N,r))}
-function filtered(list){const hide=P.prefs.hideCap;return list.filter(e=>e.score>0&&(typeF==='all'||GROUP[typeF].includes(e.o.type))&&!(hide&&intFor(e.o.id)>0))}
+function keepE(e){const v=MODE()==='visual';return (v||e.o.type!=='DS')&&!(P.prefs.hideCap&&(v?seenFor(e.o.id):intFor(e.o.id)>0))}
+function filtered(list){return list.filter(e=>e.score>0&&(typeF==='all'||GROUP[typeF].includes(e.o.type))&&keepE(e))}
+function syncMode(){const v=MODE()==='visual';document.querySelectorAll('#modeseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE()));$('#dblbtn').hidden=!v;if(!v&&typeF==='dbl')typeF='all';document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF));$('#hidecaplbl').textContent=v?'Hide observed':'Hide captured'}
+function vhint(b,r){if(MODE()!=='visual'||!r||!isVis(r))return '';const opts=eyeOpts(r).filter(x=>x.m<=maxMag(r)&&x.xp>=.5);let eye=null;
+  if(b==='Moon'){const w=opts.filter(x=>x.tf>=.55);eye=w[w.length-1]||opts[0]}else eye=opts[opts.length-1];
+  const PF={Moon:['moon'],Jupiter:['80a'],Mars:['21','25'],Saturn:['12'],Venus:['25']};const f=(PF[b]||[]).filter(hasVF).map(k=>VFNAME[k]);
+  return eye||f.length?`<br><small>${eye?`${esc(eye.name)}, ${Math.round(eye.m)}×${b==='Moon'?' (whole disc)':''}`:''}${eye&&f.length?' · ':''}${f.length?`${f.join(' or ')} filter`:''}</small>`:''}
 function renderTonight(){
   const N=nightOf(nightKey),r=rigNow();
   $('#nightdate').value=nightKey;
@@ -707,25 +1005,26 @@ function renderTonight(){
   const cs=$('#cloudsel');if(cs)cs.onchange=()=>{P.clouds=P.clouds||{};P.clouds[nightKey]=cs.value;saveProfile();nightCache.clear();renderTonight()};
   curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);
   const list=filtered(curEvals),top=list.slice(0,12);
-  $('#picknote').textContent=`Scored on hours above ${P.prefs.minAlt}° in darkness, moon, clouds, sky brightness and how well it fits ${r?r.name:'your rig'}.`;
+  $('#picknote').textContent=MODE()==='visual'?`Scored on time above ${P.prefs.minAlt}° in darkness, how visible it is through ${r?r.ap+' mm of aperture':'your telescope'} from Bortle ${P.loc.bortle} with tonight’s moon and clouds, and how it fits your eyepieces.`:`Scored on hours above ${P.prefs.minAlt}° in darkness, moon, clouds, sky brightness and how well it fits ${r?r.name:'your rig'}.`;
+  $('#plannote').textContent=MODE()==='visual'?'At the eyepiece: the highest power the air allows, best when highest in the sky.':'For planetary work: short video, best near the meridian.';
   const tl=$('#tl');tl._draw=()=>drawTL(tl,N,top.slice(0,5));tl._draw();
   $('#tllegend').innerHTML=top.slice(0,5).map((e,i)=>`<span><i style="background:${COLS[i]}"></i>${esc(label(e.o))}</span>`).join('')+`<span><i style="background:var(--moon)"></i>Moon</span><span><i style="background:var(--c3);opacity:.5;height:10px"></i>Twilight</span>`;
-  $('#picks').innerHTML=top.length?top.map((e,i)=>{const p=plan(e.o,r,N,e),got=intFor(e.o.id);
+  $('#picks').innerHTML=!r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?top.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     return `<li class="pick" data-id="${esc(e.o.id)}" tabindex="0"><span class="rk">${i+1}</span>
-    <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${e.o.a}′${e.o.b!==e.o.a?'×'+e.o.b+'′':''}</small></div>
+    <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${e.visual?(seen?'<span class="tag got">Seen</span>':''):got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${sizeTxt(e.o)}</small></div>
     <div class="pw"><b style="white-space:nowrap">${fmtT(e.first)} – ${fmtT(e.last)}</b><small>${fmtH(e.hours)} above ${P.prefs.minAlt}°, peaks ${Math.round(e.maxAlt)}°</small></div>
     <div class="ps"><div class="meter acc"><i style="width:${e.score}%"></i></div><small>Score ${e.score}</small></div>
-    <div class="pp"><small>${esc(p.filter)} · ${p.sub}s × ${p.tonight||p.goal}</small><small>${esc(e.fit.txt)}${e.pen>.3?' · moon':''}</small></div></li>`}).join(''):`<li class="empty">Nothing clears ${P.prefs.minAlt}° in darkness with these filters. Try another type, lower the altitude limit in Setup, or pick another night.</li>`;
+    <div class="pp">${e.visual?`<small>${e.eye.opt?esc(e.eye.opt.name)+' · '+Math.round(e.eye.opt.m)+'×':'Add eyepieces in Setup'}</small><small>${e.diff} · ${esc(e.fit.txt)}</small>`:`<small>${esc(p.filter)} · ${p.sub}s × ${p.tonight||p.goal}</small><small>${esc(e.fit.txt)}${e.pen>.3?' · moon':''}</small>`}</div></li>`}).join(''):`<li class="empty">Nothing clears ${P.prefs.minAlt}° in darkness with these filters. Try another type, lower the altitude limit in Setup, or pick another night.</li>`;
   // week strip
   const wk=[];for(let i=-1;i<6;i++)wk.push(addDays(nightKey,i));
-  $('#week').innerHTML=wk.map(k=>{const n=nightOf(k);const best=evalAll(n,r).filter(e=>!(P.prefs.hideCap&&intFor(e.o.id)>0)).sort((a,b)=>b.score-a.score)[0];
+  $('#week').innerHTML=wk.map(k=>{const n=nightOf(k);const best=evalAll(n,r).filter(keepE).sort((a,b)=>b.score-a.score)[0];
     const cl=n.cloud==null?'':`${Math.round(n.cloud)}% cloud`;
     return `<div class="day" role="button" tabindex="0" data-k="${k}" aria-pressed="${k===nightKey}"><b>${fmtD(n.date)}</b><div class="meter"><i style="width:${clamp(n.moonlessH/10*100,0,100)}%"></i></div><span class="m">${moonIcon(n.phase,18)} ${Math.round(n.ill*100)}% · ${fmtH(n.moonlessH)}</span><span class="m">${cl||(WX.src==='live'?'—':'')}</span>${WX.src!=='live'?`<select data-c="${k}" aria-label="Clouds for ${fmtD(n.date)}">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(n.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select>`:''}<small>${best&&best.score?esc(label(best.o)):'No good target'}</small></div>`}).join('');
   // planets
   const o=observer();const DIAM={Mercury:4879,Venus:12104,Mars:6779,Jupiter:139822,Saturn:116464,Uranus:50724,Neptune:49244};
   const pl=['Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].map(b=>{let best=null;for(const s of N.samples){if(s.sun>-6)continue;const h=hz(b,s.d,o);if(!best||h.alt>best.alt)best={alt:h.alt,d:s.d,dist:h.dist}}
     if(!best||best.alt<10)return null;const mag=A.Illumination(b,best.d).mag;const size=b==='Moon'?'':`${(2*Math.atan(DIAM[b]/2/(best.dist*149597870.7))/R*3600).toFixed(1)}″`;
-    return `<li><span><b>${b}</b> <small>mag ${mag.toFixed(1)}${size?' · '+size:''}</small></span><span class="r">${Math.round(best.alt)}° at ${fmtT(best.d)}</span></li>`}).filter(Boolean);
+    return `<li><span><b>${b}</b> <small>mag ${mag.toFixed(1)}${size?' · '+size:''}</small>${vhint(b,r)}</span><span class="r">${Math.round(best.alt)}° at ${fmtT(best.d)}</span></li>`}).filter(Boolean);
   $('#planets').innerHTML=pl.join('')||'<li class="empty">No planets above 10° in darkness.</li>';
   renderSoon();
 }
@@ -790,29 +1089,32 @@ const bmCache=new Map();
 function renderTargets(){
   const N=nightOf(nightKey),r=rigNow();if(!curEvals.length)curEvals=evalAll(N,r);
   const ev=new Map(curEvals.map(e=>[e.o.id,e]));const q=$('#tq').value.trim().toLowerCase(),t=$('#ttype').value,lat=+P.loc.lat;
-  let rows=CAT.filter(o=>(!q||(o.id+' '+o.name+' '+o.con+' '+TYPES[o.type]).toLowerCase().includes(q))&&(!t||o.type===t)&&(!$('#tunc').checked||!intFor(o.id))&&(!$('#tvis').checked||90-Math.abs(lat-o.dec)>=(+P.prefs.minAlt||30)));
+  let rows=CAT.filter(o=>(!q||(o.id+' '+o.name+' '+o.con+' '+TYPES[o.type]).toLowerCase().includes(q))&&(!t||o.type===t)&&(!$('#tunc').checked||!(intFor(o.id)||(MODE()==='visual'&&seenFor(o.id))))&&(!$('#tvis').checked||90-Math.abs(lat-o.dec)>=(+P.prefs.minAlt||30)));
   const so=$('#tsort').value;
   rows.sort(so==='tonight'?(a,b)=>ev.get(b.id).score-ev.get(a.id).score:so==='mag'?(a,b)=>(a.mag??99)-(b.mag??99):so==='size'?(a,b)=>b.a-a.a:()=>0);
   const k=P.loc.lat+','+P.loc.lon;if(bmCache.get('k')!==k){bmCache.clear();bmCache.set('k',k)}
   $('#catnote').textContent=`${rows.length} of ${CAT.length} objects. Peak altitude is the highest it ever gets from ${P.loc.name}.`;
   $('#tbody').innerHTML=rows.map(o=>{const e=ev.get(o.id),pk=90-Math.abs(lat-o.dec),got=intFor(o.id);if(!bmCache.has(o.id))bmCache.set(o.id,bestMonths(o));
-    return `<tr data-id="${esc(o.id)}"><td><b>${esc(o.id)}</b>${o.name&&o.name!==o.id?' '+esc(o.name):''}</td><td>${TYPES[o.type]}</td><td>${o.con}</td><td class="n">${o.mag??'—'}</td><td class="n">${o.a}′</td><td>${bmCache.get(o.id)}</td><td class="n">${pk>0?Math.round(pk)+'°':'never'}</td><td class="n">${e.hours?fmtH(e.hours):'—'}</td><td>${esc(e.fit.txt)}</td><td class="n">${got?fmtInt(got):''}</td></tr>`}).join('');
+    return `<tr data-id="${esc(o.id)}"><td><b>${esc(o.id)}</b>${o.name&&o.name!==o.id?' '+esc(o.name):''}</td><td>${TYPES[o.type]}</td><td>${o.con}</td><td class="n">${o.mag??'—'}</td><td class="n">${sizeTxt(o,true)}</td><td>${bmCache.get(o.id)}</td><td class="n">${pk>0?Math.round(pk)+'°':'never'}</td><td class="n">${e.hours?fmtH(e.hours):'—'}</td><td>${esc(e.fit.txt)}</td><td class="n">${got?fmtInt(got):seenFor(o.id)?'Seen':''}</td></tr>`}).join('');
 }
 
 /* ---------- log ---------- */
-let editing=null,lastDel=null;
+let editing=null,lastDel=null,fkind='photo';
+function setKind(k){fkind=k;document.querySelectorAll('#kindseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('#capform .ph').forEach(el=>el.hidden=k==='visual');document.querySelectorAll('#capform .vi').forEach(el=>el.hidden=k!=='visual');$('#f-sub').required=$('#f-count').required=k!=='visual';$('#f-save').textContent=k==='visual'?'Save observation':'Save capture';if(!editing)$('#formtitle').textContent=k==='visual'?'Add an observation':'Add a capture';$('#f-notes').placeholder=k==='visual'?'What you saw, averted vision, what to try next time':'Focus, guiding, gradients, what to change next time';updInt()}
 function renderLog(){
-  const real=CAPS,tot=real.reduce((a,c)=>a+(+c.sub||0)*(+c.count||0),0);
-  const ids=new Set(real.map(c=>findTarget(c.target)?.id).filter(Boolean));const nights=new Set(real.map(c=>c.date));
-  const mDone=[...ids].filter(i=>/^M\d+$/.test(i)).length;
-  $('#stats').innerHTML=`<div class="stat"><b>${ids.size}</b><small>targets captured</small></div><div class="stat"><b>${(tot/3600).toFixed(1)}h</b><small>total integration</small></div><div class="stat"><b>${nights.size}</b><small>imaging nights</small></div><div class="stat"><b>${mDone}/110</b><small>Messier objects</small></div>`+(capsSample?`<div class="stat"><b>Sample</b><small>these entries are examples; your first save replaces them</small></div>`:'');
-  $('#mtitle').textContent=`Messier progress: ${mDone} of 110`;
-  $('#mgrid').innerHTML=CAT.filter(o=>/^M\d+$/.test(o.id)).map(o=>`<span class="${ids.has(o.id)?'on':''}" data-id="${o.id}" title="${esc(label(o))}">${o.id.slice(1)}</span>`).join('');
+  if(!renderLog.done){renderLog.done=1;setKind(MODE()==='visual'?'visual':'photo')}
+  const real=CAPS,photo=real.filter(c=>c.kind!=='visual'),vis=real.filter(c=>c.kind==='visual'),tot=photo.reduce((a,c)=>a+(+c.sub||0)*(+c.count||0),0);
+  const idsOf=l=>new Set(l.map(c=>findTarget(c.target)?.id).filter(Boolean));const pIds=idsOf(photo),vIds=idsOf(vis);const nights=new Set(real.map(c=>c.date));
+  const isM=i=>/^M\d+$/.test(i);const mPh=[...pIds].filter(isM).length,mAny=new Set([...pIds,...vIds].filter(isM)).size;
+  $('#stats').innerHTML=`<div class="stat"><b>${pIds.size}</b><small>objects photographed</small></div><div class="stat"><b>${vIds.size}</b><small>objects observed</small></div><div class="stat"><b>${(tot/3600).toFixed(1)}h</b><small>total integration</small></div><div class="stat"><b>${nights.size}</b><small>nights out</small></div><div class="stat"><b>${mAny}/110</b><small>Messier objects, seen or shot</small></div>`+(capsSample?`<div class="stat"><b>Sample</b><small>these entries are examples; your first save replaces them</small></div>`:'');
+  $('#mtitle').textContent=`Messier progress: ${mAny} of 110`;
+  $('#mgrid').innerHTML=CAT.filter(o=>isM(o.id)).map(o=>`<span class="${pIds.has(o.id)?'on':vIds.has(o.id)?'obs':''}" data-id="${o.id}" title="${esc(label(o))}">${o.id.slice(1)}</span>`).join('');
   const q=$('#lq').value.trim().toLowerCase();
   const rows=[...real].filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
-  $('#logbody').innerHTML=rows.length?rows.map(c=>{const t=findTarget(c.target),rg=rigById(c.rig);return `<tr data-cap="${esc(c.id)}"><td style="white-space:nowrap">${esc(c.date)}</td><td><b>${esc(t?label(t):c.target)}</b>${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</td><td>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')}</td><td>${esc(c.filter)}</td><td class="n">${esc(c.count)} × ${esc(c.sub)}s</td><td class="n">${fmtInt((+c.sub||0)*(+c.count||0))}</td><td>${esc(c.gain)}</td><td class="n">${c.temp!==''&&c.temp!=null?esc(c.temp)+'°':''}</td><td class="n">${esc(c.rating)}/5</td><td style="white-space:nowrap"><button class="btn sm" data-edit="${esc(c.id)}">Edit</button> <button class="btn sm" data-del="${esc(c.id)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">No captures yet. Pick a target on Tonight and press “Log a capture”.</td></tr>`;
+  $('#logbody').innerHTML=rows.length?rows.map(c=>{const t=findTarget(c.target),rg=rigById(c.rig),v=c.kind==='visual';return `<tr data-cap="${esc(c.id)}"><td style="white-space:nowrap">${esc(c.date)}</td><td><b>${esc(t?label(t):c.target)}</b>${v?'<span class="tag got">Visual</span>':''}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</td><td>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')}</td><td>${esc(c.filter)}</td><td class="n">${v?esc(c.eye||'—'):`${esc(c.count)} × ${esc(c.sub)}s`}</td><td class="n">${v?'':fmtInt((+c.sub||0)*(+c.count||0))}</td><td>${v?(c.vsee?'Seeing '+esc(c.vsee)+'/5':''):esc(c.gain)}</td><td class="n">${!v&&c.temp!==''&&c.temp!=null?esc(c.temp)+'°':''}</td><td class="n">${esc(c.rating)}/5</td><td style="white-space:nowrap"><button class="btn sm" data-edit="${esc(c.id)}">Edit</button> <button class="btn sm" data-del="${esc(c.id)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">Nothing logged yet. Open a target on Tonight and press “Log”.</td></tr>`;
+  const vr=rigById(P.activeVisual);$('#eyelist').innerHTML=vr&&isVis(vr)?eyeOpts(vr).map(x=>`<option value="${esc(x.name)} (${Math.round(x.m)}×)">`).join(''):'';
   // settings that worked
-  const groups=new Map();real.forEach(c=>{const t=findTarget(c.target);if(!t)return;const k=[c.rig,c.filter,NB.has(t.type)?'nebulae':GROUP.gal.includes(t.type)?'galaxies':'clusters and other'].join('|');const g=groups.get(k)||[];g.push(c);groups.set(k,g)});
+  const groups=new Map();real.filter(c=>c.kind!=='visual').forEach(c=>{const t=findTarget(c.target);if(!t)return;const k=[c.rig,c.filter,NB.has(t.type)?'nebulae':GROUP.gal.includes(t.type)?'galaxies':'clusters and other'].join('|');const g=groups.get(k)||[];g.push(c);groups.set(k,g)});
   const w=[...groups.entries()].map(([k,g])=>{const [rid,f,kind]=k.split('|');const b=[...g].sort((a,c)=>(+c.rating)-(+a.rating)||((+c.sub*+c.count)-(+a.sub*+a.count)))[0];const rg=rigById(rid);return {rg:rg&&rg.id===rid?rg.name:rid,f,kind,b,n:g.length}}).sort((a,b)=>(+b.b.rating)-(+a.b.rating));
   $('#worked').innerHTML=w.length?w.map(x=>`<li><span><b>${esc(x.kind[0].toUpperCase()+x.kind.slice(1))} on ${esc(x.rg)}, ${esc(x.f||'no filter')}</b><br><small>${esc(x.b.sub)}s subs at gain ${esc(x.b.gain||'—')}, offset ${esc(x.b.offset||'—')}, ${x.b.temp!==''&&x.b.temp!=null?esc(x.b.temp)+'°C':'uncooled'} · best result ${esc(x.b.rating)}/5 on ${esc(x.b.target)} · ${x.n} session${x.n>1?'s':''}</small></span><span class="r">${fmtInt(+x.b.sub*+x.b.count)}</span></li>`).join(''):'<li class="empty">Log a few sessions and the settings you rate highest show up here.</li>';
   fillRigSelect($('#f-rig'),$('#f-rig').value||P.activeRig);
@@ -820,32 +1122,50 @@ function renderLog(){
   if(!$('#f-bortle').value)$('#f-bortle').value=P.loc.bortle;
   updInt();
 }
-function updInt(){const s=+$('#f-sub').value,n=+$('#f-count').value;$('#f-int').textContent=s&&n?`Integration ${fmtInt(s*n)}`:''}
-function fillForm(c){$('#f-target').value=c.target||'';$('#f-date').value=c.date||nightKey;$('#f-rig').value=c.rig||P.activeRig;['filter','sub','count','gain','offset','temp','bin','bortle','seeing','rating','notes'].forEach(k=>{$('#f-'+k).value=c[k]??''});updInt()}
-function resetForm(){editing=null;$('#capform').reset();$('#f-date').value=nightKey;$('#f-bortle').value=P.loc.bortle;$('#f-rig').value=P.activeRig;$('#formtitle').textContent='Add a capture';$('#f-cancel').hidden=true;$('#formhint').textContent='';updInt()}
+function updInt(){if(fkind==='visual'){$('#f-int').textContent='';return}const s=+$('#f-sub').value,n=+$('#f-count').value;$('#f-int').textContent=s&&n?`Integration ${fmtInt(s*n)}`:''}
+function fillForm(c){setKind(c.kind==='visual'?'visual':'photo');$('#f-target').value=c.target||'';$('#f-date').value=c.date||nightKey;fillRigSelect($('#f-rig'),c.rig||(c.kind==='visual'?P.activeVisual:P.activeRig));['filter','sub','count','gain','offset','temp','bin','bortle','seeing','rating','notes','eye','vsee','vtr'].forEach(k=>{$('#f-'+k).value=c[k]??''});if(!$('#f-rating').value)$('#f-rating').value='3';if(!$('#f-bin').value)$('#f-bin').value='1';updInt()}
+function resetForm(){editing=null;$('#capform').reset();setKind(MODE()==='visual'?'visual':'photo');$('#f-date').value=nightKey;$('#f-bortle').value=P.loc.bortle;fillRigSelect($('#f-rig'),fkind==='visual'?P.activeVisual:P.activeRig);$('#f-cancel').hidden=true;$('#formhint').textContent='';updInt()}
 
 /* ---------- setup ---------- */
-function fillRigSelect(sel,val){sel.innerHTML=rigs().map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');if(val)sel.value=val}
+function fillRigSelect(sel,val,kind){const l=kind?rigs().filter(r=>kindOf(r)===kind):rigs();sel.innerHTML=l.length?l.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join(''):`<option value="">${kind==='visual'?'No viewing telescope yet':'No camera rig yet'}</option>`;if(val&&l.some(r=>r.id===val))sel.value=val}
 let rigEdit=null;
 function renderSetup(){
   const L=P.loc;$('#s-name').value=L.name;$('#s-lat').value=L.lat;$('#s-lon').value=L.lon;$('#s-elev').value=L.elev;$('#s-bortle').value=L.bortle;$('#s-minalt').value=P.prefs.minAlt;$('#s-seeing').value=P.prefs.seeing;$('#s-tz').value=TZ();$('#s-follow').checked=P.prefs.follow!==false;$('#s-geomsg').textContent=GEO.msg;
   $('#wxnote').innerHTML=WX.src==='live'?`Live cloud, humidity and wind from Open-Meteo for the next 7 nights (${WX.stale?'saved':'updated'} ${fmtT(WX.at)}). It refreshes every hour and whenever you come back to the app, and the last forecast is kept for when you’re offline.`:'This page can’t reach a weather service from where it is running, so set the expected clouds for each night on Tonight. Hosted on its own web address, the app fetches the forecast itself.';
   if(!rigEdit||!rigById(rigEdit))rigEdit=P.activeRig;fillRigSelect($('#r-pick'),rigEdit);
   const r=rigById(rigEdit);$('#r-filters').innerHTML=FILTERS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-f="${k}" ${r&&(r.filters||[]).includes(k)?'checked':''}>${t}</label>`).join('');
-  if(r){$('#r-name').value=r.name;$('#r-scope').value=r.scope||'';$('#r-cam').value=r.cam||'';$('#r-ap').value=r.ap;$('#r-fl').value=r.fl;$('#r-red').value=r.red||1;$('#r-color').value=r.color;$('#r-sw').value=r.sw;$('#r-sh').value=r.sh;$('#r-px').value=r.px;$('#r-unguided').value=r.unguided||30;$('#r-guided').checked=!!r.guided}
-  derived();$('#r-active').textContent=r&&r.id===P.activeRig?'Used for tonight’s picks':'Use for tonight’s picks';$('#r-active').disabled=!!(r&&r.id===P.activeRig);
+  if(r){$('#r-kind').value=kindOf(r);document.querySelectorAll('#v-setup .camonly').forEach(el=>el.hidden=isVis(r));$('#r-name').value=r.name;$('#r-scope').value=r.scope||'';$('#r-cam').value=r.cam||'';$('#r-ap').value=r.ap;$('#r-fl').value=r.fl;$('#r-red').value=r.red||1;$('#r-color').value=r.color;$('#r-sw').value=r.sw;$('#r-sh').value=r.sh;$('#r-px').value=r.px;$('#r-unguided').value=r.unguided||30;$('#r-guided').checked=!!r.guided}
+  derived();renderEP();const act=r&&r.id===(isVis(r)?P.activeVisual:P.activeRig);$('#r-active').textContent=act?(isVis(r)?'Used in Observe mode':'Used in Photograph mode'):(isVis(r)?'Use in Observe mode':'Use in Photograph mode');$('#r-active').disabled=!!act;
 }
-function derived(){const r=rigById(rigEdit);if(!r){$('#r-derived').innerHTML='';return}const s=rigStats(r);const ratio=(+P.prefs.seeing||2.5)/s.scale;
+function derived(){const r=rigById(rigEdit);if(!r){$('#r-derived').innerHTML='';return}
+  if(isVis(r)){const lim=2.7+5*Math.log10(r.ap);$('#r-derived').innerHTML=`<div><b>f/${(r.fl/r.ap).toFixed(1)}</b><small>focal ratio</small></div><div><b>${Math.round(r.ap/7)}–${Math.round(maxMag(r))}×</b><small>useful power range for ${P.prefs.seeing}″ seeing</small></div><div><b>${lim.toFixed(1)}</b><small>faintest star under dark skies</small></div><div><b>${(116/r.ap).toFixed(2)}″</b><small>closest double it can split</small></div><div><b>${Math.round((r.ap/7)**2)}×</b><small>light gathered vs your eye</small></div>`;return}const s=rigStats(r);const ratio=(+P.prefs.seeing||2.5)/s.scale;
   $('#r-derived').innerHTML=`<div><b>f/${s.fr.toFixed(1)}</b><small>focal ratio</small></div><div><b>${Math.round(s.efl)} mm</b><small>effective focal length</small></div><div><b>${(s.fw/60).toFixed(2)}° × ${(s.fh/60).toFixed(2)}°</b><small>field of view</small></div><div><b>${s.scale.toFixed(2)}″/px</b><small>${ratio<1?'undersampled':ratio>3.2?'oversampled, bin 2×2':'well sampled'} for ${P.prefs.seeing}″ seeing</small></div>`}
 function readRig(){const r=rigById(rigEdit);if(!r)return;const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
-  Object.assign(r,{name:$('#r-name').value.trim()||'Rig',scope:$('#r-scope').value,cam:$('#r-cam').value,ap:n('#r-ap',r.ap),fl:n('#r-fl',r.fl),red:n('#r-red',1),color:$('#r-color').value,sw:n('#r-sw',r.sw),sh:n('#r-sh',r.sh),px:n('#r-px',r.px),unguided:n('#r-unguided',30),guided:$('#r-guided').checked,filters:[...document.querySelectorAll('#r-filters input:checked')].map(i=>i.dataset.f)});
-  saveProfile();nightCache.clear();curEvals=[];derived();fillRigSelect($('#r-pick'),rigEdit);fillRigSelect($('#rigsel'),P.activeRig)}
+  Object.assign(r,{kind:$('#r-kind').value,name:$('#r-name').value.trim()||'Rig',scope:$('#r-scope').value,cam:$('#r-cam').value,ap:n('#r-ap',r.ap),fl:n('#r-fl',r.fl),red:n('#r-red',1),color:$('#r-color').value,sw:n('#r-sw',r.sw),sh:n('#r-sh',r.sh),px:n('#r-px',r.px),unguided:n('#r-unguided',30),guided:$('#r-guided').checked,filters:[...document.querySelectorAll('#r-filters input:checked')].map(i=>i.dataset.f)});
+  fixActives();saveProfile();nightCache.clear();curEvals=[];derived();fillRigSelect($('#r-pick'),rigEdit);fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging')}
+function renderEP(){const vr=rigById(P.activeVisual),hv=vr&&isVis(vr);
+  $('#eplist').innerHTML=(P.eyepieces||[]).length?[...P.eyepieces].sort((a,b)=>b.fl-a.fl).map(ep=>`<li><span><b>${esc(ep.name)}</b>${hv?`<small style="display:block">${Math.round(vr.fl/ep.fl)}× in ${esc(vr.name)}${(P.barlows||[]).filter(b=>b>1).map(b=>`, ${Math.round(vr.fl*b/ep.fl)}× with ${b}× Barlow`).join('')}</small>`:''}</span><span class="n">${esc(ep.fl)} mm · ${esc(ep.afov)}°</span><button class="btn sm" data-epdel="${esc(ep.id)}">Remove</button></li>`).join(''):'<li class="empty">No eyepieces yet. Add the kit or your own below.</li>';
+  $('#ep-barlows').value=(P.barlows||[]).join(', ');
+  $('#vf-list').innerHTML=VFILT.map(([k,t])=>`<label class="chk"><input type="checkbox" data-vf="${k}" ${hasVF(k)?'checked':''}>${t}</label>`).join('')}
 
 /* ---------- detail drawer ---------- */
 let drawerId=null,drawerRig=null;
+function drawEye(box,o,r,opt){const W=box.clientWidth,H2=box.clientHeight;if(!W)return;const svg=box.querySelector('svg');
+  if(!opt){svg.innerHTML=`<text x="${W/2}" y="${H2/2}" text-anchor="middle">Add eyepieces in Setup to preview the view</text>`;return}
+  const R0=Math.min(W,H2)/2-14,cx=W/2,cy=H2/2+6,k=R0*2/opt.tf;let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  let g=`<defs><radialGradient id="evg"><stop offset="0" stop-color="#0e1630"/><stop offset="1" stop-color="#04060c"/></radialGradient><clipPath id="evc"><circle cx="${cx}" cy="${cy}" r="${R0}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R0}" fill="url(#evg)" stroke="var(--line2)" stroke-width="1.5"/><g clip-path="url(#evc)">`;
+  for(let i=0;i<46;i++)g+=`<circle cx="${(cx+(rnd()-.5)*2*R0).toFixed(1)}" cy="${(cy+(rnd()-.5)*2*R0).toFixed(1)}" r="${(rnd()*1.1+.3).toFixed(2)}" fill="var(--moon)" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`;
+  if(o.type==='DS'){const d=Math.max(4,o.a/60*k);g+=`<circle cx="${cx-d/2}" cy="${cy}" r="3.4" fill="#ffd59a"/><circle cx="${cx+d/2}" cy="${cy}" r="2.4" fill="#a9c4ff"/>`}
+  else{const ex=Math.max(o.a/60*k/2,2),ey=Math.max(o.b/60*k/2,2);g+=`<ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="var(--acc)" opacity=".22" transform="rotate(-25 ${cx} ${cy})"/><ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="none" stroke="var(--acc)" stroke-opacity=".8" transform="rotate(-25 ${cx} ${cy})"/>`}
+  svg.innerHTML=g+`</g><text x="12" y="20">${esc(opt.name)} · ${Math.round(opt.m)}× · ${opt.tf.toFixed(2)}° field</text>`}
+function visPlanHTML(o,r,N,e){const x=e.eye.opt;
+  const filt=NB.has(o.type)?(hasVF('oiii')&&['SNR','PN'].includes(o.type)?'OIII':hasVF('uhc')?'UHC / nebula filter':hasVF('oiii')?'OIII':'None you own; a UHC or OIII filter would help a lot'):o.type==='G'||o.type==='GG'||o.type==='RN'?'None: filters dim galaxies and reflection nebulae':'None';
+  const tips={G:'Use averted vision: look slightly to one side and the faint glow appears. Gently tapping the tube helps too.',GG:'Several galaxies share the area; sweep slowly with averted vision.',EN:'Large and soft: low power and a nebula filter show the most.',SNR:'Faint filaments: an OIII filter makes the biggest difference.',PN:'Small and bright: push the power up, and blink a nebula filter in and out.',RN:'Needs dark skies and no moon; filters won’t help.',OC:'Use the lowest power that frames the whole cluster.',GC:'On a steady night, more power starts resolving individual stars at the edges.',DS:'Look for the colour contrast between the two stars.',MW:'Best with your eyes or binoculars; far too big for a telescope.',AST:'A star pattern: low to medium power.'};
+  return `<h3>At the eyepiece</h3><dl class="planrow"><dt>Eyepiece</dt><dd>${x?esc(x.name):'Add eyepieces in Setup'}</dd>${x?`<dt>Magnification</dt><dd>${Math.round(x.m)}×</dd><dt>True field</dt><dd>${x.tf.toFixed(2)}° (the moon is about 0.5°)</dd><dt>Exit pupil</dt><dd>${x.xp.toFixed(1)} mm</dd>`:''}<dt>Visibility</dt><dd>${e.diff} tonight${e.pen>.3?'; moonlight hurts':''}${(+P.loc.bortle||5)>=6&&!['OC','GC','DS','AST'].includes(o.type)?'; town glow too':''}</dd><dt>Filter</dt><dd>${esc(filt)}</dd><dt>Tip</dt><dd>${tips[o.type]||''}</dd></dl>
+  ${e.eye.all.length?`<div class="scroll" style="margin-top:12px"><table class="eptbl"><thead><tr><th>Eyepiece</th><th class="n">Power</th><th class="n">Field</th><th class="n">Pupil</th><th>Fit</th></tr></thead><tbody>${e.eye.all.map(y=>{const f=o.a/60/y.tf;const note=y.m>maxMag(r)?'More than the air allows':y.xp>7.5?'Wastes light':o.type==='DS'?(y.m>=Math.max(25,180/(o.a*60))?'Splits it':'Too low to split'):f>1.05?'Too big to fit':f<.06?'Very small':'Fits';return `<tr class="${y===x?'sel':''}"><td>${esc(y.name)}</td><td class="n">${Math.round(y.m)}×</td><td class="n">${y.tf.toFixed(2)}°</td><td class="n">${y.xp.toFixed(1)}</td><td>${note}</td></tr>`}).join('')}</tbody></table></div>`:''}`}
 function openDetail(id){
-  const o=CAT.find(x=>x.id===id);if(!o)return;drawerId=id;drawerRig=drawerRig&&rigById(drawerRig)?drawerRig:($('#rigsel').value||P.activeRig);
-  const r=rigById(drawerRig),N=nightOf(nightKey),e=evalT(o,N,r),p=plan(o,r,N,e),caps=capsFor(o.id),got=intFor(o.id);
+  const o=CAT.find(x=>x.id===id);if(!o)return;drawerId=id;drawerRig=drawerRig&&rigs().some(x=>x.id===drawerRig)?drawerRig:($('#rigsel').value||curRigId()||P.activeRig);
+  const r=rigById(drawerRig),N=nightOf(nightKey),e=evalT(o,N,r),p=e.visual?null:plan(o,r,N,e),caps=capsFor(o.id),got=intFor(o.id);
   const fmtDec=d=>`${d<0?'−':'+'}${Math.floor(Math.abs(d))}°${pad(Math.round(Math.abs(d)%1*60))}′`;
   // upcoming 30 nights for this target (moonless dark hours above min)
   const ups=[];for(let i=0;i<30;i++){const k=addDays(nightKey,i),d=fromKey(k);const n=nightOf(k);const x=evalT(o,n,r);ups.push({d,h:x.hours*(1-x.pen),k})}
@@ -853,26 +1173,26 @@ function openDetail(id){
   const dr=$('#drawer');
   dr.innerHTML=`<button class="x" id="dx" aria-label="Close">×</button>
   <h2 style="font-size:30px;margin-top:4px">${esc(label(o))}</h2>
-  <p class="mute" style="margin:6px 0 0">${TYPES[o.type]} in ${o.con} · RA ${Math.floor(o.ra)}h ${pad((o.ra%1*60).toFixed(1).padStart(4,'0'))}m · Dec ${fmtDec(o.dec)} · ${o.mag!=null?'mag '+o.mag+' · ':''}${o.a}′${o.b!==o.a?' × '+o.b+'′':''}</p>
+  <p class="mute" style="margin:6px 0 0">${TYPES[o.type]} in ${o.con} · RA ${Math.floor(o.ra)}h ${pad((o.ra%1*60).toFixed(1).padStart(4,'0'))}m · Dec ${fmtDec(o.dec)} · ${o.mag!=null?'mag '+o.mag+' · ':''}${sizeTxt(o)}</p>
   <h3>This night</h3>
   ${e.hours?`<p style="margin:0">Above ${P.prefs.minAlt}° in darkness from <b>${fmtT(e.first)}</b> to <b>${fmtT(e.last)}</b> (${fmtH(e.hours)}), highest ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}. Moon ${Math.round(N.ill*100)}% lit and ${Math.round(e.ms)}° away${e.cloud!=null?`; clouds about ${Math.round(e.cloud)}%`:''}.</p>`:`<p style="margin:0" class="mute">Doesn’t clear ${P.prefs.minAlt}° in darkness this night${e.maxAlt>0?` (best ${Math.round(e.maxAlt)}°)`:''}.</p>`}
   <div class="fig" style="min-height:170px;margin-top:10px;background:var(--bg2);border-radius:10px"><svg id="dtl"></svg></div>
-  <h3>Framing</h3><div class="row" style="margin-bottom:8px"><select id="drig" style="width:auto" aria-label="Rig for framing"></select><small>${esc(e.fit.txt)}</small></div>
+  <h3>${e.visual?'Eyepiece view':'Framing'}</h3><div class="row" style="margin-bottom:8px"><select id="drig" style="width:auto" aria-label="Rig"></select><small>${esc(e.fit.txt)}</small></div>
   <div class="frame" id="dframe"><svg></svg></div>
-  ${p?`<h3>Suggested plan</h3><dl class="planrow"><dt>Filter</dt><dd>${esc(p.filter)}</dd><dt>Sub length</dt><dd>${p.sub} s</dd><dt>This night</dt><dd>${p.tonight?`${p.tonight} subs (${fmtInt(p.tonight*p.sub)})`:'Not enough time up'}</dd><dt>Goal</dt><dd>${p.goal} subs, about ${p.hrs} h total</dd><dt>Gain</dt><dd>${esc(p.gain)}</dd><dt>Sampling</dt><dd>${esc(p.samp)}</dd><dt>Dither</dt><dd>${esc(p.dither)}</dd></dl>${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  ${e.visual?visPlanHTML(o,r,N,e):''}${p?`<h3>Suggested plan</h3><dl class="planrow"><dt>Filter</dt><dd>${esc(p.filter)}</dd><dt>Sub length</dt><dd>${p.sub} s</dd><dt>This night</dt><dd>${p.tonight?`${p.tonight} subs (${fmtInt(p.tonight*p.sub)})`:'Not enough time up'}</dd><dt>Goal</dt><dd>${p.goal} subs, about ${p.hrs} h total</dd><dt>Gain</dt><dd>${esc(p.gain)}</dd><dt>Sampling</dt><dd>${esc(p.samp)}</dd><dt>Dither</dt><dd>${esc(p.dither)}</dd></dl>${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
   <div style="margin-top:12px"><small>Progress toward goal: ${fmtInt(got)} of ${p.hrs} h</small><div class="meter acc" style="margin-top:4px"><i style="width:${clamp(got/3600/p.hrs*100,0,100)}%"></i></div></div>`:''}
   <h3>Next 30 nights</h3><small>Bars show moon-adjusted hours above ${P.prefs.minAlt}°. Best: ${best.map(b=>fmtD(b.d)).join(', ')}.</small>
   <div class="nights">${ups.map(u=>`<i class="${best.includes(u)?'best':''}" style="height:${Math.max(2,u.h/mx*100)}%" title="${fmtD(u.d)}: ${fmtH(u.h)}"></i>`).join('')}</div>
   <div class="row" style="justify-content:space-between"><small>${fmtD(ups[0].d)}</small><small>${fmtD(ups[29].d)}</small></div>
-  <h3>Your sessions</h3>${caps.length?`<ul class="list">${caps.sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<li><span><b>${esc(c.date)}</b> · ${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s, gain ${esc(c.gain||'—')}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</span><span class="r">${esc(c.rating)}/5</span></li>`).join('')}</ul>`:'<p class="mute">Not captured yet.</p>'}
-  <div class="row" style="margin-top:18px"><button class="btn pri" id="dlog">Log a capture of this target</button></div>`;
+  <h3>Your sessions</h3>${caps.length?`<ul class="list">${caps.sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<li><span><b>${esc(c.date)}</b> · ${c.kind==='visual'?`Visual · ${esc(c.eye||'')}${c.vsee?`, seeing ${esc(c.vsee)}/5`:''}`:`${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s, gain ${esc(c.gain||'—')}`}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</span><span class="r">${esc(c.rating)}/5</span></li>`).join('')}</ul>`:'<p class="mute">Not logged yet.</p>'}
+  <div class="row" style="margin-top:18px"><button class="btn pri" id="dlog">${e.visual?'Log an observation':'Log a capture of this target'}</button></div>`;
   fillRigSelect($('#drig'),drawerRig);
   $('#drig').onchange=ev=>{drawerRig=ev.target.value;openDetail(id)};
   $('#dx').onclick=closeDetail;
-  $('#dlog').onclick=()=>{closeDetail();resetForm();fillForm({target:o.id,date:nightKey,rig:drawerRig,filter:p?p.filter:'',sub:p?p.sub:'',count:p?(p.tonight||''):'',bortle:P.loc.bortle,rating:3});location.hash='log';setTimeout(()=>$('#f-target').focus(),50)};
+  $('#dlog').onclick=()=>{closeDetail();resetForm();fillForm(e.visual?{kind:'visual',target:o.id,date:nightKey,rig:drawerRig,eye:e.eye.opt?`${e.eye.opt.name} (${Math.round(e.eye.opt.m)}×)`:'',bortle:P.loc.bortle,rating:3}:{target:o.id,date:nightKey,rig:drawerRig,filter:p?p.filter:'',sub:p?p.sub:'',count:p?(p.tonight||''):'',bortle:P.loc.bortle,rating:3});location.hash='log';setTimeout(()=>$('#f-target').focus(),50)};
   document.body.classList.add('open');
   const dtl=$('#dtl');dtl._draw=()=>drawTL(dtl,N,[e],true);
-  const fr=$('#dframe');fr._draw=()=>drawFrame(fr,o,r);
+  const fr=$('#dframe');fr._draw=()=>e.visual?drawEye(fr,o,r,e.eye.opt):drawFrame(fr,o,r);
   requestAnimationFrame(()=>{dtl._draw();fr._draw();roD.disconnect();roD.observe(dtl);roD.observe(fr);$('#dx').focus()});
 }
 const roD=new ResizeObserver(es=>es.forEach(x=>x.target._draw&&x.target._draw()));
@@ -911,10 +1231,10 @@ setInterval(()=>{if(!document.hidden&&WX.src==='live')loadWeather()},60*60000);
 const VIEWS=['tonight','events','targets','log','setup'];let view='tonight';
 function refresh(){
   $('#locname').textContent=P.loc.name;$('#samplebar').hidden=!P.sample;$('#hidecap').checked=!!P.prefs.hideCap;
-  fillRigSelect($('#rigsel'),P.activeRig);curEvals=[];
+  syncMode();fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging');curEvals=[];
   if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
 }
-function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const roT=new ResizeObserver(()=>{const t=$('#tl');t._draw&&t._draw()});roT.observe($('#tl'));
 const shift=n=>{nightKey=addDays(nightKey,n);refresh()};
@@ -922,7 +1242,8 @@ $('#prevn').onclick=()=>shift(-1);$('#nextn').onclick=()=>shift(1);
 $('#todayn').onclick=()=>{nightKey=todayKey();refresh()};
 $('#nightdate').onchange=e=>{if(e.target.value){nightKey=e.target.value;refresh()}};
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
-$('#rigsel').onchange=e=>{P.activeRig=e.target.value;saveProfile();refresh()};
+$('#rigsel').onchange=e=>{if(!e.target.value)return;if(MODE()==='visual')P.activeVisual=e.target.value;else P.activeRig=e.target.value;saveProfile();refresh()};
+$('#modeseg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===mode)return;mode=b.dataset.m;try{localStorage.setItem('anp.mode',mode)}catch(x){}drawerRig=null;refresh()};
 $('#hidecap').onchange=e=>{P.prefs.hideCap=e.target.checked;saveProfile();renderTonight()};
 const openFrom=e=>{const el=e.target.closest('[data-id]');if(el&&!e.target.closest('select'))openDetail(el.dataset.id)};
 ['#picks','#tbody','#mgrid','#leaving','#rarelat'].forEach(s=>$(s).addEventListener('click',openFrom));
@@ -943,10 +1264,12 @@ $('#redbtn').onclick=()=>setRed(!document.documentElement.classList.contains('re
 // log form
 ['#f-sub','#f-count'].forEach(s=>$(s).addEventListener('input',updInt));
 $('#capform').addEventListener('submit',e=>{e.preventDefault();const t=findTarget($('#f-target').value);
-  const c={id:editing||uid(),target:t?t.id:$('#f-target').value.trim(),date:$('#f-date').value,rig:$('#f-rig').value,filter:$('#f-filter').value.trim(),sub:+$('#f-sub').value,count:+$('#f-count').value,gain:$('#f-gain').value.trim(),offset:$('#f-offset').value.trim(),temp:$('#f-temp').value===''?'':+$('#f-temp').value,bin:+$('#f-bin').value,bortle:$('#f-bortle').value===''?'':+$('#f-bortle').value,seeing:$('#f-seeing').value.trim(),rating:+$('#f-rating').value,notes:$('#f-notes').value.trim()};
+  const base={id:editing||uid(),kind:fkind,target:t?t.id:$('#f-target').value.trim(),date:$('#f-date').value,rig:$('#f-rig').value,filter:$('#f-filter').value.trim(),bortle:$('#f-bortle').value===''?'':+$('#f-bortle').value,rating:+$('#f-rating').value,notes:$('#f-notes').value.trim()};
+  const c=fkind==='visual'?{...base,eye:$('#f-eye').value.trim(),vsee:$('#f-vsee').value,vtr:$('#f-vtr').value}:{...base,sub:+$('#f-sub').value,count:+$('#f-count').value,gain:$('#f-gain').value.trim(),offset:$('#f-offset').value.trim(),temp:$('#f-temp').value===''?'':+$('#f-temp').value,bin:+$('#f-bin').value,seeing:$('#f-seeing').value.trim()};
   const old=editing&&CAPS.find(x=>x.id===editing);c.at=old&&old.at?old.at:new Date().toISOString();if(old)c.edited=new Date().toISOString();
-  putCap(c);toast(editing?'Capture updated':`Saved ${t?label(t):c.target}: ${fmtInt(c.sub*c.count)}`);resetForm();renderLog()});
+  putCap(c);toast(editing?'Entry updated':fkind==='visual'?`Saved your observation of ${t?label(t):c.target}`:`Saved ${t?label(t):c.target}: ${fmtInt(c.sub*c.count)}`);resetForm();renderLog()});
 $('#f-cancel').onclick=resetForm;
+$('#kindseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setKind(b.dataset.k);fillRigSelect($('#f-rig'),b.dataset.k==='visual'?P.activeVisual:P.activeRig)};
 $('#logbody').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
   if(ed){const c=CAPS.find(x=>x.id===ed.dataset.edit);if(!c)return;editing=c.id;fillForm(c);$('#formtitle').textContent='Edit capture';$('#f-cancel').hidden=false;$('#capform').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(de){const c=CAPS.find(x=>x.id===de.dataset.del);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)}});
@@ -956,7 +1279,7 @@ $('#toastbtn').onclick=()=>{if(lastDel){if(lastDel.wasSample){CAPS.push(lastDel.
 $('#copyjson').onclick=async()=>{const data=JSON.stringify({app:'astro-night-planner',v:1,profile:{...P,sample:false},captures:capsSample?[]:CAPS},null,1);try{await navigator.clipboard.writeText(data);toast('Backup copied. Paste it somewhere safe.')}catch(e){$('#importbox').hidden=false;$('#importtxt').value=data;$('#importmsg').textContent='Copy was blocked: select the text above and copy it yourself.'}};
 $('#importbtn').onclick=()=>{$('#importbox').hidden=false;$('#importtxt').value='';$('#importmsg').textContent='';$('#importtxt').focus()};
 $('#importx').onclick=()=>{$('#importbox').hidden=true};
-$('#importgo').onclick=()=>{try{const j=JSON.parse($('#importtxt').value);if(!j.profile||!Array.isArray(j.captures))throw 0;P=j.profile;P.sample=false;saveProfile();const old=capsSample?[]:CAPS.map(c=>c.id);old.forEach(id=>delCap(id));capsSample=false;CAPS=[];j.captures.forEach(c=>putCap({...c,id:c.id||uid()}));nightCache.clear();EV=null;$('#importbox').hidden=true;toast(`Imported ${j.captures.length} captures`);refresh()}catch(e){$('#importmsg').textContent='That doesn’t look like a backup from this app.'}};
+$('#importgo').onclick=()=>{try{const j=JSON.parse($('#importtxt').value);if(!j.profile||!Array.isArray(j.captures))throw 0;P=normP(j.profile);P.sample=false;saveProfile();const old=capsSample?[]:CAPS.map(c=>c.id);old.forEach(id=>delCap(id));capsSample=false;CAPS=[];j.captures.forEach(c=>putCap({...c,id:c.id||uid()}));nightCache.clear();EV=null;$('#importbox').hidden=true;toast(`Imported ${j.captures.length} captures`);refresh()}catch(e){$('#importmsg').textContent='That doesn’t look like a backup from this app.'}};
 // setup wiring
 const siteFields=['#s-name','#s-lat','#s-lon','#s-elev','#s-bortle','#s-minalt','#s-seeing','#s-tz'];
 siteFields.forEach(s=>$(s).addEventListener('change',()=>{const n=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)?clamp(v,lo,hi):d};
@@ -966,13 +1289,39 @@ siteFields.forEach(s=>$(s).addEventListener('change',()=>{const n=(id,d,lo,hi)=>
 $('#s-geo').onclick=()=>locate(true);
 $('#geobtn').onclick=()=>locate(true);
 $('#s-follow').onchange=e=>{P.prefs.follow=e.target.checked;saveProfile();if(e.target.checked)locate(true)};
+$('#scopelist').innerHTML=[...SMART,...SCOPES].map(g=>`<option value="${esc(g.n)}">`).join('');
+$('#camlist').innerHTML=CAMS.map(g=>`<option value="${esc(g.n)}">`).join('');
+const setV=(id,v)=>{$(id).value=v};
+$('#r-scope').addEventListener('change',()=>{const q=$('#r-scope').value;if(!q.trim())return;
+  const g=gearFind(q,[...SMART,...SCOPES],(a,b)=>a.ap===b.ap&&a.fl===b.fl&&!!a.smart===!!b.smart);
+  if(!g){$('#r-lookup').textContent=gearFind.many>1?`“${q}” matches ${gearFind.many} models: pick the exact one from the list.`:`“${q}” isn’t in the built-in list, so enter its aperture and focal length from the maker’s spec sheet.`;return}
+  setV('#r-scope',g.n);setV('#r-ap',g.ap);setV('#r-fl',g.fl);
+  if(g.smart){setV('#r-cam',g.n+' camera');setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color','osc');setV('#r-red',1);$('#r-guided').checked=false;setV('#r-unguided',g.unguided);
+    $('#r-lookup').textContent=`Filled the whole rig from the ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}), built-in sensor, ${g.unguided} s subs on its alt-az mount.`}
+  else if(g.manual){$('#r-guided').checked=false;setV('#r-unguided',1);setV('#r-kind','visual');
+    $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}). It’s a hand-moved mount that doesn’t track the sky, so it’s set up for viewing: Observe mode uses your eyepieces below. For moon and planet video, switch “Used for” to Photography.`}
+  else $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.ap} mm aperture, ${g.fl} mm focal length (f/${(g.fl/g.ap).toFixed(1)}). Set Reducer / Barlow if you use one.`;
+  if(/^new rig$/i.test($('#r-name').value.trim()))setV('#r-name',g.n.replace(/ \(.*\)/,''));
+  readRig();renderSetup()});
+$('#r-cam').addEventListener('change',()=>{const q=$('#r-cam').value;if(!q.trim()||/ camera$/.test(q))return;
+  const g=gearFind(q,CAMS,(a,b)=>a.sw===b.sw&&a.sh===b.sh&&a.px===b.px&&a.color===b.color);
+  if(!g){$('#r-lookup').textContent=gearFind.many>1?`“${q}” matches ${gearFind.many} models: pick the exact one from the list.`:`“${q}” isn’t in the built-in list, so enter its sensor size and pixel size from the maker’s spec sheet.`;return}
+  setV('#r-cam',g.n);setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color',g.color);
+  $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.sw} × ${g.sh} mm sensor, ${g.px} µm pixels, ${g.color==='mono'?'mono':g.color==='dslr'?'camera body':'one-shot colour'}.`;
+  readRig()});
 ['#r-name','#r-scope','#r-cam','#r-ap','#r-fl','#r-red','#r-color','#r-sw','#r-sh','#r-px','#r-unguided','#r-guided'].forEach(s=>$(s).addEventListener('change',readRig));
 $('#r-filters').addEventListener('change',readRig);
 $('#r-pick').onchange=e=>{rigEdit=e.target.value;renderSetup()};
-$('#r-new').onclick=()=>{const r={id:'r'+uid(),name:'New rig',scope:'',cam:'',ap:80,fl:480,red:1,color:'osc',sw:23.5,sh:15.7,px:3.76,guided:true,unguided:30,filters:['uvir']};P.rigs.push(r);rigEdit=r.id;saveProfile();renderSetup();$('#r-name').focus();$('#r-name').select()};
+$('#r-new').onclick=()=>{const r={id:'r'+uid(),kind:MODE()==='visual'?'visual':'imaging',name:'New rig',scope:'',cam:'',ap:80,fl:480,red:1,color:'osc',sw:23.5,sh:15.7,px:3.76,guided:true,unguided:30,filters:['uvir']};P.rigs.push(r);rigEdit=r.id;saveProfile();renderSetup();$('#r-name').focus();$('#r-name').select()};
 $('#r-del').onclick=()=>{if(rigs().length<2){$('#r-msg').textContent='Keep at least one rig.';return}const b=$('#r-del');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Press again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete rig'},4000);return}
-  P.rigs=P.rigs.filter(r=>r.id!==rigEdit);if(P.activeRig===rigEdit)P.activeRig=P.rigs[0].id;rigEdit=P.activeRig;b.dataset.sure='';b.textContent='Delete rig';saveProfile();refresh()};
-$('#r-active').onclick=()=>{P.activeRig=rigEdit;saveProfile();refresh();$('#r-msg').textContent='Tonight’s picks now use this rig.'};
+  P.rigs=P.rigs.filter(r=>r.id!==rigEdit);fixActives();rigEdit=P.activeRig;b.dataset.sure='';b.textContent='Delete rig';saveProfile();refresh()};
+$('#r-active').onclick=()=>{const rr=rigById(rigEdit);if(isVis(rr))P.activeVisual=rigEdit;else P.activeRig=rigEdit;saveProfile();refresh();$('#r-msg').textContent=isVis(rr)?'Observe mode now uses this telescope.':'Photograph mode now uses this rig.'};
+$('#r-kind').addEventListener('change',()=>{readRig();renderSetup()});
+$('#ep-add').onclick=()=>{const fl=parseFloat($('#ep-fl').value);if(!(fl>0)){$('#ep-fl').focus();return}const af=parseFloat($('#ep-afov').value);P.eyepieces.push({id:'e'+uid(),name:$('#ep-name').value.trim()||`${fl} mm`,fl,afov:af>0?af:50});['#ep-name','#ep-fl','#ep-afov'].forEach(i=>$(i).value='');saveProfile();curEvals=[];renderEP()};
+$('#ep-kit').onclick=()=>{let n=0;EPKIT.forEach(k=>{if(!P.eyepieces.some(e=>e.fl===k.fl)){P.eyepieces.push({id:'e'+uid(),...k});n++}});if(!P.barlows.includes(2))P.barlows.push(2);['moon','80a','21','25','12','58a'].forEach(k=>{if(!P.vfilters.includes(k))P.vfilters.push(k)});saveProfile();curEvals=[];renderEP();toast(`Added ${n} eyepieces, the 2× Barlow and the colour and moon filters`)};
+$('#eplist').addEventListener('click',e=>{const b=e.target.closest('[data-epdel]');if(!b)return;P.eyepieces=P.eyepieces.filter(x=>x.id!==b.dataset.epdel);saveProfile();curEvals=[];renderEP()});
+$('#ep-barlows').addEventListener('change',e=>{P.barlows=e.target.value.split(/[,\s]+/).map(Number).filter(x=>x>1&&x<=6);saveProfile();renderEP()});
+$('#vf-list').addEventListener('change',()=>{P.vfilters=[...document.querySelectorAll('#vf-list input:checked')].map(i=>i.dataset.vf);saveProfile()});
 
 route();
 setTimeout(()=>{loadWeather();connect().finally(()=>locate())},0);
