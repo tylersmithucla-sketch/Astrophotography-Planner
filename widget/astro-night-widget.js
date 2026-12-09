@@ -187,7 +187,7 @@ function moonInfo(N) {
   return { sym: s, text: k === 0 || k === 4 ? name : `${name} · ${pct}%` };
 }
 // Background: the photo in its own area (top, or right on medium), then plain black where the text sits.
-const PH = { small: .64, large: .54 };
+const PH = { small: .74, large: .54 };
 function backdrop(img, W, H, mode) {
   const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = true; dc.respectScreenScale = true;
   const BG = '#05060c';
@@ -199,9 +199,9 @@ function backdrop(img, W, H, mode) {
     if (img) dc.drawImageInRect(img, new Rect(px, 0, ps, ps));
     const f = ps * .22; for (let i = 0; i < n; i++) strip(px + i * f / n, 0, f / n + .5, H, Math.pow(1 - i / n, 1.5));
   } else {
-    const hp = H * (PH[mode] || PH.small), ps = W, py = hp / 2 - ps / 2;
-    if (img) dc.drawImageInRect(img, new Rect(0, py, ps, ps));
-    const f = hp * .2; for (let i = 0; i < n; i++) strip(0, hp - f + i * f / n, W, f / n + .5, Math.pow(i / n, 1.3));
+    const hp = H * (PH[mode] || PH.small), ps = mode === 'small' ? W * 1.3 : W, px = (W - ps) / 2, py = hp / 2 - ps / 2;
+    if (img) dc.drawImageInRect(img, new Rect(px, py, ps, ps));
+    const f = hp * (mode === 'small' ? .14 : .2); for (let i = 0; i < n; i++) strip(0, hp - f + i * f / n, W, f / n + .5, Math.pow(i / n, 1.3));
     strip(0, hp, W, H - hp, 1);
   }
   return dc.getImage();
@@ -254,10 +254,10 @@ async function build() {
     return w;
   }
 
-  w.setPadding(12, 14, 12, 14);
+  w.setPadding(12, 14, fam === 'small' ? 10 : 12, 14);
   w.addSpacer();                                    // the photo area
   T(w, name, fam === 'small' ? 15 : 22, 'b', 1, 1);
-  w.addSpacer(fam === 'small' ? 4 : 6);
+  w.addSpacer(fam === 'small' ? 2 : 6);
   moonRow(w, fam === 'small' ? 11 : 13);
 
   if (fam === 'large') {
