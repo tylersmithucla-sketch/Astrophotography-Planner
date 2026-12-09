@@ -549,7 +549,10 @@ const parts=d=>{const o={};new Intl.DateTimeFormat('en-US',{timeZone:TZ(),hourCy
 const dkey=d=>{const p=parts(d);return `${p.year}-${pad(p.month)}-${pad(p.day)}`};
 const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);const g=Date.UTC(y,m-1,d,12);const p=parts(new Date(g));const off=Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute)-g;return new Date(g-off)};
 const addDays=(k,n)=>dkey(new Date(fromKey(k).getTime()+n*86400000));
-const todayKey=()=>dkey(new Date(Date.now()-12*3600000));
+// The planning night rolls over at sunrise: before dawn it is still last night, once the sun is up it is tonight.
+const todayKey=()=>{const now=new Date(),p=parts(now),k=dkey(now);if(p.hour>=12)return k;
+  try{const o=new A.Observer(+P.loc.lat,+P.loc.lon,+P.loc.elev||0),sr=A.SearchRiseSet(A.Body.Sun,o,+1,new Date(now.getTime()-(p.hour*60+p.minute)*60000),1);if(sr&&now>=sr.date)return k}catch(e){}
+  return dkey(new Date(now.getTime()-12*3600000))};
 const fmtT=d=>d?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZone:TZ()}):'—';
 const fmtD=d=>d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',timeZone:TZ()});
 const fmtH=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)}h ${pad(m%60)}m`};
@@ -1537,6 +1540,10 @@ const roT=new ResizeObserver(()=>{const t=$('#tl');t._draw&&t._draw()});roT.obse
 const shift=n=>{nightKey=addDays(nightKey,n);refresh()};
 $('#prevn').onclick=()=>shift(-1);$('#nextn').onclick=()=>shift(1);
 $('#todayn').onclick=()=>{nightKey=todayKey();refresh()};
+// iOS keeps the app open in the background for days: move on to the new night when it comes back, unless another night was picked
+let lastToday=todayKey();
+const rollNight=()=>{const t=todayKey();if(t===lastToday)return;if(nightKey===lastToday){nightKey=t;refresh()}lastToday=t};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollNight()});window.addEventListener('pageshow',rollNight);setInterval(rollNight,60000);
 $('#nightdate').onchange=e=>{if(e.target.value){nightKey=e.target.value;refresh()}};
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
 $('#tllegend').onclick=e=>{const b=e.target.closest('.lg');if(b)setFocus(b.dataset.f)};
