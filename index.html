@@ -1292,8 +1292,12 @@ $('#s-follow').onchange=e=>{P.prefs.follow=e.target.checked;saveProfile();if(e.t
 $('#scopelist').innerHTML=[...SMART,...SCOPES].map(g=>`<option value="${esc(g.n)}">`).join('');
 $('#camlist').innerHTML=CAMS.map(g=>`<option value="${esc(g.n)}">`).join('');
 const setV=(id,v)=>{$(id).value=v};
+$('#r-name').addEventListener('change',()=>{const q=$('#r-name').value.trim();if(!q||$('#r-scope').value.trim())return;
+  const g=gearFind(q,[...SMART,...SCOPES],(a,b)=>a.ap===b.ap&&a.fl===b.fl&&!!a.smart===!!b.smart);
+  if(g){$('#r-scope').value=g.n;$('#r-scope').dispatchEvent(new Event('change'))}});
 $('#r-scope').addEventListener('change',()=>{const q=$('#r-scope').value;if(!q.trim())return;
   const g=gearFind(q,[...SMART,...SCOPES],(a,b)=>a.ap===b.ap&&a.fl===b.fl&&!!a.smart===!!b.smart);
+  if(g&&/^(new rig|rig)?$/i.test($('#r-name').value.trim()))setV('#r-name',g.n.replace(/^(Dwarflab|ZWO|Unistellar|Vaonis|Celestron|Sky-Watcher|William Optics)\s+/,''));
   if(!g){$('#r-lookup').textContent=gearFind.many>1?`“${q}” matches ${gearFind.many} models: pick the exact one from the list.`:`“${q}” isn’t in the built-in list, so enter its aperture and focal length from the maker’s spec sheet.`;return}
   setV('#r-scope',g.n);setV('#r-ap',g.ap);setV('#r-fl',g.fl);
   if(g.smart){setV('#r-cam',g.n+' camera');setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color','osc');setV('#r-red',1);$('#r-guided').checked=false;setV('#r-unguided',g.unguided);
