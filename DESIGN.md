@@ -24,6 +24,8 @@ Follow them for new screens in this app, and use them as the starting point for 
   - big numbers for the moon and the clouds,
   - an hourly cloud strip coloured by cover,
   - small hour marks.
+- **Seamless, not sectioned.** No divider lines or contrasting bands between the header, the summary card and the list.
+  Bars get their glass background only while content scrolls under them. Avoid decorative colour bands, like the blue "bookends" on an earlier sky card.
 - **Compact top section.** On the phone, pick #1 must be fully visible without scrolling.
   Fold summary info (like the night's verdict) into the card it describes rather than giving it its own line.
 - **Cards show only what helps you choose.** A pick card is the photo with the name and a one-word grade over it.
