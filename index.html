@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro Night Planner</title>
+<meta name="claude:search" content="An astrophotography planner that ranks the galaxies, nebulae and clusters worth imaging tonight from your location, equipment, moon and clouds. It lists upcoming eclipses, oppositions, conjunctions and meteor showers, suggests filters and exposure settings, and keeps a log of captures with a Messier progress grid. Dark observatory look with altitude tracks from dusk to dawn and a red-light mode.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#060a14">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday hobby tool, quiet and exact, used outdoors at night
+   IDEA an observatory night log: the night drawn as altitude tracks from dusk to dawn
+   PICTURE the night timeline: twilight bands, the moon's arc, the best targets' tracks, a cloud strip
+   COLOUR deep night ground, starlight ink, hydrogen-alpha red accent, OIII teal support; red-light mode
+   TYPE Saira display + Inter text
+   LAYOUT laptop: night figures beside the timeline, week strip, ranked picks; phone: figures, chart, picks */
+:root{color-scheme:dark;--bg:#060a14;--bg2:#0a1120;--panel:#0e1628;--line:#1e2944;--ink:#e8edf7;--mute:#9ba7c0;--acc:#ff5a6e;--sup:#3fd3c8;--moon:#d8deea;--c1:#ff5a6e;--c2:#3fd3c8;--c3:#9db2ff;--c4:#f2a1d4;--c5:#cfe874;--good:#3fd3c8}
+:root.red{--bg:#000;--bg2:#070000;--panel:#110202;--line:#3a0b0b;--ink:#ff6b5c;--mute:#b0443b;--acc:#ff3b2f;--sup:#e0503f;--moon:#c9493f;--c1:#ff3b2f;--c2:#e06a3c;--c3:#c2443a;--c4:#ff7d6e;--c5:#9e2f28;--good:#e0503f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Saira,Inter,sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+a{color:var(--sup)}
+small,.mute{color:var(--mute)}
+small{font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:500}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:root.red .btn.pri{color:#000}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+:focus-visible{outline:2px solid var(--sup);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+textarea{min-height:90px}
+label{display:block;font-size:14px;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:36px}
+.chk input{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--acc)}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px Inter,sans-serif;fill:var(--mute)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(4vw,16px)}
+.brand{font:700 20px Saira,sans-serif;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand svg{width:26px;height:26px}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{color:var(--ink);background:var(--panel)}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:500}
+.sample{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-bottom:1px solid var(--line);padding:8px max(4vw,16px);font-size:14px;text-align:center}
+.sample button{background:none;border:0;color:var(--sup);text-decoration:underline;padding:0 4px}
+/* tonight */
+.nightnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.nightnav h2{margin-right:auto}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:stretch}
+.figs{display:grid;gap:14px;align-content:start}
+.big{font:700 clamp(40px,5vw,56px)/1 Saira,sans-serif;letter-spacing:-.02em}
+.big small{font:500 16px Inter,sans-serif;display:block;margin-top:6px;letter-spacing:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;border-top:1px solid var(--line);padding-top:12px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;text-align:right;white-space:nowrap}
+.moonrow{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.chart{background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:470px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:22px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;display:grid;gap:6px;text-align:left;cursor:pointer}
+.day[aria-pressed=true]{border-color:var(--acc)}
+.day b{font-weight:600;white-space:nowrap}
+.day .m{display:flex;gap:6px;align-items:center;color:var(--mute);white-space:nowrap}
+.day select{min-height:34px;padding:4px 6px;font-size:13px}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sup)}
+.meter.acc i{background:var(--acc)}
+.sect{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 12px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 12px;min-height:40px;color:var(--mute);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
+.picks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.pick{display:grid;grid-template-columns:34px minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr);gap:14px;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.pick:hover{border-color:var(--mute)}
+.rk{font:700 22px Saira,sans-serif;color:var(--mute);text-align:center}
+.pick b{font-weight:600}
+.pick small{display:block}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.tag{display:inline-block;font-size:12px;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.got{border-color:var(--sup);color:var(--sup)}
+.tag.rare{border-color:var(--acc);color:var(--acc)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li .r{text-align:right;white-space:nowrap}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
+/* events */
+.ev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ev .when{font:600 20px/1.1 Saira,sans-serif;white-space:nowrap}
+.ev .when small{display:block;font:400 13px Inter,sans-serif;margin-top:4px}
+.month{font:600 15px Saira,sans-serif;color:var(--mute);margin-top:26px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--panel)}
+/* log */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{display:block;font:700 30px/1.1 Saira,sans-serif}
+.mgrid{display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:4px}
+.mgrid span{aspect-ratio:1;border-radius:4px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--mute);cursor:pointer}
+.mgrid span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+:root.red .mgrid span.on{color:#000}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.form .w2{grid-column:span 2}
+.form .w4{grid-column:1/-1}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.derived{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:14px}
+.derived div{background:var(--bg2);border-radius:8px;padding:10px}
+.derived b{display:block;font:600 20px Saira,sans-serif}
+/* drawer */
+.scrim{position:fixed;inset:0;background:#0009;z-index:40;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:41;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease;padding:20px 22px 40px}
+.open .drawer{transform:none}
+.open .scrim{display:block}
+.drawer .x{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1}
+.drawer h3{margin-top:26px;margin-bottom:8px}
+.frame{background:var(--bg2);border:1px solid var(--line);border-radius:10px;height:230px;position:relative}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.planrow{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 14px;font-size:15px}
+.planrow dt{color:var(--mute)}
+.planrow dd{margin:0}
+.nights{display:flex;align-items:end;gap:2px;height:90px;margin-top:6px}
+.nights i{flex:1;background:var(--sup);border-radius:2px 2px 0 0;min-height:2px}
+.nights i.best{background:var(--acc)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;z-index:60;display:none;gap:12px;align-items:center}
+.toast.on{display:flex}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div:last-child{order:-1}.figs{grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.pick{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}.pick .ps{display:none}.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:28px minmax(0,1fr)}.pick .pw,.pick .pp{grid-column:2}.chart{min-height:300px}.ev{grid-template-columns:minmax(0,1fr);gap:4px}.mgrid{grid-template-columns:repeat(11,minmax(0,1fr))}.tools{margin-left:0}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.form{grid-template-columns:minmax(0,1fr)}.form .w2{grid-column:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M2 19 Q13 1 24 19" fill="none" stroke="var(--acc)" stroke-width="2.2"/><circle cx="13" cy="10" r="2.2" fill="var(--ink)"/></svg>Astro Night Planner</div>
+  <nav id="nav"><a href="#tonight">Tonight</a><a href="#events">Events</a><a href="#targets">Targets</a><a href="#log">Log</a><a href="#setup">Setup</a></nav>
+  <div class="tools"><span class="chip" id="locchip">Location <b id="locname">…</b></span><button class="btn sm" id="redbtn" aria-pressed="false">Red light</button></div>
+</div></header>
+<div class="sample" id="samplebar" hidden>Showing an example location, rigs and log. <button id="gosetup">Enter your location and gear</button> to make the picks yours.</div>
+
+<main>
+<section id="v-tonight" class="band"><div class="wrap">
+  <div class="nightnav"><h2 id="nighttitle">Tonight</h2>
+    <button class="btn sm" id="prevn" aria-label="Previous night">‹ Prev</button><button class="btn sm" id="todayn">Tonight</button><button class="btn sm" id="nextn" aria-label="Next night">Next ›</button>
+    <input type="date" id="nightdate" style="width:auto">
+  </div>
+  <div class="hero">
+    <div class="figs" id="figs"><p class="mute">Working out the sky…</p></div>
+    <div><div class="fig chart" id="tlbox"><svg id="tl" role="img" aria-label="Altitude of the moon and the best targets from dusk to dawn"></svg></div><div class="legend" id="tllegend"></div></div>
+  </div>
+  <div class="week" id="week"></div>
+  <div class="sect"><div><h3>Best targets for this night</h3><small id="picknote"></small></div>
+    <div class="filters"><div class="seg" id="typeseg"><button data-t="all" aria-pressed="true">All</button><button data-t="gal">Galaxies</button><button data-t="neb">Nebulae</button><button data-t="clu">Clusters</button></div>
+    <select id="rigsel" style="width:auto" aria-label="Rig"></select>
+    <label class="chk"><input type="checkbox" id="hidecap">Hide captured</label></div></div>
+  <ol class="picks" id="picks"></ol>
+  <div class="cols" style="margin-top:34px">
+    <div><h3>Planets and the moon</h3><small>For planetary work: short video, best near the meridian.</small><ul class="list" id="planets"></ul></div>
+    <div><h3>Coming up</h3><small>Rare or time-limited sights in the next weeks. <a href="#events">All events</a></small><ul class="list" id="soon"></ul></div>
+  </div>
+</div></section>
+
+<section id="v-events" class="band" hidden><div class="wrap">
+  <h2>Rare and time-limited sights</h2>
+  <p class="mute" style="max-width:68ch">Eclipses, oppositions, close conjunctions and meteor showers, checked against your location and the moon, plus deep-sky targets that are leaving, arriving or only briefly reachable from your latitude.</p>
+  <div class="cols" style="margin-top:20px">
+    <div class="panel"><h3>Leaving the evening sky</h3><small>Shoot these soon or wait most of a year.</small><ul class="list" id="leaving"></ul></div>
+    <div class="panel"><h3>Rare from your latitude</h3><small>Low southern or northern targets near their best this time of year.</small><ul class="list" id="rarelat"></ul></div>
+  </div>
+  <div id="evlist"><p class="mute">Searching the next year…</p></div>
+</div></section>
+
+<section id="v-targets" class="band" hidden><div class="wrap">
+  <div class="sect" style="margin-top:0"><div><h2>Target catalogue</h2><small id="catnote"></small></div>
+  <div class="filters"><input id="tq" placeholder="Search M31, Veil, Orion…" style="width:220px" aria-label="Search targets">
+  <select id="ttype" style="width:auto" aria-label="Type"><option value="">All types</option></select>
+  <select id="tsort" style="width:auto" aria-label="Sort"><option value="tonight">Sort: tonight</option><option value="id">Sort: catalogue</option><option value="mag">Sort: brightness</option><option value="size">Sort: size</option></select>
+  <label class="chk"><input type="checkbox" id="tunc">Not yet captured</label><label class="chk"><input type="checkbox" id="tvis">Reachable here</label></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Object</th><th>Type</th><th>Con</th><th class="n">Mag</th><th class="n">Size</th><th>Best months</th><th class="n">Peak alt</th><th class="n">Tonight</th><th>Fit</th><th class="n">Logged</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</div></section>
+
+<section id="v-log" class="band" hidden><div class="wrap">
+  <div class="sect" style="margin-top:0"><h2>Capture log</h2><div class="row"><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div></div>
+  <div id="importbox" class="panel" hidden><label>Paste a backup copied from this app<textarea id="importtxt"></textarea></label><div class="row" style="margin-top:10px"><button class="btn pri sm" id="importgo">Replace my data with this backup</button><button class="btn sm" id="importx">Cancel</button><small id="importmsg"></small></div></div>
+  <div class="stats" id="stats"></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="mtitle">Messier progress</h3><small>Click a square to open the object</small></div><div class="mgrid" id="mgrid" style="margin-top:12px"></div></div>
+  <div class="panel" style="margin-top:20px">
+    <div class="row" style="justify-content:space-between"><h3 id="formtitle">Add a capture</h3><small id="formhint"></small></div>
+    <form id="capform" class="form" style="margin-top:12px" autocomplete="off">
+      <label class="w2">Target<input id="f-target" list="targetlist" required placeholder="M42 or Orion Nebula"></label>
+      <label>Date of night<input type="date" id="f-date" required></label>
+      <label>Rig<select id="f-rig"></select></label>
+      <label>Filter<input id="f-filter" placeholder="Dual-band"></label>
+      <label>Sub length (s)<input id="f-sub" type="number" min="0" step="any" required></label>
+      <label>Subs kept<input id="f-count" type="number" min="0" step="1" required></label>
+      <label>Gain / ISO<input id="f-gain"></label>
+      <label>Offset<input id="f-offset"></label>
+      <label>Sensor temp (°C)<input id="f-temp" type="number" step="any"></label>
+      <label>Binning<select id="f-bin"><option>1</option><option>2</option><option>3</option></select></label>
+      <label>Bortle at site<input id="f-bortle" type="number" min="1" max="9"></label>
+      <label>Seeing / guiding RMS<input id="f-seeing" placeholder='0.6" RMS'></label>
+      <label>Result<select id="f-rating"><option value="5">5 Keeper</option><option value="4">4 Good</option><option value="3" selected>3 OK</option><option value="2">2 Needs more data</option><option value="1">1 Failed</option></select></label>
+      <label class="w4">Notes<textarea id="f-notes" placeholder="Focus, guiding, gradients, what to change next time"></textarea></label>
+      <div class="w4 row"><button class="btn pri" type="submit" id="f-save">Save capture</button><button class="btn" type="button" id="f-cancel" hidden>Cancel edit</button><small id="f-int"></small></div>
+    </form>
+    <datalist id="targetlist"></datalist>
+  </div>
+  <div class="sect"><h3>Sessions</h3><input id="lq" placeholder="Filter by target, filter, notes" style="max-width:280px" aria-label="Filter sessions"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Night</th><th>Target</th><th>Rig</th><th>Filter</th><th class="n">Subs</th><th class="n">Total</th><th>Gain</th><th class="n">Temp</th><th class="n">Result</th><th></th></tr></thead><tbody id="logbody"></tbody></table></div>
+  <h3 style="margin-top:34px">Settings that worked</h3><small>Your best-rated settings for each rig, filter and kind of target.</small>
+  <ul class="list" id="worked"></ul>
+</div></section>
+
+<section id="v-setup" class="band" hidden><div class="wrap">
+  <h2>Setup</h2><p class="mute">Your site and gear drive every pick, plan and framing preview. <span id="syncnote"></span></p>
+  <div class="cols" style="margin-top:16px">
+    <div class="panel"><h3>Observing site</h3>
+      <div class="form" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
+        <label class="w4">Site name<input id="s-name"></label>
+        <label>Latitude (°N +)<input id="s-lat" type="number" step="any" min="-90" max="90"></label>
+        <label>Longitude (°E +)<input id="s-lon" type="number" step="any" min="-180" max="180"></label>
+        <label>Elevation (m)<input id="s-elev" type="number" step="any"></label>
+        <label>Bortle class (1 dark – 9 city)<input id="s-bortle" type="number" min="1" max="9"></label>
+        <label>Lowest useful altitude (°)<input id="s-minalt" type="number" min="0" max="80"></label>
+        <label>Typical seeing (″)<input id="s-seeing" type="number" step="0.1" min="0.5" max="6"></label>
+        <label class="w4">Site time zone<input id="s-tz" list="tzlist" placeholder="America/Denver"></label><datalist id="tzlist"></datalist>
+        <label class="chk w4"><input type="checkbox" id="s-follow">Follow my current location each time the app opens</label>
+        <div class="w4 row"><button class="btn sm" type="button" id="s-geo">Locate me now</button><small id="s-geomsg"></small></div>
+      </div>
+      <h3 style="margin-top:22px">Weather</h3>
+      <p id="wxnote" class="mute" style="margin:6px 0 0"></p>
+    </div>
+    <div class="panel"><div class="row" style="justify-content:space-between"><h3>Rigs</h3><div class="row"><select id="r-pick" style="width:auto" aria-label="Rig to edit"></select><button class="btn sm" id="r-new">New rig</button></div></div>
+      <div class="form" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
+        <label class="w4">Rig name<input id="r-name"></label>
+        <label>Telescope / lens<input id="r-scope"></label>
+        <label>Camera<input id="r-cam"></label>
+        <label>Aperture (mm)<input id="r-ap" type="number" step="any" min="1"></label>
+        <label>Focal length (mm)<input id="r-fl" type="number" step="any" min="1"></label>
+        <label>Reducer / Barlow ×<input id="r-red" type="number" step="0.01" min="0.2"></label>
+        <label>Sensor type<select id="r-color"><option value="osc">One-shot colour</option><option value="mono">Mono</option><option value="dslr">DSLR / mirrorless</option></select></label>
+        <label>Sensor width (mm)<input id="r-sw" type="number" step="any" min="1"></label>
+        <label>Sensor height (mm)<input id="r-sh" type="number" step="any" min="1"></label>
+        <label>Pixel size (µm)<input id="r-px" type="number" step="any" min="0.5"></label>
+        <label>Longest unguided sub (s)<input id="r-unguided" type="number" min="1"></label>
+        <label class="chk w4"><input type="checkbox" id="r-guided">Guided mount</label>
+        <div class="w4"><small>Filters you own</small><div class="row" id="r-filters"></div></div>
+      </div>
+      <div class="derived" id="r-derived"></div>
+      <div class="row" style="margin-top:14px"><button class="btn sm" id="r-active">Use for tonight's picks</button><button class="btn sm" id="r-del">Delete rig</button><small id="r-msg"></small></div>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Times are shown in the site's time zone, set in Setup. Positions from Astronomy Engine (MIT); deep-sky positions are J2000 and good to about a third of a degree. Forecasts from Open-Meteo and place names from BigDataCloud when the page can reach them. Exposure and integration figures are starting points, not rules.</div></footer>
+
+<div id="dwrap"><div class="scrim" id="scrim"></div><aside class="drawer" id="drawer" aria-label="Target details"></aside></div>
+<div class="toast" id="toast"><span id="toastmsg"></span><button class="btn sm" id="toastbtn" hidden>Undo</button></div>
+
+<script src="astronomy.browser.min.js"></script>
+<script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
+<script>
+{
+const A=window.Astronomy;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=Math.PI/180, H=3600000;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const pad=n=>String(n).padStart(2,'0');
+const DEVTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}})();
+const validTZ=z=>{try{new Intl.DateTimeFormat('en-US',{timeZone:z});return true}catch(e){return false}};
+const TZ=()=>P&&P.loc&&P.loc.tz&&validTZ(P.loc.tz)?P.loc.tz:DEVTZ;
+const parts=d=>{const o={};new Intl.DateTimeFormat('en-US',{timeZone:TZ(),hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d).forEach(x=>o[x.type]=+x.value);return o};
+const dkey=d=>{const p=parts(d);return `${p.year}-${pad(p.month)}-${pad(p.day)}`};
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);const g=Date.UTC(y,m-1,d,12);const p=parts(new Date(g));const off=Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute)-g;return new Date(g-off)};
+const addDays=(k,n)=>dkey(new Date(fromKey(k).getTime()+n*86400000));
+const todayKey=()=>dkey(new Date(Date.now()-12*3600000));
+const fmtT=d=>d?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZone:TZ()}):'—';
+const fmtD=d=>d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',timeZone:TZ()});
+const fmtH=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)}h ${pad(m%60)}m`};
+const fmtInt=s=>{const h=s/3600;return h>=1?`${(Math.round(h*10)/10)}h`:`${Math.round(s/60)}m`};
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- catalogue: id|name|type|RA h m|Dec d m|mag|size arcmin|constellation ---------- */
+const RAW=`M1|Crab Nebula|SNR|5 34.5|+22 01|8.4|6x4|Tau
+M2||GC|21 33.5|-00 49|6.5|16|Aqr
+M3||GC|13 42.2|+28 23|6.2|18|CVn
+M4||GC|16 23.6|-26 32|5.6|26|Sco
+M5||GC|15 18.6|+02 05|5.6|23|Ser
+M6|Butterfly Cluster|OC|17 40.1|-32 13|4.2|25|Sco
+M7|Ptolemy Cluster|OC|17 53.9|-34 49|3.3|80|Sco
+M8|Lagoon Nebula|EN|18 03.8|-24 23|6.0|90x40|Sgr
+M9||GC|17 19.2|-18 31|7.7|12|Oph
+M10||GC|16 57.1|-04 06|6.6|20|Oph
+M11|Wild Duck Cluster|OC|18 51.1|-06 16|5.8|14|Sct
+M12||GC|16 47.2|-01 57|6.7|16|Oph
+M13|Hercules Cluster|GC|16 41.7|+36 28|5.8|20|Her
+M14||GC|17 37.6|-03 15|7.6|11|Oph
+M15||GC|21 30.0|+12 10|6.2|18|Peg
+M16|Eagle Nebula|EN|18 18.8|-13 47|6.0|35x28|Ser
+M17|Omega Nebula|EN|18 20.8|-16 11|6.0|46x37|Sgr
+M18||OC|18 19.9|-17 08|7.5|9|Sgr
+M19||GC|17 02.6|-26 16|6.8|17|Oph
+M20|Trifid Nebula|EN|18 02.6|-23 02|6.3|28|Sgr
+M21||OC|18 04.6|-22 30|5.9|13|Sgr
+M22||GC|18 36.4|-23 54|5.1|32|Sgr
+M23||OC|17 56.8|-19 01|5.5|27|Sgr
+M24|Sagittarius Star Cloud|OC|18 16.9|-18 29|4.6|90x40|Sgr
+M25||OC|18 31.6|-19 15|4.6|32|Sgr
+M26||OC|18 45.2|-09 24|8.0|15|Sct
+M27|Dumbbell Nebula|PN|19 59.6|+22 43|7.4|8x6|Vul
+M28||GC|18 24.5|-24 52|6.8|11|Sgr
+M29||OC|20 23.9|+38 32|6.6|7|Cyg
+M30||GC|21 40.4|-23 11|7.2|12|Cap
+M31|Andromeda Galaxy|G|0 42.7|+41 16|3.4|190x60|And
+M32||G|0 42.7|+40 52|8.1|9x7|And
+M33|Triangulum Galaxy|G|1 33.9|+30 39|5.7|73x45|Tri
+M34||OC|2 42.0|+42 47|5.2|35|Per
+M35||OC|6 08.9|+24 20|5.1|28|Gem
+M36||OC|5 36.1|+34 08|6.0|12|Aur
+M37||OC|5 52.4|+32 33|5.6|24|Aur
+M38||OC|5 28.4|+35 50|6.4|21|Aur
+M39||OC|21 32.2|+48 26|4.6|32|Cyg
+M40|Winnecke 4|AST|12 22.4|+58 05|8.4|1|UMa
+M41||OC|6 46.0|-20 44|4.5|38|CMa
+M42|Orion Nebula|EN|5 35.4|-05 27|4.0|85x60|Ori
+M43|De Mairan's Nebula|EN|5 35.6|-05 16|9.0|20x15|Ori
+M44|Beehive Cluster|OC|8 40.1|+19 59|3.7|95|Cnc
+M45|Pleiades|RN|3 47.0|+24 07|1.6|110|Tau
+M46||OC|7 41.8|-14 49|6.1|27|Pup
+M47||OC|7 36.6|-14 30|4.2|30|Pup
+M48||OC|8 13.8|-05 48|5.5|54|Hya
+M49||G|12 29.8|+08 00|8.4|10x8|Vir
+M50||OC|7 03.2|-08 20|5.9|16|Mon
+M51|Whirlpool Galaxy|G|13 29.9|+47 12|8.4|11x7|CVn
+M52||OC|23 24.2|+61 35|7.3|13|Cas
+M53||GC|13 12.9|+18 10|7.6|13|Com
+M54||GC|18 55.1|-30 29|7.6|12|Sgr
+M55||GC|19 40.0|-30 58|6.3|19|Sgr
+M56||GC|19 16.6|+30 11|8.3|9|Lyr
+M57|Ring Nebula|PN|18 53.6|+33 02|8.8|1.4x1|Lyr
+M58||G|12 37.7|+11 49|9.7|6x5|Vir
+M59||G|12 42.0|+11 39|9.6|5x4|Vir
+M60||G|12 43.7|+11 33|8.8|7x6|Vir
+M61||G|12 21.9|+04 28|9.7|6x6|Vir
+M62||GC|17 01.2|-30 07|6.5|15|Oph
+M63|Sunflower Galaxy|G|13 15.8|+42 02|8.6|13x7|CVn
+M64|Black Eye Galaxy|G|12 56.7|+21 41|8.5|10x5|Com
+M65||G|11 18.9|+13 05|9.3|10x3|Leo
+M66||G|11 20.3|+12 59|8.9|9x4|Leo
+M67||OC|8 50.4|+11 49|6.1|30|Cnc
+M68||GC|12 39.5|-26 45|7.8|12|Hya
+M69||GC|18 31.4|-32 21|7.6|10|Sgr
+M70||GC|18 43.2|-32 18|7.9|8|Sgr
+M71||GC|19 53.8|+18 47|8.2|7|Sge
+M72||GC|20 53.5|-12 32|9.3|7|Aqr
+M73||AST|20 58.9|-12 38|9.0|3|Aqr
+M74|Phantom Galaxy|G|1 36.7|+15 47|9.4|10x9|Psc
+M75||GC|20 06.1|-21 55|8.5|7|Sgr
+M76|Little Dumbbell|PN|1 42.4|+51 34|10.1|3x2|Per
+M77|Cetus A|G|2 42.7|-00 01|8.9|7x6|Cet
+M78||RN|5 46.7|+00 03|8.3|8x6|Ori
+M79||GC|5 24.5|-24 33|7.7|10|Lep
+M80||GC|16 17.0|-22 59|7.3|10|Sco
+M81|Bode's Galaxy|G|9 55.6|+69 04|6.9|27x14|UMa
+M82|Cigar Galaxy|G|9 55.8|+69 41|8.4|11x5|UMa
+M83|Southern Pinwheel|G|13 37.0|-29 52|7.5|13x12|Hya
+M84||G|12 25.1|+12 53|9.1|6x5|Vir
+M85||G|12 25.4|+18 11|9.1|7x5|Com
+M86||G|12 26.2|+12 57|8.9|9x6|Vir
+M87|Virgo A|G|12 30.8|+12 23|8.6|8x7|Vir
+M88||G|12 32.0|+14 25|9.6|7x4|Com
+M89||G|12 35.7|+12 33|9.8|5|Vir
+M90||G|12 36.8|+13 10|9.5|10x4|Vir
+M91||G|12 35.4|+14 30|10.2|5x4|Com
+M92||GC|17 17.1|+43 08|6.4|14|Her
+M93||OC|7 44.6|-23 52|6.2|22|Pup
+M94|Cat's Eye Galaxy|G|12 50.9|+41 07|8.2|11x9|CVn
+M95||G|10 44.0|+11 42|9.7|7x5|Leo
+M96||G|10 46.8|+11 49|9.2|7x5|Leo
+M97|Owl Nebula|PN|11 14.8|+55 01|9.9|3.4|UMa
+M98||G|12 13.8|+14 54|10.1|10x3|Com
+M99||G|12 18.8|+14 25|9.9|5x5|Com
+M100||G|12 22.9|+15 49|9.3|7x6|Com
+M101|Pinwheel Galaxy|G|14 03.2|+54 21|7.9|29x27|UMa
+M102|Spindle Galaxy|G|15 06.5|+55 46|9.9|5x2|Dra
+M103||OC|1 33.2|+60 42|7.4|6|Cas
+M104|Sombrero Galaxy|G|12 40.0|-11 37|8.0|9x4|Vir
+M105||G|10 47.8|+12 35|9.3|5x5|Leo
+M106||G|12 19.0|+47 18|8.4|19x8|CVn
+M107||GC|16 32.5|-13 03|7.9|13|Oph
+M108|Surfboard Galaxy|G|11 11.5|+55 40|10.0|9x2|UMa
+M109||G|11 57.6|+53 23|9.8|8x5|UMa
+M110||G|0 40.4|+41 41|8.1|22x13|And
+NGC 7000|North America Nebula|EN|20 59.0|+44 20|4.0|120x100|Cyg
+IC 5070|Pelican Nebula|EN|20 50.8|+44 21||60x50|Cyg
+Veil|Veil Nebula complex|SNR|20 51.0|+30 40|7.0|180x150|Cyg
+NGC 6960|Western Veil (Witch's Broom)|SNR|20 45.7|+30 43||70x6|Cyg
+NGC 6992|Eastern Veil|SNR|20 56.4|+31 43||60x8|Cyg
+NGC 6888|Crescent Nebula|EN|20 12.0|+38 21|7.4|18x12|Cyg
+IC 5146|Cocoon Nebula|EN|21 53.5|+47 16|7.2|12|Cyg
+Sadr|Sadr region (Gamma Cygni)|EN|20 22.2|+40 15||180x180|Cyg
+IC 1396|Elephant's Trunk region|EN|21 39.1|+57 30|3.5|170x140|Cep
+NGC 7023|Iris Nebula|RN|21 01.6|+68 10|6.8|18|Cep
+NGC 6946|Fireworks Galaxy|G|20 34.9|+60 09|8.8|11x10|Cep
+Sh2-129|Flying Bat and Squid|EN|21 11.8|+59 58||140x100|Cep
+Sh2-155|Cave Nebula|EN|22 57.0|+62 37||50x30|Cep
+NGC 7635|Bubble Nebula|EN|23 20.7|+61 12|10.0|15x8|Cas
+NGC 281|Pacman Nebula|EN|0 52.8|+56 37|7.4|35x30|Cas
+IC 63|Ghost of Cassiopeia|EN|0 59.5|+60 55||10|Cas
+IC 1805|Heart Nebula|EN|2 32.7|+61 27|6.5|150|Cas
+IC 1848|Soul Nebula|EN|2 51.2|+60 26|6.5|150x75|Cas
+NGC 869|Double Cluster|OC|2 20.0|+57 08|3.7|60x30|Per
+NGC 1499|California Nebula|EN|4 03.4|+36 25|6.0|145x40|Per
+NGC 1333|Embryo Nebula|RN|3 29.0|+31 25|5.6|6x3|Per
+NGC 891|Silver Sliver Galaxy|G|3 22.5|+42 21|9.9|13x3|And
+NGC 7331|Deer Lick Group|G|22 37.1|+34 25|9.5|10x4|Peg
+Stephan|Stephan's Quintet|GG|22 36.0|+33 58|13.0|3.5x3|Peg
+NGC 7293|Helix Nebula|PN|22 29.6|-20 50|7.6|16x12|Aqr
+NGC 7009|Saturn Nebula|PN|21 04.2|-11 22|8.0|0.7|Aqr
+NGC 253|Sculptor Galaxy|G|0 47.6|-25 17|7.1|27x7|Scl
+IC 405|Flaming Star Nebula|EN|5 16.2|+34 16|6.0|37x19|Aur
+IC 410|Tadpoles Nebula|EN|5 22.6|+33 31|7.5|40x30|Aur
+Sh2-240|Spaghetti Nebula|SNR|5 39.0|+27 59||180|Tau
+IC 2118|Witch Head Nebula|RN|5 02.0|-07 54||180x60|Eri
+IC 434|Horsehead and Flame|EN|5 41.0|-02 24|7.0|60|Ori
+NGC 1977|Running Man Nebula|RN|5 35.3|-04 50|7.0|20x10|Ori
+Sh2-276|Barnard's Loop|EN|5 27.0|-04 00|5.0|600x300|Ori
+NGC 2174|Monkey Head Nebula|EN|6 09.7|+20 30|6.8|40x30|Ori
+IC 443|Jellyfish Nebula|SNR|6 17.0|+22 31||50x40|Gem
+NGC 2392|Eskimo Nebula|PN|7 29.2|+20 55|9.1|0.8|Gem
+NGC 2237|Rosette Nebula|EN|6 32.3|+05 03|9.0|80x60|Mon
+NGC 2264|Cone and Christmas Tree|EN|6 41.1|+09 53|3.9|60x30|Mon
+IC 2177|Seagull Nebula|EN|7 04.4|-10 27||120x40|Mon
+NGC 2359|Thor's Helmet|EN|7 18.6|-13 12|11.5|16x8|CMa
+NGC 2403||G|7 36.9|+65 36|8.4|22x12|Cam
+NGC 2903||G|9 32.2|+21 30|9.0|13x6|Leo
+Leo Triplet|Leo Triplet|GG|11 19.3|+13 20|9.0|40x30|Leo
+Markarian|Markarian's Chain|GG|12 27.5|+13 05|9.0|90x40|Vir
+NGC 4565|Needle Galaxy|G|12 36.3|+25 59|9.6|16x3|Com
+NGC 4631|Whale Galaxy|G|12 42.1|+32 32|9.2|15x3|CVn
+NGC 4038|Antennae Galaxies|G|12 01.9|-18 52|10.3|5x3|Crv
+NGC 5128|Centaurus A|G|13 25.5|-43 01|6.8|25x20|Cen
+NGC 5139|Omega Centauri|GC|13 26.8|-47 29|3.9|36|Cen
+NGC 6543|Cat's Eye Nebula|PN|17 58.6|+66 38|8.1|0.4x0.3|Dra
+IC 4604|Rho Ophiuchi clouds|RN|16 25.6|-23 26|4.6|240x180|Oph
+NGC 6334|Cat's Paw Nebula|EN|17 20.8|-35 43||35x20|Sco
+NGC 6357|Lobster Nebula|EN|17 24.7|-34 12||50x40|Sco
+IC 4628|Prawn Nebula|EN|16 57.0|-40 20||90x60|Sco
+MW Core|Milky Way core|MW|17 45.6|-29 00|2.0|1800x1200|Sgr
+NGC 3372|Carina Nebula|EN|10 45.1|-59 52|1.0|120|Car
+NGC 104|47 Tucanae|GC|0 24.1|-72 05|4.1|31|Tuc
+LMC|Large Magellanic Cloud|G|5 23.6|-69 45|0.9|650x550|Dor
+SMC|Small Magellanic Cloud|G|0 52.7|-72 50|2.7|320x185|Tuc`;
+const CAT=RAW.split('\n').map(l=>{const [id,name,type,ra,dec,mag,size,con]=l.split('|');const [rh,rm]=ra.split(' ').map(Number);const s=dec[0]==='-'?-1:1;const [dd,dm]=dec.slice(1).split(' ').map(Number);const [a,b]=size.split('x').map(Number);return {id,name:name||'',type,ra:rh+rm/60,dec:s*(dd+dm/60),mag:mag===''?null:+mag,a,b:b||a,con}});
+const BYID=new Map(CAT.map(o=>[o.id.toLowerCase(),o]));
+const TYPES={G:'Galaxy',GG:'Galaxy group',EN:'Emission nebula',SNR:'Supernova remnant',PN:'Planetary nebula',RN:'Reflection nebula',OC:'Open cluster',GC:'Globular cluster',MW:'Milky Way field',AST:'Asterism'};
+const NB=new Set(['EN','SNR','PN']);
+const GROUP={gal:['G','GG'],neb:['EN','SNR','PN','RN','MW'],clu:['OC','GC','AST']};
+const label=o=>o.name?(o.id.includes(' ')||/^M\d/.test(o.id)?`${o.id} ${o.name}`:o.name):o.id;
+const findTarget=q=>{q=String(q||'').trim().toLowerCase();if(!q)return null;if(BYID.has(q))return BYID.get(q);if(BYID.has(q.replace(/^m\s+/,'m')))return BYID.get(q.replace(/^m\s+/,'m'));return CAT.find(o=>o.name.toLowerCase()===q)||CAT.find(o=>label(o).toLowerCase()===q)||null};
+const sbOf=o=>o.mag==null?({EN:14,SNR:15.5,RN:14.5,MW:12}[o.type]||14):o.mag+2.5*Math.log10(Math.PI/4*o.a*o.b);
+
+/* ---------- storage: Claude account (db) when available, this browser always ---------- */
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const FILTERS=[['uvir','UV/IR cut'],['lp','Light-pollution'],['duo','Dual-band (Ha+OIII)'],['ha','Ha'],['oiii','OIII'],['sii','SII'],['lrgb','LRGB set']];
+function sampleProfile(){return {v:1,sample:true,loc:{name:'Example: suburban Colorado',lat:39.74,lon:-104.99,elev:1600,bortle:6,tz:'America/Denver'},prefs:{minAlt:30,seeing:2.5,hideCap:false},activeRig:'r1',clouds:{},
+ rigs:[{id:'r1',name:'Wide refractor',scope:'RedCat 51',cam:'ASI2600MC Pro',ap:51,fl:250,red:1,color:'osc',sw:23.5,sh:15.7,px:3.76,guided:true,unguided:60,filters:['uvir','duo']},
+       {id:'r2',name:'8-inch SCT',scope:'EdgeHD 8 with 0.7× reducer',cam:'ASI533MC Pro',ap:203,fl:2032,red:0.7,color:'osc',sw:11.3,sh:11.3,px:3.76,guided:true,unguided:15,filters:['uvir']}]}}
+function sampleCaps(){return [
+ {id:'s1',date:'2026-01-17',target:'M42',rig:'r1',filter:'UV/IR cut',sub:30,count:240,gain:'100',offset:'50',temp:-10,bin:1,bortle:6,seeing:'',rating:5,notes:'Short subs kept the Trapezium core. Blend with 180 s set next time.'},
+ {id:'s2',date:'2025-10-21',target:'M31',rig:'r1',filter:'UV/IR cut',sub:120,count:95,gain:'100',offset:'50',temp:-10,bin:1,bortle:6,seeing:'',rating:4,notes:'Gradient from town glow to the east; crop and DBE.'},
+ {id:'s3',date:'2026-08-15',target:'NGC 7000',rig:'r1',filter:'Dual-band (Ha+OIII)',sub:300,count:44,gain:'100',offset:'50',temp:-10,bin:1,bortle:6,seeing:'',rating:4,notes:'Moon 60% and still clean with the dual-band.'},
+ {id:'s4',date:'2026-04-12',target:'M51',rig:'r2',filter:'UV/IR cut',sub:180,count:52,gain:'100',offset:'50',temp:-10,bin:1,bortle:6,seeing:'1.1" RMS',rating:3,notes:'Needs another 3 h; arms noisy.'},
+ {id:'s5',date:'2026-06-20',target:'M13',rig:'r2',filter:'UV/IR cut',sub:60,count:90,gain:'100',offset:'50',temp:-5,bin:1,bortle:6,seeing:'0.8" RMS',rating:5,notes:''}]}
+let P=LS.get('anp.profile')||sampleProfile();
+if(P.loc&&!P.loc.tz)P.loc.tz=DEVTZ;
+let CAPS=LS.get('anp.caps');let capsSample=!CAPS;if(!CAPS)CAPS=sampleCaps();
+const S={db:null,uid:null,q:Promise.resolve()};
+const syncMsg=t=>{$('#syncnote').textContent=t};
+function dbDo(fn){if(!S.db)return;S.q=S.q.then(fn).catch(()=>{syncMsg('Could not save to your Claude account just now; kept in this browser.')})}
+let saveT=0;
+function saveProfile(){P.sample=false;LS.set('anp.profile',P);clearTimeout(saveT);saveT=setTimeout(()=>{const copy=JSON.parse(JSON.stringify(P));dbDo(()=>S.db.collection('data/users/'+S.uid).doc('profile').set(copy))},700);$('#samplebar').hidden=true}
+const capCol=()=>S.db.collection('data/users/'+S.uid+'/lists/captures');
+function saveCaps(){LS.set('anp.caps',CAPS)}
+function putCap(c){if(capsSample){CAPS=[];capsSample=false}const i=CAPS.findIndex(x=>x.id===c.id);if(i>=0)CAPS[i]=c;else CAPS.push(c);saveCaps();const copy={...c};dbDo(()=>capCol().doc(c.id).set(copy))}
+function delCap(id){CAPS=CAPS.filter(c=>c.id!==id);saveCaps();dbDo(()=>capCol().doc(id).delete())}
+async function connect(){
+  syncMsg('Saved in this browser.');
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const to=()=>new Promise(r=>setTimeout(()=>r(null),10000));
+    const db=await Promise.race([window.claude.use('db'),to()]);const user=db&&await Promise.race([window.claude.use('user'),to()]);
+    const id=user&&await user.id();if(!id)return;
+    S.db=db;S.uid=id;
+    const ps=await db.collection('data/users/'+id).doc('profile').get();
+    if(ps.exists){P=JSON.parse(JSON.stringify(ps.data()));P.sample=false;LS.set('anp.profile',P)}
+    const cs=await capCol().get();
+    if(cs.docs.length){CAPS=cs.docs.map(d=>({...d.data()}));capsSample=false;saveCaps()}
+    syncMsg('Your site, rigs and log are saved to your Claude account.');
+    nightCache.clear();EV=null;refresh();
+  }catch(e){syncMsg('Saved in this browser only.')}
+}
+const rigs=()=>P.rigs||[];
+const rigById=id=>rigs().find(r=>r.id===id)||rigs()[0]||null;
+const efl=r=>r.fl*(r.red||1);
+const rigStats=r=>{const f=efl(r);return {efl:f,fr:f/r.ap,fw:3437.75*r.sw/f,fh:3437.75*r.sh/f,scale:206.265*r.px/f}};
+
+/* ---------- weather ---------- */
+const WX={src:'none',hours:new Map(),at:null,err:''};
+const CLOUDOPTS=[['','Clouds?'],['5','Clear'],['25','Mostly clear'],['50','Partly cloudy'],['75','Mostly cloudy'],['95','Overcast']];
+async function loadWeather(){
+  WX.hours.clear();WX.src='none';
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${P.loc.lat}&longitude=${P.loc.lon}&hourly=cloud_cover,relative_humidity_2m,temperature_2m,dew_point_2m,wind_speed_10m&forecast_days=8&timeformat=unixtime&timezone=auto`;
+  WX.stale=false;
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),7000);
+    const r=await fetch(url,{signal:ctl.signal});clearTimeout(t);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();const h=j.hourly;
+    h.time.forEach((u,i)=>WX.hours.set(Math.floor(u/3600),{c:h.cloud_cover[i],rh:h.relative_humidity_2m[i],t:h.temperature_2m[i],dp:h.dew_point_2m[i],w:h.wind_speed_10m[i]}));
+    WX.src='live';WX.at=new Date();
+    LS.set('anp.wx',{lat:P.loc.lat,lon:P.loc.lon,at:WX.at.getTime(),h:[...WX.hours.entries()]});
+    if(P.prefs.follow!==false&&j.timezone&&validTZ(j.timezone)&&j.timezone!==P.loc.tz){P.loc.tz=j.timezone;saveProfile()}
+  }catch(e){WX.err=String(e&&e.message||e);const c=LS.get('anp.wx');
+    if(c&&Math.abs(c.lat-P.loc.lat)<.05&&Math.abs(c.lon-P.loc.lon)<.05&&Date.now()-c.at<36*H){c.h.forEach(([k,v])=>WX.hours.set(k,v));WX.src='live';WX.stale=true;WX.at=new Date(c.at)}else WX.src='manual'}
+  nightCache.clear();refresh();
+}
+function wxAt(d){if(WX.src!=='live')return null;return WX.hours.get(Math.floor(d.getTime()/H))||null}
+
+/* ---------- sky computations ---------- */
+const observer=()=>new A.Observer(+P.loc.lat,+P.loc.lon,+P.loc.elev||0);
+function hz(body,d,o){const e=A.Equator(body,d,o,true,true);const h=A.Horizon(d,o,e.ra,e.dec,'normal');return {alt:h.altitude,az:h.azimuth,ra:e.ra,dec:e.dec,dist:e.dist}}
+function altOf(ra,dec,lst,lat){const ha=(lst-ra)*15*R;return Math.asin(Math.sin(lat*R)*Math.sin(dec*R)+Math.cos(lat*R)*Math.cos(dec*R)*Math.cos(ha))/R}
+function sep(ra1,d1,ra2,d2){const c=Math.sin(d1*R)*Math.sin(d2*R)+Math.cos(d1*R)*Math.cos(d2*R)*Math.cos((ra1-ra2)*15*R);return Math.acos(clamp(c,-1,1))/R}
+const lstAt=d=>((A.SiderealTime(d)+P.loc.lon/15)%24+24)%24;
+const nightCache=new Map();
+function nightOf(key){
+  if(nightCache.has(key))return nightCache.get(key);
+  const o=observer(),noon=fromKey(key);
+  const alt=(dir,a,from)=>{try{const r=A.SearchAltitude('Sun',o,dir,from,1,a);return r?r.date:null}catch(e){return null}};
+  const rs=(b,dir,from,lim=1)=>{try{const r=A.SearchRiseSet(b,o,dir,from,lim);return r?r.date:null}catch(e){return null}};
+  const sunset=rs('Sun',-1,noon),sunrise=sunset?rs('Sun',+1,sunset):null;
+  let dusk=alt(-1,-18,noon),dawn=dusk?alt(+1,-18,dusk):null,astro=true;
+  if(!dusk||!dawn||dawn-dusk>20*H){dusk=alt(-1,-12,noon);dawn=dusk?alt(+1,-12,dusk):null;astro=false}
+  const start=sunset||new Date(noon.getTime()+5*H),end=sunrise&&sunrise>start?sunrise:new Date(start.getTime()+14*H);
+  const darkLim=astro?-18:-12,step=10*60000,samples=[];
+  for(let t=start.getTime();t<=end.getTime();t+=step){const d=new Date(t);const sun=hz('Sun',d,o),moon=hz('Moon',d,o);const w=wxAt(d);
+    samples.push({d,sun:sun.alt,moon:moon.alt,mra:moon.ra,mdec:moon.dec,lst:lstAt(d),dark:sun.alt<darkLim,cloud:w?w.c:null,w})}
+  const mid=dusk&&dawn?new Date((dusk.getTime()+dawn.getTime())/2):new Date((start.getTime()+end.getTime())/2);
+  const ill=A.Illumination('Moon',mid),phase=A.MoonPhase(mid),mpos=hz('Moon',mid,o);
+  const darkS=samples.filter(s=>s.dark),moonless=darkS.filter(s=>s.moon<0);
+  const manual=P.clouds&&P.clouds[key]!==undefined&&P.clouds[key]!==''?+P.clouds[key]:null;
+  if(WX.src!=='live')samples.forEach(s=>s.cloud=manual);
+  const cl=darkS.filter(s=>s.cloud!=null);
+  const N={key,date:noon,start,end,sunset,sunrise,dusk,dawn,astro,samples,ill:ill.phase_fraction,phase,mra:mpos.ra,mdec:mpos.dec,
+    moonrise:rs('Moon',+1,start,.75),moonset:rs('Moon',-1,start,.75),darkH:darkS.length/6,moonlessH:moonless.length/6,
+    cloud:cl.length?cl.reduce((a,s)=>a+s.cloud,0)/cl.length:null,manual,
+    dew:darkS.some(s=>s.w&&s.w.t-s.w.dp<2),wind:darkS.reduce((m,s)=>Math.max(m,s.w?s.w.w:0),0)};
+  nightCache.set(key,N);return N;
+}
+function fitOf(o,r){if(!r)return {fill:null,f:1,txt:'—'};const st=rigStats(r);const fill=Math.max(o.a/st.fw,o.b/st.fh);
+  if(o.a<1.5&&st.scale>1.5)return {fill,f:.35,txt:'Tiny at this scale'};
+  if(fill>1.15){const nx=Math.ceil(o.a/(st.fw*.85)),ny=Math.ceil(o.b/(st.fh*.85));return {fill,f:clamp(.75-0.07*(nx*ny),.3,.7),txt:`Needs ${nx}×${ny} mosaic`}}
+  if(fill<.08)return {fill,f:.45,txt:`Small: ${Math.round(fill*100)}% of frame`};
+  if(fill<.2)return {fill,f:.75,txt:`${Math.round(fill*100)}% of frame`};
+  return {fill,f:1,txt:`Fills ${Math.round(fill*100)}% of frame`}}
+const hasNB=r=>r&&(r.filters||[]).some(f=>['duo','ha','oiii','sii'].includes(f));
+function evalT(o,N,r){
+  const lat=+P.loc.lat,min=+P.prefs.minAlt||30;let maxAlt=-90,tMax=null,good=0,first=null,last=null,cs=0,cn=0,mUp=0,alts=[];
+  for(const s of N.samples){const a=altOf(o.ra,o.dec,s.lst,lat);alts.push(a);
+    if(s.dark&&a>maxAlt){maxAlt=a;tMax=s.d}
+    if(s.dark&&a>=min){good++;if(!first)first=s.d;last=s.d;if(s.cloud!=null){cs+=s.cloud;cn++}if(s.moon>0)mUp++}}
+  const hours=good/6,cloud=cn?cs/cn:null,ms=sep(o.ra,o.dec,N.mra,N.mdec);
+  const sens=NB.has(o.type)?(hasNB(r)?.25:.8):(['OC','GC','AST'].includes(o.type)?.45:1);
+  const pen=good?N.ill*sens*(ms<35?1:ms<70?.75:.5)*(mUp/good):0;
+  const fit=fitOf(o,r);
+  const bort=+P.loc.bortle||5,sb=sbOf(o);
+  const sbF=NB.has(o.type)&&hasNB(r)?1:clamp(1-Math.max(0,sb-(15.5-(bort-4)*.45))*.3,.25,1);
+  const cloudF=cloud==null?1:clamp(1-(cloud-15)/70,.05,1);
+  const score=good?Math.round(100*clamp(hours/3.5,0,1)*(1-.75*pen)*fit.f*sbF*cloudF*(.6+.4*clamp((maxAlt-20)/50,0,1))):0;
+  return {o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,pen,fit,sbF,score,alts}
+}
+const capsFor=id=>CAPS.filter(c=>{const t=findTarget(c.target);return t&&t.id===id});
+const intFor=id=>capsFor(id).reduce((a,c)=>a+(+c.sub||0)*(+c.count||0),0);
+const NICE=[5,10,15,20,30,45,60,90,120,180,240,300,360,420,480,600];
+const nice=v=>NICE.reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b,NICE[0]);
+function plan(o,r,N,ev){
+  if(!r)return null;const st=rigStats(r),F=r.filters||[],mono=r.color==='mono',nbT=NB.has(o.type),b=+P.loc.bortle||5;
+  let filter,kind='bb';
+  if(nbT&&mono&&F.includes('ha')){kind='nb';filter=F.includes('oiii')&&F.includes('sii')?'SHO: Ha, OIII and SII':F.includes('oiii')?'HOO: Ha and OIII':'Ha'}
+  else if(nbT&&!mono&&F.includes('duo')){kind='nb';filter='Dual-band (Ha+OIII)'}
+  else if(mono)filter=F.includes('lrgb')?'LRGB (about 2:1:1:1)':'Luminance';
+  else if(o.type!=='G'&&o.type!=='GG'&&b>=6&&F.includes('lp'))filter='Light-pollution';
+  else filter=r.color==='dslr'?'None or UV/IR cut':F.includes('uvir')?'UV/IR cut':'No filter';
+  const bf={1:2.2,2:2,3:1.7,4:1.4,5:1.1,6:.85,7:.65,8:.5,9:.4}[b]||1;
+  let sub=kind==='nb'?300*(st.fr/5)**2*Math.sqrt(bf):90*(st.fr/5)**2*bf;
+  if(kind==='bb'&&N.ill>.5)sub*=.7;
+  sub=kind==='nb'?clamp(sub,120,600):clamp(sub,10,300);
+  if(o.id==='M42'&&kind==='bb')sub=Math.min(sub,30);
+  let note='';if(!r.guided&&sub>(+r.unguided||30)){sub=+r.unguided||30;note='Capped at your unguided limit.'}
+  sub=nice(sub);
+  const sb=sbOf(o);
+  let hrs=['OC','GC','AST'].includes(o.type)?1.5:clamp((sb-11)*1.4,2,20);
+  hrs*=kind==='nb'?1+(b-4)*.05:({1:.6,2:.65,3:.75,4:.85,5:1,6:1.25,7:1.5,8:1.8,9:2}[b]||1);
+  if(kind==='nb'&&filter.startsWith('S'))hrs*=1.8;else if(kind==='nb'&&filter.startsWith('H'))hrs*=1.3;
+  hrs=Math.round(clamp(hrs,1,30)*2)/2;
+  const goal=Math.ceil(hrs*3600/sub),tonight=ev&&ev.hours?Math.floor(ev.hours*3600*.85/sub):0;
+  const ratio=(+P.prefs.seeing||2.5)/st.scale;
+  const samp=ratio<1?`Undersampled at ${st.scale.toFixed(2)}″/px: dither and drizzle 2×`:ratio>3.2?`Oversampled at ${st.scale.toFixed(2)}″/px: bin 2×2`:`Well matched at ${st.scale.toFixed(2)}″/px`;
+  const gain=r.color==='dslr'?'ISO 800–1600 (your camera’s ISO-invariant point)':kind==='nb'?'High-conversion-gain step, offset just clear of zero':'Unity gain or the low-read-noise step';
+  const notes=[];
+  if(note)notes.push(note);
+  if(ev&&ev.pen>.3&&kind==='bb')notes.push(`The moon (${Math.round(N.ill*100)}% lit, ${Math.round(ev.ms)}° away) will wash out faint detail. A darker night or a cluster is a better use of tonight.`);
+  if(kind==='bb'&&nbT&&!hasNB(r))notes.push('A dual-band or Ha filter would let you shoot this through moonlight and town glow.');
+  if(N.dew)notes.push('Dew is likely after dark: run heaters from the start.');
+  if(ev&&ev.cloud!=null&&ev.cloud>50)notes.push(`Forecast cloud averages ${Math.round(ev.cloud)}% while it is up.`);
+  if(o.id==='M42')notes.push('Blend a set of 5–10 s subs to keep the Trapezium from clipping.');
+  return {filter,kind,sub,goal,hrs,tonight,gain,samp,dither:r.guided?'Every 3–5 subs':'Nudge the mount every 15–20 minutes',notes}
+}
+
+/* ---------- drawing ---------- */
+function moonIcon(phase,size=44){const r=size/2-2,lit=(1-Math.cos(phase*R))/2,rx=Math.abs(Math.cos(phase*R))*r,waning=phase>180;
+  return `<svg width="${size}" height="${size}" viewBox="${-size/2} ${-size/2} ${size} ${size}" aria-hidden="true"><circle r="${r}" fill="var(--line)"/><path transform="${waning?'scale(-1,1)':''}" d="M0,${-r}A${r},${r} 0 0 1 0,${r}A${rx},${r} 0 0 ${lit>.5?1:0} 0,${-r}Z" fill="var(--moon)"/></svg>`}
+const COLS=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
+function drawTL(svg,N,list,compact){
+  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
+  const ml=compact?34:40,mr=14,mt=compact?12:30,mb=26,cw=W-ml-mr,ch=Hh-mt-mb,t0=N.start.getTime(),t1=N.end.getTime();
+  const x=t=>ml+(t-t0)/(t1-t0)*cw,y=a=>mt+ch*(1-clamp(a,0,90)/90);
+  let g='';const S=N.samples,sw=cw/(S.length-1);
+  S.forEach(s=>{const op=s.sun>-6?.34:s.sun>-12?.22:s.sun>-18?.11:0;if(op)g+=`<rect x="${x(s.d.getTime())-sw/2}" y="${mt}" width="${sw+.5}" height="${ch}" fill="var(--c3)" opacity="${op}"/>`});
+  if(!compact&&S.some(s=>s.cloud!=null))S.forEach(s=>{if(s.cloud!=null)g+=`<rect x="${x(s.d.getTime())-sw/2}" y="${mt-14}" width="${sw+.5}" height="10" fill="var(--ink)" opacity="${(s.cloud/100*.8).toFixed(2)}"/>`});
+  if(!compact)g+=`<text x="${ml}" y="${mt-18}">${S.some(s=>s.cloud!=null)?'Cloud cover':''}</text>`;
+  [30,60].forEach(a=>{g+=`<line x1="${ml}" x2="${ml+cw}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/>`});
+  [0,30,60,90].forEach(a=>{g+=`<text x="${ml-6}" y="${y(a)+4}" text-anchor="end">${a}°</text>`});
+  const min=+P.prefs.minAlt||30;if(min!==30)g+=`<line x1="${ml}" x2="${ml+cw}" y1="${y(min)}" y2="${y(min)}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+  const st=cw<480?2:1;for(let t=Math.ceil(t0/H)*H;t<=t1;t+=H){const d=new Date(t);if(parts(d).hour%st)continue;g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${mt+ch}" y2="${mt+ch+4}" stroke="var(--mute)"/><text x="${x(t)}" y="${mt+ch+18}" text-anchor="middle">${d.toLocaleTimeString([],{hour:'numeric',timeZone:TZ()}).replace(/\s/g,'')}</text>`}
+  const path=vals=>{let p='',on=false;vals.forEach((a,i)=>{const X=x(S[i].d.getTime()).toFixed(1);if(a>0){p+=(on?'L':'M')+X+','+y(a).toFixed(1);on=true}else on=false});return p};
+  const mv=S.map(s=>s.moon);g+=`<path d="${path(mv)}" fill="none" stroke="var(--moon)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  const labs=[];
+  list.forEach((e,i)=>{g+=`<path d="${path(e.alts)}" fill="none" stroke="${COLS[i%5]}" stroke-width="${i?2:3}" stroke-linejoin="round"/>`;
+    if(e.tMax){let lx=x(e.tMax.getTime()),ly=y(e.maxAlt)-8;for(const L of labs)if(Math.abs(L.x-lx)<90&&Math.abs(L.y-ly)<15)ly=L.y+16;labs.push({x:lx,y:ly});
+      if(!compact)g+=`<text x="${clamp(lx,ml+30,ml+cw-30)}" y="${clamp(ly,mt+12,mt+ch-4)}" text-anchor="middle" style="fill:var(--ink)">${esc(e.o.id)}</text>`}});
+  const now=Date.now();if(now>t0&&now<t1)g+=`<line x1="${x(now)}" x2="${x(now)}" y1="${mt}" y2="${mt+ch}" stroke="var(--acc)" stroke-width="1.5"/><text x="${x(now)+4}" y="${mt+ch-6}" style="fill:var(--acc)">now</text>`;
+  svg.innerHTML=g;
+}
+function drawFrame(box,o,r){const W=box.clientWidth,Hh=box.clientHeight;if(!W||!r)return;const st=rigStats(r);
+  const pad=20,sc=Math.min((W-2*pad)/st.fw,(Hh-2*pad)/st.fh)*(Math.max(o.a/st.fw,o.b/st.fh)>1?Math.min(1,1/Math.max(o.a/st.fw,o.b/st.fh)*0.92):1);
+  const fw=st.fw*sc,fh=st.fh*sc,cx=W/2,cy=Hh/2,ex=Math.max(o.a*sc/2,2),ey=Math.max(o.b*sc/2,2);
+  let s=`<ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="var(--acc)" opacity=".28" transform="rotate(-25 ${cx} ${cy})"/><ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="none" stroke="var(--acc)" transform="rotate(-25 ${cx} ${cy})"/>`;
+  s+=`<rect x="${cx-fw/2}" y="${cy-fh/2}" width="${fw}" height="${fh}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s+=`<text x="${cx-fw/2+6}" y="${cy-fh/2+16}">${(st.fw/60).toFixed(2)}° × ${(st.fh/60).toFixed(2)}°</text>`;
+  box.querySelector('svg').innerHTML=s}
+
+/* ---------- views ---------- */
+let nightKey=todayKey();
+let typeF='all',EV=null,curEvals=[];
+function rigNow(){return rigById($('#rigsel').value||P.activeRig)}
+function evalAll(N,r){return CAT.map(o=>evalT(o,N,r))}
+function filtered(list){const hide=P.prefs.hideCap;return list.filter(e=>e.score>0&&(typeF==='all'||GROUP[typeF].includes(e.o.type))&&!(hide&&intFor(e.o.id)>0))}
+function renderTonight(){
+  const N=nightOf(nightKey),r=rigNow();
+  $('#nightdate').value=nightKey;
+  const today=todayKey();
+  $('#nighttitle').textContent=nightKey===today?'Tonight':`Night of ${fmtD(N.date)}`;
+  const phaseName=p=>p<10||p>350?'New moon':p<80?'Waxing crescent':p<100?'First quarter':p<170?'Waxing gibbous':p<190?'Full moon':p<260?'Waning gibbous':p<280?'Last quarter':'Waning crescent';
+  const cloudTxt=N.cloud==null?(WX.src==='live'?'No data':'Not set'):`${Math.round(N.cloud)}%`;
+  $('#figs').innerHTML=`<div class="big">${fmtH(N.moonlessH)}<small>of ${N.astro?'astronomical':'nautical'} darkness with the moon down${N.astro?'':' (no full darkness this time of year)'}</small></div>
+   <dl class="kv"><dt>Sunset</dt><dd>${fmtT(N.sunset)}</dd><dt>${N.astro?'Astro':'Nautical'} dusk</dt><dd>${fmtT(N.dusk)}</dd><dt>${N.astro?'Astro':'Nautical'} dawn</dt><dd>${fmtT(N.dawn)}</dd><dt>Total dark</dt><dd>${fmtH(N.darkH)}</dd></dl>
+   <div class="moonrow">${moonIcon(N.phase)}<div><b>${phaseName(N.phase)}, ${Math.round(N.ill*100)}% lit</b><br><small>Rises ${fmtT(N.moonrise&&N.moonrise<N.end?N.moonrise:null)} · sets ${fmtT(N.moonset&&N.moonset<N.end?N.moonset:null)}</small></div></div>
+   <dl class="kv"><dt>Clouds in the dark</dt><dd>${cloudTxt}</dd>${WX.src==='live'?`<dt>Max wind</dt><dd>${Math.round(N.wind)} km/h</dd><dt>Dew risk</dt><dd>${N.dew?'High':'Low'}</dd>`:''}</dl>
+   ${WX.src!=='live'?`<label>Expected clouds tonight<select id="cloudsel">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select></label><small>${WX.src==='manual'?'Live forecast can’t be reached from here. ':''}<a href="https://clearoutside.com/forecast/${(+P.loc.lat).toFixed(2)}/${(+P.loc.lon).toFixed(2)}" target="_blank" rel="noopener">Check Clear Outside</a></small>`:`<small>${WX.stale?`Offline: using the forecast saved ${fmtD(WX.at)} ${fmtT(WX.at)}`:`Forecast from Open-Meteo, updated ${fmtT(WX.at)}`}</small>`}`;
+  const cs=$('#cloudsel');if(cs)cs.onchange=()=>{P.clouds=P.clouds||{};P.clouds[nightKey]=cs.value;saveProfile();nightCache.clear();renderTonight()};
+  curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);
+  const list=filtered(curEvals),top=list.slice(0,12);
+  $('#picknote').textContent=`Scored on hours above ${P.prefs.minAlt}° in darkness, moon, clouds, sky brightness and how well it fits ${r?r.name:'your rig'}.`;
+  const tl=$('#tl');tl._draw=()=>drawTL(tl,N,top.slice(0,5));tl._draw();
+  $('#tllegend').innerHTML=top.slice(0,5).map((e,i)=>`<span><i style="background:${COLS[i]}"></i>${esc(label(e.o))}</span>`).join('')+`<span><i style="background:var(--moon)"></i>Moon</span><span><i style="background:var(--c3);opacity:.5;height:10px"></i>Twilight</span>`;
+  $('#picks').innerHTML=top.length?top.map((e,i)=>{const p=plan(e.o,r,N,e),got=intFor(e.o.id);
+    return `<li class="pick" data-id="${esc(e.o.id)}" tabindex="0"><span class="rk">${i+1}</span>
+    <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${e.o.a}′${e.o.b!==e.o.a?'×'+e.o.b+'′':''}</small></div>
+    <div class="pw"><b style="white-space:nowrap">${fmtT(e.first)} – ${fmtT(e.last)}</b><small>${fmtH(e.hours)} above ${P.prefs.minAlt}°, peaks ${Math.round(e.maxAlt)}°</small></div>
+    <div class="ps"><div class="meter acc"><i style="width:${e.score}%"></i></div><small>Score ${e.score}</small></div>
+    <div class="pp"><small>${esc(p.filter)} · ${p.sub}s × ${p.tonight||p.goal}</small><small>${esc(e.fit.txt)}${e.pen>.3?' · moon':''}</small></div></li>`}).join(''):`<li class="empty">Nothing clears ${P.prefs.minAlt}° in darkness with these filters. Try another type, lower the altitude limit in Setup, or pick another night.</li>`;
+  // week strip
+  const wk=[];for(let i=-1;i<6;i++)wk.push(addDays(nightKey,i));
+  $('#week').innerHTML=wk.map(k=>{const n=nightOf(k);const best=evalAll(n,r).filter(e=>!(P.prefs.hideCap&&intFor(e.o.id)>0)).sort((a,b)=>b.score-a.score)[0];
+    const cl=n.cloud==null?'':`${Math.round(n.cloud)}% cloud`;
+    return `<div class="day" role="button" tabindex="0" data-k="${k}" aria-pressed="${k===nightKey}"><b>${fmtD(n.date)}</b><div class="meter"><i style="width:${clamp(n.moonlessH/10*100,0,100)}%"></i></div><span class="m">${moonIcon(n.phase,18)} ${Math.round(n.ill*100)}% · ${fmtH(n.moonlessH)}</span><span class="m">${cl||(WX.src==='live'?'—':'')}</span>${WX.src!=='live'?`<select data-c="${k}" aria-label="Clouds for ${fmtD(n.date)}">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(n.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select>`:''}<small>${best&&best.score?esc(label(best.o)):'No good target'}</small></div>`}).join('');
+  // planets
+  const o=observer();const DIAM={Mercury:4879,Venus:12104,Mars:6779,Jupiter:139822,Saturn:116464,Uranus:50724,Neptune:49244};
+  const pl=['Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].map(b=>{let best=null;for(const s of N.samples){if(s.sun>-6)continue;const h=hz(b,s.d,o);if(!best||h.alt>best.alt)best={alt:h.alt,d:s.d,dist:h.dist}}
+    if(!best||best.alt<10)return null;const mag=A.Illumination(b,best.d).mag;const size=b==='Moon'?'':`${(2*Math.atan(DIAM[b]/2/(best.dist*149597870.7))/R*3600).toFixed(1)}″`;
+    return `<li><span><b>${b}</b> <small>mag ${mag.toFixed(1)}${size?' · '+size:''}</small></span><span class="r">${Math.round(best.alt)}° at ${fmtT(best.d)}</span></li>`}).filter(Boolean);
+  $('#planets').innerHTML=pl.join('')||'<li class="empty">No planets above 10° in darkness.</li>';
+  renderSoon();
+}
+function renderSoon(){
+  if(!EV){$('#soon').innerHTML='<li><small>Searching…</small></li>';setTimeout(()=>{if(!EV){EV=computeEvents();renderSoon();if(view==='events')renderEvents()}},30);return}
+  const now=Date.now(),lim=now+45*86400000;
+  const s=EV.filter(e=>e.d.getTime()>now-86400000&&e.d.getTime()<lim&&e.cat!=='Moon').slice(0,6);
+  $('#soon').innerHTML=s.length?s.map(e=>`<li><span><b>${esc(e.title)}</b>${e.rare?'<span class="tag rare">Rare</span>':''}<br><small>${esc(e.detail)}</small></span><span class="r">${fmtD(e.d)}</span></li>`).join(''):'<li class="empty">Nothing unusual in the next six weeks.</li>';
+}
+
+/* ---------- events ---------- */
+const SHOWERS=[['Quadrantids',1,3,110],['Lyrids',4,22,18],['Eta Aquariids',5,6,50],['Southern Delta Aquariids',7,30,25],['Perseids',8,12,100],['Draconids',10,8,10],['Orionids',10,21,20],['Leonids',11,17,15],['Geminids',12,14,150],['Ursids',12,22,10]];
+const STARS={Pleiades:[3.783,24.12,2],Beehive:[8.668,19.98,2],Regulus:[10.1395,11.967,1],Spica:[13.4199,-11.161,1],Antares:[16.4901,-26.432,1],Aldebaran:[4.5987,16.509,1]};
+function computeEvents(){
+  const o=observer(),now=new Date(),ev=[];const day=86400000;
+  const altAt=(b,d)=>hz(b,d,o).alt;
+  try{let t=A.SearchMoonQuarter(now);for(let i=0;i<14;i++){if(t.quarter===0||t.quarter===2){const d=t.time.date;ev.push({d,cat:'Moon',title:t.quarter===0?'New moon':'Full moon',detail:t.quarter===0?'Darkest nights for galaxies and faint dust run about four days either side.':'Bright sky: narrowband, clusters, the moon itself.'})}t=A.NextMoonQuarter(t)}}catch(e){}
+  try{let e=A.SearchLunarEclipse(now);while(e.peak.date-now<730*day){const a=altAt('Moon',e.peak.date);if(e.kind!=='penumbral'||a>0)ev.push({d:e.peak.date,cat:'Eclipse',title:`${e.kind[0].toUpperCase()+e.kind.slice(1)} lunar eclipse`,detail:a>0?`Visible from your site: mid-eclipse at ${fmtT(e.peak.date)} with the moon ${Math.round(a)}° up.`:'Moon below your horizon at mid-eclipse.',rare:a>0&&e.kind==='total',vis:a>0});e=A.NextLunarEclipse(e.peak)}}catch(x){}
+  try{let s=A.SearchLocalSolarEclipse(now,o);let n=0;while(s.peak.time.date-now<1100*day&&n<6){n++;if(s.peak.altitude>0)ev.push({d:s.peak.time.date,cat:'Eclipse',title:`${s.kind[0].toUpperCase()+s.kind.slice(1)} solar eclipse from your site`,detail:`${s.obscuration?Math.round(s.obscuration*100)+'% of the sun covered':s.kind+' eclipse'} at ${fmtT(s.peak.time.date)}, sun ${Math.round(s.peak.altitude)}° up. Needs a certified solar filter.`,rare:true,vis:true});s=A.NextLocalSolarEclipse(s.peak.time,o)}}catch(x){}
+  ['Mars','Jupiter','Saturn','Uranus','Neptune'].forEach(b=>{try{const t=A.SearchRelativeLongitude(b,0,now);if(t&&t.date-now<400*day){const d=t.date;const e=A.Equator(b,d,o,true,true);const DI={Mars:6779,Jupiter:139822,Saturn:116464,Uranus:50724,Neptune:49244}[b];const sz=(2*Math.atan(DI/2/(e.dist*149597870.7))/R*3600).toFixed(1);
+    ev.push({d,cat:'Planet',title:`${b} at opposition`,detail:`Biggest and brightest of the year: ${sz}″ across, up all night, peaking ${Math.round(90-Math.abs(P.loc.lat-e.dec))}° high.`,rare:b==='Mars'})}}catch(x){}});
+  ['Mercury','Venus'].forEach(b=>{try{let t=now;for(let i=0;i<4;i++){const e=A.SearchMaxElongation(b,t);if(e.time.date-now>200*day)break;ev.push({d:e.time.date,cat:'Planet',title:`${b} at greatest ${e.visibility} elongation`,detail:`${Math.round(e.elongation)}° from the sun in the ${e.visibility} sky: its best showing this apparition.`});t=new Date(e.time.date.getTime()+5*day)}}catch(x){}});
+  // conjunctions, 3-hour steps
+  const bodies=['Moon','Venus','Mars','Jupiter','Saturn','Mercury'];const series={};const step=3*H,steps=Math.floor(100*day/step);
+  for(let i=0;i<=steps;i++){const d=new Date(now.getTime()+i*step);const pos={};for(const b of bodies){const e=A.Equator(b,d,o,false,true);pos[b]=e}const sun=A.Equator('Sun',d,o,false,true);
+    const pairs=[];for(let a=0;a<bodies.length;a++)for(let c=a+1;c<bodies.length;c++)pairs.push([bodies[a],pos[bodies[a]],bodies[c],pos[bodies[c]],bodies[a]==='Moon'?4:3]);
+    for(const [k,[ra,dec,lim]] of Object.entries(STARS))pairs.push(['Moon',pos.Moon,k,{ra,dec},lim]);
+    for(const [n1,p1,n2,p2,lim] of pairs){const key=n1+'|'+n2,sp=sep(p1.ra,p1.dec,p2.ra,p2.dec),el=Math.min(sep(p1.ra,p1.dec,sun.ra,sun.dec),n2 in STARS?999:sep(p2.ra,p2.dec,sun.ra,sun.dec));
+      const st=series[key]||(series[key]={prev:999,down:false,best:null});
+      if(sp>st.prev&&st.down&&st.prev<lim&&st.best&&st.best.el>20)ev.push(conjEvent(n1,n2,st.best,o));
+      st.down=sp<st.prev;st.prev=sp;st.best={d,sp,el,ra:p1.ra};}}
+  // meteor showers
+  SHOWERS.forEach(([n,m,dd,zhr])=>{let d=new Date(now.getFullYear(),m-1,dd,2);if(d<now-day)d=new Date(now.getFullYear()+1,m-1,dd,2);if(d-now>365*day)return;const il=A.Illumination('Moon',d).phase_fraction;
+    ev.push({d,cat:'Meteors',title:`${n} meteor shower peak`,detail:`Up to about ${zhr} meteors an hour under dark skies; moon ${Math.round(il*100)}% lit${il<.35?', a good year for it':il>.7?', which drowns the fainter ones':''}. Best after midnight on a wide lens.`,rare:zhr>=100&&il<.35})});
+  // Messier marathon
+  try{let t=A.SearchMoonPhase(0,now,400);if(t){for(let i=0;i<14&&t;i++){const d=t.date;if(d.getMonth()===2||(d.getMonth()===3&&d.getDate()<8)){if(P.loc.lat>-5&&P.loc.lat<50)ev.push({d,cat:'Season',title:'Messier marathon weekend',detail:'New moon near the March equinox: all 110 Messier objects can be seen in one night from your latitude.',rare:true});break}t=A.SearchMoonPhase(0,new Date(d.getTime()+20*day),40)}}}catch(x){}
+  return ev.filter(e=>e.d>=new Date(now.getTime()-day)).sort((a,b)=>a.d-b.d);
+}
+function conjEvent(n1,n2,b,o){const d=b.d;const evening=(()=>{const sun=A.Equator('Sun',d,o,false,true);let x=(b.ra-sun.ra+24)%24;return x<12})();
+  const what=n2 in STARS?(['Pleiades','Beehive'].includes(n2)?`the ${n2}`:n2):n2;
+  return {d,cat:'Conjunction',title:`${n1} ${n2 in STARS?'passes':'meets'} ${what}`,detail:`${b.sp<1?b.sp.toFixed(1):Math.round(b.sp*10)/10}° apart, ${b.el>100?'high in the night sky':evening?'in the evening sky':'in the morning sky'}. ${b.sp<1?'Close enough to frame together with a telescope.':'A wide-lens or short-telescope pairing.'}`,rare:b.sp<1&&n1!=='Moon'}}
+function renderEvents(){
+  const N=nightOf(nightKey);if(!curEvals.length)curEvals=evalAll(N,rigNow());
+  const min=+P.prefs.minAlt||30,end=N.dawn||N.end,st=N.dusk||N.start;
+  const leaving=curEvals.filter(e=>e.hours>0&&e.first&&e.first-st<20*60000&&e.last-st<3*H&&e.score>0).sort((a,b)=>a.last-b.last).slice(0,8);
+  $('#leaving').innerHTML=leaving.length?leaving.map(e=>`<li data-id="${esc(e.o.id)}" style="cursor:pointer"><span><b>${esc(label(e.o))}</b><br><small>Above ${min}° only until ${fmtT(e.last)}, and earlier each night</small></span><span class="r">${fmtH(e.hours)}</span></li>`).join(''):'<li class="empty">Nothing is slipping away this month.</li>';
+  const lat=+P.loc.lat;
+  const rare=CAT.map(o=>{const peak=90-Math.abs(lat-o.dec);if(peak<8||peak>=min)return null;let best=-90,at=null;for(const s of N.samples){if(!s.dark)continue;const a=altOf(o.ra,o.dec,s.lst,lat);if(a>best){best=a;at=s.d}}return best>peak-4&&best>8?{o,peak,best,at}:null}).filter(Boolean).slice(0,8);
+  $('#rarelat').innerHTML=rare.length?rare.map(x=>`<li data-id="${esc(x.o.id)}" style="cursor:pointer"><span><b>${esc(label(x.o))}</b><br><small>Never higher than ${Math.round(x.peak)}° here; tonight ${Math.round(x.best)}° at ${fmtT(x.at)}. Needs a clear horizon.</small></span><span class="r">${TYPES[x.o.type]}</span></li>`).join(''):'<li class="empty">No low-latitude specials in season right now.</li>';
+  if(!EV){$('#evlist').innerHTML='<p class="mute">Searching the next year…</p>';setTimeout(()=>{EV=computeEvents();renderEvents();renderSoon()},30);return}
+  let m='',h='';EV.forEach(e=>{const mk=e.d.toLocaleDateString([],{month:'long',year:'numeric',timeZone:TZ()});if(mk!==m){m=mk;h+=`<div class="month">${mk}</div>`}
+    h+=`<div class="ev"><div class="when">${e.d.toLocaleDateString([],{month:'short',day:'numeric',timeZone:TZ()})}<small>${e.d.toLocaleDateString([],{weekday:'long',timeZone:TZ()})}</small></div><div><b>${esc(e.title)}</b>${e.rare?'<span class="tag rare">Rare</span>':''}<span class="tag">${e.cat}</span><br><span class="mute">${esc(e.detail)}</span></div></div>`});
+  $('#evlist').innerHTML=h;
+}
+
+/* ---------- targets ---------- */
+function bestMonths(o){const lat=+P.loc.lat;if(90-Math.abs(lat-o.dec)<5)return 'Not visible';const y=new Date().getFullYear(),ok=[];
+  for(let m=0;m<12;m++){const d=new Date(fromKey(`${y}-${pad(m+1)}-15`).getTime()+12*H);const l=lstAt(d);let dh=((o.ra-l+36)%24)-12;ok.push(Math.abs(dh)<2.6)}
+  const ms=ok.map((v,i)=>v?i:-1).filter(i=>i>=0);if(!ms.length)return '—';if(ms.length>=12)return 'All year';
+  let s=ms.find(i=>!ok[(i+11)%12]);const out=[MONTHS[s]];let e=s;while(ok[(e+1)%12])e=(e+1)%12;if(e!==s)out.push(MONTHS[e]);return out.join('–')}
+const bmCache=new Map();
+function renderTargets(){
+  const N=nightOf(nightKey),r=rigNow();if(!curEvals.length)curEvals=evalAll(N,r);
+  const ev=new Map(curEvals.map(e=>[e.o.id,e]));const q=$('#tq').value.trim().toLowerCase(),t=$('#ttype').value,lat=+P.loc.lat;
+  let rows=CAT.filter(o=>(!q||(o.id+' '+o.name+' '+o.con+' '+TYPES[o.type]).toLowerCase().includes(q))&&(!t||o.type===t)&&(!$('#tunc').checked||!intFor(o.id))&&(!$('#tvis').checked||90-Math.abs(lat-o.dec)>=(+P.prefs.minAlt||30)));
+  const so=$('#tsort').value;
+  rows.sort(so==='tonight'?(a,b)=>ev.get(b.id).score-ev.get(a.id).score:so==='mag'?(a,b)=>(a.mag??99)-(b.mag??99):so==='size'?(a,b)=>b.a-a.a:()=>0);
+  const k=P.loc.lat+','+P.loc.lon;if(bmCache.get('k')!==k){bmCache.clear();bmCache.set('k',k)}
+  $('#catnote').textContent=`${rows.length} of ${CAT.length} objects. Peak altitude is the highest it ever gets from ${P.loc.name}.`;
+  $('#tbody').innerHTML=rows.map(o=>{const e=ev.get(o.id),pk=90-Math.abs(lat-o.dec),got=intFor(o.id);if(!bmCache.has(o.id))bmCache.set(o.id,bestMonths(o));
+    return `<tr data-id="${esc(o.id)}"><td><b>${esc(o.id)}</b>${o.name&&o.name!==o.id?' '+esc(o.name):''}</td><td>${TYPES[o.type]}</td><td>${o.con}</td><td class="n">${o.mag??'—'}</td><td class="n">${o.a}′</td><td>${bmCache.get(o.id)}</td><td class="n">${pk>0?Math.round(pk)+'°':'never'}</td><td class="n">${e.hours?fmtH(e.hours):'—'}</td><td>${esc(e.fit.txt)}</td><td class="n">${got?fmtInt(got):''}</td></tr>`}).join('');
+}
+
+/* ---------- log ---------- */
+let editing=null,lastDel=null;
+function renderLog(){
+  const real=CAPS,tot=real.reduce((a,c)=>a+(+c.sub||0)*(+c.count||0),0);
+  const ids=new Set(real.map(c=>findTarget(c.target)?.id).filter(Boolean));const nights=new Set(real.map(c=>c.date));
+  const mDone=[...ids].filter(i=>/^M\d+$/.test(i)).length;
+  $('#stats').innerHTML=`<div class="stat"><b>${ids.size}</b><small>targets captured</small></div><div class="stat"><b>${(tot/3600).toFixed(1)}h</b><small>total integration</small></div><div class="stat"><b>${nights.size}</b><small>imaging nights</small></div><div class="stat"><b>${mDone}/110</b><small>Messier objects</small></div>`+(capsSample?`<div class="stat"><b>Sample</b><small>these entries are examples; your first save replaces them</small></div>`:'');
+  $('#mtitle').textContent=`Messier progress: ${mDone} of 110`;
+  $('#mgrid').innerHTML=CAT.filter(o=>/^M\d+$/.test(o.id)).map(o=>`<span class="${ids.has(o.id)?'on':''}" data-id="${o.id}" title="${esc(label(o))}">${o.id.slice(1)}</span>`).join('');
+  const q=$('#lq').value.trim().toLowerCase();
+  const rows=[...real].filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+  $('#logbody').innerHTML=rows.length?rows.map(c=>{const t=findTarget(c.target),rg=rigById(c.rig);return `<tr data-cap="${esc(c.id)}"><td style="white-space:nowrap">${esc(c.date)}</td><td><b>${esc(t?label(t):c.target)}</b>${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</td><td>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')}</td><td>${esc(c.filter)}</td><td class="n">${esc(c.count)} × ${esc(c.sub)}s</td><td class="n">${fmtInt((+c.sub||0)*(+c.count||0))}</td><td>${esc(c.gain)}</td><td class="n">${c.temp!==''&&c.temp!=null?esc(c.temp)+'°':''}</td><td class="n">${esc(c.rating)}/5</td><td style="white-space:nowrap"><button class="btn sm" data-edit="${esc(c.id)}">Edit</button> <button class="btn sm" data-del="${esc(c.id)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">No captures yet. Pick a target on Tonight and press “Log a capture”.</td></tr>`;
+  // settings that worked
+  const groups=new Map();real.forEach(c=>{const t=findTarget(c.target);if(!t)return;const k=[c.rig,c.filter,NB.has(t.type)?'nebulae':GROUP.gal.includes(t.type)?'galaxies':'clusters and other'].join('|');const g=groups.get(k)||[];g.push(c);groups.set(k,g)});
+  const w=[...groups.entries()].map(([k,g])=>{const [rid,f,kind]=k.split('|');const b=[...g].sort((a,c)=>(+c.rating)-(+a.rating)||((+c.sub*+c.count)-(+a.sub*+a.count)))[0];const rg=rigById(rid);return {rg:rg&&rg.id===rid?rg.name:rid,f,kind,b,n:g.length}}).sort((a,b)=>(+b.b.rating)-(+a.b.rating));
+  $('#worked').innerHTML=w.length?w.map(x=>`<li><span><b>${esc(x.kind[0].toUpperCase()+x.kind.slice(1))} on ${esc(x.rg)}, ${esc(x.f||'no filter')}</b><br><small>${esc(x.b.sub)}s subs at gain ${esc(x.b.gain||'—')}, offset ${esc(x.b.offset||'—')}, ${x.b.temp!==''&&x.b.temp!=null?esc(x.b.temp)+'°C':'uncooled'} · best result ${esc(x.b.rating)}/5 on ${esc(x.b.target)} · ${x.n} session${x.n>1?'s':''}</small></span><span class="r">${fmtInt(+x.b.sub*+x.b.count)}</span></li>`).join(''):'<li class="empty">Log a few sessions and the settings you rate highest show up here.</li>';
+  fillRigSelect($('#f-rig'),$('#f-rig').value||P.activeRig);
+  if(!$('#f-date').value)$('#f-date').value=nightKey;
+  if(!$('#f-bortle').value)$('#f-bortle').value=P.loc.bortle;
+  updInt();
+}
+function updInt(){const s=+$('#f-sub').value,n=+$('#f-count').value;$('#f-int').textContent=s&&n?`Integration ${fmtInt(s*n)}`:''}
+function fillForm(c){$('#f-target').value=c.target||'';$('#f-date').value=c.date||nightKey;$('#f-rig').value=c.rig||P.activeRig;['filter','sub','count','gain','offset','temp','bin','bortle','seeing','rating','notes'].forEach(k=>{$('#f-'+k).value=c[k]??''});updInt()}
+function resetForm(){editing=null;$('#capform').reset();$('#f-date').value=nightKey;$('#f-bortle').value=P.loc.bortle;$('#f-rig').value=P.activeRig;$('#formtitle').textContent='Add a capture';$('#f-cancel').hidden=true;$('#formhint').textContent='';updInt()}
+
+/* ---------- setup ---------- */
+function fillRigSelect(sel,val){sel.innerHTML=rigs().map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');if(val)sel.value=val}
+let rigEdit=null;
+function renderSetup(){
+  const L=P.loc;$('#s-name').value=L.name;$('#s-lat').value=L.lat;$('#s-lon').value=L.lon;$('#s-elev').value=L.elev;$('#s-bortle').value=L.bortle;$('#s-minalt').value=P.prefs.minAlt;$('#s-seeing').value=P.prefs.seeing;$('#s-tz').value=TZ();$('#s-follow').checked=P.prefs.follow!==false;$('#s-geomsg').textContent=GEO.msg;
+  $('#wxnote').innerHTML=WX.src==='live'?`Live cloud, humidity and wind from Open-Meteo for the next 7 nights (${WX.stale?'saved':'updated'} ${fmtT(WX.at)}). It refreshes every hour and whenever you come back to the app, and the last forecast is kept for when you’re offline.`:'This page can’t reach a weather service from where it is running, so set the expected clouds for each night on Tonight. Hosted on its own web address, the app fetches the forecast itself.';
+  if(!rigEdit||!rigById(rigEdit))rigEdit=P.activeRig;fillRigSelect($('#r-pick'),rigEdit);
+  const r=rigById(rigEdit);$('#r-filters').innerHTML=FILTERS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-f="${k}" ${r&&(r.filters||[]).includes(k)?'checked':''}>${t}</label>`).join('');
+  if(r){$('#r-name').value=r.name;$('#r-scope').value=r.scope||'';$('#r-cam').value=r.cam||'';$('#r-ap').value=r.ap;$('#r-fl').value=r.fl;$('#r-red').value=r.red||1;$('#r-color').value=r.color;$('#r-sw').value=r.sw;$('#r-sh').value=r.sh;$('#r-px').value=r.px;$('#r-unguided').value=r.unguided||30;$('#r-guided').checked=!!r.guided}
+  derived();$('#r-active').textContent=r&&r.id===P.activeRig?'Used for tonight’s picks':'Use for tonight’s picks';$('#r-active').disabled=!!(r&&r.id===P.activeRig);
+}
+function derived(){const r=rigById(rigEdit);if(!r){$('#r-derived').innerHTML='';return}const s=rigStats(r);const ratio=(+P.prefs.seeing||2.5)/s.scale;
+  $('#r-derived').innerHTML=`<div><b>f/${s.fr.toFixed(1)}</b><small>focal ratio</small></div><div><b>${Math.round(s.efl)} mm</b><small>effective focal length</small></div><div><b>${(s.fw/60).toFixed(2)}° × ${(s.fh/60).toFixed(2)}°</b><small>field of view</small></div><div><b>${s.scale.toFixed(2)}″/px</b><small>${ratio<1?'undersampled':ratio>3.2?'oversampled, bin 2×2':'well sampled'} for ${P.prefs.seeing}″ seeing</small></div>`}
+function readRig(){const r=rigById(rigEdit);if(!r)return;const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
+  Object.assign(r,{name:$('#r-name').value.trim()||'Rig',scope:$('#r-scope').value,cam:$('#r-cam').value,ap:n('#r-ap',r.ap),fl:n('#r-fl',r.fl),red:n('#r-red',1),color:$('#r-color').value,sw:n('#r-sw',r.sw),sh:n('#r-sh',r.sh),px:n('#r-px',r.px),unguided:n('#r-unguided',30),guided:$('#r-guided').checked,filters:[...document.querySelectorAll('#r-filters input:checked')].map(i=>i.dataset.f)});
+  saveProfile();nightCache.clear();curEvals=[];derived();fillRigSelect($('#r-pick'),rigEdit);fillRigSelect($('#rigsel'),P.activeRig)}
+
+/* ---------- detail drawer ---------- */
+let drawerId=null,drawerRig=null;
+function openDetail(id){
+  const o=CAT.find(x=>x.id===id);if(!o)return;drawerId=id;drawerRig=drawerRig&&rigById(drawerRig)?drawerRig:($('#rigsel').value||P.activeRig);
+  const r=rigById(drawerRig),N=nightOf(nightKey),e=evalT(o,N,r),p=plan(o,r,N,e),caps=capsFor(o.id),got=intFor(o.id);
+  const fmtDec=d=>`${d<0?'−':'+'}${Math.floor(Math.abs(d))}°${pad(Math.round(Math.abs(d)%1*60))}′`;
+  // upcoming 30 nights for this target (moonless dark hours above min)
+  const ups=[];for(let i=0;i<30;i++){const k=addDays(nightKey,i),d=fromKey(k);const n=nightOf(k);const x=evalT(o,n,r);ups.push({d,h:x.hours*(1-x.pen),k})}
+  const mx=Math.max(...ups.map(u=>u.h),.1),best=[...ups].sort((a,b)=>b.h-a.h).slice(0,3);
+  const dr=$('#drawer');
+  dr.innerHTML=`<button class="x" id="dx" aria-label="Close">×</button>
+  <h2 style="font-size:30px;margin-top:4px">${esc(label(o))}</h2>
+  <p class="mute" style="margin:6px 0 0">${TYPES[o.type]} in ${o.con} · RA ${Math.floor(o.ra)}h ${pad((o.ra%1*60).toFixed(1).padStart(4,'0'))}m · Dec ${fmtDec(o.dec)} · ${o.mag!=null?'mag '+o.mag+' · ':''}${o.a}′${o.b!==o.a?' × '+o.b+'′':''}</p>
+  <h3>This night</h3>
+  ${e.hours?`<p style="margin:0">Above ${P.prefs.minAlt}° in darkness from <b>${fmtT(e.first)}</b> to <b>${fmtT(e.last)}</b> (${fmtH(e.hours)}), highest ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}. Moon ${Math.round(N.ill*100)}% lit and ${Math.round(e.ms)}° away${e.cloud!=null?`; clouds about ${Math.round(e.cloud)}%`:''}.</p>`:`<p style="margin:0" class="mute">Doesn’t clear ${P.prefs.minAlt}° in darkness this night${e.maxAlt>0?` (best ${Math.round(e.maxAlt)}°)`:''}.</p>`}
+  <div class="fig" style="min-height:170px;margin-top:10px;background:var(--bg2);border-radius:10px"><svg id="dtl"></svg></div>
+  <h3>Framing</h3><div class="row" style="margin-bottom:8px"><select id="drig" style="width:auto" aria-label="Rig for framing"></select><small>${esc(e.fit.txt)}</small></div>
+  <div class="frame" id="dframe"><svg></svg></div>
+  ${p?`<h3>Suggested plan</h3><dl class="planrow"><dt>Filter</dt><dd>${esc(p.filter)}</dd><dt>Sub length</dt><dd>${p.sub} s</dd><dt>This night</dt><dd>${p.tonight?`${p.tonight} subs (${fmtInt(p.tonight*p.sub)})`:'Not enough time up'}</dd><dt>Goal</dt><dd>${p.goal} subs, about ${p.hrs} h total</dd><dt>Gain</dt><dd>${esc(p.gain)}</dd><dt>Sampling</dt><dd>${esc(p.samp)}</dd><dt>Dither</dt><dd>${esc(p.dither)}</dd></dl>${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  <div style="margin-top:12px"><small>Progress toward goal: ${fmtInt(got)} of ${p.hrs} h</small><div class="meter acc" style="margin-top:4px"><i style="width:${clamp(got/3600/p.hrs*100,0,100)}%"></i></div></div>`:''}
+  <h3>Next 30 nights</h3><small>Bars show moon-adjusted hours above ${P.prefs.minAlt}°. Best: ${best.map(b=>fmtD(b.d)).join(', ')}.</small>
+  <div class="nights">${ups.map(u=>`<i class="${best.includes(u)?'best':''}" style="height:${Math.max(2,u.h/mx*100)}%" title="${fmtD(u.d)}: ${fmtH(u.h)}"></i>`).join('')}</div>
+  <div class="row" style="justify-content:space-between"><small>${fmtD(ups[0].d)}</small><small>${fmtD(ups[29].d)}</small></div>
+  <h3>Your sessions</h3>${caps.length?`<ul class="list">${caps.sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<li><span><b>${esc(c.date)}</b> · ${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s, gain ${esc(c.gain||'—')}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</span><span class="r">${esc(c.rating)}/5</span></li>`).join('')}</ul>`:'<p class="mute">Not captured yet.</p>'}
+  <div class="row" style="margin-top:18px"><button class="btn pri" id="dlog">Log a capture of this target</button></div>`;
+  fillRigSelect($('#drig'),drawerRig);
+  $('#drig').onchange=ev=>{drawerRig=ev.target.value;openDetail(id)};
+  $('#dx').onclick=closeDetail;
+  $('#dlog').onclick=()=>{closeDetail();resetForm();fillForm({target:o.id,date:nightKey,rig:drawerRig,filter:p?p.filter:'',sub:p?p.sub:'',count:p?(p.tonight||''):'',bortle:P.loc.bortle,rating:3});location.hash='log';setTimeout(()=>$('#f-target').focus(),50)};
+  document.body.classList.add('open');
+  const dtl=$('#dtl');dtl._draw=()=>drawTL(dtl,N,[e],true);
+  const fr=$('#dframe');fr._draw=()=>drawFrame(fr,o,r);
+  requestAnimationFrame(()=>{dtl._draw();fr._draw();roD.disconnect();roD.observe(dtl);roD.observe(fr);$('#dx').focus()});
+}
+const roD=new ResizeObserver(es=>es.forEach(x=>x.target._draw&&x.target._draw()));
+function closeDetail(){document.body.classList.remove('open');drawerId=null}
+
+/* ---------- current location ---------- */
+const GEO={at:0,msg:''};
+const geoMsg=t=>{GEO.msg=t;const el=$('#s-geomsg');if(el)el.textContent=t};
+const distKm=(a,b,c,d)=>sep(b/15,a,d/15,c)*111.2;
+async function placeName(lat,lon){try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
+  const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,{signal:ctl.signal});clearTimeout(t);if(!r.ok)return null;const j=await r.json();
+  const place=j.city||j.locality||'';const reg=j.principalSubdivisionCode?j.principalSubdivisionCode.split('-').pop():j.countryCode||'';return place?`${place}${reg?', '+reg:''}`:null}catch(e){return null}}
+function locate(force){
+  if(!force&&P.prefs.follow===false)return;
+  if(!navigator.geolocation){geoMsg('This browser has no location service; enter the site by hand.');return}
+  GEO.at=Date.now();if(force)geoMsg('Finding you…');
+  try{navigator.geolocation.getCurrentPosition(async p=>{
+    const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3),km=distKm(lat,lon,+P.loc.lat,+P.loc.lon);
+    geoMsg(`Located at ${fmtT(new Date())}, accurate to about ${Math.max(1,Math.round(p.coords.accuracy/1000))} km.`);
+    if(km<3&&!force)return;
+    const was=P.loc.name;P.loc.lat=lat;P.loc.lon=lon;if(p.coords.altitude!=null)P.loc.elev=Math.round(p.coords.altitude);
+    P.loc.name=(await placeName(lat,lon))||`Near ${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+    saveProfile();nightCache.clear();EV=null;curEvals=[];bmCache.clear();
+    if(km>=3)toast(`Location updated to ${P.loc.name}${km>25?'. Check the Bortle class in Setup':''}`);
+    refresh();loadWeather();
+  },err=>{geoMsg(err.code===1?'Location permission is off for this site; allow it in the browser’s site settings or enter the site by hand.':'Location isn’t available here; enter the site by hand.')},{timeout:12000,maximumAge:10*60000})}catch(e){geoMsg('Location isn’t available here; enter the site by hand.')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-GEO.at>30*60000)locate();if(WX.src==='live'&&(WX.stale||Date.now()-WX.at>30*60000))loadWeather()});
+setInterval(()=>{if(!document.hidden&&WX.src==='live')loadWeather()},60*60000);
+
+/* ---------- routing and wiring ---------- */
+const VIEWS=['tonight','events','targets','log','setup'];let view='tonight';
+function refresh(){
+  $('#locname').textContent=P.loc.name;$('#samplebar').hidden=!P.sample;$('#hidecap').checked=!!P.prefs.hideCap;
+  fillRigSelect($('#rigsel'),P.activeRig);curEvals=[];
+  if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
+}
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+const roT=new ResizeObserver(()=>{const t=$('#tl');t._draw&&t._draw()});roT.observe($('#tl'));
+const shift=n=>{nightKey=addDays(nightKey,n);refresh()};
+$('#prevn').onclick=()=>shift(-1);$('#nextn').onclick=()=>shift(1);
+$('#todayn').onclick=()=>{nightKey=todayKey();refresh()};
+$('#nightdate').onchange=e=>{if(e.target.value){nightKey=e.target.value;refresh()}};
+$('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
+$('#rigsel').onchange=e=>{P.activeRig=e.target.value;saveProfile();refresh()};
+$('#hidecap').onchange=e=>{P.prefs.hideCap=e.target.checked;saveProfile();renderTonight()};
+const openFrom=e=>{const el=e.target.closest('[data-id]');if(el&&!e.target.closest('select'))openDetail(el.dataset.id)};
+['#picks','#tbody','#mgrid','#leaving','#rarelat'].forEach(s=>$(s).addEventListener('click',openFrom));
+$('#picks').addEventListener('keydown',e=>{if(e.key==='Enter'){const el=e.target.closest('[data-id]');if(el)openDetail(el.dataset.id)}});
+$('#week').addEventListener('click',e=>{if(e.target.closest('select'))return;const d=e.target.closest('[data-k]');if(d){nightKey=d.dataset.k;refresh()}});
+$('#week').addEventListener('keydown',e=>{if(e.key==='Enter'){const d=e.target.closest('[data-k]');if(d){nightKey=d.dataset.k;refresh()}}});
+$('#week').addEventListener('change',e=>{const s=e.target.closest('select[data-c]');if(!s)return;P.clouds=P.clouds||{};P.clouds[s.dataset.c]=s.value;saveProfile();nightCache.clear();renderTonight()});
+$('#scrim').onclick=closeDetail;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+['#tq','#ttype','#tsort','#tunc','#tvis'].forEach(s=>$(s).addEventListener('input',renderTargets));
+$('#ttype').innerHTML+=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#targetlist').innerHTML=CAT.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+try{$('#tzlist').innerHTML=Intl.supportedValuesOf('timeZone').map(z=>`<option value="${z}">`).join('')}catch(e){}
+$('#gosetup').onclick=()=>{location.hash='setup'};
+// red light
+const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',on);try{localStorage.setItem('anp.red',on?'1':'')}catch(e){}};
+try{setRed(localStorage.getItem('anp.red')==='1')}catch(e){}
+$('#redbtn').onclick=()=>setRed(!document.documentElement.classList.contains('red'));
+// log form
+['#f-sub','#f-count'].forEach(s=>$(s).addEventListener('input',updInt));
+$('#capform').addEventListener('submit',e=>{e.preventDefault();const t=findTarget($('#f-target').value);
+  const c={id:editing||uid(),target:t?t.id:$('#f-target').value.trim(),date:$('#f-date').value,rig:$('#f-rig').value,filter:$('#f-filter').value.trim(),sub:+$('#f-sub').value,count:+$('#f-count').value,gain:$('#f-gain').value.trim(),offset:$('#f-offset').value.trim(),temp:$('#f-temp').value===''?'':+$('#f-temp').value,bin:+$('#f-bin').value,bortle:$('#f-bortle').value===''?'':+$('#f-bortle').value,seeing:$('#f-seeing').value.trim(),rating:+$('#f-rating').value,notes:$('#f-notes').value.trim()};
+  const old=editing&&CAPS.find(x=>x.id===editing);c.at=old&&old.at?old.at:new Date().toISOString();if(old)c.edited=new Date().toISOString();
+  putCap(c);toast(editing?'Capture updated':`Saved ${t?label(t):c.target}: ${fmtInt(c.sub*c.count)}`);resetForm();renderLog()});
+$('#f-cancel').onclick=resetForm;
+$('#logbody').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
+  if(ed){const c=CAPS.find(x=>x.id===ed.dataset.edit);if(!c)return;editing=c.id;fillForm(c);$('#formtitle').textContent='Edit capture';$('#f-cancel').hidden=false;$('#capform').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(de){const c=CAPS.find(x=>x.id===de.dataset.del);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)}});
+$('#lq').addEventListener('input',renderLog);
+function toast(msg,undo){$('#toastmsg').textContent=msg;$('#toastbtn').hidden=!undo;$('#toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:3000)}
+$('#toastbtn').onclick=()=>{if(lastDel){if(lastDel.wasSample){CAPS.push(lastDel.c);saveCaps()}else putCap(lastDel.c);lastDel=null;$('#toast').classList.remove('on');renderLog()}};
+$('#copyjson').onclick=async()=>{const data=JSON.stringify({app:'astro-night-planner',v:1,profile:{...P,sample:false},captures:capsSample?[]:CAPS},null,1);try{await navigator.clipboard.writeText(data);toast('Backup copied. Paste it somewhere safe.')}catch(e){$('#importbox').hidden=false;$('#importtxt').value=data;$('#importmsg').textContent='Copy was blocked: select the text above and copy it yourself.'}};
+$('#importbtn').onclick=()=>{$('#importbox').hidden=false;$('#importtxt').value='';$('#importmsg').textContent='';$('#importtxt').focus()};
+$('#importx').onclick=()=>{$('#importbox').hidden=true};
+$('#importgo').onclick=()=>{try{const j=JSON.parse($('#importtxt').value);if(!j.profile||!Array.isArray(j.captures))throw 0;P=j.profile;P.sample=false;saveProfile();const old=capsSample?[]:CAPS.map(c=>c.id);old.forEach(id=>delCap(id));capsSample=false;CAPS=[];j.captures.forEach(c=>putCap({...c,id:c.id||uid()}));nightCache.clear();EV=null;$('#importbox').hidden=true;toast(`Imported ${j.captures.length} captures`);refresh()}catch(e){$('#importmsg').textContent='That doesn’t look like a backup from this app.'}};
+// setup wiring
+const siteFields=['#s-name','#s-lat','#s-lon','#s-elev','#s-bortle','#s-minalt','#s-seeing','#s-tz'];
+siteFields.forEach(s=>$(s).addEventListener('change',()=>{const n=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)?clamp(v,lo,hi):d};
+  const moved=n('#s-lat',P.loc.lat,-90,90)!==P.loc.lat||n('#s-lon',P.loc.lon,-180,180)!==P.loc.lon;
+  P.loc={name:$('#s-name').value.trim()||'My site',lat:n('#s-lat',P.loc.lat,-90,90),lon:n('#s-lon',P.loc.lon,-180,180),elev:n('#s-elev',0,-500,9000),bortle:Math.round(n('#s-bortle',5,1,9)),tz:validTZ($('#s-tz').value.trim())?$('#s-tz').value.trim():TZ()};$('#s-tz').value=P.loc.tz;
+  P.prefs.minAlt=n('#s-minalt',30,0,80);P.prefs.seeing=n('#s-seeing',2.5,.5,6);saveProfile();nightCache.clear();EV=null;curEvals=[];$('#locname').textContent=P.loc.name;derived();if(moved)loadWeather()}));
+$('#s-geo').onclick=()=>locate(true);
+$('#s-follow').onchange=e=>{P.prefs.follow=e.target.checked;saveProfile();if(e.target.checked)locate(true)};
+['#r-name','#r-scope','#r-cam','#r-ap','#r-fl','#r-red','#r-color','#r-sw','#r-sh','#r-px','#r-unguided','#r-guided'].forEach(s=>$(s).addEventListener('change',readRig));
+$('#r-filters').addEventListener('change',readRig);
+$('#r-pick').onchange=e=>{rigEdit=e.target.value;renderSetup()};
+$('#r-new').onclick=()=>{const r={id:'r'+uid(),name:'New rig',scope:'',cam:'',ap:80,fl:480,red:1,color:'osc',sw:23.5,sh:15.7,px:3.76,guided:true,unguided:30,filters:['uvir']};P.rigs.push(r);rigEdit=r.id;saveProfile();renderSetup();$('#r-name').focus();$('#r-name').select()};
+$('#r-del').onclick=()=>{if(rigs().length<2){$('#r-msg').textContent='Keep at least one rig.';return}const b=$('#r-del');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Press again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete rig'},4000);return}
+  P.rigs=P.rigs.filter(r=>r.id!==rigEdit);if(P.activeRig===rigEdit)P.activeRig=P.rigs[0].id;rigEdit=P.activeRig;b.dataset.sure='';b.textContent='Delete rig';saveProfile();refresh()};
+$('#r-active').onclick=()=>{P.activeRig=rigEdit;saveProfile();refresh();$('#r-msg').textContent='Tonight’s picks now use this rig.'};
+
+route();
+setTimeout(()=>{loadWeather();connect().finally(()=>locate())},0);
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
