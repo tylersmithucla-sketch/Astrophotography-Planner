@@ -106,9 +106,19 @@ nav#nav a[aria-current]{color:var(--ink);background:var(--surf2);box-shadow:inse
 .seg.big2 button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:none}
 :root.red .seg.big2 button[aria-pressed=true]{color:#000}
 .picks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.pick{display:grid;grid-template-columns:34px minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr);gap:14px;align-items:center;padding:14px 16px;cursor:pointer;transition:background .15s,border-color .15s}
+.pick{display:grid;grid-template-columns:56px minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr);gap:14px;align-items:center;padding:14px 16px;cursor:pointer;transition:background .15s,border-color .15s}
 .pick:hover{background:var(--surf2);border-color:var(--line2)}
-.rk{font:600 20px "Inter Tight",sans-serif;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
+.rk{font:600 20px "Inter Tight",sans-serif;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;position:relative;width:56px;height:56px;display:grid;place-items:center}
+.rk i{font-style:normal}
+.rk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--solid)}
+.rk:has(img) i{position:absolute;left:-7px;top:-7px;font-size:11px;min-width:20px;height:20px;line-height:18px;border-radius:99px;background:var(--solid);border:1px solid var(--line2);color:var(--ink)}
+.about{display:flow-root;margin-top:14px}.about p{margin:0 0 6px;line-height:1.55}
+.about .wimg{float:right;width:120px;height:120px;object-fit:cover;border-radius:12px;margin:2px 0 8px 14px;border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin-top:12px}
+.facts div{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:9px 12px}.facts b{display:block;font-weight:600}.facts small{color:var(--mute)}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--surf),var(--surf2),var(--surf));background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
+@keyframes sk{to{background-position:-200% 0}}
+:root.red .rk img,:root.red .about img,:root.red image.sky{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 .pick b{font-weight:600}
 .pick small{display:block}
 .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
@@ -164,7 +174,7 @@ tbody tr:hover td{background:var(--surf)}
 .open .scrim{display:block}
 .drawer .x{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surf2);font-size:20px;line-height:1;z-index:2}
 .drawer h3{margin-top:28px;margin-bottom:10px}
-.frame{background:var(--surf);border:1px solid var(--line);border-radius:14px;height:230px;position:relative}
+.frame{background:var(--solid);border:1px solid var(--line);border-radius:14px;height:270px;position:relative;overflow:hidden}
 .frame svg{position:absolute;inset:0;width:100%;height:100%}
 .planrow{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0}
 .planrow dt{color:var(--mute)}
@@ -177,7 +187,7 @@ tbody tr:hover td{background:var(--surf)}
 footer{color:var(--mute);font-size:13px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.drawer{transition:none}}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div:last-child{order:-1}.figs{grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.pick{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}.pick .ps{display:none}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{min-height:380px}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero>div:last-child{order:-1}.figs{grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.pick{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr)}.pick .ps{display:none}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{min-height:380px}}
 @media(max-width:720px){
 nav#nav{display:none}
 .top .wrap{padding:8px 16px}
@@ -192,7 +202,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .drawer{border-radius:0;border-left:0}
 .nightnav input[type=date]{flex:1 1 140px}
 }
-@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:26px minmax(0,1fr);padding:14px 14px}.pick .pw,.pick .pp{grid-column:2}.chart{min-height:300px}.ev{grid-template-columns:minmax(0,1fr);gap:4px}.mgrid{grid-template-columns:repeat(11,minmax(0,1fr))}.tools{margin-left:auto}#locchip .lbl{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.form{grid-template-columns:minmax(0,1fr)}.form .w2{grid-column:auto}.panel{padding:16px}.figs{padding:16px}}
+@media(max-width:600px){.rk{width:52px;height:52px}.cols{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:52px minmax(0,1fr);padding:14px 14px}.pick .pw,.pick .pp{grid-column:2}.chart{min-height:300px}.ev{grid-template-columns:minmax(0,1fr);gap:4px}.mgrid{grid-template-columns:repeat(11,minmax(0,1fr))}.tools{margin-left:auto}#locchip .lbl{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.form{grid-template-columns:minmax(0,1fr)}.form .w2{grid-column:auto}.panel{padding:16px}.figs{padding:16px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -970,13 +980,21 @@ function drawTL(svg,N,list,compact){
   const now=Date.now();if(now>t0&&now<t1)g+=`<line x1="${x(now)}" x2="${x(now)}" y1="${mt}" y2="${mt+ch}" stroke="var(--acc)" stroke-width="1.5"/><text x="${x(now)+4}" y="${mt+ch-6}" style="fill:var(--acc)">now</text>`;
   svg.innerHTML=g;
 }
+const skyUrl=(ra,dec,fov,px)=>`https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=${px}&height=${px}&fov=${(+clamp(fov,.02,25).toPrecision(3))}&projection=TAN&coordsys=icrs&ra=${(ra*15).toFixed(4)}&dec=${dec.toFixed(4)}&format=jpg`;
+const thumbUrl=o=>skyUrl(o.ra,o.dec,o.type==='DS'?.3:Math.max(o.a,o.b,1.5)*1.5/60,128);
+function skyWire(box,cap,okTxt,failTxt){const im=box.querySelector('image.sky');if(!im)return;const set=t=>{if(cap)cap.textContent=t};
+  im.addEventListener('load',()=>{box.querySelectorAll('.schem').forEach(g=>g.style.display='none');set(okTxt)});
+  im.addEventListener('error',()=>{im.remove();set(failTxt)})}
 function drawFrame(box,o,r){const W=box.clientWidth,Hh=box.clientHeight;if(!W||!r)return;const st=rigStats(r);
   const pad=20,sc=Math.min((W-2*pad)/st.fw,(Hh-2*pad)/st.fh)*(Math.max(o.a/st.fw,o.b/st.fh)>1?Math.min(1,1/Math.max(o.a/st.fw,o.b/st.fh)*0.92):1);
   const fw=st.fw*sc,fh=st.fh*sc,cx=W/2,cy=Hh/2,ex=Math.max(o.a*sc/2,2),ey=Math.max(o.b*sc/2,2);
-  let s=`<ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="var(--acc)" opacity=".28" transform="rotate(-25 ${cx} ${cy})"/><ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="none" stroke="var(--acc)" transform="rotate(-25 ${cx} ${cy})"/>`;
-  s+=`<rect x="${cx-fw/2}" y="${cy-fh/2}" width="${fw}" height="${fh}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
-  s+=`<text x="${cx-fw/2+6}" y="${cy-fh/2+16}">${(st.fw/60).toFixed(2)}° × ${(st.fh/60).toFixed(2)}°</text>`;
-  box.querySelector('svg').innerHTML=s}
+  const side=Math.max(W,Hh);
+  let s=`<image class="sky" href="${skyUrl(o.ra,o.dec,side/sc/60,Math.min(1024,Math.round(side*1.6)))}" x="${cx-side/2}" y="${cy-side/2}" width="${side}" height="${side}"/>`;
+  s+=`<g class="schem"><ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="var(--acc)" opacity=".28" transform="rotate(-25 ${cx} ${cy})"/><ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="none" stroke="var(--acc)" transform="rotate(-25 ${cx} ${cy})"/></g>`;
+  s+=`<path d="M0 0H${W}V${Hh}H0Z M${cx-fw/2} ${cy-fh/2}h${fw}v${fh}h${-fw}Z" fill="#05070d" fill-opacity=".6" fill-rule="evenodd"/><rect x="${cx-fw/2}" y="${cy-fh/2}" width="${fw}" height="${fh}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.5"/>`;
+  s+=`<text x="${cx-fw/2+6}" y="${cy-fh/2+16}" style="paint-order:stroke;stroke:#000;stroke-width:3px">${(st.fw/60).toFixed(2)}° × ${(st.fh/60).toFixed(2)}°</text>`;
+  box.querySelector('svg').innerHTML=s;
+  skyWire(box,$('#dcap'),`Real sky photo (DSS2 survey) with your ${r.name} frame. A few hours of stacking gets you close to this; single frames show much less.`,'Sky photo unavailable (offline?), so this is a diagram of the object’s size in your frame.')}
 
 /* ---------- views ---------- */
 let nightKey=todayKey();
@@ -1010,7 +1028,7 @@ function renderTonight(){
   const tl=$('#tl');tl._draw=()=>drawTL(tl,N,top.slice(0,5));tl._draw();
   $('#tllegend').innerHTML=top.slice(0,5).map((e,i)=>`<span><i style="background:${COLS[i]}"></i>${esc(label(e.o))}</span>`).join('')+`<span><i style="background:var(--moon)"></i>Moon</span><span><i style="background:var(--c3);opacity:.5;height:10px"></i>Twilight</span>`;
   $('#picks').innerHTML=!r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?top.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
-    return `<li class="pick" data-id="${esc(e.o.id)}" tabindex="0"><span class="rk">${i+1}</span>
+    return `<li class="pick" data-id="${esc(e.o.id)}" tabindex="0"><span class="rk"><img src="${thumbUrl(e.o)}" alt="" loading="lazy" onerror="this.remove()"><i>${i+1}</i></span>
     <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${e.visual?(seen?'<span class="tag got">Seen</span>':''):got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${sizeTxt(e.o)}</small></div>
     <div class="pw"><b style="white-space:nowrap">${fmtT(e.first)} – ${fmtT(e.last)}</b><small>${fmtH(e.hours)} above ${P.prefs.minAlt}°, peaks ${Math.round(e.maxAlt)}°</small></div>
     <div class="ps"><div class="meter acc"><i style="width:${e.score}%"></i></div><small>Score ${e.score}</small></div>
@@ -1150,19 +1168,39 @@ function renderEP(){const vr=rigById(P.activeVisual),hv=vr&&isVis(vr);
 
 /* ---------- detail drawer ---------- */
 let drawerId=null,drawerRig=null;
-function drawEye(box,o,r,opt){const W=box.clientWidth,H2=box.clientHeight;if(!W)return;const svg=box.querySelector('svg');
+function drawEye(box,o,r,opt,vis=1){const W=box.clientWidth,H2=box.clientHeight;if(!W)return;const svg=box.querySelector('svg');
   if(!opt){svg.innerHTML=`<text x="${W/2}" y="${H2/2}" text-anchor="middle">Add eyepieces in Setup to preview the view</text>`;return}
   const R0=Math.min(W,H2)/2-14,cx=W/2,cy=H2/2+6,k=R0*2/opt.tf;let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
-  let g=`<defs><radialGradient id="evg"><stop offset="0" stop-color="#0e1630"/><stop offset="1" stop-color="#04060c"/></radialGradient><clipPath id="evc"><circle cx="${cx}" cy="${cy}" r="${R0}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R0}" fill="url(#evg)" stroke="var(--line2)" stroke-width="1.5"/><g clip-path="url(#evc)">`;
+  const real=o.type!=='DS';
+  let g=`<defs><radialGradient id="evg"><stop offset="0" stop-color="#0e1630"/><stop offset="1" stop-color="#04060c"/></radialGradient><clipPath id="evc"><circle cx="${cx}" cy="${cy}" r="${R0}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R0}" fill="url(#evg)" stroke="var(--line2)" stroke-width="1.5"/><g clip-path="url(#evc)">${real?`<image class="sky" href="${skyUrl(o.ra,o.dec,opt.tf,Math.min(1024,Math.round(R0*3.2)))}" x="${cx-R0}" y="${cy-R0}" width="${2*R0}" height="${2*R0}" style="filter:grayscale(.85) brightness(${(.35+.55*vis).toFixed(2)}) contrast(1.15)"/>`:''}<g class="schem">`;
   for(let i=0;i<46;i++)g+=`<circle cx="${(cx+(rnd()-.5)*2*R0).toFixed(1)}" cy="${(cy+(rnd()-.5)*2*R0).toFixed(1)}" r="${(rnd()*1.1+.3).toFixed(2)}" fill="var(--moon)" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`;
   if(o.type==='DS'){const d=Math.max(4,o.a/60*k);g+=`<circle cx="${cx-d/2}" cy="${cy}" r="3.4" fill="#ffd59a"/><circle cx="${cx+d/2}" cy="${cy}" r="2.4" fill="#a9c4ff"/>`}
   else{const ex=Math.max(o.a/60*k/2,2),ey=Math.max(o.b/60*k/2,2);g+=`<ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="var(--acc)" opacity=".22" transform="rotate(-25 ${cx} ${cy})"/><ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="none" stroke="var(--acc)" stroke-opacity=".8" transform="rotate(-25 ${cx} ${cy})"/>`}
-  svg.innerHTML=g+`</g><text x="12" y="20">${esc(opt.name)} · ${Math.round(opt.m)}× · ${opt.tf.toFixed(2)}° field</text>`}
+  svg.innerHTML=g+`</g></g><circle cx="${cx}" cy="${cy}" r="${R0}" fill="none" stroke="var(--line2)" stroke-width="1.5"/><text x="12" y="20">${esc(opt.name)} · ${Math.round(opt.m)}× · ${opt.tf.toFixed(2)}° field</text>`;
+  const cap=$('#dcap');if(!real){if(cap)cap.textContent='Diagram: the two stars’ spacing and colours at this power.';return}
+  skyWire(box,cap,'Real sky photo (DSS2 survey) at this eyepiece’s field, greyed and dimmed for tonight. Faint objects show little or no colour to the eye, and averted vision brings out more.','Sky photo unavailable (offline?), so this is a diagram of the object’s size in the eyepiece.')}
 function visPlanHTML(o,r,N,e){const x=e.eye.opt;
   const filt=NB.has(o.type)?(hasVF('oiii')&&['SNR','PN'].includes(o.type)?'OIII':hasVF('uhc')?'UHC / nebula filter':hasVF('oiii')?'OIII':'None you own; a UHC or OIII filter would help a lot'):o.type==='G'||o.type==='GG'||o.type==='RN'?'None: filters dim galaxies and reflection nebulae':'None';
   const tips={G:'Use averted vision: look slightly to one side and the faint glow appears. Gently tapping the tube helps too.',GG:'Several galaxies share the area; sweep slowly with averted vision.',EN:'Large and soft: low power and a nebula filter show the most.',SNR:'Faint filaments: an OIII filter makes the biggest difference.',PN:'Small and bright: push the power up, and blink a nebula filter in and out.',RN:'Needs dark skies and no moon; filters won’t help.',OC:'Use the lowest power that frames the whole cluster.',GC:'On a steady night, more power starts resolving individual stars at the edges.',DS:'Look for the colour contrast between the two stars.',MW:'Best with your eyes or binoculars; far too big for a telescope.',AST:'A star pattern: low to medium power.'};
   return `<h3>At the eyepiece</h3><dl class="planrow"><dt>Eyepiece</dt><dd>${x?esc(x.name):'Add eyepieces in Setup'}</dd>${x?`<dt>Magnification</dt><dd>${Math.round(x.m)}×</dd><dt>True field</dt><dd>${x.tf.toFixed(2)}° (the moon is about 0.5°)</dd><dt>Exit pupil</dt><dd>${x.xp.toFixed(1)} mm</dd>`:''}<dt>Visibility</dt><dd>${e.diff} tonight${e.pen>.3?'; moonlight hurts':''}${(+P.loc.bortle||5)>=6&&!['OC','GC','DS','AST'].includes(o.type)?'; town glow too':''}</dd><dt>Filter</dt><dd>${esc(filt)}</dd><dt>Tip</dt><dd>${tips[o.type]||''}</dd></dl>
   ${e.eye.all.length?`<div class="scroll" style="margin-top:12px"><table class="eptbl"><thead><tr><th>Eyepiece</th><th class="n">Power</th><th class="n">Field</th><th class="n">Pupil</th><th>Fit</th></tr></thead><tbody>${e.eye.all.map(y=>{const f=o.a/60/y.tf;const note=y.m>maxMag(r)?'More than the air allows':y.xp>7.5?'Wastes light':o.type==='DS'?(y.m>=Math.max(25,180/(o.a*60))?'Splits it':'Too low to split'):f>1.05?'Too big to fit':f<.06?'Very small':'Fits';return `<tr class="${y===x?'sel':''}"><td>${esc(y.name)}</td><td class="n">${Math.round(y.m)}×</td><td class="n">${y.tf.toFixed(2)}°</td><td class="n">${y.xp.toFixed(1)}</td><td>${note}</td></tr>`}).join('')}</tbody></table></div>`:''}`}
+const WIKI_T={Veil:['Veil Nebula'],Sadr:['IC 1318'],'Sh2-129':['Sh2-129','Flying Bat Nebula'],'Sh2-155':['Cave Nebula'],'Sh2-240':['Simeis 147'],'Sh2-276':["Barnard's Loop"],Stephan:["Stephan's Quintet"],'Leo Triplet':['Leo Triplet'],Markarian:["Markarian's Chain"],'MW Core':['Galactic Center'],LMC:['Large Magellanic Cloud'],SMC:['Small Magellanic Cloud'],'IC 4604':['Rho Ophiuchi cloud complex'],'IC 434':['Horsehead Nebula'],'NGC 7331':['NGC 7331'],Mizar:['Mizar and Alcor'],EpsLyr:['Epsilon Lyrae'],Almach:['Gamma Andromedae'],Castor:['Castor (star)'],CorCaroli:['Cor Caroli'],Izar:['Epsilon Boötis'],GamDel:['Gamma Delphini'],Achird:['Eta Cassiopeiae']};
+const wikiTitles=o=>[...new Set([...(WIKI_T[o.id]||[]),...(/^M\d+$/.test(o.id)?['Messier '+o.id.slice(1)]:/^(NGC|IC) \d+$/.test(o.id)?[o.id]:[]),...(o.name&&o.name!==o.id?[o.name]:[])])];
+let WIKI=(()=>{try{return JSON.parse(localStorage.getItem('anp.wiki'))||{}}catch(e){return {}}})();
+async function wikiFor(o){if(WIKI[o.id])return WIKI[o.id];const ts=wikiTitles(o);if(!ts.length)return null;
+  const u='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts%7Cpageimages%7Cpageprops%7Cinfo&inprop=url&exintro=1&explaintext=1&exsentences=4&exlimit=20&pithumbsize=480&ppprop=disambiguation&titles='+encodeURIComponent(ts.join('|'));
+  const j=await (await fetch(u)).json(),q=j.query||{};const fw=t=>{for(const k of ['normalized','redirects'])(q[k]||[]).forEach(x=>{if(x.from===t)t=x.to});return t};
+  for(const t of ts){const pg=(q.pages||[]).find(x=>x.title===fw(t));if(pg&&!pg.missing&&!(pg.pageprops&&'disambiguation' in pg.pageprops)&&(pg.extract||'').length>40){
+    const w={t:pg.title,x:pg.extract.replace(/\s*\([^()]*\)/,'').replace(/\n+/g,' ').trim(),img:pg.thumbnail?pg.thumbnail.source:'',url:pg.fullurl||'https://en.wikipedia.org/wiki/'+encodeURIComponent(pg.title)};
+    WIKI[o.id]=w;try{localStorage.setItem('anp.wiki',JSON.stringify(WIKI))}catch(e){}return w}}return null}
+function factsHTML(o){const lat=P.loc.lat,MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const d=new Date(Date.UTC(2026,2,21)+((o.ra-12+24)%24)/24*365.25*864e5),day=d.getUTCDate(),when=`${day<11?'early':day<21?'mid':'late'} ${MON[d.getUTCMonth()]}`;
+  const hi=90-Math.abs(lat-o.dec),never=lat>=0?o.dec<lat-90:o.dec>lat+90,circ=lat>=0?o.dec>90-lat:o.dec<-90-lat;
+  return `<div class="facts"><div><b>${when}</b><small>highest at midnight; evenings about 6 weeks later</small></div><div><b>${never||hi<=0?'Never rises':Math.round(Math.min(hi,90))+'°'}</b><small>${never||hi<=0?'from your latitude':`highest it gets from ${esc(P.loc.name)}${circ?'; never sets':''}`}</small></div>${o.mag!=null?`<div><b>mag ${o.mag}</b><small>${o.mag<=4?'visible to the naked eye from dark skies':o.mag<=7?'binoculars show it from dark skies':'needs a telescope'}</small></div>`:''}<div><b>${sizeTxt(o)}</b><small>${o.type==='DS'?'separation':o.a>=30?`${(o.a/30).toFixed(1)}× the full moon’s width`:'apparent size (moon is 30′)'}</small></div></div>`}
+async function fillAbout(o){const el=$('#dabout');if(!el)return;
+  try{const w=await wikiFor(o);if(drawerId!==o.id||!$('#dabout'))return;
+    $('#dabout').innerHTML=w?`${w.img?`<img class="wimg" src="${esc(w.img)}" alt="${esc(w.t)}" loading="lazy" onerror="this.remove()">`:''}<p>${esc(w.x)}</p><small><a href="${esc(w.url)}" target="_blank" rel="noopener">Read more on Wikipedia</a>${w.img?' · photo from Wikipedia, usually taken with a large telescope':''}</small>`:''}
+  catch(err){if(drawerId===o.id&&$('#dabout'))$('#dabout').innerHTML='<p class="mute"><small>Description unavailable offline. It loads the next time you open this with a connection.</small></p>'}}
 function openDetail(id){
   const o=CAT.find(x=>x.id===id);if(!o)return;drawerId=id;drawerRig=drawerRig&&rigs().some(x=>x.id===drawerRig)?drawerRig:($('#rigsel').value||curRigId()||P.activeRig);
   const r=rigById(drawerRig),N=nightOf(nightKey),e=evalT(o,N,r),p=e.visual?null:plan(o,r,N,e),caps=capsFor(o.id),got=intFor(o.id);
@@ -1174,11 +1212,12 @@ function openDetail(id){
   dr.innerHTML=`<button class="x" id="dx" aria-label="Close">×</button>
   <h2 style="font-size:30px;margin-top:4px">${esc(label(o))}</h2>
   <p class="mute" style="margin:6px 0 0">${TYPES[o.type]} in ${o.con} · RA ${Math.floor(o.ra)}h ${pad((o.ra%1*60).toFixed(1).padStart(4,'0'))}m · Dec ${fmtDec(o.dec)} · ${o.mag!=null?'mag '+o.mag+' · ':''}${sizeTxt(o)}</p>
+  <div class="about" id="dabout"><div class="skel" style="width:92%"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div></div>${factsHTML(o)}
   <h3>This night</h3>
   ${e.hours?`<p style="margin:0">Above ${P.prefs.minAlt}° in darkness from <b>${fmtT(e.first)}</b> to <b>${fmtT(e.last)}</b> (${fmtH(e.hours)}), highest ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}. Moon ${Math.round(N.ill*100)}% lit and ${Math.round(e.ms)}° away${e.cloud!=null?`; clouds about ${Math.round(e.cloud)}%`:''}.</p>`:`<p style="margin:0" class="mute">Doesn’t clear ${P.prefs.minAlt}° in darkness this night${e.maxAlt>0?` (best ${Math.round(e.maxAlt)}°)`:''}.</p>`}
   <div class="fig" style="min-height:170px;margin-top:10px;background:var(--bg2);border-radius:10px"><svg id="dtl"></svg></div>
-  <h3>${e.visual?'Eyepiece view':'Framing'}</h3><div class="row" style="margin-bottom:8px"><select id="drig" style="width:auto" aria-label="Rig"></select><small>${esc(e.fit.txt)}</small></div>
-  <div class="frame" id="dframe"><svg></svg></div>
+  <h3>${e.visual?'Expected view in the eyepiece':'Expected image and framing'}</h3><div class="row" style="margin-bottom:8px"><select id="drig" style="width:auto" aria-label="Rig"></select><small>${esc(e.fit.txt)}</small></div>
+  <div class="frame" id="dframe"><svg></svg></div><small class="mute" id="dcap" style="display:block;margin-top:6px"></small>
   ${e.visual?visPlanHTML(o,r,N,e):''}${p?`<h3>Suggested plan</h3><dl class="planrow"><dt>Filter</dt><dd>${esc(p.filter)}</dd><dt>Sub length</dt><dd>${p.sub} s</dd><dt>This night</dt><dd>${p.tonight?`${p.tonight} subs (${fmtInt(p.tonight*p.sub)})`:'Not enough time up'}</dd><dt>Goal</dt><dd>${p.goal} subs, about ${p.hrs} h total</dd><dt>Gain</dt><dd>${esc(p.gain)}</dd><dt>Sampling</dt><dd>${esc(p.samp)}</dd><dt>Dither</dt><dd>${esc(p.dither)}</dd></dl>${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
   <div style="margin-top:12px"><small>Progress toward goal: ${fmtInt(got)} of ${p.hrs} h</small><div class="meter acc" style="margin-top:4px"><i style="width:${clamp(got/3600/p.hrs*100,0,100)}%"></i></div></div>`:''}
   <h3>Next 30 nights</h3><small>Bars show moon-adjusted hours above ${P.prefs.minAlt}°. Best: ${best.map(b=>fmtD(b.d)).join(', ')}.</small>
@@ -1192,7 +1231,7 @@ function openDetail(id){
   $('#dlog').onclick=()=>{closeDetail();resetForm();fillForm(e.visual?{kind:'visual',target:o.id,date:nightKey,rig:drawerRig,eye:e.eye.opt?`${e.eye.opt.name} (${Math.round(e.eye.opt.m)}×)`:'',bortle:P.loc.bortle,rating:3}:{target:o.id,date:nightKey,rig:drawerRig,filter:p?p.filter:'',sub:p?p.sub:'',count:p?(p.tonight||''):'',bortle:P.loc.bortle,rating:3});location.hash='log';setTimeout(()=>$('#f-target').focus(),50)};
   document.body.classList.add('open');
   const dtl=$('#dtl');dtl._draw=()=>drawTL(dtl,N,[e],true);
-  const fr=$('#dframe');fr._draw=()=>e.visual?drawEye(fr,o,r,e.eye.opt):drawFrame(fr,o,r);
+  const fr=$('#dframe');fr._draw=()=>e.visual?drawEye(fr,o,r,e.eye.opt,e.vis):drawFrame(fr,o,r);fillAbout(o);
   requestAnimationFrame(()=>{dtl._draw();fr._draw();roD.disconnect();roD.observe(dtl);roD.observe(fr);$('#dx').focus()});
 }
 const roD=new ResizeObserver(es=>es.forEach(x=>x.target._draw&&x.target._draw()));
