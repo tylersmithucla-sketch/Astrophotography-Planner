@@ -27,7 +27,7 @@ code{background:#0b1022;border:1px solid var(--line);border-radius:6px;padding:0
 const url = &#x27;https://tylersmithucla-sketch.github.io/Astrophotography-Planner/widget/astro-night-widget.js&#x27;;
 const fm = FileManager.local(), path = fm.joinPath(fm.cacheDirectory(), &#x27;astro-night-widget.js&#x27;);
 let code = null;
-try { const r = new Request(url); r.timeoutInterval = 10; code = await r.loadString(); if (!code.includes(&#x27;ANP_WIDGET&#x27;)) throw 0; fm.writeString(path, code); }
+try { const r = new Request(url + &#x27;?v=&#x27; + Date.now()); r.headers = { &#x27;Cache-Control&#x27;: &#x27;no-cache&#x27; }; r.timeoutInterval = 15; code = await r.loadString(); if (!code.includes(&#x27;ANP_WIDGET&#x27;)) throw 0; fm.writeString(path, code); }
 catch (e) { if (fm.fileExists(path)) code = fm.readString(path); }
 if (!code) throw new Error(&#x27;Couldn’t download the Thule widget. Check your connection and run it again.&#x27;);
 await new (Object.getPrototypeOf(async function () {}).constructor)(code)();
