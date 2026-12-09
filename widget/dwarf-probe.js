@@ -66,7 +66,8 @@ async function main() {
 const a = new Alert();
 a.title = 'Dwarf probe';
 a.message = 'On the Dwarf’s hotspot keep 192.168.88.1.\n\nAt home, type your iPhone’s Wi-Fi address (Settings › Wi-Fi › ⓘ next to your network › IP Address) and the script searches your Wi-Fi for the Dwarf.';
-a.addTextField('IP address', '192.168.88.1');
+const KEY = 'thule.dwarf.ip', last = Keychain.contains(KEY) ? Keychain.get(KEY) : '';
+a.addTextField('IP address', last || '192.168.88.1');
 a.addAction('Probe');
 a.addCancelAction('Cancel');
 if (await a.presentAlert() === -1) return;
@@ -84,6 +85,7 @@ if (!ip) {
   return;
 }
 report.ip = ip;
+Keychain.set(KEY, ip);
 const API = `http://${ip}:8082`, FILES = `http://${ip}`;
 
 const scrub = v => {
@@ -116,15 +118,18 @@ async function call(name, url, body) {
 }
 
 await call('deviceInfo', `${API}/deviceInfo`, {});
-await call('firmwareVersion', `${API}/firmwareVersion`);
 await call('mediaCounts', `${API}/album/list/mediaCounts`, {});
-const astro = await call('astroSessions', `${API}/album/list/mediaInfos`, { mediaTypeList: [4] });
-
-let items = [];
-const d = astro.json && astro.json.data;
-if (Array.isArray(d)) items = d; else if (d && typeof d === 'object') items = d.list || d.mediaInfos || d.items || [];
+// the Dwarf mini wants {mediaType, pageIndex, pageSize}; pages may count from 0 or 1
+let astro = null, items = [], d = null;
+for (const pageIndex of [0, 1]) {
+  astro = await call('astroSessions', `${API}/album/list/mediaInfos`, { mediaType: 4, pageIndex, pageSize: 20 });
+  d = astro.json && astro.json.data;
+  items = Array.isArray(d) ? d : d && typeof d === 'object' ? (d.list || d.mediaInfos || d.items || []) : [];
+  if (items.length) break;
+}
+if (!items.length) await call('astroSessionsOldStyle', `${API}/album/list/mediaInfos`, { mediaTypeList: [4] });
 report.sessionCount = items.length;
-if (items.length > 3) { const s = report.steps.find(x => x.name === 'astroSessions'); s.json.data = Array.isArray(d) ? items.slice(0, 3) : s.json.data; s.note = `showing 3 of ${items.length}`; }
+if (items.length > 3) { astro.json.data = Array.isArray(d) ? items.slice(0, 3) : astro.json.data; astro.note = `showing 3 of ${items.length}`; }
 
 const it = items[0];
 if (it) {
@@ -146,8 +151,8 @@ if (it) {
     report.steps.push(step);
   }
   const fl = await call('fitsList', `${API}/album/astro/fitsList`, { srcDir: src });
-  const fi = fl.json && fl.json.data && fl.json.data.fitsInfo;
-  if (Array.isArray(fi)) { fl.fitsCount = fi.length; fl.json.data.fitsInfo = fi.slice(0, 3); }
+  const fd = fl.json && fl.json.data, fi = Array.isArray(fd) ? fd : fd && fd.fitsInfo;
+  if (Array.isArray(fi)) { fl.fitsCount = fi.length; if (Array.isArray(fd)) fl.json.data = fi.slice(0, 3); else fd.fitsInfo = fi.slice(0, 3); }
 }
 
 const txt = JSON.stringify(report, null, 2);
