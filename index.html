@@ -2259,13 +2259,16 @@ async function ghInbox(){
   const list=[];for(const f of files){let m=null;try{m=JSON.parse(await (await ghRaw('inbox/'+f.name)).text())}catch(e){}list.push({f,m})}
   // sessions before restacks (a restack attaches to its sessions), oldest first
   list.sort((a,b)=>((a.m&&a.m.kind==='restack')-(b.m&&b.m.kind==='restack'))||String(a.m&&a.m.start).localeCompare(String(b.m&&b.m.start)));
-  let n=0,i=0,up=0;
+  let n=0,i=0,up=0,looks=0;
   for(const {f,m} of list){
     if(n>=8){GH.again=true;break}
     const bad=LS.get('anp.dwbad')||{};
     if(m&&m.key&&bad[m.key])continue; // couldn't be read before: leave it in the inbox rather than lose it
     if(m&&m.key){const id='dw'+m.key;
       const had=PH.find(p=>p.id===id);
+      // DwarfLab's own picture for a session imported before: swap it in, unless you've edited (or deleted) that photo
+      if(m.kind==='look'){if(had&&m.jpg&&had.at===had.added&&had.edit){const ok=await dwarfLook(m,had);if(ok){n++;looks++}}else dropDwarfJpg(m)}
+      else
       // the Dwarf kept stacking after this session was sent: bring the photo and the entry up to date
       if(had&&m.update&&!DEL[id]&&had.osha!==m.fitsSha){ghStatus(`Updating from the Dwarf (${++i} of ${list.length})…`);const ok=await importDwarf(m,id,had);if(ok==='bad'){bad[m.key]=Date.now();LS.set('anp.dwbad',bad);continue}if(ok){n++;up++}}
       else if(!had&&!DEL[id]){ghStatus(`Importing from the Dwarf (${++i} of ${list.length})…`);const ok=await importDwarf(m,id);
@@ -2273,21 +2276,36 @@ async function ghInbox(){
         if(ok)n++}}
     const d=await ghApi(ghPath('inbox/'+f.name),{method:'DELETE',body:{message:'Thule: imported '+f.name,sha:f.sha}});
     if(!d.ok&&d.status!==404&&d.status!==409)throw ghErr(d)}
-  if(n){const k=n-up;const ss=x=>`${x} session${x===1?'':'s'}`;toast((k&&up?`Imported ${ss(k)}, updated ${up}`:k?`Imported ${ss(k)}`:`Updated ${ss(up)}`)+' from the Dwarf');refresh();if(view==='log')renderLog()}
+  if(looks)toast(`Showing DwarfLab’s own picture for ${looks} photo${looks===1?'':'s'}; tap Enhance to try Thule’s`);
+  if(n-looks){n-=looks;const k=n-up;const ss=x=>`${x} session${x===1?'':'s'}`;toast((k&&up?`Imported ${ss(k)}, updated ${up}`:k?`Imported ${ss(k)}`:`Updated ${ss(up)}`)+' from the Dwarf');refresh();if(view==='log')renderLog()}
   return n}
+// DwarfLab's stacked.jpg, as the Dwarf made it; null when there isn't one or it won't open
+async function dwarfJpg(m){if(!m.jpg)return null;try{const full=new Blob([await ghRaw(m.jpg)],{type:'image/jpeg'});const b=await createImageBitmap(full);const r={full,w:b.width,h:b.height};b.close&&b.close();return r}catch(e){return null}}
+const dropDwarfJpg=m=>{if(m.jpg){const rm=LS.get('anp.ghrm')||[];rm.push(m.jpg);LS.set('anp.ghrm',rm)}};
+async function dwarfLook(m,had){const j=await dwarfJpg(m);if(!j)return false;
+  await savePhoto({...had,w:j.w,h:j.h,edit:null,full:j.full,thumb:await thumbOf(j.full),fsha:null});dropDwarfJpg(m);return true}
 async function importDwarf(m,id,had){
-  let blob;try{blob=await ghRaw(m.fits)}catch(e){if(e.status===404)return false;throw e}
-  const file=new File([blob],(m.name||id)+'.fits',{type:'application/fits'});
-  let img,prep;try{img=await ThuleImg.read(file);prep=ThuleImg.prepare(img)}catch(e){console.warn('Dwarf import: unreadable FITS',m.key,e);return 'bad'}
-  // keep your own enhancement when updating a photo you edited (an edited photo is saved later than it was added)
-  const opts=had&&had.edit&&had.at!==had.added?{...ThuleImg.defaults(prep),...had.edit}:ThuleImg.defaults(prep),full=await ThuleImg.toBlob(ThuleImg.toCanvas(ThuleImg.render(prep,opts)),.92);
+  // photos come in as DwarfLab made them; Thule's enhancement is only applied when you ask for it (Enhance),
+  // or kept when a photo you enhanced gets a longer stack
+  const mine=had&&had.edit&&had.at!==had.added;
+  let full=null,w=0,h=0,kind='fits',opts=null;
+  const j=mine?null:await dwarfJpg(m);
+  if(j)({full,w,h}=j);
+  else{
+    let blob;try{blob=await ghRaw(m.fits)}catch(e){if(e.status===404)return false;throw e}
+    const file=new File([blob],(m.name||id)+'.fits',{type:'application/fits'});
+    let img,prep;try{img=await ThuleImg.read(file);prep=ThuleImg.prepare(img)}catch(e){console.warn('Dwarf import: unreadable FITS',m.key,e);return 'bad'}
+    // no DwarfLab picture: a plain stretch of the FITS, so it can be seen, not an enhancement
+    opts=mine?{...ThuleImg.defaults(prep),...had.edit}:null;
+    full=await ThuleImg.toBlob(ThuleImg.toCanvas(opts?ThuleImg.render(prep,opts):ThuleImg.original(prep)),.92);w=img.w;h=img.h;kind=img.kind}
   const t=guessTarget([m.target,m.mainTarget,m.name],{ra:m.ra!=null?m.ra*15:null,dec:m.dec}),target=t?t.id:(m.target||'Unknown');
   const date=nightFrom({dateLocal:m.start},m.name),rig=(photoRig()||{}).id||'',now=Date.now();
   let cap=null;
   if(had){cap=had.cap;const c=m.kind!=='restack'&&CAPS.find(x=>x.id===had.cap);
     if(c){const extra=[m.eq?'EQ mode':'',m.taken&&m.count&&m.taken!==m.count?`${m.taken} taken, ${m.count} stacked`:''].filter(Boolean).join(' · ');
       putCap({...c,count:m.count||c.count,notes:/^From the Dwarf/.test(c.notes||'')?(c.notes||'').replace(/^From the Dwarf[^\n]*/,['From the Dwarf',extra].filter(Boolean).join(' · ')):c.notes,edited:new Date().toISOString()})}
-    await savePhoto({...had,kind:img.kind,w:img.w,h:img.h,edit:opts,at:had.at===had.added?now:had.at,added:had.at===had.added?now:had.added,full,thumb:await thumbOf(full),fsha:null,osha:m.fitsSha||'dwarf'});
+    dropDwarfJpg(m);
+    await savePhoto({...had,w,h,edit:opts,at:had.at===had.added?now:had.at,added:had.at===had.added?now:had.added,full,thumb:await thumbOf(full),fsha:null,osha:m.fitsSha||'dwarf'});
     return true}
   if(m.kind==='restack'){
     // a restack combines sessions that are logged already: attach the photo to the latest one, log no new time
@@ -2299,7 +2317,8 @@ async function importDwarf(m,id,had){
     c=c?{...c,photo:c.photo||id,sub:c.sub||m.sub||'',count:c.count||m.count||'',gain:c.gain||m.gain||'',edited:new Date().toISOString()}
       :{id:'dc'+m.key,kind:'photo',target,date,rig,filter:m.filter&&m.filter!=='Astro'?m.filter:'',sub:m.sub||'',count:m.count||'',gain:m.gain!=null?String(m.gain):'',offset:'',temp,bin:1,bortle:P.loc.bortle,seeing:'',rating:4,notes:['From the Dwarf',extra].filter(Boolean).join(' · '),eq:!!m.eq,photo:id,at:new Date(m.modified||now).toISOString()};
     putCap(c);cap=c.id}
-  await savePhoto({id,cap,target,date,name:m.name||id,kind:img.kind,w:img.w,h:img.h,edit:opts,at:now,added:now,full,thumb:await thumbOf(full),orig:null,otype:'application/fits',oext:'fits',fsha:null,osha:m.fitsSha||'dwarf'});
+  dropDwarfJpg(m);
+  await savePhoto({id,cap,target,date,name:m.name||id,kind,w,h,edit:opts,at:now,added:now,full,thumb:await thumbOf(full),orig:null,otype:'application/fits',oext:'fits',fsha:null,osha:m.fitsSha||'dwarf'});
   return true}
 const digest=s=>JSON.stringify([s.profile||null,[...(s.captures||[])].sort((a,b)=>a.id<b.id?-1:1),[...(s.photos||[])].sort((a,b)=>a.id<b.id?-1:1),s.del||{}]);
 async function ghSync(){
