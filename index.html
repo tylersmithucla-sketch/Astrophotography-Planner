@@ -119,8 +119,10 @@ nav#nav a[aria-current]{color:var(--ink);background:var(--surf2);box-shadow:inse
 .hpick:hover .himg img{transform:scale(1.03)}
 .hrank{position:absolute;left:12px;top:12px;min-width:28px;height:28px;border-radius:99px;display:grid;place-items:center;font:700 14px "Inter Tight",sans-serif;color:#05070d;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .htag{position:absolute;right:12px;top:12px;margin:0!important}
-.hcap{padding:10px 14px 12px;background:var(--surf);border-top:1px solid var(--line);display:grid;gap:2px}
-.hcap b{font:600 20px/1.2 "Inter Tight",sans-serif!important}
+.hcap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(rgba(4,6,12,0),rgba(4,6,12,.82));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.hcap b{font:600 20px/1.2 "Inter Tight",sans-serif!important;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hgr{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:#fff;padding:4px 10px;border-radius:999px;background:rgba(5,7,13,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.hgr i{width:8px;height:8px;border-radius:50%}
+:root.red .hcap b,:root.red .hgr{color:var(--ink)}:root.red .hgr i{background:var(--acc)!important}
 .hcap small{display:block!important;color:var(--mute);font-size:13px!important}
 .hrow{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:500;margin-top:4px}
 .hrow span:last-child{color:var(--mute)}
@@ -1316,9 +1318,10 @@ function renderTonight(){
   $('#tllegend').classList.toggle('focus',!!tlFocus);$('#tllegend').innerHTML=top.slice(0,5).map((e,i)=>`<button type="button" class="lg" data-f="${esc(e.o.id)}" aria-pressed="${e.o.id===tlFocus}"><b style="background:${COLS[i]}">${i+1}</b>${esc(label(e.o))}</button>`).join('')+`<span class="lgk"><i style="background:var(--moon);height:2px"></i>Moon</span><span class="lgk"><i style="background:var(--twi);opacity:.7;height:10px"></i>Twilight</span>`;
   $('#picks').innerHTML=!r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     const sub=`${TYPES[e.o.type]}${e.o.con?' in '+esc(e.o.con):''}${e.o.mag!=null?' · mag '+e.o.mag:''}`,how=e.visual?(e.eye.opt?`${esc(e.eye.opt.name)} · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:e.diff):`${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${e.pen>.3?' · moon':''}`;
-    return `<li class="pick hpick" data-id="${esc(e.o.id)}" tabindex="0"><div class="himg"><img src="${heroUrl(e.o)}" alt="" loading="${i?'lazy':'eager'}" onerror="this.remove()"></div>
+    const g=pickGrade(e.score);
+    return `<li class="pick hpick" data-id="${esc(e.o.id)}" data-score="${e.score}" tabindex="0" aria-label="${i+1}. ${esc(label(e.o))}, ${g[0]}. ${sub}. ${fmtT(e.first)} to ${fmtT(e.last)}, peaks ${Math.round(e.maxAlt)}°. ${how}"><div class="himg"><img src="${heroUrl(e.o)}" alt="" loading="${i?'lazy':'eager'}" onerror="this.remove()"></div>
     <span class="hrank">${i+1}</span>${e.visual?(seen?'<span class="tag got htag">Seen</span>':''):got?`<span class="tag got htag">Logged ${fmtInt(got)}</span>`:''}
-    <div class="hcap"><b>${esc(label(e.o))}</b><small>${sub}</small><div class="hrow"><span>${fmtT(e.first)} – ${fmtT(e.last)}</span><span>peaks ${Math.round(e.maxAlt)}°</span></div><small class="hhow">${how}</small></div></li>`;
+    <div class="hcap"><b>${esc(label(e.o))}</b><span class="hgr"><i style="background:${g[1]}"></i>${g[0]}</span></div></li>`;
     return `<li class="pick" data-id="${esc(e.o.id)}" tabindex="0"><span class="rk"><img src="${thumbUrl(e.o)}" alt="" loading="lazy" onerror="this.remove()"><i>${i+1}</i></span>
     <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${e.visual?(seen?'<span class="tag got">Seen</span>':''):got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${sizeTxt(e.o)}</small></div>
     <div class="pw"><b style="white-space:nowrap">${fmtT(e.first)} – ${fmtT(e.last)}</b><small>${fmtH(e.hours)} above ${P.prefs.minAlt}°, peaks ${Math.round(e.maxAlt)}°${e.visual&&e.eye.opt?` · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:''}</small></div>
@@ -1761,6 +1764,7 @@ function rigAdvice(o,r,e){const pros=[],cons=[];if(!r)return {m:0,pros,cons};
   else if(!r.guided&&(+r.unguided||30)<60)cons.push(`Unguided, so subs stay at ${+r.unguided||30} s or less and you need many of them`);else if(r.guided)pros.push('Guided: long subs are fine');
   if(isSmart(r)&&(+r.unguided||30)<=20&&!big&&!(pl&&pl.mount&&pl.mount.eq))cons.push(`Short ${+r.unguided||30} s subs and a small sensor: plan on several nights`);
   return {m:clamp(fit.f*spd*ap*samp*nbF,0,1),pros,cons}}
+const pickGrade=sc=>sc>=85?['Excellent','#5ef0a0']:sc>=65?['Good','#46d9cf']:sc>=40?['Fair','#f2c94c']:['Poor','#8a93a8'];
 const gradeOf=m=>m>=.6?['Excellent','good']:m>=.4?['Good','ok']:m>=.22?['Fair','poor']:['Poor','poor'];
 function rigsHTML(o,N,r,e){const ls=rigs().filter(x=>kindOf(x)===kindOf(r));if(!r)return '';
   const adv=rigAdvice(o,r,e);let cmp='';

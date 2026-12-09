@@ -26,6 +26,8 @@ Follow them for new screens in this app, and use them as the starting point for 
   - small hour marks.
 - **Compact top section.** On the phone, pick #1 must be fully visible without scrolling.
   Fold summary info (like the night's verdict) into the card it describes rather than giving it its own line.
+- **Cards show only what helps you choose.** A pick card is the photo with the name and a one-word grade over it.
+  Times, magnitude and exposure plans live in the detail view one tap away.
 - **Big, readable numbers** with short plain captions under them ("Moon sets 6:38p", "Mostly clear").
 - **Balanced, centred headers** that use the full width. The date sits in the middle as a pill button with a chevron, the ‹ › arrows sit at the edges, and a small uppercase "TONIGHT" goes under the date.
   Don't crowd everything to one side.
