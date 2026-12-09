@@ -362,24 +362,29 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 @media(max-width:600px){.ndate{font-size:19px}.verdict b{font-size:17px}}
 /* Tonight: centred date, and the night as one sky card (moon + clouds over the night) */
 .drow{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;width:100%;max-width:520px;margin:0 auto}
-.dctr{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.dctr{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
 .dctr .ntag{margin:0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;min-height:18px;line-height:18px}
 .linkb{all:unset;cursor:pointer;color:var(--mute);font-size:12.5px;min-height:18px;line-height:18px;text-decoration:underline;text-underline-offset:3px}.linkb:hover{color:var(--ink)}
 .verdict{text-align:center}
-.skyc{--sk1:#33427f;--sk2:#141c48;--sk3:#070a17;--sk0:#04060c;--skt:#cdd5f0;position:relative;height:176px;border-radius:18px;overflow:hidden;border:1px solid var(--line);isolation:isolate}
+.skyc{--sk1:#33427f;--sk2:#141c48;--sk3:#070a17;--sk0:#04060c;--skt:#cdd5f0;position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);isolation:isolate;padding:12px 12px 5px;display:grid}
 :root.red .skyc{--sk1:#4a0c08;--sk2:#1c0302;--sk3:#080000;--sk0:#000;--skt:var(--ink)}
 .skyc .stars{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(1.2px 1.2px at 18% 30%,#fff,transparent),radial-gradient(1px 1px at 27% 68%,#fff,transparent),radial-gradient(1px 1px at 39% 22%,#dfe5ff,transparent),radial-gradient(1.3px 1.3px at 48% 55%,#fff,transparent),radial-gradient(1px 1px at 57% 35%,#fff,transparent),radial-gradient(1px 1px at 66% 72%,#fff,transparent),radial-gradient(1.2px 1.2px at 74% 28%,#fff,transparent),radial-gradient(1px 1px at 83% 60%,#cfd6ff,transparent),radial-gradient(1px 1px at 33% 44%,#fff,transparent),radial-gradient(1px 1px at 61% 50%,#fff,transparent),radial-gradient(1px 1px at 90% 20%,#fff,transparent),radial-gradient(1px 1px at 12% 75%,#fff,transparent),radial-gradient(1px 1px at 52% 14%,#fff,transparent),radial-gradient(1px 1px at 44% 80%,#dfe5ff,transparent);opacity:.8}
 :root.red .skyc .stars{opacity:.35}
 .skyc svg.mp{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.skyc .st{position:absolute;top:14px;display:flex;align-items:center;gap:10px;max-width:calc(50% - 22px);min-width:0}.skyc .st>div{min-width:0}.skyc .st.l{left:16px}.skyc .st.r{right:16px;text-align:right}
+.skyc .srow{display:flex;justify-content:space-between;gap:12px;padding:0 4px;min-height:48px}
+.skyc .st{display:flex;align-items:center;gap:10px;max-width:calc(50% - 6px);min-width:0}.skyc .st>div{min-width:0}.skyc .st.r{text-align:right}
 .skyc .num{display:block;font:600 30px/1.05 "Inter Tight",Inter,sans-serif;color:var(--ink)}.skyc .cap{display:block;color:var(--skt);font-size:12.5px;margin-top:2px;line-height:1.3}
 .skyc .st select{margin-top:3px;min-height:28px;padding:0 22px 0 8px;font-size:13px;border-radius:8px;background-color:rgba(255,255,255,.08);background-position:right 6px center;color:var(--ink)}
-.skyc .lab{position:absolute;bottom:38px;font-size:11.5px;color:var(--skt);padding:1px 6px;border-radius:6px;background:rgba(4,6,12,.45)}
-.skyc .cs{position:absolute;left:12px;right:12px;bottom:24px;display:flex;gap:2px;height:5px}.skyc .cs i{flex:1;border-radius:2px;opacity:.85;background:rgba(255,255,255,.14)}
+.skyc .vrow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:12px}
+.skyc .lab{font-size:11.5px;color:var(--skt);padding:1px 6px;border-radius:6px;background:rgba(4,6,12,.45);white-space:nowrap}
+.skyc .vd{display:inline-flex;align-items:center;gap:7px;font:600 16px/1.2 "Inter Tight",Inter,sans-serif;color:var(--ink);padding:3px 11px;border-radius:999px;background:rgba(4,6,12,.5);white-space:nowrap}.skyc .vd i{width:9px;height:9px;border-radius:50%;flex:none}
+.skyc .cs{display:flex;gap:2px;height:5px;margin-top:8px}.skyc .cs i{flex:1;border-radius:2px;opacity:.85;background:rgba(255,255,255,.14)}
 .skyc .cs i.k0{background:#30d158}.skyc .cs i.k1{background:#a3d94a}.skyc .cs i.k2{background:#f2c94c}.skyc .cs i.k3{background:#ff9f0a}.skyc .cs i.k4{background:#8a93a8}
+:root.red .skyc .vd i{background:var(--acc)!important;box-shadow:none!important}
 :root.red .skyc .cs i.k0,:root.red .skyc .cs i.k1{background:#ff3b2f}:root.red .skyc .cs i.k2{background:#c2443a}:root.red .skyc .cs i.k3{background:#7d2a24}:root.red .skyc .cs i.k4{background:#3d1512}
-.skyc .hrs{position:absolute;left:12px;right:12px;bottom:5px;height:14px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
-.skyc .now{z-index:-1;position:absolute;top:0;bottom:22px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 30%,rgba(255,255,255,.35))}
+.skyc .hrs{position:relative;height:15px;margin-top:3px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+.skyc .now{z-index:-1;position:absolute;top:0;bottom:26px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 30%,rgba(255,255,255,.35))}
+@media(max-width:600px){#v-tonight.band{padding-top:8px}.tsum{gap:8px}.ndate{padding:4px 12px 4px 14px}#v-tonight .subtabs{margin:10px 0 8px;padding:4px 0}#v-tonight .himg{aspect-ratio:16/9}}
 @media(max-width:400px){.skyc .st{gap:8px}.skyc .st.l>svg{width:42px;height:42px}.skyc .st.r>svg{width:32px;height:32px}.skyc .st select{max-width:100%}}
 @media(max-width:350px){.skyc .num{font-size:26px}}
 </style>
@@ -408,7 +413,6 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 <section id="v-tonight" class="band"><div class="wrap">
   <div class="tsum" id="tsum">
     <div class="drow"><button class="arr" id="prevn" aria-label="Previous night">‹</button><div class="dctr"><label class="ndate"><span id="nighttitle">Tonight</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="nightdate" aria-label="Pick a night"></label><small id="nightsub" class="ntag">Tonight</small><button class="linkb" id="todayn" hidden>Back to tonight</button></div><button class="arr" id="nextn" aria-label="Next night">›</button></div>
-    <div class="verdict" id="verdict"></div>
     <div class="skyc" id="skyc"></div>
   </div>
   <div class="subtabs" id="tsub" role="tablist"><button data-p="targets" aria-selected="true">Targets</button><button data-p="planets" aria-selected="false">Planets</button><button data-p="chart" aria-selected="false">Night chart</button><button data-p="week" aria-selected="false">Week</button></div>
@@ -1255,7 +1259,7 @@ function moonDisc(phase,size){const r=size/2-1,lit=(1-Math.cos(phase*R))/2,rx=Ma
   return `<svg width="${size}" height="${size}" viewBox="${-size/2} ${-size/2} ${size} ${size}" aria-hidden="true" style="flex:none;display:block"><defs><radialGradient id="mdg" cx=".35" cy=".35"><stop offset="0" stop-color="#3a3f4c"/><stop offset="1" stop-color="#15181f"/></radialGradient></defs><circle r="${r}" fill="url(#mdg)" stroke="rgba(255,255,255,.14)"/><path transform="${waning?'scale(-1,1)':''}" d="M0,${-r}A${r},${r} 0 0 1 0,${r}A${rx},${r} 0 0 ${lit>.5?1:0} 0,${-r}Z" fill="var(--moon)"/></svg>`}
 const cloudGlyph=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="var(--skt)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>`;
 function localMin(d){return +new Intl.DateTimeFormat('en-US',{minute:'numeric',timeZone:TZ()}).format(d)}
-function renderSky(N){
+function renderSky(N,V){
   const t0=N.start.getTime(),t1=N.end.getTime(),X=t=>clamp((t-t0)/(t1-t0)*100,0,100),S=N.samples;
   const d=N.dusk?X(N.dusk):35,w=N.dawn?X(N.dawn):65;
   const bg=`linear-gradient(90deg,var(--sk1) 0%,var(--sk2) ${(d*.45).toFixed(1)}%,var(--sk3) ${d.toFixed(1)}%,var(--sk0) ${((d+w)/2).toFixed(1)}%,var(--sk3) ${w.toFixed(1)}%,var(--sk2) ${(w+(100-w)*.55).toFixed(1)}%,var(--sk1) 100%)`;
@@ -1278,11 +1282,11 @@ function renderSky(N){
   const right=live?`<div><span class="num">${cv==null?'—':Math.round(cv)+'%'}</span><span class="cap">${cv==null?'No forecast':cloudWord(cv).replace(/^./,m=>m.toUpperCase())}</span></div>`
     :`<div><span class="num">${N.manual==null?'—':Math.round(N.manual)+'%'}</span><select id="cloudsel" aria-label="Expected clouds">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   const el=$('#skyc');el.style.background=bg;
-  el.setAttribute('aria-label',`Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}. Dark ${shortT(N.dusk)} to ${shortT(N.dawn)}.`);
+  el.setAttribute('aria-label',`${V.name}: ${V.why}. Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}. Dark ${shortT(N.dusk)} to ${shortT(N.dawn)}.`);
   el.innerHTML=`<div class="stars"></div><svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
-   <div class="st l">${moonDisc(N.phase,50)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
-   <div class="st r">${right}${cloudGlyph(40)}</div>
-   <span class="lab" style="left:12px">${N.astro?'dusk':'dark'} ${shortT(N.dusk)}</span><span class="lab" style="right:12px">${N.astro?'dawn':'light'} ${shortT(N.dawn)}</span>
+   <div class="srow"><div class="st l">${moonDisc(N.phase,48)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
+   <div class="st r">${right}${cloudGlyph(38)}</div></div>
+   <div class="vrow"><span class="lab">${N.astro?'dusk':'dark'} ${shortT(N.dusk)}</span><span class="vd" id="verdict" title="${esc(V.why)}"><i style="background:${V.col};box-shadow:0 0 10px ${V.col}"></i>${V.name}</span><span class="lab">${N.astro?'dawn':'light'} ${shortT(N.dawn)}</span></div>
    <div class="cs" aria-hidden="true">${any||live?cells.join(''):''}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>`}
 function nightVerdict(N){const c=N.cloud,mh=N.moonlessH,dk=N.darkH||0;let lvl=mh>=5?3:mh>=3?2:mh>=1.5?1:0;const moonLvl=lvl;
   if(c!=null){if(c>=70)lvl=0;else if(c>=45)lvl=Math.min(lvl,1);else if(c>=25)lvl=Math.min(lvl,2)}
@@ -1299,8 +1303,7 @@ function renderTonight(){
   $('#nighttitle').textContent=fmtD(N.date);{const dd=Math.round((fromKey(nightKey)-fromKey(today))/864e5);$('#nightsub').hidden=dd!==0}
   const phaseName=p=>p<10||p>350?'New moon':p<80?'Waxing crescent':p<100?'First quarter':p<170?'Waxing gibbous':p<190?'Full moon':p<260?'Waning gibbous':p<280?'Last quarter':'Waning crescent';
   $('#todayn').hidden=nightKey===today;
-  const V=nightVerdict(N);$('#verdict').innerHTML=`<i class="vdot" style="color:${V.col};background:${V.col}"></i><div><b>${V.name}</b><small>${esc(V.why)}</small></div>`;
-  renderSky(N);
+  renderSky(N,nightVerdict(N));
   $('#tkv').innerHTML=`<dt>Sunset</dt><dd>${fmtT(N.sunset)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dusk</dt><dd>${fmtT(N.dusk)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dawn</dt><dd>${fmtT(N.dawn)}</dd><dt>Total darkness</dt><dd>${fmtH(N.darkH)}</dd><dt>Dark with the moon down</dt><dd>${fmtH(N.moonlessH)}</dd><dt>Moon</dt><dd>${phaseName(N.phase)}, ${Math.round(N.ill*100)}%</dd><dt>Moonrise / set</dt><dd>${fmtT(N.moonrise&&N.moonrise<N.end?N.moonrise:null)} / ${fmtT(N.moonset&&N.moonset<N.end?N.moonset:null)}</dd>${WX.src==='live'?`<dt>Max wind</dt><dd>${Math.round(N.wind)} km/h</dd><dt>Dew risk</dt><dd>${N.dew?'High':'Low'}</dd>`:''}<dt>Forecast</dt><dd>${WX.src==='live'?(WX.stale?`saved ${fmtD(WX.at)}`:`Open-Meteo, ${fmtT(WX.at)}`):`<a href="https://clearoutside.com/forecast/${(+P.loc.lat).toFixed(2)}/${(+P.loc.lon).toFixed(2)}" target="_blank" rel="noopener">Clear Outside</a>`}</dd>`;
   const cs=$('#cloudsel');if(cs)cs.onchange=()=>{P.clouds=P.clouds||{};P.clouds[nightKey]=cs.value;saveProfile();nightCache.clear();renderTonight()};
   curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);
