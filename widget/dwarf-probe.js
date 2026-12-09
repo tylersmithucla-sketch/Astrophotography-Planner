@@ -5,6 +5,8 @@
 // 3. At the end, share the report back so the importer can be built against your real Dwarf mini.
 // Passwords and keys in the replies are removed, and locations are rounded to about 10 km.
 
+// Remove secrets from raw reply text too (e.g. "devicePwd": "..." inside a JSON snippet).
+const scrubText = t => t.replace(/("[^"]*(?:pass|pwd|psk|secret|token|key)[^"]*"\s*:\s*)"[^"]*"/gi, '$1"(removed)"');
 // Ask one address something and note what came back (status, a bit of the reply, or the error).
 async function hit(url, secs, post) {
   const r = new Request(url);
@@ -15,7 +17,7 @@ async function hit(url, secs, post) {
     const txt = await r.loadString();
     const res = r.response || {};
     const h = res.headers || {};
-    return { ok: true, status: res.statusCode, ms: Date.now() - t0, server: h.Server || h.server, text: String(txt || '').slice(0, 300) };
+    return { ok: true, status: res.statusCode, ms: Date.now() - t0, server: h.Server || h.server, text: scrubText(String(txt || '')).slice(0, 300) };
   } catch (e) { return { ok: false, ms: Date.now() - t0, error: String(e && e.message || e).slice(0, 200) }; }
 }
 // A Dwarf's JSON API answers /deviceInfo on port 8082 with {"code":..,"data":..}.
@@ -111,7 +113,7 @@ async function call(name, url, body) {
     const txt = await r.loadString();
     step.status = r.response && r.response.statusCode;
     step.headers = r.response && r.response.headers;
-    try { step.json = scrub(JSON.parse(txt)); } catch (e) { step.text = txt.slice(0, 4000); }
+    try { step.json = scrub(JSON.parse(txt)); } catch (e) { step.text = scrubText(txt).slice(0, 4000); }
   } catch (e) { step.error = String(e); }
   report.steps.push(step);
   return step;
