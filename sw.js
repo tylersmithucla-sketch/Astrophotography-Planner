@@ -1,15 +1,26 @@
 // Keeps the app working offline at a dark site. App files: network first, cache fallback.
 // Weather and place-name requests go straight to the network; the page keeps its own last forecast.
-const CACHE = 'anp-v2';
+const CACHE = 'anp-v3', IMG = 'anp-img';
+const IMG_HOSTS = ['alasky.cds.unistra.fr', 'upload.wikimedia.org'];
 const SHELL = ['./', './index.html', './astronomy.browser.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== IMG).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (e.request.method !== 'GET') return;
+  // Sky photos: cache first, so targets opened before still show their picture at a dark site.
+  if (IMG_HOSTS.includes(u.hostname)) {
+    e.respondWith(caches.open(IMG).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+      c.put(e.request, r.clone());
+      c.keys().then(ks => ks.length > 400 && Promise.all(ks.slice(0, ks.length - 400).map(k => c.delete(k))));
+      return r;
+    }))));
+    return;
+  }
+  if (u.origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(r => {
     const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
   }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
