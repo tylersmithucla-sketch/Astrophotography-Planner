@@ -304,7 +304,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media(min-width:760px){.pgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}}
 .ptile{all:unset;position:relative;aspect-ratio:1;cursor:pointer;overflow:hidden;border-radius:8px;background:var(--solid);display:block}
 .ptile img{width:100%;height:100%;object-fit:cover;display:block}
-.ptile span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;font-size:11px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptile span{position:absolute;left:0;right:0;bottom:0;padding:28px 7px 5px;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.08) 25%,rgba(0,0,0,.3) 55%,rgba(0,0,0,.62));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin:6px 0 12px}
 .pstrip .ptile{flex:0 0 104px;height:104px;aspect-ratio:auto}
 .padd{flex:0 0 104px;height:104px;border:1px dashed var(--line2);border-radius:8px;background:none;color:var(--mute);font-size:14px}
@@ -1975,7 +1975,7 @@ const PDB={p:null,
   all(){return this.run('readonly',s=>s.getAll())},put(r){return this.run('readwrite',s=>s.put(r))},del(id){return this.run('readwrite',s=>s.delete(id))}};
 let PH=[];const PURL=new Map();
 function purl(p,k){k=k||'thumb';const key=p.id+'|'+k+'|'+(p.at||0);if(!PURL.has(key)&&p[k])PURL.set(key,URL.createObjectURL(p[k]));return PURL.get(key)||''}
-function dropUrls(id){for(const [k,u] of PURL)if(k.startsWith(id+'|')){URL.revokeObjectURL(u);PURL.delete(k)}}
+function dropUrls(id){for(const [k,u] of PURL)if(k.startsWith(id+'|')){PURL.delete(k);setTimeout(()=>URL.revokeObjectURL(u),60000)}}
 const sortedPhotos=()=>[...PH].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.added||0)-(a.added||0));
 const photosFor=id=>sortedPhotos().filter(p=>{const t=findTarget(p.target);return t?t.id===id:p.target===id});
 async function loadPhotos(){try{PH=await PDB.all()}catch(e){PH=[]}if(view==='log')renderLog()}
@@ -2277,7 +2277,8 @@ async function ghInbox(){
     const d=await ghApi(ghPath('inbox/'+f.name),{method:'DELETE',body:{message:'Thule: imported '+f.name,sha:f.sha}});
     if(!d.ok&&d.status!==404&&d.status!==409)throw ghErr(d)}
   if(looks)toast(`Showing DwarfLab’s own picture for ${looks} photo${looks===1?'':'s'}; tap Enhance to try Thule’s`);
-  if(n-looks){n-=looks;const k=n-up;const ss=x=>`${x} session${x===1?'':'s'}`;toast((k&&up?`Imported ${ss(k)}, updated ${up}`:k?`Imported ${ss(k)}`:`Updated ${ss(up)}`)+' from the Dwarf');refresh();if(view==='log')renderLog()}
+  if(n-looks){const m2=n-looks,k=m2-up;const ss=x=>`${x} session${x===1?'':'s'}`;toast((k&&up?`Imported ${ss(k)}, updated ${up}`:k?`Imported ${ss(k)}`:`Updated ${ss(up)}`)+' from the Dwarf')}
+  if(n){refresh();if(view==='log')renderLog()}
   return n}
 // DwarfLab's stacked.jpg, as the Dwarf made it; null when there isn't one or it won't open
 async function dwarfJpg(m){if(!m.jpg)return null;try{const full=new Blob([await ghRaw(m.jpg)],{type:'image/jpeg'});const b=await createImageBitmap(full);const r={full,w:b.width,h:b.height};b.close&&b.close();return r}catch(e){return null}}
