@@ -298,6 +298,49 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .tsum{padding:12px;gap:10px}.tdate h2{font-size:21px}.verdict b{font-size:17px}.verdict small{font-size:12.5px}.tsum .seg.big2 button{min-height:36px;padding:4px 10px;font-size:14.5px}.tchip{padding:6px 9px}
 .day>div:nth-child(2){min-width:0}.day small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day .m{font-size:13px}
 .rk{width:46px;height:46px}.pick>div:nth-child(2)>small{display:none}.pick .tag{font-size:11px;padding:0 7px;margin-left:6px}.pick b{font-size:15px}.pick .pw b{font-size:13px;color:var(--mute)}.pick .pw small{display:none}.dhead .frame{height:calc(190px + env(safe-area-inset-top,0px))}.dtitle h2{font-size:21px}.dtitle p{font-size:13px}.pick{gap:4px 12px;padding:10px 12px!important}.pick .pp,.pick .ps{display:none}.pick .pw b{font-weight:500;font-size:13.5px}.pick small{font-size:12.5px}.top .brand span,.brandtxt{display:none}.tools .iconbtn .lbl{display:none}.tools .iconbtn{width:38px;padding:0;justify-content:center}.week{grid-template-columns:minmax(0,1fr)!important}.day{grid-template-columns:auto 1fr auto;align-items:center;padding:10px 12px}.day .meter{display:none}.chart{min-height:340px}.band{padding-top:12px}.cols{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:52px minmax(0,1fr);padding:14px 14px}.pick .pw,.pick .pp{grid-column:2}.chart{min-height:300px}.ev{grid-template-columns:minmax(0,1fr);gap:4px}.mgrid{grid-template-columns:repeat(11,minmax(0,1fr))}.tools{margin-left:auto}#locchip .lbl{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.form{grid-template-columns:minmax(0,1fr)}.form .w2{grid-column:auto}.panel{padding:16px}.figs{padding:16px}}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}}
+.ptile{all:unset;position:relative;aspect-ratio:1;cursor:pointer;overflow:hidden;border-radius:8px;background:var(--solid);display:block}
+.ptile img{width:100%;height:100%;object-fit:cover;display:block}
+.ptile span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;font-size:11px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin:6px 0 12px}
+.pstrip .ptile{flex:0 0 104px;height:104px;aspect-ratio:auto}
+.padd{flex:0 0 104px;height:104px;border:1px dashed var(--line2);border-radius:8px;background:none;color:var(--mute);font-size:14px}
+.pempty{text-align:center;padding:28px 18px}.pempty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.bknote{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-top:10px}
+.howto{margin-top:16px}.howto summary{cursor:pointer;font-weight:600;list-style-position:inside}.howto p,.howto ol{font-size:14px;color:var(--mute);margin:8px 0}.howto b{color:var(--ink)}
+.lth{float:left;width:46px;height:46px;border-radius:8px;object-fit:cover;margin:2px 12px 0 0;cursor:pointer}
+body.sheeton{overflow:hidden}
+.sheet{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;color:var(--ink)}
+.sheet[hidden]{display:none}
+.shead{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 4px) 4px 6px;border-bottom:1px solid var(--line)}
+.shx{all:unset;width:44px;height:44px;display:grid;place-items:center;font-size:30px;line-height:1;cursor:pointer;color:var(--ink)}
+.sht{text-align:center;font-weight:600;line-height:1.25;overflow:hidden}.sht small{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbody{flex:1;min-height:0;overflow:auto;padding:12px 16px 20px;-webkit-overflow-scrolling:touch}
+.sfoot{display:flex;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid var(--line)}
+.sfoot[hidden]{display:none}.sfoot .btn{flex:1}
+.sheet.viewer .sbody{padding:0;display:flex;flex-direction:column}
+.vimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+.vimg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.vnav{margin:0;padding:6px;text-align:center;font-size:12px;color:var(--mute)}
+.tb{all:unset;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;cursor:pointer;color:var(--ink);padding:2px 0;min-height:44px}
+.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tb.del{color:var(--acc)}
+.pv{position:relative;background:var(--solid);border-radius:12px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:180px}
+.pv canvas{display:block;max-width:100%;max-height:48vh;width:auto;height:auto}
+.busy{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:var(--ink);font-size:14px;background:rgba(0,0,0,.6)}
+.busy[hidden]{display:none}
+.ifields{display:grid;gap:10px;margin-top:12px}
+.ifields label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips:empty{display:none}.chips .chip{cursor:pointer;color:var(--ink)}
+.stars{display:flex;align-items:center;gap:2px}.stars button{all:unset;cursor:pointer;font-size:30px;line-height:1;color:var(--line2);padding:2px 3px}.stars button.on{color:#ffd60a}.stars small{margin-left:8px}
+:root.red .stars button.on{color:var(--acc)}
+.sliders{display:grid;gap:6px;margin-top:14px}.sliders label{display:grid;grid-template-columns:92px 1fr;align-items:center;font-size:14px;gap:10px}
+input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-color:var(--acc)}
+.asheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.asheet .card{width:100%;max-width:520px;background:var(--solid);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:10px}
+.steps{padding-left:20px;margin:8px 0;display:grid;gap:10px;font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -364,15 +407,15 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </div></section>
 
 <section id="v-log" class="band" hidden><div class="wrap">
-  <div class="row" style="justify-content:space-between"><h2>Log</h2><button class="btn sm pri" id="laddbtn">+ Add</button></div>
-  <div class="subtabs" id="lsub" role="tablist"><button data-p="entries" aria-selected="true">Entries</button><button data-p="add" aria-selected="false" id="laddtab">Add</button><button data-p="progress" aria-selected="false">Progress</button></div>
+  <div class="row" style="justify-content:space-between"><h2>Log</h2><div class="row"><button class="btn sm" id="laddbtn">+ Entry</button><button class="btn sm pri" id="lphoto">+ Photos</button></div></div>
+  <div class="subtabs" id="lsub" role="tablist"><button data-p="photos" aria-selected="true">Photos</button><button data-p="entries" aria-selected="false">Entries</button><button data-p="add" aria-selected="false" id="laddtab">Add</button><button data-p="progress" aria-selected="false">Progress</button></div>
   <div class="lpane" data-p="progress" hidden>
   <div id="importbox" class="panel" hidden><label>Paste a backup copied from this app<textarea id="importtxt"></textarea></label><div class="row" style="margin-top:10px"><button class="btn pri sm" id="importgo">Replace my data with this backup</button><button class="btn sm" id="importx">Cancel</button><small id="importmsg"></small></div></div>
   <div class="stats" id="stats"></div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="mtitle">Messier progress</h3><div class="mkey"><span><i style="background:var(--acc);border-color:var(--acc)"></i>Photographed</span><span><i style="border-color:var(--sup);background:color-mix(in srgb,var(--sup) 10%,transparent)"></i>Observed</span><span>Tap a square to open it</span></div></div><div class="mgrid" id="mgrid" style="margin-top:12px"></div></div>
   <h3 style="margin-top:22px">Settings that worked</h3><small>Your best-rated camera settings for each rig, filter and kind of target.</small>
   <ul class="list" id="worked"></ul>
-  <div class="row" style="margin-top:20px"><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div>
+  <p class="mute" style="margin-top:20px">Backup files and GitHub sync are in <a href="#setup">Setup</a>.</p><div class="row" hidden><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div>
   </div>
   <div class="lpane" data-p="add" hidden><div class="panel">
     <div class="row" style="justify-content:space-between"><h3 id="formtitle">Add a capture</h3><small id="formhint"></small></div>
@@ -399,7 +442,19 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     </form>
     <datalist id="targetlist"></datalist>
   </div></div>
-  <div class="lpane" data-p="entries"><input id="lq" type="search" placeholder="Search target, filter, notes" aria-label="Filter sessions"><ul class="tlist" id="logbody" style="margin-top:10px"></ul></div>
+  <div class="lpane" data-p="photos">
+    <div class="bknote" id="bknote" hidden></div>
+    <div class="empty pempty" id="pempty" hidden><b>Your astrophotos live here</b>Add a photo or FITS file from your Dwarf. Thule works out the target and night, logs the session and can enhance it in one tap.<div style="margin-top:14px"><button class="btn pri" id="paddbig">Add photos</button></div></div>
+    <div class="pgrid" id="pgrid"></div>
+    <details class="panel howto"><summary>Getting the best file from your Dwarf</summary>
+      <p><b>Best: the stacked FITS file.</b> It is the Dwarf’s stacked data before any editing, with all the faint detail still in it, so Thule’s Enhance has the most to work with. The Dwarf mini saves one for each session.</p>
+      <ol><li>In the DwarfLab app open the Album, pick the session and save its stacked FITS (the file ending in <i>.fits</i>) to the Files app. Or plug the Dwarf into a computer with USB: it shows up as a drive with a folder per session.</li>
+      <li>In Thule tap <b>+ Photos</b>, then <i>Choose Files</i>, and pick the FITS. If the session folder has a <i>.json</i> file, pick it too: it holds the exposure details.</li></ol>
+      <p><b>Quickest: the finished JPG.</b> Pick it from your photo library. It is already edited, so there is less room to improve it, but Thule still logs it and can remove gradients and tidy colours.</p>
+      <p><b>TIFF</b> also works and keeps more detail than a JPG.</p>
+    </details>
+  </div>
+  <div class="lpane" data-p="entries" hidden><input id="lq" type="search" placeholder="Search target, filter, notes" aria-label="Filter sessions"><ul class="tlist" id="logbody" style="margin-top:10px"></ul></div>
 </div></section>
 
 <section id="v-setup" class="band" hidden><div class="wrap">
@@ -455,6 +510,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="w4"><small>Viewing filters you own</small><div class="row" id="vf-list"></div></div>
     </div>
   </div>
+  <div class="panel" style="margin-top:20px" id="bkpanel"><h3>Backup and sync</h3>
+    <p class="mute" style="margin:6px 0" id="bkstat"></p>
+    <div class="row"><button class="btn sm pri" id="bkgo">Back up to Files</button><button class="btn sm" id="bkrestore">Restore a backup</button><input type="file" id="bkfile" hidden></div>
+    <label class="chk"><input type="checkbox" id="bkorig">Include original files (FITS), for a larger but complete backup</label>
+    <h3 style="margin-top:18px">Sync with GitHub</h3><div id="ghbox"></div>
+  </div>
 </div></section>
 </main>
 <footer class="band"><div class="wrap">Times are shown in the site's time zone, set in Setup. Positions from Astronomy Engine (MIT); deep-sky positions are J2000 and good to about a third of a degree. Light-pollution zones from the World Atlas 2025 by David Lorenz; comet orbits and brightness from COBS (cobs.si). Forecasts from Open-Meteo and place names from BigDataCloud when the page can reach them. Exposure and integration figures are starting points, not rules.</div></footer>
@@ -465,10 +526,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <a href="#targets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Targets</a>
 <a href="#log"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Log</a>
 </nav>
+<input type="file" id="pfile" multiple hidden>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sht"><header class="shead"><button class="shx" id="shx" aria-label="Close">×</button><div class="sht" id="sht"></div><span></span></header><div class="sbody" id="sbody"></div><footer class="sfoot" id="sfoot"></footer></div>
 <div id="dwrap"><div class="scrim" id="scrim"></div><aside class="drawer" id="drawer" aria-label="Target details"></aside></div>
 <div class="toast" id="toast"><span id="toastmsg"></span><button class="btn sm" id="toastbtn" hidden>Undo</button></div>
 
 <script src="astronomy.browser.min.js"></script>
+<script src="img.js"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
 {
@@ -885,11 +949,11 @@ const S={db:null,uid:null,q:Promise.resolve()};
 const syncMsg=t=>{$('#syncnote').textContent=t};
 function dbDo(fn){if(!S.db)return;S.q=S.q.then(fn).catch(()=>{syncMsg('Could not save to your Claude account just now; kept in this browser.')})}
 let saveT=0;
-function saveProfile(){P.sample=false;LS.set('anp.profile',P);clearTimeout(saveT);saveT=setTimeout(()=>{const copy=JSON.parse(JSON.stringify(P));dbDo(()=>S.db.collection('data/users/'+S.uid).doc('profile').set(copy))},700);$('#samplebar').hidden=true}
+function saveProfile(){P.sample=false;P.mt=Date.now();LS.set('anp.profile',P);syncSoon();clearTimeout(saveT);saveT=setTimeout(()=>{const copy=JSON.parse(JSON.stringify(P));dbDo(()=>S.db.collection('data/users/'+S.uid).doc('profile').set(copy))},700);$('#samplebar').hidden=true}
 const capCol=()=>S.db.collection('data/users/'+S.uid+'/lists/captures');
 function saveCaps(){LS.set('anp.caps',CAPS)}
-function putCap(c){if(capsSample){CAPS=[];capsSample=false}const i=CAPS.findIndex(x=>x.id===c.id);if(i>=0)CAPS[i]=c;else CAPS.push(c);saveCaps();const copy={...c};dbDo(()=>capCol().doc(c.id).set(copy))}
-function delCap(id){CAPS=CAPS.filter(c=>c.id!==id);saveCaps();dbDo(()=>capCol().doc(id).delete())}
+function putCap(c){untomb(c.id);syncSoon();if(capsSample){CAPS=[];capsSample=false}const i=CAPS.findIndex(x=>x.id===c.id);if(i>=0)CAPS[i]=c;else CAPS.push(c);saveCaps();const copy={...c};dbDo(()=>capCol().doc(c.id).set(copy))}
+function delCap(id){tomb(id);syncSoon();CAPS=CAPS.filter(c=>c.id!==id);saveCaps();dbDo(()=>capCol().doc(id).delete())}
 async function connect(){
   syncMsg('Saved in this browser.');
   try{
@@ -1289,11 +1353,12 @@ function renderTargets(){
 }
 
 /* ---------- log ---------- */
-let editing=null,lastDel=null,fkind='photo',lPane='entries';
+let editing=null,lastDel=null,fkind='photo',lPane='photos';
 function setLPane(pn){lPane=pn;document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn);$('#laddbtn').hidden=pn==='add'}
 function setKind(k){fkind=k;document.querySelectorAll('#kindseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('#capform .ph').forEach(el=>el.hidden=k==='visual');document.querySelectorAll('#capform .vi').forEach(el=>el.hidden=k!=='visual');$('#f-sub').required=$('#f-count').required=k!=='visual';$('#f-save').textContent=k==='visual'?'Save observation':'Save capture';if(!editing)$('#formtitle').textContent=k==='visual'?'Add an observation':'Add a capture';$('#f-notes').placeholder=k==='visual'?'What you saw, averted vision, what to try next time':'Focus, guiding, gradients, what to change next time';updInt()}
 function renderLog(){
   if(!renderLog.done){renderLog.done=1;setKind(MODE()==='visual'?'visual':'photo')}
+  renderPhotos();
   const real=CAPS,photo=real.filter(c=>c.kind!=='visual'),vis=real.filter(c=>c.kind==='visual'),tot=photo.reduce((a,c)=>a+(+c.sub||0)*(+c.count||0),0);
   const idsOf=l=>new Set(l.map(c=>findTarget(c.target)?.id).filter(Boolean));const pIds=idsOf(photo),vIds=idsOf(vis);const nights=new Set(real.map(c=>c.date));
   const isM=i=>/^M\d+$/.test(i);const mPh=[...pIds].filter(isM).length,mAny=new Set([...pIds,...vIds].filter(isM)).size;
@@ -1304,7 +1369,8 @@ function renderLog(){
   const rows=[...real].filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
   $('#logbody').innerHTML=rows.length?rows.map(c=>{const t=findTarget(c.target),rg=rigById(c.rig),v=c.kind==='visual';
     const det=v?[esc(c.eye||''),c.vsee?'seeing '+esc(c.vsee)+'/5':''].filter(Boolean).join(' · '):`${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s = ${fmtInt((+c.sub||0)*(+c.count||0))}${c.gain?' · gain '+esc(c.gain):''}`;
-    return `<li data-cap="${esc(c.id)}" data-edit="${esc(c.id)}"><span style="min-width:0"><b>${esc(t?label(t):c.target)}</b>${v?'<span class="tag got">Visual</span>':''}<small>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')} · ${det}</small>${c.notes?`<small class="notes">${esc(c.notes)}</small>`:''}</span><span class="r"><b>${'★'.repeat(+c.rating||0)}</b><small>${esc(c.date)}</small></span></li>`}).join(''):`<li class="empty">Nothing logged yet. Open a target on Tonight and tap “Log”.</li>`;
+    const ph=c.photo&&PH.find(x=>x.id===c.photo);
+    return `<li data-cap="${esc(c.id)}" data-edit="${esc(c.id)}"><span style="min-width:0">${ph?`<img class="lth" src="${purl(ph)}" alt="" data-ph="${esc(ph.id)}">`:''}<b>${esc(t?label(t):c.target)}</b>${v?'<span class="tag got">Visual</span>':''}<small>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')} · ${det}</small>${c.notes?`<small class="notes">${esc(c.notes)}</small>`:''}</span><span class="r"><b>${'★'.repeat(+c.rating||0)}</b><small>${esc(c.date)}</small></span></li>`}).join(''):`<li class="empty">Nothing logged yet. Open a target on Tonight and tap “Log”.</li>`;
   const vr=rigById(P.activeVisual);$('#eyelist').innerHTML=vr&&isVis(vr)?eyeOpts(vr).map(x=>`<option value="${esc(x.name)} (${Math.round(x.m)}×)">`).join(''):'';
   // settings that worked
   const groups=new Map();real.filter(c=>c.kind!=='visual').forEach(c=>{const t=findTarget(c.target);if(!t)return;const k=[c.rig,c.filter,NB.has(t.type)?'nebulae':GROUP.gal.includes(t.type)?'galaxies':'clusters and other'].join('|');const g=groups.get(k)||[];g.push(c);groups.set(k,g)});
@@ -1323,7 +1389,7 @@ function resetForm(){editing=null;$('#capform').reset();setKind(MODE()==='visual
 function fillRigSelect(sel,val,kind){const l=kind?rigs().filter(r=>kindOf(r)===kind):rigs();sel.innerHTML=l.length?l.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join(''):`<option value="">${kind==='visual'?'No viewing telescope yet':'No camera rig yet'}</option>`;if(val&&l.some(r=>r.id===val))sel.value=val}
 let rigEdit=null;
 function renderSetup(){
-  const L=P.loc;$('#s-name').value=L.name;$('#s-lat').value=L.lat;$('#s-lon').value=L.lon;$('#s-elev').value=L.elev;$('#s-bortle').value=L.bortle;$('#s-minalt').value=P.prefs.minAlt;$('#s-seeing').value=P.prefs.seeing;$('#s-tz').value=TZ();$('#s-follow').checked=P.prefs.follow!==false;$('#s-geomsg').textContent=GEO.msg;lpNote();
+  renderBk();renderGh();const L=P.loc;$('#s-name').value=L.name;$('#s-lat').value=L.lat;$('#s-lon').value=L.lon;$('#s-elev').value=L.elev;$('#s-bortle').value=L.bortle;$('#s-minalt').value=P.prefs.minAlt;$('#s-seeing').value=P.prefs.seeing;$('#s-tz').value=TZ();$('#s-follow').checked=P.prefs.follow!==false;$('#s-geomsg').textContent=GEO.msg;lpNote();
   $('#wxnote').innerHTML=WX.src==='live'?`Live cloud, humidity and wind from Open-Meteo for the next 7 nights (${WX.stale?'saved':'updated'} ${fmtT(WX.at)}). It refreshes every hour and whenever you come back to the app, and the last forecast is kept for when you’re offline.`:'This page can’t reach a weather service from where it is running, so set the expected clouds for each night on Tonight. Hosted on its own web address, the app fetches the forecast itself.';
   if(!rigEdit||!rigById(rigEdit))rigEdit=P.activeRig;fillRigSelect($('#r-pick'),rigEdit);
   const r=rigById(rigEdit);$('#r-filters').innerHTML=FILTERS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-f="${k}" ${r&&(r.filters||[]).includes(k)?'checked':''}>${t}</label>`).join('');
@@ -1399,7 +1465,7 @@ function openDetail(id){
   const verdict=e.hours?`${e.visual?e.diff+' · ':''}Up ${fmtT(e.first)}–${fmtT(e.last)} · peaks ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}`:`Not above ${P.prefs.minAlt}° in darkness this night`;
   dr.innerHTML=`<div class="dhead"><div class="frame" id="dframe"><svg></svg></div><button class="x" id="dx" aria-label="Close">×</button></div>
   <div class="dtitle"><h2>${esc(label(o))}</h2><p>${TYPES[o.type]}${o.con?' in '+o.con:''} · ${verdict}</p></div>
-  <div class="subtabs dtabs" id="dtabs" role="tablist"><button data-p="plan">Plan</button><button data-p="when">When</button><button data-p="about">About</button><button data-p="log">Log${caps.length?` (${caps.length})`:''}</button></div>
+  <div class="subtabs dtabs" id="dtabs" role="tablist"><button data-p="plan">Plan</button><button data-p="when">When</button><button data-p="about">About</button><button data-p="log">Log${caps.length||photosFor(o.id).length?` (${Math.max(caps.length,photosFor(o.id).length)})`:''}</button></div>
   <div class="dpane" data-p="plan"><div class="row" style="margin:14px 0 4px"${rigs().filter(x=>kindOf(x)===kindOf(r)).length>1?' hidden':''}><select id="drig" style="width:auto" aria-label="Rig"></select><small>${esc(e.fit.txt)}</small></div><small class="mute" id="dcap" style="display:block"></small>
   ${rigsHTML(o,N,r,e)}${e.visual?visPlanHTML(o,r,N,e):''}${p?`${planDL(o,r,p,e)}${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
   <div style="margin-top:12px"><small>Progress toward goal: ${fmtInt(got)} of ${p.hrs} h</small><div class="meter acc" style="margin-top:4px"><i style="width:${clamp(got/3600/p.hrs*100,0,100)}%"></i></div></div>`:''}</div>
@@ -1409,7 +1475,7 @@ function openDetail(id){
   <h3>Best nights for this target</h3><small>Each bar is one night over the next 30: time above ${P.prefs.minAlt}° in a fully dark sky, minus moonlight. Taller is better. Tap a night.</small>
   ${nightsHTML(ups,best,mx)}</div>
   <div class="dpane" data-p="about"><div class="about" id="dabout"><div class="skel" style="width:92%"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div></div>${factsHTML(o)}<p class="mute" style="margin:12px 0 0;font-size:13px">RA ${Math.floor(o.ra)}h ${pad((o.ra%1*60).toFixed(1).padStart(4,'0'))}m · Dec ${fmtDec(o.dec)} · ${o.mag!=null?'mag '+o.mag+' · ':''}${sizeTxt(o)}</p></div>
-  <div class="dpane" data-p="log"><h3>Your sessions</h3>${caps.length?`<ul class="list">${caps.sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<li><span><b>${esc(c.date)}</b> · ${c.kind==='visual'?`Visual · ${esc(c.eye||'')}${c.vsee?`, seeing ${esc(c.vsee)}/5`:''}`:`${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s, gain ${esc(c.gain||'—')}`}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</span><span class="r">${esc(c.rating)}/5</span></li>`).join('')}</ul>`:'<p class="mute">Not logged yet.</p>'}</div>
+  <div class="dpane" data-p="log">${e.visual?'':`<h3>Your photos</h3><div class="pstrip">${photoTiles(photosFor(o.id))}<button class="padd" id="dphoto">+ Add photo</button></div>`}<h3>Your sessions</h3>${caps.length?`<ul class="list">${caps.sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<li><span><b>${esc(c.date)}</b> · ${c.kind==='visual'?`Visual · ${esc(c.eye||'')}${c.vsee?`, seeing ${esc(c.vsee)}/5`:''}`:`${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s, gain ${esc(c.gain||'—')}`}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</span><span class="r">${esc(c.rating)}/5</span></li>`).join('')}</ul>`:'<p class="mute">Not logged yet.</p>'}</div>
   <div class="dfoot"><button class="btn pri" id="dlog">${e.visual?'Log an observation':'Log a capture'}</button></div>`;
   const dsel=pn=>{dTab=pn;dr.querySelectorAll('#dtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));dr.querySelectorAll('.dpane').forEach(d=>d.hidden=d.dataset.p!==pn);if(pn==='when'){const t=$('#dtl');requestAnimationFrame(()=>t._draw&&t._draw())}};
   dsel(dTab);$('#dtabs').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b){dsel(b.dataset.p);const t=$('#dtabs');if(dr.scrollTop>t.offsetTop)dr.scrollTop=t.offsetTop-0}};
@@ -1417,6 +1483,7 @@ function openDetail(id){
   $('#drig').onchange=ev=>{drawerRig=ev.target.value;openDetail(id)};
   dr.querySelectorAll('[data-rig]').forEach(b=>b.onclick=()=>{drawerRig=b.dataset.rig;const y=dr.scrollTop;openDetail(id);dr.scrollTop=y});
   $('#dx').onclick=closeDetail;
+  dr.querySelectorAll('.pstrip [data-ph]').forEach(b=>b.onclick=()=>openViewer(b.dataset.ph));if($('#dphoto'))$('#dphoto').onclick=()=>pickPhotos(o.id);
   $('#dlog').onclick=()=>{closeDetail();resetForm();fillForm(e.visual?{kind:'visual',target:o.id,date:nightKey,rig:drawerRig,eye:e.eye.opt?`${e.eye.opt.name} (${Math.round(e.eye.opt.m)}×)`:'',bortle:P.loc.bortle,rating:3}:{target:o.id,date:nightKey,rig:drawerRig,filter:p?p.filter:'',sub:p?p.sub:'',count:p?(p.tonight||''):'',bortle:P.loc.bortle,rating:3});location.hash='log';setTimeout(()=>$('#f-target').focus(),50)};
   document.body.classList.add('open');
   const dtl=$('#dtl');dtl._draw=()=>drawTL(dtl,N,[e],true);
@@ -1507,7 +1574,7 @@ $('#capform').addEventListener('submit',e=>{e.preventDefault();const t=findTarge
 $('#f-cancel').onclick=()=>{resetForm();setLPane('entries')};
 $('#f-del').onclick=()=>{const c=CAPS.find(x=>x.id===editing);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);resetForm();setLPane('entries');renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)};
 $('#kindseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setKind(b.dataset.k);fillRigSelect($('#f-rig'),b.dataset.k==='visual'?P.activeVisual:P.activeRig)};
-$('#logbody').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
+$('#logbody').addEventListener('click',e=>{const pv=e.target.closest('[data-ph]');if(pv){openViewer(pv.dataset.ph);return}const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
   if(ed){const c=CAPS.find(x=>x.id===ed.dataset.edit);if(!c)return;editing=c.id;fillForm(c);$('#formtitle').textContent='Edit entry';$('#f-cancel').hidden=false;$('#f-del').hidden=false;window.scrollTo(0,0);return}
   if(de){const c=CAPS.find(x=>x.id===de.dataset.del);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)}});
 $('#lq').addEventListener('input',renderLog);
@@ -1790,6 +1857,339 @@ function cometFacts(o){const c=o.comet;return `<div class="facts"><div><b>mag ${
 function cometEvents(now){const out=[];for(const c of COMETS){if(c.peak==null||c.peak>11||!c.peakDate)continue;const d=new Date(c.peakDate+'T12:00:00Z');if(d<now-864e5||d-now>365*864e5)continue;
   out.push({d,cat:'Comet',title:`Comet ${c.name} at its brightest`,detail:`Predicted to peak near magnitude ${c.peak}. ${c.peak<=6?'A naked-eye comet from a dark site.':c.peak<=9?'Easy in binoculars and small telescopes.':'A telescope comet: best from a dark site.'}`,rare:c.peak<=6})}return out}
 fetch('comets.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;addComets(j);refresh()}).catch(()=>{});
+
+/* ---------- photos: import, gallery, enhance, share ---------- */
+const PDB={p:null,
+  open(){return this.p||(this.p=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('Photo storage isn’t available in this browser.'));const r=indexedDB.open('thule',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  async run(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('photos',mode);const q=fn(t.objectStore('photos'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})},
+  all(){return this.run('readonly',s=>s.getAll())},put(r){return this.run('readwrite',s=>s.put(r))},del(id){return this.run('readwrite',s=>s.delete(id))}};
+let PH=[];const PURL=new Map();
+function purl(p,k){k=k||'thumb';const key=p.id+'|'+k+'|'+(p.at||0);if(!PURL.has(key)&&p[k])PURL.set(key,URL.createObjectURL(p[k]));return PURL.get(key)||''}
+function dropUrls(id){for(const [k,u] of PURL)if(k.startsWith(id+'|')){URL.revokeObjectURL(u);PURL.delete(k)}}
+const sortedPhotos=()=>[...PH].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.added||0)-(a.added||0));
+const photosFor=id=>sortedPhotos().filter(p=>{const t=findTarget(p.target);return t?t.id===id:p.target===id});
+async function loadPhotos(){try{PH=await PDB.all()}catch(e){PH=[]}if(view==='log')renderLog()}
+async function savePhoto(p){dropUrls(p.id);const i=PH.findIndex(x=>x.id===p.id);if(i>=0)PH[i]=p;else PH.push(p);await PDB.put(p)}
+let DEL=LS.get('anp.del')||{};
+const tomb=id=>{DEL[id]=Date.now();LS.set('anp.del',DEL)};
+const untomb=id=>{if(DEL[id]){delete DEL[id];LS.set('anp.del',DEL)}};
+const fext=n=>(String(n||'').toLowerCase().match(/\.([a-z0-9]{1,5})$/)||[])[1]||'';
+const nightLong=k=>fromKey(k).toLocaleDateString([],{month:'long',day:'numeric',year:'numeric',timeZone:TZ()});
+const shortName=t=>t?(t.name&&t.type!=='CO'?t.name.replace(/\s*\(.*\)$/,''):t.name||t.id):'';
+
+/* reading what a file says about itself */
+function guessTarget(strs,meta){
+  for(const s0 of strs){if(!s0)continue;const s=String(s0).replace(/_/g,' ');let m;
+    if((m=s.match(/(?:^|[^a-z0-9])m\s?-?\s?(\d{1,3})(?!\d)/i))&&BYID.has('m'+ +m[1]))return BYID.get('m'+ +m[1]);
+    for(const [re,pre] of [[/ngc\s?-?\s?(\d{1,4})/i,'ngc '],[/(?:^|[^a-z])ic\s?-?\s?(\d{1,4})/i,'ic '],[/sh\s?2\s?-?\s?(\d{1,3})/i,'sh2-']])if((m=s.match(re))&&BYID.has(pre+ +m[1]))return BYID.get(pre+ +m[1]);
+    const n=s.toLowerCase().replace(/[^a-z0-9]/g,'');
+    const hit=CAT.filter(o=>o.name&&o.type!=='CO').map(o=>({o,k:o.name.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'')})).filter(x=>x.k.length>=5&&n.includes(x.k)).sort((a,b)=>b.k.length-a.k.length)[0];
+    if(hit)return hit.o}
+  if(meta&&meta.ra!=null&&meta.dec!=null&&isFinite(meta.ra)&&isFinite(meta.dec)){let best=null,bd=1e9;
+    for(const o of CAT){if(o.type==='CO')continue;const d=sep(meta.ra/15,meta.dec,o.ra,o.dec)-Math.min(o.a||0,60)/120;if(d<bd){bd=d;best=o}}
+    if(bd<1.2)return best}
+  return null}
+function expFromName(name){const s=String(name||'').replace(/_/g,' ');let m;const o={};
+  if((m=s.match(/(\d+)\s?[x×]\s?(\d+(?:\.\d+)?)\s?s/i))){o.count=+m[1];o.sub=+m[2]}
+  if(o.sub==null&&(m=s.match(/exp(?:osure)?\s?-?\s?(\d+(?:\.\d+)?)/i)))o.sub=+m[1];
+  if(o.sub==null&&(m=s.match(/(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)\s?s(?:ec)?(?![a-z])/i)))o.sub=+m[1];
+  if((m=s.match(/gain\s?-?\s?(\d+)/i)))o.gain=m[1];
+  if(o.count==null&&(m=s.match(/(?:stack(?:ed)?|frames?|subs?)\s?-?\s?(\d+)/i)||s.match(/(\d+)\s?(?:frames|subs|stacked)/i)))o.count=+m[1];
+  return o}
+function jsonMeta(j){const o={};const walk=(x,d)=>{if(!x||typeof x!=='object'||d>5)return;for(const [k,v] of Object.entries(x)){const kk=k.toLowerCase().replace(/[^a-z]/g,'');if(v&&typeof v==='object'){walk(v,d+1);continue}if(v===''||v==null)continue;
+    if(o.object==null&&/^(target|object|targetname|objectname|name)$/.test(kk)&&typeof v==='string')o.object=v;
+    else if(o.sub==null&&/^(exp|exposure|exptime|exposuretime|expms|exposurems)$/.test(kk)){let x=parseFloat(v);if(/ms$/.test(kk)||x>3000)x/=1000;if(x>0)o.sub=x}
+    else if(o.gain==null&&kk==='gain')o.gain=String(v);
+    else if(o.count==null&&/^(stacked|stackcount|stackedcount|stackednum|stacknum|framesstacked|shotsstacked|stackedframes|count|framecount|frames|subs)$/.test(kk)){const x=parseInt(v);if(x>0)o.count=x}
+    else if(o.date==null&&/^(dateobs|date|datetime|starttime|shoottime|capturetime|time|createtime)$/.test(kk)&&/\d{4}/.test(String(v)))o.date=String(v);
+    else if(o.ra==null&&kk==='ra'&&isFinite(+v))o.ra=+v;else if(o.dec==null&&kk==='dec'&&isFinite(+v))o.dec=+v}};
+  walk(j,0);if(o.date&&!/[zZ]|[+-]\d\d:?\d\d$/.test(o.date)){o.dateLocal=o.date.replace(' ','T');delete o.date}return o}
+function nightFrom(meta,name,file){
+  let local=meta.dateLocal||null,d=null;
+  if(meta.date){const s=String(meta.date).trim();d=new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s)||!/T|\s\d/.test(s)?s:s.replace(' ','T')+'Z')}
+  if(!(d>0)&&!local){const m=String(name||'').match(/(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)(?:[-_T ]?(\d\d)[-_.:]?(\d\d))?/);if(m&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=31)local=`${m[1]}-${m[2]}-${m[3]}T${m[4]||'23'}:${m[5]||'00'}`}
+  if(!(d>0)&&local&&/^\d{4}-\d\d-\d\d/.test(local)){const day=local.slice(0,10),h=+(local.slice(11,13)||23);return h<12?addDays(day,-1):day}
+  if(d>0)return dkey(new Date(d.getTime()-12*3600000));
+  if(file&&file.lastModified)return dkey(new Date(file.lastModified-12*3600000));
+  return nightKey}
+const photoRig=()=>{const im=rigs().filter(r=>!isVis(r));return im.find(r=>/dwarf/i.test([r.name,r.scope,r.cam].join(' ')))||rigById(P.activeRig)};
+async function thumbOf(src){let bmp=src;if(src instanceof Blob){try{bmp=await createImageBitmap(src)}catch(e){bmp=await new Promise((ok,no)=>{const u=URL.createObjectURL(src),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=no;im.src=u})}}
+  const s=Math.min(1,480/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return ThuleImg.toBlob(c,.82)}
+const tick=()=>new Promise(r=>setTimeout(r,30));
+
+/* full-screen sheet */
+let sheetClose=null;
+function openSheet({title,sub,body,foot,cls,onclose}){const s=$('#sheet');s.className='sheet'+(cls?' '+cls:'');$('#sht').innerHTML=`${title||''}${sub?`<small>${sub}</small>`:''}`;$('#sbody').innerHTML=body||'';$('#sfoot').innerHTML=foot||'';$('#sfoot').hidden=!foot;s.hidden=false;document.body.classList.add('sheeton');sheetClose=onclose||null;$('#sbody').scrollTop=0}
+function closeSheet(silent){const f=sheetClose;sheetClose=null;$('#sheet').hidden=true;$('#sbody').innerHTML='';document.body.classList.remove('sheeton');if(!silent&&f)f()}
+$('#shx').onclick=()=>closeSheet();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+function actionSheet(items){return new Promise(done=>{const a=document.createElement('div');a.className='asheet';a.innerHTML=`<div class="card">${items.map((x,i)=>`<button class="btn${x.pri?' pri':''}" data-i="${i}">${esc(x.t)}</button>`).join('')}<button class="btn" data-i="-1">Cancel</button></div>`;
+  a.onclick=e=>{const b=e.target.closest('[data-i]');if(!b&&e.target!==a)return;a.remove();done(b?+b.dataset.i:-1)};document.body.appendChild(a)})}
+
+/* import */
+let impTarget=null;
+function pickPhotos(target){impTarget=target||null;const f=$('#pfile');f.value='';f.click()}
+$('#pfile').onchange=e=>{const files=[...e.target.files];if(files.length)importFiles(files)};
+async function importFiles(files){
+  const jsons=files.filter(f=>/\.json$/i.test(f.name)),imgs=files.filter(f=>!/\.json$/i.test(f.name));
+  const jm={};for(const j of jsons){try{Object.assign(jm,jsonMeta(JSON.parse(await j.text())))}catch(e){}}
+  if(!imgs.length){toast('Choose a photo or a FITS file as well.');return}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  let saved=0;for(let i=0;i<imgs.length;i++){const r=await importOne(imgs[i],jm,i,imgs.length);if(r==='saved')saved++;if(r==='stop')break}
+  closeSheet(true);impTarget=null;if(view==='log'){setLPane('photos');renderLog()}if(drawerId)openDetail(drawerId);
+  if(saved>1)toast(`Saved ${saved} photos and logged them`);
+}
+function importOne(file,jm,i,n){return new Promise(async done=>{
+  openSheet({title:n>1?`Add photo ${i+1} of ${n}`:'Add photo',sub:esc(file.name),onclose:()=>done('stop'),
+    body:`<div class="pv"><canvas id="ipv"></canvas><div class="busy" id="ibusy">Reading ${/\.(fits?|fts)$/i.test(file.name)?'FITS data':'photo'}…</div></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><div class="seg" id="ienh" role="group" aria-label="Version"><button type="button" data-e="1">Enhanced</button><button type="button" data-e="0">As shot</button></div></div>
+    <div class="ifields"><label>Target<input id="i-target" list="targetlist" placeholder="M42 or Orion Nebula" autocomplete="off"></label><div class="chips" id="i-sugg"></div>
+    <div class="g2"><label>Night of<input type="date" id="i-date"></label><label>Rig<select id="i-rig"></select></label></div>
+    <div class="g3"><label>Subs<input id="i-count" type="number" min="0" inputmode="numeric"></label><label>Each (s)<input id="i-sub" type="number" min="0" step="any" inputmode="decimal"></label><label>Gain<input id="i-gain" inputmode="numeric"></label></div>
+    <div class="stars" id="i-stars" role="group" aria-label="Result">${[1,2,3,4,5].map(k=>`<button type="button" data-r="${k}" aria-label="${k} stars">★</button>`).join('')}<small id="i-rtxt"></small></div>
+    <small class="mute" id="i-src"></small></div>`,
+    foot:`<button class="btn" id="iskip">${n>1?'Skip':'Cancel'}</button><button class="btn pri" id="isave" disabled>Save</button>`});
+  let rating=4;const RT=['','Not seen / failed','Needs more time','OK','Good','Keeper'];
+  const setR=r=>{rating=r;document.querySelectorAll('#i-stars button').forEach(b=>b.classList.toggle('on',+b.dataset.r<=r));$('#i-rtxt').textContent=RT[r]};setR(rating);
+  $('#i-stars').onclick=e=>{const b=e.target.closest('[data-r]');if(b)setR(+b.dataset.r)};
+  $('#iskip').onclick=()=>done('next');
+  fillRigSelect($('#i-rig'),(photoRig()||{}).id,'imaging');
+  await tick();
+  let img,prep;
+  try{img=await ThuleImg.read(file);await tick();prep=ThuleImg.prepare(img)}
+  catch(e){$('#ibusy').textContent=(e&&e.message)||'Couldn’t read this file.';return}
+  const meta={...expFromName(file.name),...jm,...Object.fromEntries(Object.entries(img.meta||{}).filter(([k,v])=>v!=null&&v!==''))};
+  const tg=(impTarget&&findTarget(impTarget))||guessTarget([meta.object,file.name,jm.object],meta);
+  const date=nightFrom(meta,file.name,file);
+  $('#i-target').value=tg?label(tg):'';$('#i-date').value=date;
+  if(meta.count)$('#i-count').value=meta.count;if(meta.sub)$('#i-sub').value=+(+meta.sub).toFixed(2);if(meta.gain!=null)$('#i-gain').value=meta.gain;
+  const found=[tg&&!impTarget?'target':'',meta.date||meta.dateLocal||/20\d\d[-_.]?\d\d[-_.]?\d\d/.test(file.name)?'date':'',meta.sub?'exposure':''].filter(Boolean);
+  $('#i-src').textContent=(found.length?`Filled in from the file: ${found.join(', ')}. `:'')+(img.linear?'This is linear stacked data, so Thule stretches it for you.':img.kind==='jpg'?'This picture is already edited; tap Enhanced to try Thule’s version.':'');
+  // the night's best picks, in case the file doesn't say what it is
+  const sug=()=>{if($('#i-target').value.trim()){$('#i-sugg').innerHTML='';return}const k=$('#i-date').value||nightKey,r=rigById($('#i-rig').value);let picks=[];try{picks=evalAll(nightOf(k),r).sort((a,b)=>b.score-a.score).slice(0,5).map(e=>e.o)}catch(x){}
+    $('#i-sugg').innerHTML=picks.length?`<small class="mute" style="width:100%">Top targets that night:</small>`+picks.map(o=>`<button type="button" class="chip" data-t="${esc(o.id)}">${esc(o.id)}${o.name&&o.name!==o.id?' · '+esc(shortName(o)):''}</button>`).join(''):''};
+  sug();$('#i-target').addEventListener('input',sug);$('#i-date').addEventListener('change',sug);
+  $('#i-sugg').onclick=e=>{const b=e.target.closest('[data-t]');if(b){const o=findTarget(b.dataset.t);$('#i-target').value=label(o);sug()}};
+  let enh=img.linear;const cv=$('#ipv'),PREV=Math.min(1400,Math.round(innerWidth*(devicePixelRatio||1)));
+  const draw=()=>{document.querySelectorAll('#ienh button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e==='1')===enh));ThuleImg.toCanvas(enh?ThuleImg.render(prep,null,PREV):ThuleImg.original(prep,PREV),cv)};
+  draw();$('#ibusy').hidden=true;$('#isave').disabled=false;
+  $('#ienh').onclick=async e=>{const b=e.target.closest('[data-e]');if(!b)return;enh=b.dataset.e==='1';$('#ibusy').textContent='Working…';$('#ibusy').hidden=false;await tick();draw();$('#ibusy').hidden=true};
+  $('#isave').onclick=async()=>{
+    const tq=$('#i-target').value.trim(),t=findTarget(tq);
+    if(!tq){$('#i-target').focus();$('#i-src').textContent='Which target is this? Type it or tap one above.';return}
+    $('#isave').disabled=true;$('#isave').textContent='Saving…';$('#ibusy').textContent='Saving full size…';$('#ibusy').hidden=false;await tick();
+    try{
+      const opts=enh?ThuleImg.defaults(prep):null;
+      let full;if(enh)full=await ThuleImg.toBlob(ThuleImg.toCanvas(ThuleImg.render(prep,opts)),.92);
+      else if(img.kind==='jpg'&&/jpe?g/i.test(file.type||fext(file.name)))full=file.slice(0,file.size,'image/jpeg');
+      else full=await ThuleImg.toBlob(ThuleImg.toCanvas(ThuleImg.original(prep)),.92);
+      const id=uid(),now=Date.now(),target=t?t.id:tq,date=$('#i-date').value||nightKey,sub=+$('#i-sub').value||'',count=+$('#i-count').value||'',gain=$('#i-gain').value.trim();
+      // log it: join an entry for the same target and night that has no photo yet, or start one
+      let c=(capsSample?[]:CAPS).find(x=>x.kind!=='visual'&&x.date===date&&!x.photo&&(findTarget(x.target)||{}).id===(t||{}).id&&x.target);
+      if(c){c={...c,photo:id,sub:c.sub||sub,count:c.count||count,gain:c.gain||gain,rating:Math.max(+c.rating||0,rating),edited:new Date().toISOString()}}
+      else c={id:uid(),kind:'photo',target,date,rig:$('#i-rig').value,filter:meta.filter||'',sub,count,gain,offset:'',temp:meta.temp!=null&&isFinite(+meta.temp)?+meta.temp:'',bin:1,bortle:P.loc.bortle,seeing:'',rating,notes:'',photo:id,at:new Date().toISOString()};
+      const rec={id,cap:c.id,target,date,name:file.name,kind:img.kind,w:img.w,h:img.h,edit:opts,at:now,added:now,full,thumb:await thumbOf(full),orig:file.slice(0,file.size,file.type||'application/octet-stream'),otype:file.type||'',oext:fext(file.name)||img.kind,fsha:null,osha:null};
+      await savePhoto(rec);putCap(c);
+      toast(`Saved ${t?label(t):tq}${c.sub&&c.count?` · logged ${c.count} × ${c.sub}s (${fmtInt(c.sub*c.count)})`:' and logged it'}`);
+      done('saved');
+    }catch(e){$('#ibusy').textContent='Couldn’t save: '+((e&&e.message)||e)+'. Your phone may be out of space.';$('#isave').disabled=false;$('#isave').textContent='Save'}
+  };
+})}
+
+/* gallery, viewer */
+const IC={enh:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="2.5"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',tgt:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+function photoTiles(list){return list.map(p=>{const t=findTarget(p.target);return `<button class="ptile" data-ph="${esc(p.id)}" aria-label="${esc(t?label(t):p.target)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(t?shortName(t):p.target)}</span></button>`}).join('')}
+function renderPhotos(){
+  const g=$('#pgrid');if(!g)return;const list=sortedPhotos();
+  g.innerHTML=list.length?photoTiles(list):'';$('#pempty').hidden=!!list.length;
+  const gh=ghCfg(),bk=+LS.get('anp.bkat')||0,unsaved=PH.filter(p=>(p.added||0)>bk).length;
+  const n=$('#bknote');
+  if(gh){const at=+LS.get('anp.ghat')||0,pend=PH.filter(p=>!p.fsha).length;n.innerHTML=`<span>${GH.err?`⚠︎ Sync problem: ${esc(GH.err)}`:pend?`Syncing ${pend} photo${pend>1?'s':''} to GitHub…`:at?`Synced with GitHub ${ago(at)}`:'GitHub sync is on'}</span>`;n.hidden=!list.length&&!GH.err}
+  else if(unsaved){n.innerHTML=`<span>${unsaved} photo${unsaved>1?'s aren’t':' isn’t'} backed up yet.</span><button class="btn sm" id="bknow">Back up</button>`;n.hidden=false;$('#bknow').onclick=()=>makeBackup()}
+  else n.hidden=true;
+}
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:fmtD(new Date(t))};
+function openViewer(id){
+  const list=sortedPhotos(),i=list.findIndex(p=>p.id===id),p=list[i];if(!p)return;
+  const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
+  const det=[nightLong(p.date),c&&c.sub&&c.count?`${c.count} × ${c.sub}s = ${fmtInt(c.sub*c.count)}`:'',rg&&c&&rg.id===c.rig?rg.name:'',p.edit?'enhanced in Thule':''].filter(Boolean).join(' · ');
+  openSheet({cls:'viewer',title:esc(t?label(t):p.target),sub:esc(det),
+    body:`<div class="vimg" id="vbox"><img src="${purl(p,'full')}" alt="${esc(t?label(t):p.target)}"></div>${list.length>1?`<p class="vnav">${i+1} of ${list.length} · swipe for more</p>`:''}`,
+    foot:`<button class="tb" id="venh">${ico('enh')}Enhance</button><button class="tb" id="vshare">${ico('share')}Share</button>${t?`<button class="tb" id="vtgt">${ico('tgt')}Target</button>`:''}<button class="tb del" id="vdel">${ico('del')}Delete</button>`});
+  $('#venh').onclick=()=>openEditor(p.id);
+  $('#vshare').onclick=()=>sharePhoto(p);
+  if(t)$('#vtgt').onclick=()=>{closeSheet(true);openDetail(t.id)};
+  $('#vdel').onclick=async()=>{if(!confirm('Delete this photo from Thule? Its log entry stays.'))return;await deletePhoto(p);closeSheet(true);renderLog();if(drawerId)openDetail(drawerId);toast('Photo deleted')};
+  const box=$('#vbox');let x0=null;
+  box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  box.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60&&list.length>1){const j=(i+(dx<0?1:-1)+list.length)%list.length;openViewer(list[j].id)}});
+}
+async function deletePhoto(p){PH=PH.filter(x=>x.id!==p.id);dropUrls(p.id);try{await PDB.del(p.id)}catch(e){}tomb(p.id);
+  if(p.fsha||p.osha){const rm=LS.get('anp.ghrm')||[];if(p.fsha)rm.push(`photos/${p.id}.jpg`);if(p.osha)rm.push(`photos/${p.id}-original.${p.oext||'bin'}`);LS.set('anp.ghrm',rm)}
+  const c=CAPS.find(x=>x.photo===p.id);if(c){const d={...c,edited:new Date().toISOString()};delete d.photo;putCap(d)}else syncSoon()}
+
+/* enhance */
+async function openEditor(id){
+  const p=PH.find(x=>x.id===id);if(!p)return;let saved=false;
+  openSheet({title:'Enhance',sub:esc(p.name||''),onclose:()=>{if(!saved)openViewer(id)},
+    body:`<div class="pv"><canvas id="ecv"></canvas><div class="busy" id="ebusy">Preparing…</div></div>
+    <div class="sliders"><label>Brightness<input type="range" id="e-bright" min="0.04" max="0.4" step="0.005"></label><label>Colour<input type="range" id="e-color" min="0.5" max="2.2" step="0.05"></label><label>Smoothing<input type="range" id="e-smooth" min="0" max="1" step="0.05"></label></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between"><label class="chk"><input type="checkbox" id="e-grad">Remove gradient</label><label class="chk"><input type="checkbox" id="e-flip">Flip</label></div>
+    <div class="row" style="margin-top:6px"><button class="btn sm" id="e-cmp" type="button" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none">Hold to compare</button><button class="btn sm" id="e-reset" type="button">Reset</button></div><small class="mute" id="e-note" style="display:block;margin-top:8px"></small>`,
+    foot:`<button class="btn" id="ecancel">Cancel</button><button class="btn pri" id="esave" disabled>Save</button>`});
+  $('#ecancel').onclick=()=>closeSheet();
+  let src=p.orig;if(!src&&p.osha&&ghCfg()){$('#ebusy').textContent='Downloading the original from GitHub…';try{src=await ghFetchOrig(p)}catch(e){}}
+  const fromCopy=!src;if(!src)src=p.full;
+  let prep;try{await tick();const img=await ThuleImg.read(new File([src],fromCopy?'copy.jpg':(p.name||'photo.'+(p.oext||'jpg')),{type:fromCopy?'image/jpeg':(p.otype||src.type||'')}));await tick();prep=ThuleImg.prepare(img)}
+  catch(e){$('#ebusy').textContent=(e&&e.message)||'Couldn’t open this photo.';return}
+  if(fromCopy)$('#e-note').textContent='Working from the saved copy; the original file isn’t on this device.';
+  const D=ThuleImg.defaults(prep);let o={...D,...(p.edit||{})};
+  const cv=$('#ecv'),PREV=Math.min(1200,Math.round(innerWidth*(devicePixelRatio||1)));
+  const ui=()=>{$('#e-bright').value=o.bright;$('#e-color').value=o.color;$('#e-smooth').value=o.smooth;$('#e-grad').checked=o.grad!==false;$('#e-flip').checked=!!o.flip};
+  let raf=0;const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>ThuleImg.toCanvas(ThuleImg.render(prep,o,PREV),cv))};
+  ui();ThuleImg.toCanvas(ThuleImg.render(prep,o,PREV),cv);$('#ebusy').hidden=true;$('#esave').disabled=false;
+  [['e-bright','bright'],['e-color','color'],['e-smooth','smooth']].forEach(([el,k])=>$('#'+el).addEventListener('input',e=>{o[k]=+e.target.value;draw()}));
+  $('#e-grad').onchange=e=>{o.grad=e.target.checked;draw()};$('#e-flip').onchange=e=>{o.flip=e.target.checked;draw()};
+  $('#e-reset').onclick=()=>{o={...D};ui();draw()};
+  const cmp=$('#e-cmp'),show=()=>{cancelAnimationFrame(raf);ThuleImg.toCanvas(ThuleImg.original(prep,PREV),cv)};
+  cmp.addEventListener('pointerdown',show);['pointerup','pointerleave','pointercancel'].forEach(ev=>cmp.addEventListener(ev,draw));cmp.addEventListener('contextmenu',e=>e.preventDefault());
+  $('#esave').onclick=async()=>{$('#esave').disabled=true;$('#esave').textContent='Saving…';$('#ebusy').textContent='Saving full size…';$('#ebusy').hidden=false;await tick();
+    try{const full=await ThuleImg.toBlob(ThuleImg.toCanvas(ThuleImg.render(prep,o)),.92);
+      const q={...p,full,thumb:await thumbOf(full),edit:{...o},at:Date.now(),fsha:null};await savePhoto(q);saved=true;closeSheet(true);openViewer(q.id);toast('Saved your enhanced version');syncSoon();if(view==='log')renderLog()}
+    catch(e){$('#ebusy').textContent='Couldn’t save: '+((e&&e.message)||e);$('#esave').disabled=false;$('#esave').textContent='Save'}};
+}
+
+/* share */
+async function sharePhoto(p){
+  const k=await actionSheet([{t:'Photo with details',pri:true},{t:'Photo only'}]);if(k<0)return;
+  const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
+  let blob=p.full;
+  if(k===0){const card=async withIcon=>{
+    const bmp=await createImageBitmap(p.full),W=Math.min(2048,bmp.width),s=W/bmp.width,H=Math.round(bmp.height*s),band=Math.round(W*.15),pad=Math.round(W*.04);
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H+band;const x=cv.getContext('2d');
+    x.drawImage(bmp,0,0,W,H);x.fillStyle='#05070d';x.fillRect(0,H,W,band);
+    const F='-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif';
+    x.fillStyle='#eef2fb';x.textBaseline='alphabetic';x.font=`600 ${Math.round(W*.042)}px ${F}`;x.fillText(t?label(t):p.target,pad,H+band*.42,W*.75);
+    x.fillStyle='#8e99b0';x.font=`400 ${Math.round(W*.024)}px ${F}`;
+    x.fillText([t?TYPES[t.type]:'',nightLong(p.date)].filter(Boolean).join(' · '),pad,H+band*.64,W*.75);
+    x.fillText([rg&&c&&rg.id===c.rig?rg.name:'',c&&c.sub&&c.count?`${c.count} × ${c.sub}s (${fmtInt(c.sub*c.count)})`:'',P.loc.bortle?`Bortle ${P.loc.bortle}`:''].filter(Boolean).join(' · '),pad,H+band*.84,W*.75);
+    if(withIcon)try{const ic=new Image();ic.src='icon.svg';await ic.decode();const z=Math.round(band*.42);x.drawImage(ic,W-pad-z,H+(band-z)/2-band*.08,z,z);x.fillStyle='#8e99b0';x.font=`500 ${Math.round(W*.018)}px ${F}`;x.textAlign='center';x.fillText('Thule',W-pad-z/2,H+(band+z)/2+band*.04)}catch(e){}
+    return ThuleImg.toBlob(cv,.92)};
+    try{blob=await card(true)}catch(e){blob=await card(false)}
+  }
+  const nm=((t?(t.id+(t.name&&t.name!==t.id?' '+shortName(t):'')):p.target)+' '+p.date).replace(/[^\w .-]+/g,'').trim()+'.jpg';
+  const file=new File([blob],nm,{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(!e||e.name!=='AbortError')download(file)}}
+  else download(file);
+}
+function download(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* ---------- backup file ---------- */
+const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null});
+const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
+const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||''})};
+const stateOut=()=>({app:'thule',v:2,at:Date.now(),profile:P.sample?null:{...P,sample:false},captures:capsSample?[]:CAPS,photos:PH.map(photoMeta),del:DEL});
+const capTs=c=>Date.parse(c.edited||c.at||0)||0;
+async function mergeState(R,fetchPhoto){
+  let changed=false;
+  for(const [k,v] of Object.entries(R.del||{}))if(!(DEL[k]>=v)){DEL[k]=v;changed=true}LS.set('anp.del',DEL);
+  if(R.profile&&R.profile.loc&&(P.sample||(+R.profile.mt||0)>(+P.mt||0))){const keep=!P.sample&&P.prefs&&P.prefs.follow!==false?{loc:P.loc,lp:P.loc}:null;P=normP(JSON.parse(JSON.stringify(R.profile)));if(keep)P.loc=keep.loc;P.sample=false;LS.set('anp.profile',P);nightCache.clear();EV=null;curEvals=[];bmCache.clear();TRIPS=null;changed=true}
+  const map=new Map((capsSample?[]:CAPS).map(c=>[c.id,c]));let cc=false;
+  for(const c of R.captures||[]){const l=map.get(c.id);if(!l||capTs(c)>capTs(l)){map.set(c.id,c);cc=true}}
+  for(const [id,c] of map)if(DEL[id]&&DEL[id]>=capTs(c)){map.delete(id);cc=true}
+  if(cc||(capsSample&&map.size)){CAPS=[...map.values()];capsSample=false;saveCaps();changed=true}
+  for(const m of R.photos||[]){if(DEL[m.id]&&DEL[m.id]>=(m.at||0))continue;const l=PH.find(p=>p.id===m.id);if(!l||(m.at||0)>(l.at||0)){if(await fetchPhoto(m,l))changed=true}}
+  for(const p of [...PH])if(DEL[p.id]&&DEL[p.id]>=(p.at||0)){PH=PH.filter(x=>x.id!==p.id);dropUrls(p.id);try{await PDB.del(p.id)}catch(e){}changed=true}
+  return changed}
+async function makeBackup(){
+  const incl=$('#bkorig')&&$('#bkorig').checked;toast('Preparing your backup…');
+  const st=stateOut();st.photos=[];for(const p of PH)st.photos.push({...photoMeta(p),fullData:p.full?await b64(p.full):null,origData:incl&&p.orig?await b64(p.orig):null});
+  const file=new File([JSON.stringify(st)],`Thule backup ${dkey(new Date())}.json`,{type:'application/json'});
+  let ok=true;if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){ok=false;if(e&&e.name!=='AbortError'){download(file);ok=true}}}else download(file);
+  if(ok){LS.set('anp.bkat',Date.now());toast(`Backup ready: ${PH.length} photo${PH.length===1?'':'s'} and ${st.captures.length} log entr${st.captures.length===1?'y':'ies'}`)}
+  renderBk();renderPhotos()}
+async function restoreBackup(file){
+  let R;try{R=JSON.parse(await file.text())}catch(e){toast('That file isn’t a Thule backup.');return}
+  if(!R||!(R.captures||R.profile||R.photos)){toast('That file isn’t a Thule backup.');return}
+  if(R.profile&&!R.profile.mt&&!P.sample&&confirm('Also replace your site and gear with the ones in this backup?'))R.profile.mt=Date.now();
+  let np=0;
+  await mergeState(R,async(m,l)=>{if(!m.fullData)return false;const full=unb64(m.fullData,'image/jpeg'),rec={...photoMeta(m),full,thumb:await thumbOf(full),orig:m.origData?unb64(m.origData,m.otype||'application/octet-stream'):(l&&l.orig)||null};await savePhoto(rec);np++;return true});
+  toast(`Restored ${np} photo${np===1?'':'s'} and ${(R.captures||[]).length} log entr${(R.captures||[]).length===1?'y':'ies'}`);syncSoon();refresh();renderBk()}
+function renderBk(){const el=$('#bkstat');if(!el)return;const at=+LS.get('anp.bkat')||0;el.textContent=at?`Last backup file made ${ago(at)}.`:'No backup file made yet.'}
+$('#bkgo').onclick=()=>makeBackup();
+$('#bkrestore').onclick=()=>{const f=$('#bkfile');f.value='';f.click()};
+$('#bkfile').onchange=e=>{const f=e.target.files[0];if(f)restoreBackup(f)};
+
+/* ---------- GitHub sync ---------- */
+const GH={busy:false,again:false,t:0,err:''};
+const ghCfg=()=>{const c=LS.get('anp.gh');return c&&c.token&&c.owner&&c.repo?c:null};
+async function ghApi(path,o){o=o||{};const c=LS.get('anp.gh');return fetch('https://api.github.com'+path,{method:o.method||'GET',cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:o.body?JSON.stringify(o.body):undefined})}
+const ghPath=p=>{const c=ghCfg();return `/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${p}`};
+function ghErr(r){const e=new Error(r.status===401?'GitHub turned the token down; it may have expired. Make a new one and connect again.':r.status===403?'GitHub refused. Check the token can read and write Contents of the repository.':r.status===404?'The repository wasn’t found for this token.':'GitHub answered '+r.status+'.');e.status=r.status;return e}
+async function ghSha(path){const r=await ghApi(ghPath(path));if(r.status===404)return null;if(!r.ok)throw ghErr(r);return (await r.json()).sha}
+async function ghPut(path,content,sha,strict){
+  const put=s=>ghApi(ghPath(path),{method:'PUT',body:{message:'Thule: '+path,content,...(s?{sha:s}:{})}});
+  let r=await put(sha);
+  if((r.status===409||r.status===422)&&!strict)r=await put(await ghSha(path));
+  if(r.status===409||r.status===422){const e=new Error('conflict');e.conflict=true;throw e}
+  if(!r.ok)throw ghErr(r);return (await r.json()).content.sha}
+async function ghRaw(path){const r=await ghApi(ghPath(path),{raw:true});if(!r.ok)throw ghErr(r);return r.blob()}
+async function ghFetchOrig(p){const b=await ghRaw(`photos/${p.id}-original.${p.oext||'bin'}`);const q={...p,orig:new Blob([b],{type:p.otype||''})};const i=PH.findIndex(x=>x.id===p.id);if(i>=0){PH[i]=q;await PDB.put(q)}return q.orig}
+async function ghFetchPhoto(m,l){
+  let full=l&&l.full,thumb=l&&l.thumb;
+  if(!l||m.fsha!==l.fsha){if(!m.fsha)return false;full=new Blob([await ghRaw(`photos/${m.id}.jpg`)],{type:'image/jpeg'});thumb=await thumbOf(full)}
+  await savePhoto({...(l||{}),...m,full,thumb,orig:l&&l.osha===m.osha?l.orig:null});return true}
+const digest=s=>JSON.stringify([s.profile||null,[...(s.captures||[])].sort((a,b)=>a.id<b.id?-1:1),[...(s.photos||[])].sort((a,b)=>a.id<b.id?-1:1),s.del||{}]);
+async function ghSync(){
+  if(!ghCfg())return;if(GH.busy){GH.again=true;return}GH.busy=true;ghStatus('Syncing…');
+  try{
+    for(let attempt=0;attempt<3;attempt++){
+      let r=await ghApi(ghPath('thule.json')),sha=null,R=null;
+      if(r.ok){const j=await r.json();sha=j.sha;const txt=j.content&&j.encoding==='base64'?new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))):await (await ghApi(ghPath('thule.json'),{raw:true})).text();R=JSON.parse(txt)}
+      else if(r.status!==404)throw ghErr(r);
+      if(R&&await mergeState(R,ghFetchPhoto)){refresh();if(drawerId)openDetail(drawerId)}
+      const rm=LS.get('anp.ghrm')||[];while(rm.length){const s=await ghSha(rm[0]);if(s){const d=await ghApi(ghPath(rm[0]),{method:'DELETE',body:{message:'Thule: delete '+rm[0],sha:s}});if(!d.ok&&d.status!==404)throw ghErr(d)}rm.shift();LS.set('anp.ghrm',rm)}
+      for(const p of [...PH]){let ch=false;
+        if(p.full&&!p.fsha){p.fsha=await ghPut(`photos/${p.id}.jpg`,await b64(p.full),null);ch=true}
+        if(p.orig&&!p.osha&&p.orig.size<40e6){p.oext=p.oext||'bin';p.osha=await ghPut(`photos/${p.id}-original.${p.oext}`,await b64(p.orig),null);ch=true}
+        if(ch){await PDB.put(p);if(view==='log')renderPhotos()}}
+      const out=stateOut();
+      if(!R||digest(R)!==digest(out)){try{await ghPut('thule.json',await b64(new Blob([JSON.stringify(out)])),sha,true)}catch(e){if(e.conflict&&attempt<2)continue;throw e}}
+      break}
+    LS.set('anp.ghat',Date.now());GH.err='';ghStatus('');
+  }catch(e){GH.err=(e&&e.message)||String(e);if(/Failed to fetch|NetworkError|Load failed/i.test(GH.err))GH.err='Offline; will sync when you’re back online.';ghStatus('')}
+  finally{GH.busy=false;if(view==='log')renderPhotos();if(GH.again){GH.again=false;setTimeout(ghSync,800)}}
+}
+function syncSoon(){if(!ghCfg())return;clearTimeout(GH.t);GH.t=setTimeout(ghSync,3000)}
+function ghStatus(m){const el=$('#ghmsg');if(!el)return;const at=+LS.get('anp.ghat')||0;el.textContent=m||(GH.err?'⚠︎ '+GH.err:at?`Last synced ${ago(at)}.`:'')}
+function renderGh(){const box=$('#ghbox');if(!box)return;const c=ghCfg();
+  if(c){box.innerHTML=`<p style="margin:6px 0">Syncing your log, settings and photos to the private repository <b>${esc(c.owner)}/${esc(c.repo)}</b>. Open Thule on your computer and connect with the same token to see everything there.</p><div class="row"><button class="btn sm pri" id="ghnow">Sync now</button><button class="btn sm" id="ghoff">Disconnect</button></div><small id="ghmsg" style="display:block;margin-top:8px"></small>`;
+    $('#ghnow').onclick=()=>ghSync();$('#ghoff').onclick=()=>{if(!confirm('Stop syncing on this device? Nothing is deleted from GitHub.'))return;localStorage.removeItem('anp.gh');renderGh()};ghStatus(GH.busy?'Syncing…':'');return}
+  box.innerHTML=`<p class="mute" style="margin:6px 0">Keeps your log, settings and photos (originals too) in a private GitHub repository and syncs your iPhone and computer automatically. One-time setup:</p>
+  <ol class="steps"><li><a href="https://github.com/new?name=thule-data&visibility=private&description=Thule%3A%20log%2C%20settings%20and%20photos" target="_blank" rel="noopener">Create a private repository</a> named <b>thule-data</b>. The link fills it in; tap <i>Create repository</i>.</li>
+  <li><a href="https://github.com/settings/personal-access-tokens/new?name=Thule&description=Thule%20sync&expires_in=none&contents=write" target="_blank" rel="noopener">Make an access token</a>. Under <i>Repository access</i> choose <i>Only select repositories</i> and pick thule-data. Check that <i>Contents</i> is set to <i>Read and write</i>, then generate it and copy it.</li>
+  <li>Paste it here and connect:<div class="g2" style="margin-top:6px"><input id="ghtok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Access token"><input id="ghrepo" value="thule-data" aria-label="Repository name" autocapitalize="off"></div><button class="btn sm pri" id="ghgo" style="margin-top:8px">Connect</button></li></ol>
+  <small id="ghmsg" style="display:block"></small><small class="mute" style="display:block;margin-top:6px">The token stays on this device and only opens that one repository.</small>`;
+  $('#ghgo').onclick=ghConnect}
+async function ghConnect(){
+  const token=$('#ghtok').value.trim();let repo=$('#ghrepo').value.trim()||'thule-data',owner='';if(repo.includes('/'))[owner,repo]=repo.split('/');
+  const msg=t=>{$('#ghmsg').textContent=t};if(!token){msg('Paste the token first.');return}
+  msg('Connecting…');LS.set('anp.gh',{token,owner,repo});
+  try{
+    if(!owner){const u=await ghApi('/user');if(!u.ok)throw ghErr(u);owner=(await u.json()).login;LS.set('anp.gh',{token,owner,repo})}
+    let r=await ghApi(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+    if(r.status===404){const cr=await ghApi('/user/repos',{method:'POST',body:{name:repo,private:true,description:'Thule: log, settings and photos'}});if(!cr.ok)throw new Error(`Couldn’t find ${owner}/${repo}. Create it first (step 1), make sure the token includes it, then connect again.`);r=cr}
+    else if(!r.ok)throw ghErr(r);
+    const info=await r.json();if(!info.private)throw new Error(`${owner}/${repo} is public. Make it private in its GitHub settings first, so your data isn’t on show.`);
+    GH.err='';renderGh();await ghSync();toast('Connected. Thule now syncs with GitHub.')
+  }catch(e){localStorage.removeItem('anp.gh');msg('⚠︎ '+((e&&e.message)||e))}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ghCfg()&&Date.now()-(+LS.get('anp.ghat')||0)>120000)ghSync()});
+window.addEventListener('online',()=>{if(ghCfg())ghSync()});
+loadPhotos().then(()=>{if(ghCfg())setTimeout(ghSync,1500)});
+$('#lphoto').onclick=()=>pickPhotos();
+$('#pempty').addEventListener('click',e=>{if(e.target.closest('#paddbig'))pickPhotos()});
+$('#pgrid').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)openViewer(b.dataset.ph)};
 
 /* ---------- welcome / dedication ---------- */
 const showWelcome=()=>{$('#welcome').hidden=false};
