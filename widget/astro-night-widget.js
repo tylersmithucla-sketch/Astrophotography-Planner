@@ -183,8 +183,11 @@ function sym(st, name, size, alpha, color) {
   const i = st.addImage(s.image); i.imageSize = new Size(size, size); i.tintColor = new Color(color || '#ffffff', alpha == null ? 1 : alpha); return i;
 }
 function moonInfo(N) {
-  const k = Math.round(N.phase / 45) % 8, [s, name] = PHASES[k], pct = Math.round(N.ill * 100);
-  return { sym: s, text: k === 0 || k === 4 ? name : `${name} · ${pct}%` };
+  // Same names and percentage as the app, so the two always agree
+  const p = N.phase, pct = Math.round(N.ill * 100);
+  const name = p < 10 || p > 350 ? 'New moon' : p < 80 ? 'Waxing crescent' : p < 100 ? 'First quarter' : p < 170 ? 'Waxing gibbous' : p < 190 ? 'Full moon' : p < 260 ? 'Waning gibbous' : p < 280 ? 'Last quarter' : 'Waning crescent';
+  const s = PHASES[p < 10 || p > 350 ? 0 : p < 80 ? 1 : p < 100 ? 2 : p < 170 ? 3 : p < 190 ? 4 : p < 260 ? 5 : p < 280 ? 6 : 7][0];
+  return { sym: s, text: `${name} · ${pct}%` };
 }
 // Background: the photo in its own area (top, or right on medium), then plain black where the text sits.
 const PH = { small: .74, large: .54 };
