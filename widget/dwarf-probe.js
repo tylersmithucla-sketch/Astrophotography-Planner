@@ -5,27 +5,61 @@
 // 3. At the end, share the report back so the importer can be built against your real Dwarf mini.
 // Passwords and keys in the replies are removed, and locations are rounded to about 10 km.
 
-// Is there a Dwarf at this address? Its JSON API answers /deviceInfo on port 8082.
-async function isDwarf(host, secs) {
-  const r = new Request(`http://${host}:8082/deviceInfo`);
-  r.method = 'POST'; r.headers = { 'Content-Type': 'application/json' }; r.body = '{}'; r.timeoutInterval = secs;
-  try { const j = JSON.parse(await r.loadString()); return !!j && typeof j === 'object' && 'code' in j && 'data' in j; } catch (e) { return false; }
+// Ask one address something and note what came back (status, a bit of the reply, or the error).
+async function hit(url, secs, post) {
+  const r = new Request(url);
+  r.timeoutInterval = secs;
+  if (post) { r.method = 'POST'; r.headers = { 'Content-Type': 'application/json' }; r.body = '{}'; }
+  const t0 = Date.now();
+  try {
+    const txt = await r.loadString();
+    const res = r.response || {};
+    const h = res.headers || {};
+    return { ok: true, status: res.statusCode, ms: Date.now() - t0, server: h.Server || h.server, text: String(txt || '').slice(0, 300) };
+  } catch (e) { return { ok: false, ms: Date.now() - t0, error: String(e && e.message || e).slice(0, 200) }; }
 }
-// Try the typed address; if it is the phone's own address (or anything else that is not a Dwarf), search its /24.
-async function findDwarf(typed, report) {
-  if (await isDwarf(typed, 4)) return typed;
-  const m = typed.match(/^(\d+\.\d+\.\d+)\.(\d+)$/);
-  if (!m) return null;
-  const hosts = [];
-  for (let i = 1; i < 255; i++) if (String(i) !== m[2]) hosts.push(`${m[1]}.${i}`);
-  report.searched = `${m[1]}.1-254`;
+// A Dwarf's JSON API answers /deviceInfo on port 8082 with {"code":..,"data":..}.
+const looksDwarf = x => x.ok && (/"code"\s*:/.test(x.text) || /dwarf/i.test(x.text));
+const tally = arr => { const t = {}; arr.forEach(x => { const k = x.ok ? `answered ${x.status}` : x.error.replace(/\d+\.\d+\.\d+\.\d+/g, 'x'); t[k] = (t[k] || 0) + 1; }); return t; };
+async function scan(hosts, mk, secs, post) {
+  const out = [];
   for (let i = 0; i < hosts.length; i += 32) {
     const batch = hosts.slice(i, i + 32);
-    const hits = await Promise.all(batch.map(h => isDwarf(h, 1.5)));
-    const k = hits.indexOf(true);
-    if (k >= 0) return batch[k];
+    const res = await Promise.all(batch.map(h => hit(mk(h), secs, post)));
+    res.forEach((x, k) => out.push(Object.assign({ host: batch[k] }, x)));
   }
+  return out;
+}
+// Try the typed address; if it is not a Dwarf (e.g. the phone's own address), search its /24.
+// Whatever happens, keep enough detail in the report to see why.
+async function findDwarf(typed, report) {
+  const t0 = Date.now();
+  const first = await hit(`http://${typed}:8082/deviceInfo`, 4, true);
+  report.typedCheck = first;
+  if (looksDwarf(first)) return typed;
+  const m = typed.match(/^(\d+\.\d+\.\d+)\.(\d+)$/);
+  if (!m) return null;
+  const base = m[1];
+  // can Scriptable reach the router at all? (rules out Local Network permission / iOS blocking plain http)
+  report.routerCheck = await hit(`http://${base}.1/`, 4);
+  const hosts = [];
+  for (let i = 1; i < 255; i++) if (String(i) !== m[2]) hosts.push(`${base}.${i}`);
+  report.searched = `${base}.1-254`;
+  const api = await scan(hosts, h => `http://${h}:8082/deviceInfo`, 1.5, true);
+  report.port8082 = { results: tally(api), answered: api.filter(x => x.ok).map(({ host, status, server, text }) => ({ host, status, server, text })) };
+  const found = api.find(looksDwarf);
+  if (found) { report.seconds = Math.round((Date.now() - t0) / 1000); return found.host; }
+  // nothing on 8082: list everything that answers web requests, so the Dwarf can be spotted another way
+  const web = await scan(hosts, h => `http://${h}/`, 1.5);
+  report.port80 = { results: tally(web), answered: web.filter(x => x.ok).map(({ host, status, server, text }) => ({ host, status, server, title: (text.match(/<title>([^<]*)/i) || [])[1] || text.slice(0, 80) })) };
+  report.seconds = Math.round((Date.now() - t0) / 1000);
   return null;
+}
+async function share(report) {
+  const txt = JSON.stringify(report, null, 2);
+  try { const fm = FileManager.iCloud(); fm.writeString(fm.joinPath(fm.documentsDirectory(), 'dwarf-probe.json'), txt); }
+  catch (e) { const fm = FileManager.local(); fm.writeString(fm.joinPath(fm.documentsDirectory(), 'dwarf-probe.json'), txt); }
+  return txt;
 }
 
 async function main() {
@@ -42,9 +76,11 @@ const ip = await findDwarf(typed, report);
 if (!ip) {
   const no = new Alert();
   no.title = 'No Dwarf found';
-  no.message = `Nothing answered like a Dwarf at ${typed}${/^\d+\.\d+\.\d+\.\d+$/.test(typed) ? ' or elsewhere on that network' : ''}. Check the Dwarf is on and on the same Wi-Fi, then try again.`;
-  no.addAction('OK');
-  await no.presentAlert();
+  no.message = `Nothing answered like a Dwarf at ${typed}${report.searched ? ' or elsewhere on that network' : ''}. The report says why; please share it.`;
+  no.addAction('Share report');
+  no.addCancelAction('Close');
+  const txt = await share(report);
+  if (await no.presentAlert() === 0) await ShareSheet.present([txt]);
   return;
 }
 report.ip = ip;
