@@ -114,6 +114,18 @@ nav#nav a[aria-current]{color:var(--ink);background:var(--surf2);box-shadow:inse
 .picks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .pick{display:grid;grid-template-columns:56px minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr);gap:14px;align-items:center;padding:14px 16px;cursor:pointer;transition:background .15s,border-color .15s}
 .pick:hover{background:var(--surf2);border-color:var(--line2)}
+.pick.hpick{display:block;position:relative;padding:0!important;overflow:hidden;border-radius:18px}
+.himg{aspect-ratio:16/10;background:radial-gradient(circle at 50% 45%,#16203d,#04060c 70%)}.himg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.hpick:hover .himg img{transform:scale(1.03)}
+.hrank{position:absolute;left:12px;top:12px;min-width:28px;height:28px;border-radius:99px;display:grid;place-items:center;font:700 14px "Inter Tight",sans-serif;color:#05070d;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.htag{position:absolute;right:12px;top:12px;margin:0!important}
+.hcap{padding:10px 14px 12px;background:var(--surf);border-top:1px solid var(--line);display:grid;gap:2px}
+.hcap b{font:600 20px/1.2 "Inter Tight",sans-serif!important}
+.hcap small{display:block!important;color:var(--mute);font-size:13px!important}
+.hrow{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:500;margin-top:4px}
+.hrow span:last-child{color:var(--mute)}
+:root.red .himg img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+@media(min-width:760px){.picks{grid-template-columns:repeat(3,minmax(0,1fr))}.picks>.pick:not(.hpick),.picks>.empty{grid-column:1/-1}}
 .rk{font:600 20px "Inter Tight",sans-serif;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;position:relative;width:56px;height:56px;display:grid;place-items:center}
 .rk i{font-style:normal}
 .rk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--solid)}
@@ -1075,6 +1087,7 @@ function drawTL(svg,N,list,compact){
 }
 function setFocus(id){tlFocus=tlFocus===id?null:id;const tl=$('#tl');if(tl._draw)tl._draw();document.querySelectorAll('#tllegend .lg').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===tlFocus));$('#tllegend').classList.toggle('focus',!!tlFocus)}
 const skyUrl=(ra,dec,fov,px)=>`https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=${px}&height=${px}&fov=${(+clamp(fov,.02,25).toPrecision(3))}&projection=TAN&coordsys=icrs&ra=${(ra*15).toFixed(4)}&dec=${dec.toFixed(4)}&format=jpg`;
+const heroUrl=o=>o.type==='CO'?COMET_ICON:`https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=720&height=450&fov=${(+clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25).toPrecision(3))}&projection=TAN&coordsys=icrs&ra=${(o.ra*15).toFixed(4)}&dec=${o.dec.toFixed(4)}&format=jpg`;
 const thumbUrl=o=>o.type==='CO'?COMET_ICON:skyUrl(o.ra,o.dec,o.type==='DS'?.3:Math.max(o.a,o.b,1.5)*1.5/60,128);
 function skyWire(box,cap,okTxt,failTxt){const im=box.querySelector('image.sky');if(!im)return;const set=t=>{if(cap)cap.textContent=t};
   im.addEventListener('load',()=>{box.querySelectorAll('.schem').forEach(g=>g.style.display='none');set(okTxt)});
@@ -1128,14 +1141,18 @@ function renderTonight(){
   $('#tkv').innerHTML=`<dt>Sunset</dt><dd>${fmtT(N.sunset)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dusk</dt><dd>${fmtT(N.dusk)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dawn</dt><dd>${fmtT(N.dawn)}</dd><dt>Total darkness</dt><dd>${fmtH(N.darkH)}</dd><dt>Dark with the moon down</dt><dd>${fmtH(N.moonlessH)}</dd><dt>Moon</dt><dd>${phaseName(N.phase)}, ${Math.round(N.ill*100)}%</dd><dt>Moonrise / set</dt><dd>${fmtT(N.moonrise&&N.moonrise<N.end?N.moonrise:null)} / ${fmtT(N.moonset&&N.moonset<N.end?N.moonset:null)}</dd>${WX.src==='live'?`<dt>Max wind</dt><dd>${Math.round(N.wind)} km/h</dd><dt>Dew risk</dt><dd>${N.dew?'High':'Low'}</dd>`:''}<dt>Forecast</dt><dd>${WX.src==='live'?(WX.stale?`saved ${fmtD(WX.at)}`:`Open-Meteo, ${fmtT(WX.at)}`):`<a href="https://clearoutside.com/forecast/${(+P.loc.lat).toFixed(2)}/${(+P.loc.lon).toFixed(2)}" target="_blank" rel="noopener">Clear Outside</a>`}</dd>`;
   const cs=$('#cloudsel');if(cs)cs.onchange=()=>{P.clouds=P.clouds||{};P.clouds[nightKey]=cs.value;saveProfile();nightCache.clear();renderTonight()};
   curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);
-  const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,5);
-  $('#morepicks').hidden=top.length<=5;$('#morepicks').textContent=showAll?'Show fewer':`Show ${top.length-5} more`;
+  const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);
+  $('#morepicks').hidden=top.length<=3;$('#morepicks').textContent=showAll?'Show fewer':`Show ${top.length-3} more`;
   $('#picknote').textContent=MODE()==='visual'?`Scored on time above ${P.prefs.minAlt}° in darkness, how visible it is through ${r?r.ap+' mm of aperture':'your telescope'} from Bortle ${P.loc.bortle} with tonight’s moon and clouds, and how it fits your eyepieces.`:`Scored on hours above ${P.prefs.minAlt}° in darkness, moon, clouds, sky brightness and how well it fits ${r?r.name:'your rig'}.`;
   $('#plannote').textContent=MODE()==='visual'?'At the eyepiece: the highest power the air allows, best when highest in the sky.':'For planetary work: short video, best near the meridian.';
   const tl=$('#tl');tl._draw=()=>drawTL(tl,N,top.slice(0,5));tl._draw();
   if(!top.slice(0,5).some(e=>e.o.id===tlFocus))tlFocus=null;
   $('#tllegend').classList.toggle('focus',!!tlFocus);$('#tllegend').innerHTML=top.slice(0,5).map((e,i)=>`<button type="button" class="lg" data-f="${esc(e.o.id)}" aria-pressed="${e.o.id===tlFocus}"><b style="background:${COLS[i]}">${i+1}</b>${esc(label(e.o))}</button>`).join('')+`<span class="lgk"><i style="background:var(--moon);height:2px"></i>Moon</span><span class="lgk"><i style="background:var(--twi);opacity:.7;height:10px"></i>Twilight</span>`;
   $('#picks').innerHTML=!r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
+    const sub=`${TYPES[e.o.type]}${e.o.con?' in '+esc(e.o.con):''}${e.o.mag!=null?' · mag '+e.o.mag:''}`,how=e.visual?(e.eye.opt?`${esc(e.eye.opt.name)} · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:e.diff):`${esc(p.filter)} · ${p.sub}s × ${p.tonight||p.goal}${e.pen>.3?' · moon':''}`;
+    if(i<3)return `<li class="pick hpick" data-id="${esc(e.o.id)}" tabindex="0"><div class="himg"><img src="${heroUrl(e.o)}" alt="" loading="${i?'lazy':'eager'}" onerror="this.remove()"></div>
+    <span class="hrank" style="background:${COLS[i]}">${i+1}</span>${e.visual?(seen?'<span class="tag got htag">Seen</span>':''):got?`<span class="tag got htag">Logged ${fmtInt(got)}</span>`:''}
+    <div class="hcap"><b>${esc(label(e.o))}</b><small>${sub}</small><div class="hrow"><span>${fmtT(e.first)} – ${fmtT(e.last)}</span><span>peaks ${Math.round(e.maxAlt)}°</span></div><small class="hhow">${how}</small></div></li>`;
     return `<li class="pick" data-id="${esc(e.o.id)}" tabindex="0"><span class="rk"><img src="${thumbUrl(e.o)}" alt="" loading="lazy" onerror="this.remove()"><i>${i+1}</i></span>
     <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${e.visual?(seen?'<span class="tag got">Seen</span>':''):got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${sizeTxt(e.o)}</small></div>
     <div class="pw"><b style="white-space:nowrap">${fmtT(e.first)} – ${fmtT(e.last)}</b><small>${fmtH(e.hours)} above ${P.prefs.minAlt}°, peaks ${Math.round(e.maxAlt)}°${e.visual&&e.eye.opt?` · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:''}</small></div>
