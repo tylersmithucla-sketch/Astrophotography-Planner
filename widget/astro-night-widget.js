@@ -186,22 +186,24 @@ function moonInfo(N) {
   const k = Math.round(N.phase / 45) % 8, [s, name] = PHASES[k], pct = Math.round(N.ill * 100);
   return { sym: s, text: k === 0 || k === 4 ? name : `${name} · ${pct}%` };
 }
-// Background: the photo, faded into black where the text sits.
+// Background: the photo in its own area (top, or right on medium), then plain black where the text sits.
+const PH = { small: .64, large: .54 };
 function backdrop(img, W, H, mode) {
   const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = true; dc.respectScreenScale = true;
-  dc.setFillColor(new Color('#03040a')); dc.fillRect(new Rect(0, 0, W, H));
-  let px, py, ps;
-  if (mode === 'medium') { ps = W * .66; px = W - ps; py = (H - ps) / 2; }
-  else if (mode === 'large') { ps = W; px = 0; py = -W * .18; }
-  else { ps = W; px = 0; py = 0; }
-  if (img) dc.drawImageInRect(img, new Rect(px, py, ps, ps));
-  const strip = (x, y, w, h, a) => { dc.setFillColor(new Color('#03040a', a)); dc.fillRect(new Rect(x, y, w, h)); };
-  const n = 40;
-  if (mode === 'medium') for (let i = 0; i < n; i++) strip(px + i * ps * .5 / n, 0, ps * .5 / n + .5, H, Math.pow(1 - i / n, 1.6));
-  const top = mode === 'large' ? H * .34 : H * .38, bot = mode === 'large' ? H * .68 : H;
-  for (let i = 0; i < n; i++) strip(0, top + i * (bot - top) / n, W, (bot - top) / n + .5, Math.pow(i / n, 1.4) * (mode === 'medium' ? .55 : .85));
-  if (mode === 'large') strip(0, bot, W, H - bot, 1);
-  for (let i = 0; i < 12; i++) strip(0, i * 3, W, 3.5, (1 - i / 12) * .35);   // soft top for the "Tonight" label
+  const BG = '#05060c';
+  dc.setFillColor(new Color(BG)); dc.fillRect(new Rect(0, 0, W, H));
+  const strip = (x, y, w, h, a) => { dc.setFillColor(new Color(BG, a)); dc.fillRect(new Rect(x, y, w, h)); };
+  const n = 30;
+  if (mode === 'medium') {
+    const ps = H, px = W - ps;
+    if (img) dc.drawImageInRect(img, new Rect(px, 0, ps, ps));
+    const f = ps * .22; for (let i = 0; i < n; i++) strip(px + i * f / n, 0, f / n + .5, H, Math.pow(1 - i / n, 1.5));
+  } else {
+    const hp = H * (PH[mode] || PH.small), ps = W, py = hp / 2 - ps / 2;
+    if (img) dc.drawImageInRect(img, new Rect(0, py, ps, ps));
+    const f = hp * .2; for (let i = 0; i < n; i++) strip(0, hp - f + i * f / n, W, f / n + .5, Math.pow(i / n, 1.3));
+    strip(0, hp, W, H - hp, 1);
+  }
   return dc.getImage();
 }
 
@@ -220,57 +222,65 @@ async function build() {
   w.url = SITE + '#tonight';
   w.refreshAfterDate = new Date(Date.now() + H);
 
+  // moon phase + the night-quality dot, one quiet line
+  const moonRow = (st, sz) => {
+    const m = st.addStack(); m.centerAlignContent();
+    sym(m, mi.sym, sz, .75); m.addSpacer(5); T(m, mi.text, sz, null, .75); m.addSpacer();
+    sym(m, 'circle.fill', sz * .75, 1, DOT[N.lvl]);
+    return m;
+  };
+
   if (fam === 'accessoryRectangular' || fam === 'accessoryInline') {
-    const r = w.addStack(); r.centerAlignContent(); sym(r, 'circle.fill', 8); r.addSpacer(4); T(r, best ? title(best.o) : 'Tonight', 13, 's');
-    if (best) T(w, `${fmtClock(best.first)} – ${fmtClock(best.last)}`, 11, 'm', .9);
-    const m = w.addStack(); m.centerAlignContent(); sym(m, mi.sym, 10); m.addSpacer(3); T(m, mi.text, 11, null, .9);
+    T(w, best ? title(best.o) : 'Nothing well placed', 14, 's');
+    const m = w.addStack(); m.centerAlignContent(); sym(m, mi.sym, 11); m.addSpacer(4); T(m, mi.text, 12, null, .9);
     return w;
   }
 
   const size = { small: [170, 170], medium: [364, 170], large: [364, 382] }[fam] || [170, 170];
   const img = best ? await photo(best.o, fam === 'small' ? 400 : 600) : null;
   w.backgroundImage = backdrop(img, size[0], size[1], fam);
-  w.setPadding(14, 16, 14, 16);
+  const name = best ? title(best.o) : 'Nothing well placed tonight';
 
-  const head = w.addStack(); head.centerAlignContent();
-  sym(head, 'circle.fill', 9, 1, DOT[N.lvl]); head.addSpacer(6); T(head, 'Tonight', 13, 's', .9);
-  if (VISUAL) { head.addSpacer(); T(head, 'Observe', 11, 'm', .6); }
-  if (fam === 'large') w.addSpacer(100); else w.addSpacer();
-
-  if (!best) {
-    T(w, 'Nothing well placed tonight', 15, 's', 1, 2);
-  } else {
-    const nameSize = fam === 'small' ? 16 : fam === 'medium' ? 20 : 24;
-    T(w, title(best.o), nameSize, 'b', 1, 2);
-    w.addSpacer(2);
-    T(w, `${subId(best.o) ? subId(best.o) + '  ·  ' : ''}${fmtClock(best.first)} – ${fmtClock(best.last)}`, fam === 'small' ? 11 : 12, 'm', .78);
+  if (fam === 'medium') {
+    w.setPadding(16, 16, 16, 16);
+    const row = w.addStack();
+    const L = row.addStack(); L.layoutVertically(); L.size = new Size(size[0] - size[1] - 30, size[1] - 32);
+    L.addSpacer();
+    T(L, name, 21, 'b', 1, 2);
+    if (best && subId(best.o)) { L.addSpacer(2); T(L, subId(best.o), 13, 'm', .55); }
+    L.addSpacer(10);
+    moonRow(L, 12);
+    row.addSpacer();
+    return w;
   }
-  w.addSpacer(fam === 'small' ? 5 : 7);
-  const m = w.addStack(); m.centerAlignContent(); sym(m, mi.sym, fam === 'small' ? 11 : 12, .7); m.addSpacer(5); T(m, mi.text, fam === 'small' ? 11 : 12, null, .7);
+
+  w.setPadding(12, 14, 12, 14);
+  w.addSpacer();                                    // the photo area
+  T(w, name, fam === 'small' ? 15 : 22, 'b', 1, 1);
+  w.addSpacer(fam === 'small' ? 4 : 6);
+  moonRow(w, fam === 'small' ? 11 : 13);
 
   if (fam === 'large') {
-    w.addSpacer(22);
     const more = top.slice(1, 3);
     if (more.length) {
-      T(w, 'Also tonight', 12, 's', .55); w.addSpacer(8);
-      for (const p of more) {
-        const r = w.addStack(); r.centerAlignContent();
+      w.addSpacer(14);
+      const r = w.addStack(); r.centerAlignContent();
+      for (const [k, p] of more.entries()) {
         const th = await photo(p.o, 160);
-        if (th) { const i = r.addImage(th); i.imageSize = new Size(38, 38); i.cornerRadius = 9; r.addSpacer(10); }
-        const c = r.addStack(); c.layoutVertically();
-        T(c, title(p.o), 14, 's');
-        T(c, `${fmtClock(p.first)} – ${fmtClock(p.last)}`, 11, 'm', .6);
-        w.addSpacer(8);
+        if (th) { const i = r.addImage(th); i.imageSize = new Size(30, 30); i.cornerRadius = 7; r.addSpacer(8); }
+        T(r, title(p.o), 13, 's', .85);
+        if (k < more.length - 1) r.addSpacer(16);
       }
+      r.addSpacer();
     }
-    w.addSpacer();
+    w.addSpacer(14);
     const wk = w.addStack(); wk.centerAlignContent();
     for (let i = 0; i < 7; i++) {
       const nn = new Date(noon.getTime() + i * 24 * H), Nw = i ? night(A, loc, nn, wx, 30 * 60000) : N;
       const c = wk.addStack(); c.layoutVertically(); c.centerAlignContent();
       const df = new DateFormatter(); df.dateFormat = 'EEEEE';
-      T(c, df.string(nn), 11, i ? 'm' : 'b', i ? .55 : 1);
-      c.addSpacer(4); sym(c, 'circle.fill', 9, 1, DOT[Nw.lvl]);
+      T(c, df.string(nn), 11, i ? 'm' : 'b', i ? .5 : 1);
+      c.addSpacer(4); sym(c, 'circle.fill', 8, 1, DOT[Nw.lvl]);
       if (i < 6) wk.addSpacer();
     }
   }
