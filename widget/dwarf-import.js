@@ -49,15 +49,18 @@ async function findDwarf() {
   }
   return null;
 }
+// The Dwarf mini ignores pageIndex/pageSize and returns every session each time, so keep asking only
+// while a page brings sessions not seen yet, and never count one twice.
 async function listSessions(ip) {
-  const all = [];
+  const byName = new Map();
   for (let page = 0; page < 50; page++) {
-    const r = await req(`http://${ip}:8082/album/list/mediaInfos`, { method: 'POST', body: { mediaType: 4, pageIndex: page, pageSize: 20 }, secs: 20 });
+    const r = await req(`http://${ip}:8082/album/list/mediaInfos`, { method: 'POST', body: { mediaType: 4, pageIndex: page, pageSize: 20 }, secs: 30 });
     const d = r.json && r.json.data; const items = Array.isArray(d) ? d : [];
-    all.push(...items);
-    if (items.length < 20) break;
+    let added = 0;
+    for (const it of items) if (it && it.fileName && !byName.has(it.fileName)) { byName.set(it.fileName, it); added++; }
+    if (!added || items.length < 20) break;
   }
-  return all;
+  return [...byName.values()];
 }
 // "DWARF_RAW_TELE_M 33_EXP_30_GAIN_60_2026-12-05-20-04-39-729" -> "2026-12-05T20:04"
 function startOf(name) { const m = String(name).match(/(20\d\d)-(\d\d)-(\d\d)-(\d\d)-(\d\d)/); return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}` : null; }
@@ -153,7 +156,7 @@ async function main() {
   // 1-2. new sessions from the Dwarf
   const dw = await findDwarf();
   if (dw) {
-    const items = (await listSessions(dw.ip)).filter(it => it.fileState == null || it.fileState === 0);
+    const items = await listSessions(dw.ip);
     if (!state) {
       // first run: the card already holds earlier sessions
       const mb = Math.round(items.reduce((s, it) => s + ((metaOf(it).dwarfFitsSize || 13e6)), 0) / 1e6);
