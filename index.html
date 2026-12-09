@@ -223,6 +223,23 @@ footer{color:var(--mute);font-size:13px}
 .note{display:block;color:var(--mute);margin-top:10px;font-size:12.5px;line-height:1.45}
 .more{width:100%;margin-top:8px}
 .tkv{margin-top:14px}
+/* lists for targets, log, trips */
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 14px;background:var(--surf);border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.tlist li.empty{display:block;cursor:default}
+.tlist b{font-weight:600}.tlist small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlist li[data-edit]::after{content:'›';grid-column:3;grid-row:1/3;color:var(--mute);font-size:20px}.tlist li[data-edit]{grid-template-columns:minmax(0,1fr) auto 10px}a.btn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.tlist .r{text-align:right;font-variant-numeric:tabular-nums}.tlist .r b{font-size:14px;font-weight:500}
+.tlist .acts{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}.tlist .acts .btn{min-height:32px;font-size:13px}
+.tlist .notes{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.later{margin-top:14px}.later summary{cursor:pointer;color:var(--sup);padding:8px 0;font-weight:500}
+.trip{padding:14px;display:grid;gap:8px;margin-bottom:10px}
+.trip .th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.trip .th b{font:600 17px "Inter Tight",sans-serif}
+.trip ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.trip li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;background:var(--surf);cursor:pointer;font-size:14px}
+.trip li small{color:var(--mute);white-space:nowrap}
+.trip .mw{font-size:13.5px;color:var(--ink)}
+.trip .row .btn{flex:1}
 /* drawer tabs */
 .dhead{position:relative;margin:calc(-18px - env(safe-area-inset-top,0px)) -22px 0}
 .dhead .frame{border-radius:0;border:0;border-bottom:1px solid var(--line);height:calc(240px + env(safe-area-inset-top,0px))}
@@ -294,29 +311,35 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 
 <section id="v-events" class="band" hidden><div class="wrap">
   <h2>Upcoming</h2>
-  <div class="panel" style="margin-top:12px"><h3>Next six weeks</h3><ul class="list" id="soon"></ul></div>
-  <div class="cols" style="margin-top:20px">
-    <div class="panel"><h3>Leaving the evening sky</h3><small>Shoot these soon or wait most of a year.</small><ul class="list" id="leaving"></ul></div>
-    <div class="panel"><h3>Rare from your latitude</h3><small>Low southern or northern targets near their best this time of year.</small><ul class="list" id="rarelat"></ul></div>
-  </div>
-  <div id="evlist"><p class="mute">Searching the next year…</p></div>
+  <div class="subtabs" id="usub" role="tablist"><button data-p="trip" aria-selected="true">Worth a trip</button><button data-p="events" aria-selected="false">Sky events</button><button data-p="last" aria-selected="false">Last chance</button></div>
+  <div class="upane" data-p="trip"><small class="note" id="tripnote" style="margin:0 0 10px"></small><div id="trips"><p class="mute">Looking ahead…</p></div></div>
+  <div class="upane" data-p="events" hidden><ul class="list" id="soon"></ul>
+    <details class="later"><summary>Later this year</summary><div id="evlist"></div></details></div>
+  <div class="upane" data-p="last" hidden>
+    <div class="panel"><h3>Leaving the evening sky</h3><small>Catch these soon or wait most of a year.</small><ul class="list" id="leaving"></ul></div>
+    <div class="panel" style="margin-top:12px"><h3>Rare from your latitude</h3><small>Low targets near their best this time of year.</small><ul class="list" id="rarelat"></ul></div></div>
 </div></section>
-
 <section id="v-targets" class="band" hidden><div class="wrap">
-  <div class="sect" style="margin-top:0"><div><h2>Target catalogue</h2><small id="catnote"></small></div>
-  <div class="filters"><input id="tq" placeholder="Search M31, Veil, Orion…" style="width:220px" aria-label="Search targets">
+  <h2>Targets</h2><input id="tq" type="search" placeholder="Search M31, Veil, Orion…" aria-label="Search targets" style="margin-top:10px">
+  <div><div class="filters hscroll" style="margin-top:10px">
   <select id="ttype" style="width:auto" aria-label="Type"><option value="">All types</option></select>
   <select id="tsort" style="width:auto" aria-label="Sort"><option value="tonight">Sort: tonight</option><option value="id">Sort: catalogue</option><option value="mag">Sort: brightness</option><option value="size">Sort: size</option></select>
-  <label class="chk"><input type="checkbox" id="tunc">Not yet captured</label><label class="chk"><input type="checkbox" id="tvis">Reachable here</label></div></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Object</th><th>Type</th><th>Con</th><th class="n">Mag</th><th class="n">Size</th><th>Best months</th><th class="n">Peak alt</th><th class="n">Tonight</th><th>Fit</th><th class="n">Logged</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <label class="chk"><input type="checkbox" id="tunc">Not yet logged</label><label class="chk"><input type="checkbox" id="tvis">Reachable here</label></div><small id="catnote" class="note" style="margin:0 0 8px"></small></div>
+  <ul class="tlist" id="tbody"></ul><button class="btn sm more" id="tmore" hidden></button>
 </div></section>
 
 <section id="v-log" class="band" hidden><div class="wrap">
-  <div class="sect" style="margin-top:0"><h2>Log</h2><div class="row"><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div></div>
+  <div class="row" style="justify-content:space-between"><h2>Log</h2><button class="btn sm pri" id="laddbtn">+ Add</button></div>
+  <div class="subtabs" id="lsub" role="tablist"><button data-p="entries" aria-selected="true">Entries</button><button data-p="add" aria-selected="false" id="laddtab">Add</button><button data-p="progress" aria-selected="false">Progress</button></div>
+  <div class="lpane" data-p="progress" hidden>
   <div id="importbox" class="panel" hidden><label>Paste a backup copied from this app<textarea id="importtxt"></textarea></label><div class="row" style="margin-top:10px"><button class="btn pri sm" id="importgo">Replace my data with this backup</button><button class="btn sm" id="importx">Cancel</button><small id="importmsg"></small></div></div>
   <div class="stats" id="stats"></div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="mtitle">Messier progress</h3><div class="mkey"><span><i style="background:var(--acc);border-color:var(--acc)"></i>Photographed</span><span><i style="border-color:var(--sup);background:color-mix(in srgb,var(--sup) 10%,transparent)"></i>Observed</span><span>Tap a square to open it</span></div></div><div class="mgrid" id="mgrid" style="margin-top:12px"></div></div>
-  <div class="panel" style="margin-top:20px">
+  <h3 style="margin-top:22px">Settings that worked</h3><small>Your best-rated camera settings for each rig, filter and kind of target.</small>
+  <ul class="list" id="worked"></ul>
+  <div class="row" style="margin-top:20px"><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div>
+  </div>
+  <div class="lpane" data-p="add" hidden><div class="panel">
     <div class="row" style="justify-content:space-between"><h3 id="formtitle">Add a capture</h3><small id="formhint"></small></div>
     <form id="capform" class="form" style="margin-top:12px" autocomplete="off">
       <div class="w4"><div class="seg" id="kindseg" role="group" aria-label="Kind of session"><button type="button" data-k="photo" aria-pressed="true">Photo session</button><button type="button" data-k="visual" aria-pressed="false">Visual observation</button></div></div>
@@ -337,14 +360,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <label class="ph">Seeing / guiding RMS<input id="f-seeing" placeholder='0.6" RMS'></label>
       <label>Result<select id="f-rating"><option value="5">5 Keeper</option><option value="4">4 Good</option><option value="3" selected>3 OK</option><option value="2">2 Needs more time</option><option value="1">1 Not seen / failed</option></select></label>
       <label class="w4">Notes<textarea id="f-notes" placeholder="Focus, guiding, gradients, what to change next time"></textarea></label>
-      <div class="w4 row"><button class="btn pri" type="submit" id="f-save">Save capture</button><button class="btn" type="button" id="f-cancel" hidden>Cancel edit</button><small id="f-int"></small></div>
+      <div class="w4 row"><button class="btn pri" type="submit" id="f-save">Save capture</button><button class="btn" type="button" id="f-cancel" hidden>Cancel</button><button class="btn" type="button" id="f-del" hidden>Delete</button><small id="f-int"></small></div>
     </form>
     <datalist id="targetlist"></datalist>
-  </div>
-  <div class="sect"><h3>Sessions</h3><input id="lq" placeholder="Filter by target, filter, notes" style="max-width:280px" aria-label="Filter sessions"></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Night</th><th>Target</th><th>Rig</th><th>Filter</th><th class="n">Subs / eyepiece</th><th class="n">Total</th><th>Gain</th><th class="n">Temp</th><th class="n">Result</th><th></th></tr></thead><tbody id="logbody"></tbody></table></div>
-  <h3 style="margin-top:34px">Settings that worked</h3><small>Your best-rated camera settings for each rig, filter and kind of target.</small>
-  <ul class="list" id="worked"></ul>
+  </div></div>
+  <div class="lpane" data-p="entries"><input id="lq" type="search" placeholder="Search target, filter, notes" aria-label="Filter sessions"><ul class="tlist" id="logbody" style="margin-top:10px"></ul></div>
 </div></section>
 
 <section id="v-setup" class="band" hidden><div class="wrap">
@@ -626,7 +646,7 @@ const TYPES={G:'Galaxy',GG:'Galaxy group',EN:'Emission nebula',SNR:'Supernova re
 const NB=new Set(['EN','SNR','PN']);
 const GROUP={gal:['G','GG'],neb:['EN','SNR','PN','RN','MW'],clu:['OC','GC','AST'],dbl:['DS']};
 const sizeTxt=(o,short)=>o.type==='DS'?`${+(o.a*60).toFixed(1)}″ apart`:short||o.b===o.a?`${o.a}′`:`${o.a}′×${o.b}′`;
-const label=o=>o.name?(o.id.includes(' ')||/^M\d/.test(o.id)?`${o.id} ${o.name}`:o.name):o.id;
+const label=o=>o.name&&o.name!==o.id?((o.id.includes(' ')&&/\d/.test(o.id))||/^M\d/.test(o.id)?`${o.id} ${o.name}`:o.name):o.id;
 const findTarget=q=>{q=String(q||'').trim().toLowerCase();if(!q)return null;if(BYID.has(q))return BYID.get(q);if(BYID.has(q.replace(/^m\s+/,'m')))return BYID.get(q.replace(/^m\s+/,'m'));return CAT.find(o=>o.name.toLowerCase()===q)||CAT.find(o=>label(o).toLowerCase()===q)||null};
 const sbOf=o=>o.mag==null?({EN:14,SNR:15.5,RN:14.5,MW:12}[o.type]||14):o.mag+2.5*Math.log10(Math.PI/4*o.a*o.b);
 
@@ -1125,8 +1145,8 @@ function renderTonight(){
 function renderSoon(){
   if(!EV){$('#soon').innerHTML='<li><small>Searching…</small></li>';setTimeout(()=>{if(!EV){EV=computeEvents();if(view==='events')renderEvents()}},30);return}
   const now=Date.now(),lim=now+45*86400000;
-  const s=EV.filter(e=>e.d.getTime()>now-86400000&&e.d.getTime()<lim&&e.cat!=='Moon').slice(0,6);
-  $('#soon').innerHTML=s.length?s.map(e=>`<li><span><b>${esc(e.title)}</b>${e.rare?'<span class="tag rare">Rare</span>':''}<br><small>${esc(e.detail)}</small></span><span class="r">${fmtD(e.d)}</span></li>`).join(''):'<li class="empty">Nothing unusual in the next six weeks.</li>';
+  const s=EV.filter(e=>e.d.getTime()>now-86400000&&e.d.getTime()<lim&&e.cat!=='Moon').slice(0,12);
+  $('#soon').innerHTML=s.length?s.map(e=>`<li><span><b>${esc(e.title)}</b>${e.rare?'<span class="tag rare">Rare</span>':''}<br><small>${esc(e.detail)}</small></span><span class="r">${fmtD(e.d).replace(/^\w+, /,'')}</span></li>`).join(''):'<li class="empty">Nothing unusual in the next six weeks.</li>';
 }
 
 /* ---------- events ---------- */
@@ -1160,7 +1180,35 @@ function computeEvents(){
 function conjEvent(n1,n2,b,o){const d=b.d;const evening=(()=>{const sun=A.Equator('Sun',d,o,false,true);let x=(b.ra-sun.ra+24)%24;return x<12})();
   const what=n2 in STARS?(['Pleiades','Beehive'].includes(n2)?`the ${n2}`:n2):n2;
   return {d,cat:'Conjunction',title:`${n1} ${n2 in STARS?'passes':'meets'} ${what}`,detail:`${b.sp<1?b.sp.toFixed(1):Math.round(b.sp*10)/10}° apart, ${b.el>100?'high in the night sky':evening?'in the evening sky':'in the morning sky'}. ${b.sp<1?'Close enough to frame together with a telescope.':'A wide-lens or short-telescope pairing.'}`,rare:b.sp<1&&n1!=='Moon'}}
-function renderEvents(){renderSoon();
+let uPane='trip',TRIPS=null,tripKey='';
+function setUPane(pn){uPane=pn;document.querySelectorAll('#usub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-events .upane').forEach(d=>d.hidden=d.dataset.p!==pn)}
+const nkOf=d=>dkey(new Date(d.getTime()-12*3600000));
+function computeTrips(){const r=rigNow();if(!r)return [];const lat=+P.loc.lat,home=+P.loc.bortle||5,out=[];let t=null;
+  try{t=A.SearchMoonPhase(0,new Date(Date.now()-3*864e5),40)}catch(e){}
+  for(let n=0;n<4&&t;n++){const nm=t.date;const ks=[];for(let d=-4;d<=4;d++){const k=nkOf(new Date(nm.getTime()+d*864e5)),w=new Date(k+'T12:00:00Z').getUTCDay();if((w===5||w===6)&&!ks.includes(k)&&k>=todayKey())ks.push(k)}
+    if(!ks.length){const k=nkOf(nm);if(k>=todayKey())ks.push(k)}
+    if(ks.length){const Ns=ks.map(nightOf),N=Ns.reduce((a,b)=>b.moonlessH>a.moonlessH?b:a),bk=ks[Ns.indexOf(N)];
+      const homeE=new Map(evalAll(N,r).map(e=>[e.o.id,e]));const keep=P.loc.bortle;P.loc.bortle=Math.min(home,2);let dark;try{dark=evalAll(N,r)}finally{P.loc.bortle=keep}
+      const picks=home<=3?[]:dark.filter(e=>keepE(e)&&e.score>=35).map(e=>({e,h:homeE.get(e.o.id),gain:e.score-homeE.get(e.o.id).score})).filter(x=>x.gain>=12).sort((a,b)=>b.gain*b.e.score-a.gain*a.e.score).slice(0,5);
+      let mw=0;for(const sm of N.samples)if(sm.dark&&sm.moon<0&&altOf(17.76,-29.0,sm.lst,lat)>15)mw++;
+      const cl=Ns.map(x=>x.cloud).filter(x=>x!=null);
+      out.push({nm,ks,bk,N,picks,mw:mw/6,cloud:cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null})}
+    try{t=A.SearchMoonPhase(0,new Date(nm.getTime()+5*864e5),40)}catch(e){t=null}}
+  return out}
+function renderTrips(){const r=rigNow(),home=+P.loc.bortle||5,v=MODE()==='visual';
+  $('#tripnote').textContent=home<=3?`Your site is already dark (Bortle ${home}), so these are simply the best moonless weekends.`:`New-moon weekends when a drive of up to ~3 hours to a dark site (Bortle 2–3) pays off most. Listed under each: the targets that gain the most compared with home (Bortle ${home}).`;
+  if(!r){$('#trips').innerHTML=`<p class="mute">Add ${v?'a viewing telescope':'a camera rig'} under the gear icon to plan trips.</p>`;return}
+  const key=[MODE(),r.id,P.loc.lat,P.loc.lon,home,todayKey(),WX.at||''].join('|');
+  if(!TRIPS||tripKey!==key){$('#trips').innerHTML='<p class="mute">Looking ahead…</p>';setTimeout(()=>{TRIPS=computeTrips();tripKey=key;renderTrips()},20);return}
+  const map=`https://www.lightpollutionmap.info/#zoom=7&lat=${(+P.loc.lat).toFixed(3)}&lon=${(+P.loc.lon).toFixed(3)}`;
+  $('#trips').innerHTML=TRIPS.length?TRIPS.map(T=>{const ds=T.ks.map(k=>fmtD(fromKey(k))),lbl=ds.length>1?`${ds[0]} – ${ds[ds.length-1].replace(/^\w+, /,'')}`:ds[0];
+    const cl=T.cloud==null?'no cloud forecast yet':T.cloud<25?`forecast ${Math.round(T.cloud)}% cloud`:`forecast ${Math.round(T.cloud)}% cloud, so watch it`;
+    return `<div class="trip panel"><div class="th"><b>${lbl}</b><small class="mute">New moon ${fmtD(T.nm)}</small></div>
+      <small class="mute">Up to ${fmtH(T.N.moonlessH)} of moonless dark · ${cl}</small>
+      ${T.mw>=.5?`<div class="mw">Milky Way core up ${fmtH(T.mw)} in full darkness</div>`:''}
+      ${T.picks.length?`<ul>${T.picks.map(x=>`<li data-id="${esc(x.e.o.id)}" data-k="${T.bk}"><span>${esc(label(x.e.o))}</span><small>${v?`${x.h.diff} → ${x.e.diff}`:`score ${x.h.score} → ${x.e.score}`}</small></li>`).join('')}</ul>`:''}
+      <div class="row"><a class="btn sm" href="${map}" target="_blank" rel="noopener">Find a dark site</a><button class="btn sm" data-goto="${T.bk}">Plan ${fmtD(fromKey(T.bk)).replace(/,.*/,'')}</button></div></div>`}).join(''):'<p class="mute">No new-moon weekends found in the next few months.</p>'}
+function renderEvents(){renderSoon();renderTrips();setUPane(uPane);
   const N=nightOf(nightKey);if(!curEvals.length)curEvals=evalAll(N,rigNow());
   const min=+P.prefs.minAlt||30,end=N.dawn||N.end,st=N.dusk||N.start;
   const leaving=curEvals.filter(e=>e.hours>0&&e.first&&e.first-st<20*60000&&e.last-st<3*H&&e.score>0).sort((a,b)=>a.last-b.last).slice(0,8);
@@ -1169,7 +1217,7 @@ function renderEvents(){renderSoon();
   const rare=CAT.map(o=>{const peak=90-Math.abs(lat-o.dec);if(peak<8||peak>=min)return null;let best=-90,at=null;for(const s of N.samples){if(!s.dark)continue;const a=altOf(o.ra,o.dec,s.lst,lat);if(a>best){best=a;at=s.d}}return best>peak-4&&best>8?{o,peak,best,at}:null}).filter(Boolean).slice(0,8);
   $('#rarelat').innerHTML=rare.length?rare.map(x=>`<li data-id="${esc(x.o.id)}" style="cursor:pointer"><span><b>${esc(label(x.o))}</b><br><small>Never higher than ${Math.round(x.peak)}° here; tonight ${Math.round(x.best)}° at ${fmtT(x.at)}. Needs a clear horizon.</small></span><span class="r">${TYPES[x.o.type]}</span></li>`).join(''):'<li class="empty">No low-latitude specials in season right now.</li>';
   if(!EV){$('#evlist').innerHTML='<p class="mute">Searching the next year…</p>';setTimeout(()=>{EV=computeEvents();renderEvents()},30);return}
-  let m='',h='';EV.forEach(e=>{const mk=e.d.toLocaleDateString([],{month:'long',year:'numeric',timeZone:TZ()});if(mk!==m){m=mk;h+=`<div class="month">${mk}</div>`}
+  let m='',h='';EV.filter(e=>e.cat!=='Moon'&&e.d.getTime()>Date.now()+45*864e5).forEach(e=>{const mk=e.d.toLocaleDateString([],{month:'long',year:'numeric',timeZone:TZ()});if(mk!==m){m=mk;h+=`<div class="month">${mk}</div>`}
     h+=`<div class="ev"><div class="when">${e.d.toLocaleDateString([],{month:'short',day:'numeric',timeZone:TZ()})}<small>${e.d.toLocaleDateString([],{weekday:'long',timeZone:TZ()})}</small></div><div><b>${esc(e.title)}</b>${e.rare?'<span class="tag rare">Rare</span>':''}<span class="tag">${e.cat}</span><br><span class="mute">${esc(e.detail)}</span></div></div>`});
   $('#evlist').innerHTML=h;
 }
@@ -1180,6 +1228,7 @@ function bestMonths(o){const lat=+P.loc.lat;if(90-Math.abs(lat-o.dec)<5)return '
   const ms=ok.map((v,i)=>v?i:-1).filter(i=>i>=0);if(!ms.length)return '—';if(ms.length>=12)return 'All year';
   let s=ms.find(i=>!ok[(i+11)%12]);const out=[MONTHS[s]];let e=s;while(ok[(e+1)%12])e=(e+1)%12;if(e!==s)out.push(MONTHS[e]);return out.join('–')}
 const bmCache=new Map();
+let tLimit=30;
 function renderTargets(){
   const N=nightOf(nightKey),r=rigNow();if(!curEvals.length)curEvals=evalAll(N,r);
   const ev=new Map(curEvals.map(e=>[e.o.id,e]));const q=$('#tq').value.trim().toLowerCase(),t=$('#ttype').value,lat=+P.loc.lat;
@@ -1188,12 +1237,14 @@ function renderTargets(){
   rows.sort(so==='tonight'?(a,b)=>ev.get(b.id).score-ev.get(a.id).score:so==='mag'?(a,b)=>(a.mag??99)-(b.mag??99):so==='size'?(a,b)=>b.a-a.a:()=>0);
   const k=P.loc.lat+','+P.loc.lon;if(bmCache.get('k')!==k){bmCache.clear();bmCache.set('k',k)}
   $('#catnote').textContent=`${rows.length} of ${CAT.length} objects. Peak altitude is the highest it ever gets from ${P.loc.name}.`;
-  $('#tbody').innerHTML=rows.map(o=>{const e=ev.get(o.id),pk=90-Math.abs(lat-o.dec),got=intFor(o.id);if(!bmCache.has(o.id))bmCache.set(o.id,bestMonths(o));
-    return `<tr data-id="${esc(o.id)}"><td><b>${esc(o.id)}</b>${o.name&&o.name!==o.id?' '+esc(o.name):''}</td><td>${TYPES[o.type]}</td><td>${o.con}</td><td class="n">${o.mag??'—'}</td><td class="n">${sizeTxt(o,true)}</td><td>${bmCache.get(o.id)}</td><td class="n">${pk>0?Math.round(pk)+'°':'never'}</td><td class="n">${e.hours?fmtH(e.hours):'—'}</td><td>${esc(e.fit.txt)}</td><td class="n">${got?fmtInt(got):seenFor(o.id)?'Seen':''}</td></tr>`}).join('');
+  const lim=tLimit;$('#tmore').hidden=rows.length<=lim;$('#tmore').textContent=`Show more (${rows.length-lim} left)`;
+  $('#tbody').innerHTML=rows.length?rows.slice(0,lim).map(o=>{const e=ev.get(o.id),pk=90-Math.abs(lat-o.dec),got=intFor(o.id);if(!bmCache.has(o.id))bmCache.set(o.id,bestMonths(o));
+    return `<li data-id="${esc(o.id)}"><span style="min-width:0"><b>${esc(label(o))}</b>${got?`<span class="tag got">${fmtInt(got)}</span>`:seenFor(o.id)?'<span class="tag got">Seen</span>':''}<small>${TYPES[o.type]} · ${o.mag!=null?'mag '+o.mag+' · ':''}${sizeTxt(o,true)} · best ${bmCache.get(o.id)}</small></span><span class="r"><b>${e.hours?fmtH(e.hours):pk<=0?'Never up':'—'}</b><small>${e.hours?'tonight':pk>0?`peaks ${Math.round(pk)}°`:''}</small></span></li>`}).join(''):'<li class="empty">No targets match.</li>';
 }
 
 /* ---------- log ---------- */
-let editing=null,lastDel=null,fkind='photo';
+let editing=null,lastDel=null,fkind='photo',lPane='entries';
+function setLPane(pn){lPane=pn;document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn);$('#laddbtn').hidden=pn==='add'}
 function setKind(k){fkind=k;document.querySelectorAll('#kindseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('#capform .ph').forEach(el=>el.hidden=k==='visual');document.querySelectorAll('#capform .vi').forEach(el=>el.hidden=k!=='visual');$('#f-sub').required=$('#f-count').required=k!=='visual';$('#f-save').textContent=k==='visual'?'Save observation':'Save capture';if(!editing)$('#formtitle').textContent=k==='visual'?'Add an observation':'Add a capture';$('#f-notes').placeholder=k==='visual'?'What you saw, averted vision, what to try next time':'Focus, guiding, gradients, what to change next time';updInt()}
 function renderLog(){
   if(!renderLog.done){renderLog.done=1;setKind(MODE()==='visual'?'visual':'photo')}
@@ -1205,7 +1256,9 @@ function renderLog(){
   $('#mgrid').innerHTML=CAT.filter(o=>isM(o.id)).map(o=>`<span class="${pIds.has(o.id)?'on':vIds.has(o.id)?'obs':''}" data-id="${o.id}" title="${esc(label(o))}">${o.id.slice(1)}</span>`).join('');
   const q=$('#lq').value.trim().toLowerCase();
   const rows=[...real].filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
-  $('#logbody').innerHTML=rows.length?rows.map(c=>{const t=findTarget(c.target),rg=rigById(c.rig),v=c.kind==='visual';return `<tr data-cap="${esc(c.id)}"><td style="white-space:nowrap">${esc(c.date)}</td><td><b>${esc(t?label(t):c.target)}</b>${v?'<span class="tag got">Visual</span>':''}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</td><td>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')}</td><td>${esc(c.filter)}</td><td class="n">${v?esc(c.eye||'—'):`${esc(c.count)} × ${esc(c.sub)}s`}</td><td class="n">${v?'':fmtInt((+c.sub||0)*(+c.count||0))}</td><td>${v?(c.vsee?'Seeing '+esc(c.vsee)+'/5':''):esc(c.gain)}</td><td class="n">${!v&&c.temp!==''&&c.temp!=null?esc(c.temp)+'°':''}</td><td class="n">${esc(c.rating)}/5</td><td style="white-space:nowrap"><button class="btn sm" data-edit="${esc(c.id)}">Edit</button> <button class="btn sm" data-del="${esc(c.id)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">Nothing logged yet. Open a target on Tonight and press “Log”.</td></tr>`;
+  $('#logbody').innerHTML=rows.length?rows.map(c=>{const t=findTarget(c.target),rg=rigById(c.rig),v=c.kind==='visual';
+    const det=v?[esc(c.eye||''),c.vsee?'seeing '+esc(c.vsee)+'/5':''].filter(Boolean).join(' · '):`${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s = ${fmtInt((+c.sub||0)*(+c.count||0))}${c.gain?' · gain '+esc(c.gain):''}`;
+    return `<li data-cap="${esc(c.id)}" data-edit="${esc(c.id)}"><span style="min-width:0"><b>${esc(t?label(t):c.target)}</b>${v?'<span class="tag got">Visual</span>':''}<small>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')} · ${det}</small>${c.notes?`<small class="notes">${esc(c.notes)}</small>`:''}</span><span class="r"><b>${'★'.repeat(+c.rating||0)}</b><small>${esc(c.date)}</small></span></li>`}).join(''):`<li class="empty">Nothing logged yet. Open a target on Tonight and tap “Log”.</li>`;
   const vr=rigById(P.activeVisual);$('#eyelist').innerHTML=vr&&isVis(vr)?eyeOpts(vr).map(x=>`<option value="${esc(x.name)} (${Math.round(x.m)}×)">`).join(''):'';
   // settings that worked
   const groups=new Map();real.filter(c=>c.kind!=='visual').forEach(c=>{const t=findTarget(c.target);if(!t)return;const k=[c.rig,c.filter,NB.has(t.type)?'nebulae':GROUP.gal.includes(t.type)?'galaxies':'clusters and other'].join('|');const g=groups.get(k)||[];g.push(c);groups.set(k,g)});
@@ -1217,8 +1270,8 @@ function renderLog(){
   updInt();
 }
 function updInt(){if(fkind==='visual'){$('#f-int').textContent='';return}const s=+$('#f-sub').value,n=+$('#f-count').value;$('#f-int').textContent=s&&n?`Integration ${fmtInt(s*n)}`:''}
-function fillForm(c){setKind(c.kind==='visual'?'visual':'photo');$('#f-target').value=c.target||'';$('#f-date').value=c.date||nightKey;fillRigSelect($('#f-rig'),c.rig||(c.kind==='visual'?P.activeVisual:P.activeRig));['filter','sub','count','gain','offset','temp','bin','bortle','seeing','rating','notes','eye','vsee','vtr'].forEach(k=>{$('#f-'+k).value=c[k]??''});if(!$('#f-rating').value)$('#f-rating').value='3';if(!$('#f-bin').value)$('#f-bin').value='1';updInt()}
-function resetForm(){editing=null;$('#capform').reset();setKind(MODE()==='visual'?'visual':'photo');$('#f-date').value=nightKey;$('#f-bortle').value=P.loc.bortle;fillRigSelect($('#f-rig'),fkind==='visual'?P.activeVisual:P.activeRig);$('#f-cancel').hidden=true;$('#formhint').textContent='';updInt()}
+function fillForm(c){setLPane('add');setKind(c.kind==='visual'?'visual':'photo');$('#f-target').value=c.target||'';$('#f-date').value=c.date||nightKey;fillRigSelect($('#f-rig'),c.rig||(c.kind==='visual'?P.activeVisual:P.activeRig));['filter','sub','count','gain','offset','temp','bin','bortle','seeing','rating','notes','eye','vsee','vtr'].forEach(k=>{$('#f-'+k).value=c[k]??''});if(!$('#f-rating').value)$('#f-rating').value='3';if(!$('#f-bin').value)$('#f-bin').value='1';updInt()}
+function resetForm(){editing=null;$('#capform').reset();setKind(MODE()==='visual'?'visual':'photo');$('#f-date').value=nightKey;$('#f-bortle').value=P.loc.bortle;fillRigSelect($('#f-rig'),fkind==='visual'?P.activeVisual:P.activeRig);$('#f-cancel').hidden=true;$('#f-del').hidden=true;$('#formhint').textContent='';updInt()}
 
 /* ---------- setup ---------- */
 function fillRigSelect(sel,val,kind){const l=kind?rigs().filter(r=>kindOf(r)===kind):rigs();sel.innerHTML=l.length?l.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join(''):`<option value="">${kind==='visual'?'No viewing telescope yet':'No camera rig yet'}</option>`;if(val&&l.some(r=>r.id===val))sel.value=val}
@@ -1364,7 +1417,7 @@ function refresh(){
   syncMode();fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging');curEvals=[];
   if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
 }
-function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
+function route(){if(document.body.classList.contains('open'))closeDetail();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const roT=new ResizeObserver(()=>{const t=$('#tl');t._draw&&t._draw()});roT.observe($('#tl'));
 const shift=n=>{nightKey=addDays(nightKey,n);refresh()};
@@ -1403,13 +1456,21 @@ $('#capform').addEventListener('submit',e=>{e.preventDefault();const t=findTarge
   const base={id:editing||uid(),kind:fkind,target:t?t.id:$('#f-target').value.trim(),date:$('#f-date').value,rig:$('#f-rig').value,filter:$('#f-filter').value.trim(),bortle:$('#f-bortle').value===''?'':+$('#f-bortle').value,rating:+$('#f-rating').value,notes:$('#f-notes').value.trim()};
   const c=fkind==='visual'?{...base,eye:$('#f-eye').value.trim(),vsee:$('#f-vsee').value,vtr:$('#f-vtr').value}:{...base,sub:+$('#f-sub').value,count:+$('#f-count').value,gain:$('#f-gain').value.trim(),offset:$('#f-offset').value.trim(),temp:$('#f-temp').value===''?'':+$('#f-temp').value,bin:+$('#f-bin').value,seeing:$('#f-seeing').value.trim()};
   const old=editing&&CAPS.find(x=>x.id===editing);c.at=old&&old.at?old.at:new Date().toISOString();if(old)c.edited=new Date().toISOString();
-  putCap(c);toast(editing?'Entry updated':fkind==='visual'?`Saved your observation of ${t?label(t):c.target}`:`Saved ${t?label(t):c.target}: ${fmtInt(c.sub*c.count)}`);resetForm();renderLog()});
-$('#f-cancel').onclick=resetForm;
+  putCap(c);setTimeout(()=>{setLPane('entries');window.scrollTo(0,0)},0);toast(editing?'Entry updated':fkind==='visual'?`Saved your observation of ${t?label(t):c.target}`:`Saved ${t?label(t):c.target}: ${fmtInt(c.sub*c.count)}`);resetForm();renderLog()});
+$('#f-cancel').onclick=()=>{resetForm();setLPane('entries')};
+$('#f-del').onclick=()=>{const c=CAPS.find(x=>x.id===editing);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);resetForm();setLPane('entries');renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)};
 $('#kindseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setKind(b.dataset.k);fillRigSelect($('#f-rig'),b.dataset.k==='visual'?P.activeVisual:P.activeRig)};
 $('#logbody').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
-  if(ed){const c=CAPS.find(x=>x.id===ed.dataset.edit);if(!c)return;editing=c.id;fillForm(c);$('#formtitle').textContent='Edit capture';$('#f-cancel').hidden=false;$('#capform').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(ed){const c=CAPS.find(x=>x.id===ed.dataset.edit);if(!c)return;editing=c.id;fillForm(c);$('#formtitle').textContent='Edit entry';$('#f-cancel').hidden=false;$('#f-del').hidden=false;window.scrollTo(0,0);return}
   if(de){const c=CAPS.find(x=>x.id===de.dataset.del);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)}});
 $('#lq').addEventListener('input',renderLog);
+$('#lsub').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='add'&&!editing)resetForm();setLPane(b.dataset.p)};
+$('#laddbtn').onclick=()=>{resetForm();setLPane('add');window.scrollTo(0,0)};
+$('#usub').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setUPane(b.dataset.p)};
+$('#tmore').onclick=()=>{tLimit+=40;renderTargets()};
+$('#tq').addEventListener('input',()=>{tLimit=30});
+$('#trips').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){nightKey=g.dataset.goto;location.hash='tonight';setTimeout(()=>toast(`Planning the night of ${fmtD(fromKey(nightKey))}`),50);return}
+  const li=e.target.closest('[data-id]');if(li){nightKey=li.dataset.k;refresh();openDetail(li.dataset.id);toast(`Showing the night of ${fmtD(fromKey(nightKey))}`)}});
 function toast(msg,undo){$('#toastmsg').textContent=msg;$('#toastbtn').hidden=!undo;$('#toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:3000)}
 $('#toastbtn').onclick=()=>{if(lastDel){if(lastDel.wasSample){CAPS.push(lastDel.c);saveCaps()}else putCap(lastDel.c);lastDel=null;$('#toast').classList.remove('on');renderLog()}};
 $('#copyjson').onclick=async()=>{const data=JSON.stringify({app:'astro-night-planner',v:1,profile:{...P,sample:false},captures:capsSample?[]:CAPS},null,1);try{await navigator.clipboard.writeText(data);toast('Backup copied. Paste it somewhere safe.')}catch(e){$('#importbox').hidden=false;$('#importtxt').value=data;$('#importmsg').textContent='Copy was blocked: select the text above and copy it yourself.'}};
