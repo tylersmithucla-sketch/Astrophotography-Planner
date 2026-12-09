@@ -1,4 +1,6 @@
-# Astrophotography-Planner
+# Thule
+
+A night-sky planner for astrophotography and visual observing, in memory of David Thuleen, physics teacher at Fallbrook Union High School.
 
 A self-contained web app: no server code, no build step, no API keys.
 
