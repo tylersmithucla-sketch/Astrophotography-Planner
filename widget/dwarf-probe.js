@@ -1,20 +1,54 @@
 // Thule: Dwarf probe for Scriptable (iOS). READ-ONLY: it lists what the telescope reports and downloads nothing big.
 // 1. Connect the iPhone to the Dwarf's Wi-Fi (or the same Wi-Fi the Dwarf joined).
-// 2. Run this script. It asks for the Dwarf's address (192.168.88.1 when you are on the Dwarf's own Wi-Fi).
+// 2. Run this script. On the Dwarf's hotspot keep 192.168.88.1. At home, type your iPhone's own Wi-Fi address
+//    (Settings > Wi-Fi > the (i) next to your network > IP Address) and it searches that network for the Dwarf.
 // 3. At the end, share the report back so the importer can be built against your real Dwarf mini.
 // Passwords and keys in the replies are removed, and locations are rounded to about 10 km.
+
+// Is there a Dwarf at this address? Its JSON API answers /deviceInfo on port 8082.
+async function isDwarf(host, secs) {
+  const r = new Request(`http://${host}:8082/deviceInfo`);
+  r.method = 'POST'; r.headers = { 'Content-Type': 'application/json' }; r.body = '{}'; r.timeoutInterval = secs;
+  try { const j = JSON.parse(await r.loadString()); return !!j && typeof j === 'object' && 'code' in j && 'data' in j; } catch (e) { return false; }
+}
+// Try the typed address; if it is the phone's own address (or anything else that is not a Dwarf), search its /24.
+async function findDwarf(typed, report) {
+  if (await isDwarf(typed, 4)) return typed;
+  const m = typed.match(/^(\d+\.\d+\.\d+)\.(\d+)$/);
+  if (!m) return null;
+  const hosts = [];
+  for (let i = 1; i < 255; i++) if (String(i) !== m[2]) hosts.push(`${m[1]}.${i}`);
+  report.searched = `${m[1]}.1-254`;
+  for (let i = 0; i < hosts.length; i += 32) {
+    const batch = hosts.slice(i, i + 32);
+    const hits = await Promise.all(batch.map(h => isDwarf(h, 1.5)));
+    const k = hits.indexOf(true);
+    if (k >= 0) return batch[k];
+  }
+  return null;
+}
 
 async function main() {
 const a = new Alert();
 a.title = 'Dwarf probe';
-a.message = 'Address of the Dwarf. Use 192.168.88.1 when the phone is on the Dwarf’s own Wi-Fi.';
+a.message = 'On the Dwarf’s hotspot keep 192.168.88.1.\n\nAt home, type your iPhone’s Wi-Fi address (Settings › Wi-Fi › ⓘ next to your network › IP Address) and the script searches your Wi-Fi for the Dwarf.';
 a.addTextField('IP address', '192.168.88.1');
 a.addAction('Probe');
 a.addCancelAction('Cancel');
 if (await a.presentAlert() === -1) return;
-const ip = a.textFieldValue(0).trim() || '192.168.88.1';
+const typed = a.textFieldValue(0).trim() || '192.168.88.1';
+const report = { at: new Date().toISOString(), typed, steps: [] };
+const ip = await findDwarf(typed, report);
+if (!ip) {
+  const no = new Alert();
+  no.title = 'No Dwarf found';
+  no.message = `Nothing answered like a Dwarf at ${typed}${/^\d+\.\d+\.\d+\.\d+$/.test(typed) ? ' or elsewhere on that network' : ''}. Check the Dwarf is on and on the same Wi-Fi, then try again.`;
+  no.addAction('OK');
+  await no.presentAlert();
+  return;
+}
+report.ip = ip;
 const API = `http://${ip}:8082`, FILES = `http://${ip}`;
-const report = { at: new Date().toISOString(), ip, steps: [] };
 
 const scrub = v => {
   if (Array.isArray(v)) return v.map(scrub);
