@@ -52,8 +52,19 @@ async function dwarfAt(ip, secs) {
 const baseOf = ip => { const m = String(ip || '').match(/^(\d+\.\d+\.\d+)\.\d+$/); return m ? m[1] : null; };
 // only search networks a Dwarf can be on: private Wi-Fi ranges, never a cellular or public address
 const isLan = ip => /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip || '');
+// Without the phone's address (Shortcuts can lose it), work out which network the phone is on: the router at
+// <network>.1 of the phone's own network answers (or refuses) at once, while other networks' addresses go
+// nowhere and time out. Networks seen before first, then the usual home-router ranges.
+const COMMON = ['192.168.1', '192.168.0', '10.0.0', '10.0.1', '192.168.86', '192.168.68', '192.168.50', '192.168.4', '192.168.2', '192.168.10', '192.168.100', '10.1.10', '172.16.0'];
+async function whichNet(known) {
+  const bases = [...new Set([...known, ...COMMON])].filter(b => b !== '192.168.88');
+  const t0 = Date.now();
+  const res = await Promise.all(bases.map(async b => { const t = Date.now(); try { await req(`http://${b}.1/`, { secs: 2, kind: 'text' }); return Date.now() - t; } catch (e) { const ms = Date.now() - t; return ms < 1500 ? ms : null; } }));
+  const hit = bases.map((b, i) => [b, res[i]]).filter(x => x[1] != null).sort((a, b) => a[1] - b[1])[0];
+  return hit ? hit[0] : null;
+}
 async function findDwarf() {
-  const nets = loadNets(), here = baseOf(phoneIp);
+  const nets = loadNets(); let here = isLan(phoneIp) ? baseOf(phoneIp) : null;
   const found = (ip, info) => {
     const sta = info.staIpAddress && info.wifiConnectedMode === 1 ? info.staIpAddress : null;
     if (sta) { Keychain.set(KC_IP, sta); if (baseOf(sta)) nets.at[baseOf(sta)] = sta; }
@@ -68,7 +79,8 @@ async function findDwarf() {
   }
   // a new network (an Airbnb, a friend's house), or the Dwarf got a new address: search this network, and if it
   // isn't there (off, or on its own hotspot) don't search again for 10 minutes (6 hours on a network it knows)
-  if (!here || !isLan(phoneIp) || here === '192.168.88' || Date.now() - (nets.miss[here] || 0) < (nets.at[here] ? 6 * 3600e3 : 10 * 60e3)) return null;
+  if (!here) here = await whichNet(Object.keys(nets.at));
+  if (!here || here === '192.168.88' || Date.now() - (nets.miss[here] || 0) < (nets.at[here] ? 6 * 3600e3 : 10 * 60e3)) return null;
   const hosts = []; for (let i = 1; i < 255; i++) { const h = `${here}.${i}`; if (h !== phoneIp && !tried.includes(h)) hosts.push(h); }
   for (let i = 0; i < hosts.length; i += 32) {
     const batch = hosts.slice(i, i + 32);
