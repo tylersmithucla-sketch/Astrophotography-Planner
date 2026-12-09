@@ -184,9 +184,18 @@ tbody tr:hover td{background:var(--surf)}
 .planrow{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0}
 .planrow dt{color:var(--mute)}
 .planrow dd{margin:0}
-.nights{display:flex;align-items:end;gap:2px;height:90px;margin-top:8px}
-.nights i{flex:1;background:color-mix(in srgb,var(--sup) 70%,transparent);border-radius:3px 3px 0 0;min-height:2px}
-.nights i.best{background:var(--acc)}
+.nchart{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;margin-top:12px}
+.nax{display:flex;flex-direction:column;justify-content:space-between;height:110px;text-align:right;margin-top:-7px;padding-bottom:0}.nax small{line-height:14px}
+.nights{display:flex;align-items:end;gap:2px;height:110px;border-bottom:1px solid var(--line2);background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.nights button{all:unset;flex:1;height:100%;display:flex;align-items:end;cursor:pointer;border-radius:4px}
+.nights button:focus-visible{outline:2px solid var(--acc)}
+.nights i{display:block;width:100%;background:color-mix(in srgb,var(--sup) 55%,transparent);border-radius:3px 3px 0 0;transition:background .15s}
+.nights button:hover i{background:var(--sup)}.nights button.best i{background:var(--acc)}
+.nights button.sel{background:var(--surf2)}.nights button.sel i{box-shadow:0 0 0 2px var(--ink)}
+.nmoon{display:flex;gap:2px;height:30px}.nmoon>div{flex:1;position:relative}
+.nmoon span{position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}.nmoon small{font-size:10px;line-height:1}
+.nsel .btn{white-space:nowrap;flex-shrink:0}.nsel{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surf);border:1px solid var(--line)}
+.tag.good{color:var(--sup);border-color:color-mix(in srgb,var(--sup) 40%,transparent)}.tag.ok{color:#f2c94c;border-color:#f2c94c55}.tag.poor{color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--solid);border:1px solid var(--line2);border-radius:999px;padding:8px 10px 8px 18px;z-index:60;display:none;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 footer{color:var(--mute);font-size:13px}
@@ -1223,12 +1232,23 @@ async function fillAbout(o){const el=$('#dabout');if(!el)return;
   try{const w=await wikiFor(o);if(drawerId!==o.id||!$('#dabout'))return;
     $('#dabout').innerHTML=w?`${w.img?`<img class="wimg" src="${esc(w.img)}" alt="${esc(w.t)}" loading="lazy" onerror="this.remove()">`:''}<p>${esc(w.x)}</p><small><a href="${esc(w.url)}" target="_blank" rel="noopener">Read more on Wikipedia</a>${w.img?' · photo from Wikipedia, usually taken with a large telescope':''}</small>`:''}
   catch(err){if(drawerId===o.id&&$('#dabout'))$('#dabout').innerHTML='<p class="mute"><small>Description unavailable offline. It loads the next time you open this with a connection.</small></p>'}}
+function nightsHTML(ups,best,mx){const top=Math.max(1,Math.ceil(mx)),pd=a=>Math.min(Math.abs(a),360-Math.abs(a));
+  const mk=ups.map((u,i)=>{for(const [c,t] of [[0,'New'],[180,'Full']]){const d=j=>j<0||j>=ups.length?99:pd(ups[j].ph-c);if(d(i)<10&&d(i)<=d(i-1)&&d(i)<d(i+1))return `<span>${moonIcon(c?180:0,14)}<small>${t}</small></span>`}return ''});
+  return `<div class="nchart"><div class="nax"><small>${top}h</small><small>${+(top/2).toFixed(1)}h</small><small>0h</small></div>
+  <div class="nights" id="dnights">${ups.map((u,i)=>`<button type="button" class="${best.includes(u)?'best':''}" data-n="${i}" aria-label="${fmtD(u.d)}: ${fmtH(u.h)}"><i style="height:${Math.max(1.5,u.h/top*100)}%"></i></button>`).join('')}</div>
+  <div></div><div class="nmoon">${mk.map(m=>`<div>${m}</div>`).join('')}</div>
+  <div></div><div class="row" style="justify-content:space-between"><small>Tonight</small><small>${fmtD(ups[ups.length-1].d)}</small></div></div>
+  <div class="nsel" id="dnsel"></div>`}
+function nightSel(o,ups,mx,i){const u=ups[i];if(!u)return;document.querySelectorAll('#dnights button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===i));
+  const q=u.h>=mx*.75&&u.h>=1?['Great night','good']:u.h>=mx*.4&&u.h>=.5?['Decent night','ok']:u.h>0?['Poor night','poor']:['Not worth it','poor'];
+  const why=u.raw<.1?`It doesn’t get above ${P.prefs.minAlt}° in darkness.`:u.h<u.raw*.6?`Up for ${fmtH(u.raw)}, but a ${Math.round(u.ill*100)}%-lit moon spoils much of it.`:`Up for ${fmtH(u.raw)} in darkness; moon ${Math.round(u.ill*100)}% lit${u.ill<.3?', so barely a factor':''}.`;
+  $('#dnsel').innerHTML=`<div><b>${fmtD(u.d)}${u.k===todayKey()?' (tonight)':''}</b> <span class="tag ${q[1]}">${q[0]}</span><br><small>${fmtH(u.h)} of good dark time. ${why}${u.cloud!=null?` Forecast cloud about ${Math.round(u.cloud)}%.`:''}</small></div>${u.k!==nightKey?`<button class="btn sm" data-goto="${u.k}">Plan this night</button>`:''}`}
 function openDetail(id){
   const o=CAT.find(x=>x.id===id);if(!o)return;drawerId=id;drawerRig=drawerRig&&rigs().some(x=>x.id===drawerRig)?drawerRig:($('#rigsel').value||curRigId()||P.activeRig);
   const r=rigById(drawerRig),N=nightOf(nightKey),e=evalT(o,N,r),p=e.visual?null:plan(o,r,N,e),caps=capsFor(o.id),got=intFor(o.id);
   const fmtDec=d=>`${d<0?'−':'+'}${Math.floor(Math.abs(d))}°${pad(Math.round(Math.abs(d)%1*60))}′`;
   // upcoming 30 nights for this target (moonless dark hours above min)
-  const ups=[];for(let i=0;i<30;i++){const k=addDays(nightKey,i),d=fromKey(k);const n=nightOf(k);const x=evalT(o,n,r);ups.push({d,h:x.hours*(1-x.pen),k})}
+  const ups=[];for(let i=0;i<30;i++){const k=addDays(nightKey,i),d=fromKey(k);const n=nightOf(k);const x=evalT(o,n,r);ups.push({d,h:x.hours*(1-x.pen),raw:x.hours,ill:n.ill,ph:n.phase,cloud:x.cloud,k})}
   const mx=Math.max(...ups.map(u=>u.h),.1),best=[...ups].sort((a,b)=>b.h-a.h).slice(0,3);
   const dr=$('#drawer');
   dr.innerHTML=`<button class="x" id="dx" aria-label="Close">×</button>
@@ -1242,9 +1262,8 @@ function openDetail(id){
   <div class="frame" id="dframe"><svg></svg></div><small class="mute" id="dcap" style="display:block;margin-top:6px"></small>
   ${e.visual?visPlanHTML(o,r,N,e):''}${p?`<h3>Suggested plan</h3><dl class="planrow"><dt>Filter</dt><dd>${esc(p.filter)}</dd><dt>Sub length</dt><dd>${p.sub} s</dd><dt>This night</dt><dd>${p.tonight?`${p.tonight} subs (${fmtInt(p.tonight*p.sub)})`:'Not enough time up'}</dd><dt>Goal</dt><dd>${p.goal} subs, about ${p.hrs} h total</dd><dt>Gain</dt><dd>${esc(p.gain)}</dd><dt>Sampling</dt><dd>${esc(p.samp)}</dd><dt>Dither</dt><dd>${esc(p.dither)}</dd></dl>${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
   <div style="margin-top:12px"><small>Progress toward goal: ${fmtInt(got)} of ${p.hrs} h</small><div class="meter acc" style="margin-top:4px"><i style="width:${clamp(got/3600/p.hrs*100,0,100)}%"></i></div></div>`:''}
-  <h3>Next 30 nights</h3><small>Bars show moon-adjusted hours above ${P.prefs.minAlt}°. Best: ${best.map(b=>fmtD(b.d)).join(', ')}.</small>
-  <div class="nights">${ups.map(u=>`<i class="${best.includes(u)?'best':''}" style="height:${Math.max(2,u.h/mx*100)}%" title="${fmtD(u.d)}: ${fmtH(u.h)}"></i>`).join('')}</div>
-  <div class="row" style="justify-content:space-between"><small>${fmtD(ups[0].d)}</small><small>${fmtD(ups[29].d)}</small></div>
+  <h3>Best nights for this target</h3><small>Each bar is one night over the next 30. Height is the time it’s above ${P.prefs.minAlt}° in a fully dark sky, minus time lost to moonlight: taller is better. The three best are highlighted. Tap a night for details.</small>
+  ${nightsHTML(ups,best,mx)}
   <h3>Your sessions</h3>${caps.length?`<ul class="list">${caps.sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<li><span><b>${esc(c.date)}</b> · ${c.kind==='visual'?`Visual · ${esc(c.eye||'')}${c.vsee?`, seeing ${esc(c.vsee)}/5`:''}`:`${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s, gain ${esc(c.gain||'—')}`}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</span><span class="r">${esc(c.rating)}/5</span></li>`).join('')}</ul>`:'<p class="mute">Not logged yet.</p>'}
   <div class="row" style="margin-top:18px"><button class="btn pri" id="dlog">${e.visual?'Log an observation':'Log a capture of this target'}</button></div>`;
   fillRigSelect($('#drig'),drawerRig);
@@ -1254,6 +1273,8 @@ function openDetail(id){
   document.body.classList.add('open');
   const dtl=$('#dtl');dtl._draw=()=>drawTL(dtl,N,[e],true);
   const fr=$('#dframe');fr._draw=()=>e.visual?drawEye(fr,o,r,e.eye.opt,e.vis):drawFrame(fr,o,r);fillAbout(o);
+  const dn=$('#dnights');if(dn){const pick=Math.max(0,ups.indexOf(best[0]));nightSel(o,ups,mx,pick);dn.onclick=ev=>{const b=ev.target.closest('[data-n]');if(b)nightSel(o,ups,mx,+b.dataset.n)};
+    $('#dnsel').onclick=ev=>{const b=ev.target.closest('[data-goto]');if(!b)return;nightKey=b.dataset.goto;refresh();openDetail(o.id);toast(`Planning the night of ${fmtD(fromKey(nightKey))}`)}}
   requestAnimationFrame(()=>{dtl._draw();fr._draw();roD.disconnect();roD.observe(dtl);roD.observe(fr);$('#dx').focus()});
 }
 const roD=new ResizeObserver(es=>es.forEach(x=>x.target._draw&&x.target._draw()));
