@@ -18,7 +18,7 @@ Follow them for new screens in this app, and use them as the starting point for 
 - **The pictures are the focal point.** Photos of the targets should catch the eye first. Controls stay quiet: small icons, not big coloured buttons.
 - **Atmospheric, not chart-like.** Data drawn as a scene is preferred to rows of stats.
   The Tonight card (layout "C2") is the reference: the card is the night sky itself, with
-  - a gradient from twilight to dark and back,
+  - an even, faint tint (no coloured twilight ends),
   - faint stars,
   - the moon's path dashed across it,
   - big numbers for the moon and the clouds,
