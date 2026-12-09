@@ -214,7 +214,10 @@ async function build() {
   const loc = await where();
   const [cat, wx] = await Promise.all([loadCatalog(), clouds(loc)]);
   const now = new Date(), noon = new Date(now); noon.setHours(12, 0, 0, 0);
-  if (now.getHours() < 12) noon.setTime(noon.getTime() - 24 * H);
+  // still last night until sunrise; once the sun is up, plan tonight
+  let up = false;
+  try { const mid = new Date(now); mid.setHours(0, 0, 0, 0); const sr = A.SearchRiseSet(A.Body.Sun, new A.Observer(loc.lat, loc.lon, loc.elev || 0), +1, mid, 1); up = !!sr && now >= sr.date; } catch (e) {}
+  if (now.getHours() < 12 && !up) noon.setTime(noon.getTime() - 24 * H);
   const N = night(A, loc, noon, wx, 10 * 60000);
   const top = picks(cat, N, loc.lat), best = top[0], mi = moonInfo(N);
 
