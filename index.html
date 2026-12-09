@@ -542,8 +542,8 @@ Sky-Watcher 200PDS (Explorer 200P)|200|1000
 Sky-Watcher Skymax 102 Maksutov|102|1300
 Sky-Watcher Skymax 127 Maksutov|127|1500
 Sky-Watcher Skymax 180 Maksutov|180|2700
-Sky-Watcher Classic 200P Dobsonian|200|1200
-Sky-Watcher Skyliner 250P Dobsonian|250|1200
+Sky-Watcher Classic 200P Dobsonian|200|1200|manual
+Sky-Watcher Skyliner 250P Dobsonian|250|1200|manual
 Celestron EdgeHD 8|203|2032
 Celestron EdgeHD 9.25|235|2350
 Celestron EdgeHD 11|280|2800
@@ -556,7 +556,9 @@ Celestron NexStar 5SE|125|1250
 Celestron NexStar 4SE Maksutov|102|1325
 Celestron RASA 8|203|400
 Celestron RASA 11|279|620
-Celestron StarSense Explorer DX 130|130|650
+Celestron StarSense Explorer DX 130|130|650|manual
+Celestron StarSense Explorer 8 inch Dobsonian|203|1200|manual
+Celestron StarSense Explorer 10 inch Dobsonian|254|1200|manual
 Meade 8 inch SCT (LX90 / LX200 / LX850)|203|2000
 Meade 10 inch SCT (LX200 / LX600)|254|2500
 Meade ETX125 Maksutov|127|1900
@@ -565,7 +567,7 @@ Explore Scientific ED102 FCD100|102|714
 Explore Scientific ED127 FCD100|127|952
 Orion ED80T CF|80|480
 Orion 8 inch f/3.9 Astrograph|203|800
-Orion SkyQuest XT8 Dobsonian|203|1200
+Orion SkyQuest XT8 Dobsonian|203|1200|manual
 Takahashi FSQ-85EDX|85|450
 Takahashi FSQ-106EDX4|106|530
 Takahashi FC-76DCU|76|570
@@ -588,7 +590,7 @@ Sigma 105mm f/1.4 Art lens|75|105
 Sigma 40mm f/1.4 Art lens|28.6|40
 Canon EF 200mm f/2.8L lens|71|200
 Canon EF 100-400mm at 400mm f/5.6|71|400
-50mm f/1.8 lens|28|50`.split('\n').map(l=>{const [n,a,f]=l.split('|');return {n,ap:+a,fl:+f}});
+50mm f/1.8 lens|28|50`.split('\n').map(l=>{const [n,a,f,m]=l.split('|');return {n,ap:+a,fl:+f,manual:m==='manual'}});
 // cameras: name|sensor width mm|height mm|pixel um|type
 const CAMS=`ZWO ASI2600MC Pro|23.5|15.7|3.76|osc
 ZWO ASI2600MC Duo|23.5|15.7|3.76|osc
@@ -664,6 +666,7 @@ Fujifilm X-T5|23.5|15.6|3.04|dslr`.split('\n').map(l=>{const [n,w,h,px,c]=l.spli
 // smart telescopes: name|aperture|focal length|sensor w|h|pixel|longest sub s
 const SMART=`ZWO Seestar S50|50|250|5.6|3.2|2.9|20
 ZWO Seestar S30|30|150|5.6|3.2|2.9|20
+Dwarflab Dwarf mini|30|150|5.6|3.1|2.9|15
 Dwarflab Dwarf 3|35|150|7.7|4.3|2.0|15
 Vaonis Vespera II|50|250|11.2|6.3|2.9|10
 Vaonis Vespera Pro|50|250|7.1|7.1|2.0|10
@@ -1150,6 +1153,8 @@ $('#r-scope').addEventListener('change',()=>{const q=$('#r-scope').value;if(!q.t
   setV('#r-scope',g.n);setV('#r-ap',g.ap);setV('#r-fl',g.fl);
   if(g.smart){setV('#r-cam',g.n+' camera');setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color','osc');setV('#r-red',1);$('#r-guided').checked=false;setV('#r-unguided',g.unguided);
     $('#r-lookup').textContent=`Filled the whole rig from the ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}), built-in sensor, ${g.unguided} s subs on its alt-az mount.`}
+  else if(g.manual){$('#r-guided').checked=false;setV('#r-unguided',1);
+    $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}). It’s a hand-moved mount that doesn’t track the sky, so subs are capped at 1 s: great for the moon and planets as video, but deep-sky photos need a tracking mount.`}
   else $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.ap} mm aperture, ${g.fl} mm focal length (f/${(g.fl/g.ap).toFixed(1)}). Set Reducer / Barlow if you use one.`;
   if(/^new rig$/i.test($('#r-name').value.trim()))setV('#r-name',g.n.replace(/ \(.*\)/,''));
   readRig()});
