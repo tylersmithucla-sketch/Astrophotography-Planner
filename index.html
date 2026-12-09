@@ -491,7 +491,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
         <label class="camonly">Sensor width (mm)<input id="r-sw" type="number" step="any" min="1"></label>
         <label class="camonly">Sensor height (mm)<input id="r-sh" type="number" step="any" min="1"></label>
         <label class="camonly">Pixel size (µm)<input id="r-px" type="number" step="any" min="0.5"></label>
-        <div class="w4 camonly" id="r-eqrow" hidden><small>Mount mode</small><div class="row" style="margin-top:4px"><div class="seg" id="r-eq" role="group" aria-label="Mount mode"><button type="button" data-eq="0">Alt-az</button><button type="button" data-eq="1">EQ (polar aligned)</button></div></div><small id="r-eqnote" style="display:block;margin-top:6px"></small></div>
+        <div class="w4 camonly" id="r-eqrow" hidden><label class="chk"><input type="checkbox" id="r-eqcap">I can run it in EQ mode (tripod, polar aligned)</label><label id="r-eqsubl" style="max-width:220px">Longest EQ sub (s)<input id="r-eqsub" type="number" min="1"></label><small id="r-eqnote" style="display:block;margin-top:6px"></small></div>
         <label class="camonly">Longest unguided sub (s)<input id="r-unguided" type="number" min="1"></label>
         <label class="chk w4 camonly"><input type="checkbox" id="r-guided">Guided mount</label>
         <div class="w4 camonly"><small>Filters you own</small><div class="row" id="r-filters"></div></div>
@@ -982,7 +982,7 @@ let mode=(()=>{try{return localStorage.getItem('anp.mode')==='visual'?'visual':'
 const MODE=()=>mode;
 const curRigId=()=>MODE()==='visual'?P.activeVisual:P.activeRig;
 function fixActives(){const im=rigs().filter(x=>!isVis(x)),vi=rigs().filter(isVis);if(!im.some(x=>x.id===P.activeRig))P.activeRig=(im[0]||rigs()[0]||{}).id||'';if(!vi.some(x=>x.id===P.activeVisual))P.activeVisual=(vi[0]||{}).id||''}
-function normP(p){p.prefs=p.prefs||{};p.rigs=p.rigs||[];p.eyepieces=p.eyepieces||[];p.barlows=p.barlows||[];p.vfilters=p.vfilters||[];const keep=P;P=p;fixActives();P=keep;return p}
+function normP(p){p.prefs=p.prefs||{};p.rigs=p.rigs||[];p.rigs.forEach(r=>{const sm=SMART.find(x=>x.n===r.scope||r.cam===x.n+' camera');if(sm&&r.eq&&+r.unguided>sm.unguided){r.eqSub=+r.unguided;r.unguided=sm.unguided}});p.eyepieces=p.eyepieces||[];p.barlows=p.barlows||[];p.vfilters=p.vfilters||[];const keep=P;P=p;fixActives();P=keep;return p}
 normP(P);
 const VFILT=[['moon','Moon filter'],['uhc','UHC / nebula'],['oiii','OIII'],['80a','#80A blue'],['21','#21 orange'],['25','#25 red'],['12','#12 yellow'],['58a','#58A green']];
 const VFNAME=Object.fromEntries(VFILT);
@@ -1106,14 +1106,22 @@ function plan(o,r,N,ev){
   if(kind==='bb'&&N.ill>.5)sub*=.7;
   sub=kind==='nb'?clamp(sub,120,600):clamp(sub,10,300);
   if(o.id==='M42'&&kind==='bb')sub=Math.min(sub,30);
-  const notes0=[];let note='';if(!r.guided&&sub>(+r.unguided||30)){sub=+r.unguided||30;note='Capped at your unguided limit.'}
+  const notes0=[];
   if(o.type==='CO'&&sub>60){sub=60;notes0.push('Kept short because the comet drifts against the stars.')}
-  sub=nice(sub);
   const sb=sbOf(o);
   let hrs=['OC','GC','AST'].includes(o.type)?1.5:clamp((sb-11)*1.4,2,20);
   hrs*=kind==='nb'?1+(b-4)*.05:({1:.6,2:.65,3:.75,4:.85,5:1,6:1.25,7:1.5,8:1.8,9:2}[b]||1);
   if(kind==='nb'&&filter.startsWith('S'))hrs*=1.8;else if(kind==='nb'&&filter.startsWith('H'))hrs*=1.3;
   hrs=Math.round(clamp(hrs,1,30)*2)/2;
+  // smart scope that can also run in EQ mode: use it only where longer subs pay off
+  let mount=null;const em=eqMax(r);
+  if(!r.guided&&em&&r.eq){const az=+r.unguided||smartOf(r).unguided,eqL=+r.eqSub||em,ideal=sub,gainX=Math.min(ideal,eqL)/az;
+    if(ideal<=az*1.5)mount={eq:false,why:`Alt-az is enough: from Bortle ${b} this target only wants about ${nice(Math.min(ideal,az*1.5))} s subs, so EQ mode would add little. Skip the polar alignment.`};
+    else if(hrs<2||o.type==='CO'&&gainX<3)mount={eq:false,why:`Alt-az is enough: ${o.type==='CO'?'the comet moves, so subs stay short anyway':`a bright target that only needs about ${hrs} h`}. Skip the polar alignment.`};
+    else{const s2=nice(Math.min(ideal,eqL));mount={eq:true,why:`Worth the polar alignment: ${s2} s subs instead of ${az} s means about ${Math.round(s2/az)}× fewer frames for the same time, fainter detail per frame and no field rotation over a ${hrs} h project.`}}
+    sub=Math.min(sub,mount.eq?eqL:az)}
+  let note='';if(!r.guided&&!(mount&&mount.eq)&&sub>(+r.unguided||30)){sub=+r.unguided||30;note='Capped at your unguided limit.'}
+  sub=nice(sub);
   const goal=Math.ceil(hrs*3600/sub),tonight=ev&&ev.hours?Math.floor(ev.hours*3600*.85/sub):0;
   const ratio=(+P.prefs.seeing||2.5)/st.scale;
   const samp=ratio<1?`Undersampled at ${st.scale.toFixed(2)}″/px: dither and drizzle 2×`:ratio>3.2?`Oversampled at ${st.scale.toFixed(2)}″/px: bin 2×2`:`Well matched at ${st.scale.toFixed(2)}″/px`;
@@ -1126,7 +1134,7 @@ function plan(o,r,N,ev){
   if(N.dew)notes.push('Dew is likely after dark: run heaters from the start.');
   if(ev&&ev.cloud!=null&&ev.cloud>50)notes.push(`Forecast cloud averages ${Math.round(ev.cloud)}% while it is up.`);
   if(o.id==='M42')notes.push('Blend a set of 5–10 s subs to keep the Trapezium from clipping.');
-  return {filter,kind,sub,goal,hrs,tonight,gain,samp,dither:r.guided?'Every 3–5 subs':'Nudge the mount every 15–20 minutes',notes}
+  return {filter,kind,sub,goal,hrs,tonight,gain,samp,dither:r.guided?'Every 3–5 subs':'Nudge the mount every 15–20 minutes',notes,mount}
 }
 
 /* ---------- drawing ---------- */
@@ -1241,7 +1249,7 @@ function renderTonight(){
     <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${e.visual?(seen?'<span class="tag got">Seen</span>':''):got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${sizeTxt(e.o)}</small></div>
     <div class="pw"><b style="white-space:nowrap">${fmtT(e.first)} – ${fmtT(e.last)}</b><small>${fmtH(e.hours)} above ${P.prefs.minAlt}°, peaks ${Math.round(e.maxAlt)}°${e.visual&&e.eye.opt?` · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:''}</small></div>
     <div class="ps"><div class="meter acc"><i style="width:${e.score}%"></i></div><small>Score ${e.score}</small></div>
-    <div class="pp">${e.visual?`<small>${e.eye.opt?esc(e.eye.opt.name)+' · '+Math.round(e.eye.opt.m)+'×':'Add eyepieces in Setup'}</small><small>${e.diff} · ${esc(e.fit.txt)}</small>`:`<small>${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}</small><small>${esc(e.fit.txt)}${e.pen>.3?' · moon':''}</small>`}</div></li>`}).join(''):`<li class="empty">Nothing clears ${P.prefs.minAlt}° in darkness with these filters. Try another type, lower the altitude limit in Setup, or pick another night.</li>`;
+    <div class="pp">${e.visual?`<small>${e.eye.opt?esc(e.eye.opt.name)+' · '+Math.round(e.eye.opt.m)+'×':'Add eyepieces in Setup'}</small><small>${e.diff} · ${esc(e.fit.txt)}</small>`:`<small>${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${p.mount&&p.mount.eq?' · EQ mode':''}</small><small>${esc(e.fit.txt)}${e.pen>.3?' · moon':''}</small>`}</div></li>`}).join(''):`<li class="empty">Nothing clears ${P.prefs.minAlt}° in darkness with these filters. Try another type, lower the altitude limit in Setup, or pick another night.</li>`;
   // week strip
   const wk=[];for(let i=-1;i<6;i++)wk.push(addDays(nightKey,i));
   $('#week').innerHTML=wk.map(k=>{const n=nightOf(k);const best=evalAll(n,r).filter(keepE).sort((a,b)=>b.score-a.score)[0];const V=nightVerdict(n);
@@ -1398,8 +1406,8 @@ function renderSetup(){
   if(!rigEdit||!rigById(rigEdit))rigEdit=P.activeRig;fillRigSelect($('#r-pick'),rigEdit);
   const r=rigById(rigEdit);$('#r-filters').innerHTML=FILTERS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-f="${k}" ${r&&(r.filters||[]).includes(k)?'checked':''}>${t}</label>`).join('');
   if(r){$('#r-kind').value=kindOf(r);document.querySelectorAll('#v-setup .camonly').forEach(el=>el.hidden=isVis(r));$('#r-name').value=r.name;$('#r-scope').value=r.scope||'';$('#r-cam').value=r.cam||'';$('#r-ap').value=r.ap;$('#r-fl').value=r.fl;$('#r-red').value=r.red||1;$('#r-color').value=r.color;$('#r-sw').value=r.sw;$('#r-sh').value=r.sh;$('#r-px').value=r.px;$('#r-unguided').value=r.unguided||30;$('#r-guided').checked=!!r.guided}
-  {const em=eqMax(r),sm=smartOf(r);$('#r-eqrow').hidden=!r||isVis(r)||!em;if(em){const on=!!r.eq;document.querySelectorAll('#r-eq button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.eq==='1')===on));
-    $('#r-eqnote').textContent=on?`EQ mode: tilt the Dwarf to the pole on its tripod and polar-align it in the app. No field rotation, so subs up to ${em} s; Thule now plans with ${+r.unguided||em} s.`:`Alt-az: ${sm.unguided} s subs. On a tripod you can switch the Dwarf to EQ mode for subs up to ${em} s.`}}
+  {const em=eqMax(r),sm=smartOf(r);$('#r-eqrow').hidden=!r||isVis(r)||!em;if(em){$('#r-eqcap').checked=!!r.eq;$('#r-eqsubl').hidden=!r.eq;$('#r-eqsub').value=+r.eqSub||em;
+    $('#r-eqnote').textContent=r.eq?`Thule picks the mode for each target: EQ when long subs pay off (faint nebulae and galaxies over several hours), alt-az with ${+r.unguided||sm.unguided} s subs when they don’t, so you skip the polar alignment.`:`Tick this if you have a tripod that lets the ${sm.n.replace(/^Dwarflab /,'')} run in EQ mode (subs up to ${em} s). Thule will then suggest it only for targets that need it.`}}
   derived();renderEP();const act=r&&r.id===(isVis(r)?P.activeVisual:P.activeRig);$('#r-active').textContent=act?(isVis(r)?'Used in Observe mode':'Used in Photograph mode'):(isVis(r)?'Use in Observe mode':'Use in Photograph mode');$('#r-active').disabled=!!act;
 }
 function derived(){const r=rigById(rigEdit);if(!r){$('#r-derived').innerHTML='';return}
@@ -1621,8 +1629,8 @@ $('#r-scope').addEventListener('change',()=>{const q=$('#r-scope').value;if(!q.t
   if(g&&/^(new rig|rig)?$/i.test($('#r-name').value.trim()))setV('#r-name',g.n.replace(/^(Dwarflab|ZWO|Unistellar|Vaonis|Celestron|Sky-Watcher|William Optics)\s+/,''));
   if(!g){$('#r-lookup').textContent=gearFind.many>1?`“${q}” matches ${gearFind.many} models: pick the exact one from the list.`:`“${q}” isn’t in the built-in list, so enter its aperture and focal length from the maker’s spec sheet.`;return}
   setV('#r-scope',g.n);setV('#r-ap',g.ap);setV('#r-fl',g.fl);
-  if(g.smart){setV('#r-cam',g.n+' camera');setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color','osc');setV('#r-red',1);$('#r-guided').checked=false;setV('#r-unguided',g.unguided);{const rr=rigById(rigEdit);if(rr)rr.eq=false}
-    $('#r-lookup').textContent=`Filled the whole rig from the ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}), built-in sensor, ${g.unguided} s subs on its alt-az mount${EQMAX[g.n]?`. Shooting from a tripod in EQ mode? Switch Mount mode below for subs up to ${EQMAX[g.n]} s`:''}.`}
+  if(g.smart){setV('#r-cam',g.n+' camera');setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color','osc');setV('#r-red',1);$('#r-guided').checked=false;setV('#r-unguided',g.unguided);
+    $('#r-lookup').textContent=`Filled the whole rig from the ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}), built-in sensor, ${g.unguided} s subs on its alt-az mount${EQMAX[g.n]?`. Have a tripod for EQ mode? Tick it below and Thule will suggest it for targets that need subs up to ${EQMAX[g.n]} s`:''}.`}
   else if(g.manual){$('#r-guided').checked=false;setV('#r-unguided',1);setV('#r-kind','visual');
     $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}). It’s a hand-moved mount that doesn’t track the sky, so it’s set up for viewing: Observe mode uses your eyepieces below. For moon and planet video, switch “Used for” to Photography.`}
   else $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.ap} mm aperture, ${g.fl} mm focal length (f/${(g.fl/g.ap).toFixed(1)}). Set Reducer / Barlow if you use one.`;
@@ -1637,8 +1645,8 @@ $('#r-cam').addEventListener('change',()=>{const q=$('#r-cam').value;if(!q.trim(
 ['#r-name','#r-scope','#r-cam','#r-ap','#r-fl','#r-red','#r-color','#r-sw','#r-sh','#r-px','#r-unguided','#r-guided'].forEach(s=>$(s).addEventListener('change',readRig));
 $('#r-filters').addEventListener('change',readRig);
 $('#r-pick').onchange=e=>{rigEdit=e.target.value;renderSetup()};
-$('#r-eq').onclick=e=>{const b=e.target.closest('[data-eq]');const r=rigById(rigEdit);if(!b||!r)return;const on=b.dataset.eq==='1',sm=smartOf(r);r.eq=on;r.unguided=on?eqMax(r):sm.unguided;
-  saveProfile();nightCache.clear();curEvals=[];renderSetup();toast(on?`EQ mode on: plans use subs up to ${r.unguided} s`:`Alt-az mode: subs up to ${r.unguided} s`)};
+$('#r-eqcap').onchange=e=>{const r=rigById(rigEdit);if(!r)return;r.eq=e.target.checked;if(r.eq&&!r.eqSub)r.eqSub=eqMax(r);saveProfile();nightCache.clear();curEvals=[];renderSetup()};
+$('#r-eqsub').onchange=e=>{const r=rigById(rigEdit),v=parseFloat(e.target.value);if(!r||!(v>0))return;r.eqSub=v;saveProfile();nightCache.clear();curEvals=[];renderSetup()};
 $('#r-new').onclick=()=>{const r={id:'r'+uid(),kind:MODE()==='visual'?'visual':'imaging',name:'New rig',scope:'',cam:'',ap:80,fl:480,red:1,color:'osc',sw:23.5,sh:15.7,px:3.76,guided:true,unguided:30,filters:['uvir']};P.rigs.push(r);rigEdit=r.id;saveProfile();renderSetup();$('#r-name').focus();$('#r-name').select()};
 $('#r-del').onclick=()=>{if(rigs().length<2){$('#r-msg').textContent='Keep at least one rig.';return}const b=$('#r-del');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Press again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete rig'},4000);return}
   P.rigs=P.rigs.filter(r=>r.id!==rigEdit);fixActives();rigEdit=P.activeRig;b.dataset.sure='';b.textContent='Delete rig';saveProfile();refresh()};
@@ -1675,9 +1683,9 @@ function rigAdvice(o,r,e){const pros=[],cons=[];if(!r)return {m:0,pros,cons};
   let samp=1;if(ratio<1&&!big){samp=.75;cons.push(`Coarse pixels (${st.scale.toFixed(1)}″ each) blur small details`)}else if(ratio>3.2){samp=.9;cons.push(`Very fine pixels (${st.scale.toFixed(2)}″): bin 2×2 to cut noise`)}else if(ratio>=1)pros.push(`Pixel scale suits typical seeing`);
   let nbF=1;if(nbT){if(hasNB(r))pros.push('Narrowband filter cuts moonlight and town glow on this nebula');else{nbF=bort>=5?.8:.95;if(bort>=5)cons.push('No narrowband filter: town glow limits contrast on this nebula')}}
   if(isSmart(r))pros.push('Automatic: it tracks, stacks and dithers for you');
-  if(isSmart(r)&&r.eq)pros.push(`EQ mode: ${+r.unguided} s subs with no field rotation`);
+  const pl=isSmart(r)&&r.eq&&eqMax(r)?plan(o,r,nightOf(nightKey),e):null;if(pl&&pl.mount&&pl.mount.eq)pros.push(`EQ mode pays off here: ${pl.sub} s subs, no field rotation`);
   else if(!r.guided&&(+r.unguided||30)<60)cons.push(`Unguided, so subs stay at ${+r.unguided||30} s or less and you need many of them`);else if(r.guided)pros.push('Guided: long subs are fine');
-  if(isSmart(r)&&(+r.unguided||30)<=20&&!big)cons.push(`Short ${+r.unguided||30} s subs and a small sensor: plan on several nights`);
+  if(isSmart(r)&&(+r.unguided||30)<=20&&!big&&!(pl&&pl.mount&&pl.mount.eq))cons.push(`Short ${+r.unguided||30} s subs and a small sensor: plan on several nights`);
   return {m:clamp(fit.f*spd*ap*samp*nbF,0,1),pros,cons}}
 const gradeOf=m=>m>=.6?['Excellent','good']:m>=.4?['Good','ok']:m>=.22?['Fair','poor']:['Poor','poor'];
 function rigsHTML(o,N,r,e){const ls=rigs().filter(x=>kindOf(x)===kindOf(r));if(!r)return '';
@@ -1692,6 +1700,7 @@ function planDL(o,r,p,e){const st=rigStats(r),sm=isSmart(r),b=+P.loc.bortle||5,s
   const tn=p.tonight>=p.goal?`${p.goal} × ${p.sub} s (${fmtH(p.goal*p.sub/3600)})`:p.tonight?`${p.tonight} × ${p.sub} s (${fmtH(p.tonight*p.sub/3600)})`:'Not enough time up';
   const tx=p.tonight>=p.goal?`Enough dark time tonight to reach the whole goal (${fmtH(e.hours)} usable).`:p.tonight?`About ${Math.round(p.tonight/p.goal*100)}% of the goal; finish on other nights.`:'Try another night.';
   return `<h3>Suggested plan</h3><dl class="plan2">
+  ${p.mount?row('Mount mode',p.mount.eq?'EQ (polar aligned)':'Alt-az',esc(p.mount.why)):''}
   ${row('Filter',esc(p.filter),fx)}
   ${row('Each exposure',`${p.sub} s`,capped?`The longest your mount tracks without guiding${sm?' (the scope’s own limit)':''}. Short subs are fine; you just take more of them.`:`Long enough to rise above camera noise under a Bortle ${b} sky.`)}
   ${row('Total goal',`${p.hrs} h (${p.goal} subs)`,`Total exposure for a clean, low-noise image of this target from Bortle ${b}. It can be spread over several nights.`)}
