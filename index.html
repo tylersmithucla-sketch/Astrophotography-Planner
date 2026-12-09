@@ -163,6 +163,12 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
   <nav id="nav"><a href="#tonight">Tonight</a><a href="#events">Events</a><a href="#targets">Targets</a><a href="#log">Log</a><a href="#setup">Setup</a></nav>
   <div class="tools"><span class="chip" id="locchip">Location <b id="locname">…</b></span><button class="btn sm" id="redbtn" aria-pressed="false">Red light</button></div>
 </div></header>
+<div class="sample" id="geobar" hidden><span id="geobartxt"></span> <button id="geobtn">Use my location</button><details id="geohelp" style="margin-top:6px;text-align:left;max-width:640px;margin-inline:auto"><summary style="cursor:pointer">How to allow location</summary><ol style="margin:6px 0 0;padding-left:20px">
+<li>iPhone: Settings → Privacy &amp; Security → Location Services → turn it on, then Safari Websites → While Using the App (and Precise Location on).</li>
+<li>In Safari on this page: tap aA → Website Settings → Location → Ask or Allow.</li>
+<li>Installed on the home screen: Settings → Apps → Safari → Location → Ask or Allow.</li>
+<li>Android Chrome: tap the icon left of the address → Permissions → Location → Allow.</li>
+<li>Then tap “Use my location” again.</li></ol></details></div>
 <div class="sample" id="samplebar" hidden>Showing an example location, rigs and log. <button id="gosetup">Enter your location and gear</button> to make the picks yours.</div>
 
 <main>
@@ -875,24 +881,28 @@ function closeDetail(){document.body.classList.remove('open');drawerId=null}
 /* ---------- current location ---------- */
 const GEO={at:0,msg:''};
 const geoMsg=t=>{GEO.msg=t;const el=$('#s-geomsg');if(el)el.textContent=t};
+const hostedInClaude=/claude|anthropic/.test(location.hostname);
+function geoBar(t,help){if(hostedInClaude||!t){$('#geobar').hidden=true;return}$('#geobartxt').textContent=t;$('#geohelp').hidden=!help;$('#geobar').hidden=false}
 const distKm=(a,b,c,d)=>sep(b/15,a,d/15,c)*111.2;
 async function placeName(lat,lon){try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
   const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,{signal:ctl.signal});clearTimeout(t);if(!r.ok)return null;const j=await r.json();
   const place=j.city||j.locality||'';const reg=j.principalSubdivisionCode?j.principalSubdivisionCode.split('-').pop():j.countryCode||'';return place?`${place}${reg?', '+reg:''}`:null}catch(e){return null}}
 function locate(force){
   if(!force&&P.prefs.follow===false)return;
-  if(!navigator.geolocation){geoMsg('This browser has no location service; enter the site by hand.');return}
-  GEO.at=Date.now();if(force)geoMsg('Finding you…');
+  if(!navigator.geolocation){geoMsg('This browser has no location service; enter the site by hand.');geoBar('This browser can’t share your location. Enter your site in Setup.');return}
+  GEO.at=Date.now();if(force){geoMsg('Finding you…');geoBar('')}
   try{navigator.geolocation.getCurrentPosition(async p=>{
     const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3),km=distKm(lat,lon,+P.loc.lat,+P.loc.lon);
-    geoMsg(`Located at ${fmtT(new Date())}, accurate to about ${Math.max(1,Math.round(p.coords.accuracy/1000))} km.`);
+    geoMsg(`Located at ${fmtT(new Date())}, accurate to about ${Math.max(1,Math.round(p.coords.accuracy/1000))} km.`);geoBar('');
     if(km<3&&!force)return;
     const was=P.loc.name;P.loc.lat=lat;P.loc.lon=lon;if(p.coords.altitude!=null)P.loc.elev=Math.round(p.coords.altitude);
     P.loc.name=(await placeName(lat,lon))||`Near ${lat.toFixed(2)}, ${lon.toFixed(2)}`;
     saveProfile();nightCache.clear();EV=null;curEvals=[];bmCache.clear();
     if(km>=3)toast(`Location updated to ${P.loc.name}${km>25?'. Check the Bortle class in Setup':''}`);
     refresh();loadWeather();
-  },err=>{geoMsg(err.code===1?'Location permission is off for this site; allow it in the browser’s site settings or enter the site by hand.':'Location isn’t available here; enter the site by hand.')},{timeout:12000,maximumAge:10*60000})}catch(e){geoMsg('Location isn’t available here; enter the site by hand.')}
+  },err=>{const denied=err.code===1;
+    geoMsg(denied?'Location is blocked for this site; see the steps at the top of the page, or enter the site by hand.':'Couldn’t get a location fix; try again or enter the site by hand.');
+    geoBar(denied?'Location is blocked, so this is still showing '+P.loc.name+'.':'Couldn’t get a location fix, so this is still showing '+P.loc.name+'.',denied)},{timeout:15000,maximumAge:10*60000})}catch(e){geoMsg('Location isn’t available here; enter the site by hand.')}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-GEO.at>30*60000)locate();if(WX.src==='live'&&(WX.stale||Date.now()-WX.at>30*60000))loadWeather()});
 setInterval(()=>{if(!document.hidden&&WX.src==='live')loadWeather()},60*60000);
@@ -954,6 +964,7 @@ siteFields.forEach(s=>$(s).addEventListener('change',()=>{const n=(id,d,lo,hi)=>
   P.loc={name:$('#s-name').value.trim()||'My site',lat:n('#s-lat',P.loc.lat,-90,90),lon:n('#s-lon',P.loc.lon,-180,180),elev:n('#s-elev',0,-500,9000),bortle:Math.round(n('#s-bortle',5,1,9)),tz:validTZ($('#s-tz').value.trim())?$('#s-tz').value.trim():TZ()};$('#s-tz').value=P.loc.tz;
   P.prefs.minAlt=n('#s-minalt',30,0,80);P.prefs.seeing=n('#s-seeing',2.5,.5,6);saveProfile();nightCache.clear();EV=null;curEvals=[];$('#locname').textContent=P.loc.name;derived();if(moved)loadWeather()}));
 $('#s-geo').onclick=()=>locate(true);
+$('#geobtn').onclick=()=>locate(true);
 $('#s-follow').onchange=e=>{P.prefs.follow=e.target.checked;saveProfile();if(e.target.checked)locate(true)};
 ['#r-name','#r-scope','#r-cam','#r-ap','#r-fl','#r-red','#r-color','#r-sw','#r-sh','#r-px','#r-unguided','#r-guided'].forEach(s=>$(s).addEventListener('change',readRig));
 $('#r-filters').addEventListener('change',readRig);
