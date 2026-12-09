@@ -130,7 +130,25 @@ async function main() {
     if (!c) return;
   }
   let state = loadState();
-  let fetched = 0, sentNow = 0, note = '';
+  let fetched = 0, sentNow = 0, on = null;
+  const failed = [];
+  const log = t => console.log(t);
+  // send one copied session to GitHub; 'stop' when GitHub refuses (token, network), so the rest wait
+  async function upload(k) {
+    const dir = fm.joinPath(pend, k);
+    if (!fm.fileExists(fm.joinPath(dir, 'meta.json'))) return 'skip';
+    const m = JSON.parse(fm.readString(fm.joinPath(dir, 'meta.json')));
+    try {
+      const fitsPath = `photos/dw${m.key}-original.fits`;
+      const fitsSha = await ghPut(c, fitsPath, fm.read(fm.joinPath(dir, 'stacked.fits')).toBase64String());
+      await ghPut(c, `inbox/${m.key}.json`, Data.fromString(JSON.stringify({ ...m, fits: fitsPath, fitsSha })).toBase64String());
+      fm.remove(dir); sentNow++; return 'ok';
+    } catch (e) {
+      if (e.status === 401) { Keychain.remove(KC_GH); failed.push('GitHub turned the token down; run the script in Scriptable to paste a new one'); return 'stop'; }
+      if (!e.status) { failed.push(`Upload paused (${e.message || e}); the rest go next time`); return 'stop'; }
+      failed.push(`${m.target || m.name}: couldn’t upload (${e.message || e}); it will be tried again`); return 'next';
+    }
+  }
 
   // 1-2. new sessions from the Dwarf
   const dw = await findDwarf();
@@ -147,37 +165,33 @@ async function main() {
     }
     const fresh = items.filter(it => !state.seen[keyOf(it.fileName)]).map(metaOf).filter(m => m.dwarfFits)
       .sort((a, b) => (a.kind === 'restack') - (b.kind === 'restack') || String(a.start).localeCompare(String(b.start)));
+    on = await online(c);
+    let n = 0;
     for (const m of fresh) {
+      n++;
+      if (interactive) log(`Session ${n} of ${fresh.length}: ${m.target || m.name}`);
       try {
-        const r = await req(`http://${dw.ip}${encodeURI(m.dwarfFits)}`, { kind: 'data', secs: 180 });
-        if (r.status !== 200) throw new Error('download ' + r.status);
+        const r = await req(`http://${dw.ip}${encodeURI(m.dwarfFits)}`, { kind: 'data', secs: 300 });
+        if (r.status !== 200) throw new Error('the Dwarf answered ' + r.status);
         const dir = fm.joinPath(pend, m.key); if (!fm.fileExists(dir)) fm.createDirectory(dir, true);
         fm.write(fm.joinPath(dir, 'stacked.fits'), r.data);
         fm.writeString(fm.joinPath(dir, 'meta.json'), JSON.stringify(m));
         state.seen[m.key] = 1; saveState(state); fetched++;
-      } catch (e) { note = `Couldn’t download ${m.target || m.name} (${e.message || e}); it will be tried again next time.`; break; }
+      } catch (e) { failed.push(`${m.target || m.name}: couldn’t download (${e.message || e})`); continue; }
+      // upload straight away when GitHub is reachable, so Thule can start on it
+      if (on === true) { const u = await upload(m.key); if (u === 'stop') on = false; }
     }
   } else if (!state) {
     await say('Dwarf not found', 'Turn the Dwarf on and join the same Wi‑Fi (or its hotspot), then run this again.');
     return;
   }
 
-  // 3. hand waiting sessions to Thule
+  // 3. anything still waiting (copied on the hotspot, or from an earlier run)
   const waiting = fm.listContents(pend).filter(k => fm.fileExists(fm.joinPath(pend, k, 'meta.json')));
   if (waiting.length) {
-    const on = await online(c);
-    if (on === true) {
-      for (const k of waiting) {
-        const dir = fm.joinPath(pend, k), m = JSON.parse(fm.readString(fm.joinPath(dir, 'meta.json')));
-        try {
-          const fitsPath = `photos/dw${m.key}-original.fits`;
-          const fitsSha = await ghPut(c, fitsPath, fm.read(fm.joinPath(dir, 'stacked.fits')).toBase64String());
-          const out = { ...m, fits: fitsPath, fitsSha };
-          await ghPut(c, `inbox/${m.key}.json`, Data.fromString(JSON.stringify(out)).toBase64String());
-          fm.remove(dir); sentNow++;
-        } catch (e) { note = `Upload stopped (${e.message || e}); the rest will go next time.`; if (e.status === 401) Keychain.remove(KC_GH); break; }
-      }
-    } else if (on !== false) note = `GitHub answered ${on}. Check the token in Thule’s Backup and sync.`;
+    if (on === null) on = await online(c);
+    if (on === true) { for (const k of waiting) if (await upload(k) === 'stop') break; }
+    else if (on !== false) failed.push(`GitHub answered ${on}. Check the token in Thule’s Backup and sync`);
   }
 
   const left = fm.listContents(pend).length;
@@ -185,7 +199,7 @@ async function main() {
   if (fetched) parts.push(`${fetched} new session${fetched === 1 ? '' : 's'} copied from the Dwarf`);
   if (sentNow) parts.push(`${sentNow} sent to Thule; open Thule to see ${sentNow === 1 ? 'it' : 'them'}`);
   if (left) parts.push(`${left} waiting to upload when you’re back online`);
-  if (note) parts.push(note);
+  if (failed.length) parts.push(failed.slice(0, 4).join('. ') + (failed.length > 4 ? ` (and ${failed.length - 4} more)` : ''));
   if (parts.length) await say('Thule Dwarf import', parts.join('. ') + '.');
   else if (interactive) await say('Thule Dwarf import', dw ? 'No new sessions on the Dwarf.' : 'The Dwarf isn’t reachable right now, and nothing is waiting to upload.');
 }
