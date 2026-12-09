@@ -1,14 +1,30 @@
 {
-  "name": "Astro Night Planner",
-  "short_name": "Astro Night",
-  "description": "What to image tonight from your location and gear, with a capture log.",
+  "name": "Thule",
+  "short_name": "Thule",
+  "description": "Night-sky planner for astrophotography and visual observing. In memory of David Thuleen.",
   "start_url": "./#tonight",
   "scope": "./",
   "display": "standalone",
   "background_color": "#060a14",
   "theme_color": "#060a14",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

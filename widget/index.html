@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astro Night widget for iPhone</title><meta name="theme-color" content="#05070d"><link rel="apple-touch-icon" href="../icon-192.png">
+<title>Thule widget for iPhone</title><meta name="theme-color" content="#05070d"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 :root{--bg:#05070d;--surf:#0f1424;--line:#1c2440;--ink:#eef2ff;--mute:#8a93a8;--acc:#ff5d6c;--sup:#46d9cf}
 body{margin:0;background:radial-gradient(900px 420px at 50% -120px,#16203d,transparent 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
@@ -22,19 +22,19 @@ code{background:#0b1022;border:1px solid var(--line);border-radius:6px;padding:0
 <ol>
 <li><b>Get Scriptable</b><small>Free on the App Store.</small><br><a class="btn ghost" href="https://apps.apple.com/app/scriptable/id1405459188">Open App Store</a></li>
 <li><b>Copy the script</b><small>A short loader: it fetches the latest widget from this site, so improvements arrive on their own.</small><br><button class="btn" id="copy">Copy script</button><span class="ok" id="ok" hidden>Copied ✓</span>
-<pre id="code">// Astro Night widget for Scriptable. Paste this whole script into a new Scriptable script.
+<pre id="code">// Thule widget for Scriptable. Paste this whole script into a new Scriptable script.
 // It downloads the latest widget from your planner site each time (and keeps a copy for offline use).
 const url = &#x27;https://tylersmithucla-sketch.github.io/Astrophotography-Planner/widget/astro-night-widget.js&#x27;;
 const fm = FileManager.local(), path = fm.joinPath(fm.cacheDirectory(), &#x27;astro-night-widget.js&#x27;);
 let code = null;
 try { const r = new Request(url); r.timeoutInterval = 10; code = await r.loadString(); if (!code.includes(&#x27;ANP_WIDGET&#x27;)) throw 0; fm.writeString(path, code); }
 catch (e) { if (fm.fileExists(path)) code = fm.readString(path); }
-if (!code) throw new Error(&#x27;Couldn’t download the Astro Night widget. Check your connection and run it again.&#x27;);
+if (!code) throw new Error(&#x27;Couldn’t download the Thule widget. Check your connection and run it again.&#x27;);
 await new (Object.getPrototypeOf(async function () {}).constructor)(code)();
 </pre></li>
-<li><b>Paste it into Scriptable</b><small>Open Scriptable, tap <b style="display:inline">+</b> (top right), tap in the empty page and choose Paste. Tap the title at the top and rename it <code>Astro Night</code>, then tap Done.</small></li>
+<li><b>Paste it into Scriptable</b><small>Open Scriptable, tap <b style="display:inline">+</b> (top right), tap in the empty page and choose Paste. Tap the title at the top and rename it <code>Thule</code>, then tap Done.</small></li>
 <li><b>Run it once</b><small>Tap the script in Scriptable’s list. Allow location when asked, then choose a size to preview.</small></li>
-<li><b>Add the widget</b><small>On your Home Screen, press and hold an empty spot, tap <b style="display:inline">Edit</b> (top left) → <b style="display:inline">Add Widget</b>, search for Scriptable, pick Small, Medium or Large and tap Add Widget. Then press and hold the new widget → <b style="display:inline">Edit Widget</b> → Script: <code>Astro Night</code>.</small></li>
+<li><b>Add the widget</b><small>On your Home Screen, press and hold an empty spot, tap <b style="display:inline">Edit</b> (top left) → <b style="display:inline">Add Widget</b>, search for Scriptable, pick Small, Medium or Large and tap Add Widget. Then press and hold the new widget → <b style="display:inline">Edit Widget</b> → Script: <code>Thule</code>.</small></li>
 </ol>
 <p><b>Options</b> <small>(press and hold the widget → Edit Widget → Parameter)</small></p>
 <p class="mute" style="font-size:14px">• <code>visual</code> ranks targets for viewing through the telescope instead of photography.<br>• <code>33.12,-117.09</code> uses a fixed place (latitude, longitude) instead of your current location.<br>• Use both with a semicolon: <code>visual;33.12,-117.09</code>.</p>

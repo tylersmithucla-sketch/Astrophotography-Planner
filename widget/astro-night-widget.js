@@ -1,4 +1,4 @@
-// ANP_WIDGET: Astro Night Planner home-screen widget for Scriptable (iOS).
+// ANP_WIDGET: Thule home-screen widget for Scriptable (iOS).
 // Loaded by the short loader script; see widget/index.html for setup.
 // Widget parameter (optional, long-press the widget > Edit Widget > Parameter):
 //   "visual"            rank targets for viewing instead of photography
@@ -240,7 +240,7 @@ async function build() {
 
 async function errWidget(e) {
   const w = new ListWidget(); w.backgroundColor = new Color(COL.bg1); w.url = SITE;
-  txt(w, 'Astro Night', 13, COL.ink, 'b'); w.addSpacer(4);
+  txt(w, 'Thule', 13, COL.ink, 'b'); w.addSpacer(4);
   const t = w.addText(String(e && e.message || e)); t.textColor = new Color(COL.mute); t.font = Font.systemFont(11);
   return w;
 }
