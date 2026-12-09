@@ -341,6 +341,25 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .asheet{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .asheet .card{width:100%;max-width:520px;background:var(--solid);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:10px}
 .steps{padding-left:20px;margin:8px 0;display:grid;gap:10px;font-size:14px}
+/* Tonight header: the date is the title and a button; quiet stats; photos lead */
+.tsum{background:none;border:0;padding:2px 0 0;gap:10px}
+.tsrow{display:flex;align-items:center;gap:6px}.tsrow .sp{flex:1}
+.ndate{flex:none;position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--surf2);border-radius:999px;padding:6px 12px 6px 14px;font:600 20px/1.2 "Inter Tight",Inter,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.ndate .chev{width:15px;height:15px;fill:none;stroke:var(--mute);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ndate input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;min-height:0}
+.tsrow #todayn{min-height:34px;padding:2px 12px;font-size:14px}.ntag{color:var(--mute);font-size:13px;margin-left:4px;white-space:nowrap}
+.arr{all:unset;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mute);font-size:24px;line-height:1;cursor:pointer}.arr:hover{background:var(--surf2);color:var(--ink)}
+.verdict{display:block}.verdict .vdot{display:inline-block;vertical-align:1px;margin-right:9px;width:10px;height:10px}.verdict>div{display:inline}.verdict b{font:600 18px/1.3 "Inter Tight",Inter,sans-serif}.verdict small{display:inline;font-size:13.5px}.verdict small::before{content:" · "}
+.tchips{display:flex;gap:20px;flex-wrap:wrap}.tchip{background:none;border:0;padding:0;border-radius:0}.tchip small{text-transform:none;letter-spacing:0;font-size:12.5px}.tchip b{font-size:15.5px}
+.tsum .tchip select{background-color:var(--surf2)}
+/* mode: two small icons in the top bar */
+.modesw{flex:none;padding:2px;border:0;background:var(--surf);gap:0}.modesw button{min-height:34px;padding:0 9px;display:grid;place-items:center}
+.modesw svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.tools #modeseg{order:1}.tools #locchip{order:0}.tools #redbtn{order:2}.tools #gearbtn{order:3}
+/* one calm theme: rank numbers are glass, not five colours */
+.hrank{background:rgba(5,7,13,.55);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.seg.big2 button[aria-pressed=true]{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+@media(max-width:600px){.ndate{font-size:19px}.verdict b{font-size:17px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -353,7 +372,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 <header class="top"><div class="wrap">
   <div class="brand"><img src="icon.svg" alt="" class="brandicon"><span class="brandtxt">Thule</span></div>
   <nav id="nav"><a href="#tonight">Tonight</a><a href="#events">Upcoming</a><a href="#targets">Targets</a><a href="#log">Log</a></nav>
-  <div class="tools"><span class="chip" id="locchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="lbl">Location</span> <b id="locname">…</b></span><button class="btn sm iconbtn" id="redbtn" aria-pressed="false" aria-label="Red light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#ff3b2f"/></svg><span class="lbl">Red light</span></button><a class="btn sm iconbtn" id="gearbtn" href="#setup" aria-label="Gear and location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Gear</span></a></div>
+  <div class="tools"><div class="seg modesw" id="modeseg" role="group" aria-label="Mode"><button data-m="photo" aria-pressed="true" aria-label="Photograph" title="Photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button data-m="visual" aria-pressed="false" aria-label="Observe" title="Observe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="chip" id="locchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="lbl">Location</span> <b id="locname">…</b></span><button class="btn sm iconbtn" id="redbtn" aria-pressed="false" aria-label="Red light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#ff3b2f"/></svg><span class="lbl">Red light</span></button><a class="btn sm iconbtn" id="gearbtn" href="#setup" aria-label="Gear and location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Gear</span></a></div>
 </div></header>
 <div class="sample" id="geobar" hidden><span id="geobartxt"></span> <button id="geobtn">Use my location</button><details id="geohelp" style="margin-top:6px;text-align:left;max-width:640px;margin-inline:auto"><summary style="cursor:pointer">How to allow location</summary><ol style="margin:6px 0 0;padding-left:20px">
 <li>iPhone: Settings → Privacy &amp; Security → Location Services → turn it on, then Safari Websites → While Using the App (and Precise Location on).</li>
@@ -366,12 +385,9 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 <main>
 <section id="v-tonight" class="band"><div class="wrap">
   <div class="tsum" id="tsum">
-    <div class="tsrow"><button class="btn sm iconbtn" id="prevn" aria-label="Previous night">‹</button>
-      <label class="tdate"><h2 id="nighttitle">Tonight</h2><small id="nightsub"></small><input type="date" id="nightdate" aria-label="Pick a night"></label>
-      <button class="btn sm" id="todayn" hidden>Today</button><button class="btn sm iconbtn" id="nextn" aria-label="Next night">›</button></div>
+    <div class="tsrow"><label class="ndate"><span id="nighttitle">Tonight</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="nightdate" aria-label="Pick a night"></label><small id="nightsub" class="ntag"></small><span class="sp"></span><button class="btn sm" id="todayn" hidden>Today</button><button class="arr" id="prevn" aria-label="Previous night">‹</button><button class="arr" id="nextn" aria-label="Next night">›</button></div>
     <div class="verdict" id="verdict"></div>
     <div class="tchips" id="figs"></div>
-    <div class="seg big2" id="modeseg" role="group" aria-label="Mode"><button data-m="photo" aria-pressed="true">Photograph</button><button data-m="visual" aria-pressed="false">Observe</button></div>
   </div>
   <div class="subtabs" id="tsub" role="tablist"><button data-p="targets" aria-selected="true">Targets</button><button data-p="planets" aria-selected="false">Planets</button><button data-p="chart" aria-selected="false">Night chart</button><button data-p="week" aria-selected="false">Week</button></div>
   <div class="tpane" data-p="targets">
@@ -1220,11 +1236,10 @@ function renderTonight(){
   const N=nightOf(nightKey),r=rigNow();
   $('#nightdate').value=nightKey;
   const today=todayKey();
-  $('#nighttitle').textContent=nightKey===today?'Tonight':`Night of ${fmtD(N.date)}`;
+  $('#nighttitle').textContent=fmtD(N.date);{const dd=Math.round((fromKey(nightKey)-fromKey(today))/864e5);$('#nightsub').textContent=dd===0?'Tonight':'';$('#nightsub').hidden=dd!==0}
   const phaseName=p=>p<10||p>350?'New moon':p<80?'Waxing crescent':p<100?'First quarter':p<170?'Waxing gibbous':p<190?'Full moon':p<260?'Waning gibbous':p<280?'Last quarter':'Waning crescent';
   const cloudTxt=N.cloud==null?(WX.src==='live'?'No data':'Not set'):`${Math.round(N.cloud)}%`;
   const sT=d=>d?fmtT(d).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase()):'—';
-  $('#nightsub').textContent=`${N.date.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric',timeZone:TZ()})} · tap to change`;
   $('#todayn').hidden=nightKey===today;
   const V=nightVerdict(N);$('#verdict').innerHTML=`<i class="vdot" style="color:${V.col};background:${V.col}"></i><div><b>${V.name}</b><small>${esc(V.why)}</small></div>`;
   $('#figs').innerHTML=`<div class="tchip"><small>${N.astro?'Dark':'Darkest'}</small><b>${sT(N.dusk)}–${sT(N.dawn)}</b></div>
@@ -1243,7 +1258,7 @@ function renderTonight(){
   $('#picks').innerHTML=!r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     const sub=`${TYPES[e.o.type]}${e.o.con?' in '+esc(e.o.con):''}${e.o.mag!=null?' · mag '+e.o.mag:''}`,how=e.visual?(e.eye.opt?`${esc(e.eye.opt.name)} · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:e.diff):`${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${e.pen>.3?' · moon':''}`;
     return `<li class="pick hpick" data-id="${esc(e.o.id)}" tabindex="0"><div class="himg"><img src="${heroUrl(e.o)}" alt="" loading="${i?'lazy':'eager'}" onerror="this.remove()"></div>
-    <span class="hrank" style="background:${i<5?COLS[i]:'#eef2ff'}">${i+1}</span>${e.visual?(seen?'<span class="tag got htag">Seen</span>':''):got?`<span class="tag got htag">Logged ${fmtInt(got)}</span>`:''}
+    <span class="hrank">${i+1}</span>${e.visual?(seen?'<span class="tag got htag">Seen</span>':''):got?`<span class="tag got htag">Logged ${fmtInt(got)}</span>`:''}
     <div class="hcap"><b>${esc(label(e.o))}</b><small>${sub}</small><div class="hrow"><span>${fmtT(e.first)} – ${fmtT(e.last)}</span><span>peaks ${Math.round(e.maxAlt)}°</span></div><small class="hhow">${how}</small></div></li>`;
     return `<li class="pick" data-id="${esc(e.o.id)}" tabindex="0"><span class="rk"><img src="${thumbUrl(e.o)}" alt="" loading="lazy" onerror="this.remove()"><i>${i+1}</i></span>
     <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${e.visual?(seen?'<span class="tag got">Seen</span>':''):got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${sizeTxt(e.o)}</small></div>
