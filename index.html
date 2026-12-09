@@ -194,6 +194,12 @@ tbody tr:hover td{background:var(--surf)}
 .drawer h3{margin-top:28px;margin-bottom:10px}
 .frame{background:var(--solid);border:1px solid var(--line);border-radius:14px;height:270px;position:relative;overflow:hidden}
 .frame svg{position:absolute;inset:0;width:100%;height:100%}
+.plan2{margin:0;display:grid;gap:10px}.plan2>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px}.plan2 dt{color:var(--mute);font-size:14px;padding-top:1px}.plan2 dd{margin:0}.plan2 dd b{font-weight:600;display:block}.plan2 dd small{color:var(--mute);font-size:13px;line-height:1.4;display:block;margin-top:2px}
+.rigcmp{display:grid;gap:6px;margin:8px 0 6px}.rigcmp button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);cursor:pointer}
+.rigcmp button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.rigcmp .rn{min-width:0;display:grid}.rigcmp .rn b{font-weight:600}.rigcmp .rn .tag{justify-self:start;margin:2px 0}.rigcmp small{color:var(--mute);font-size:12.5px}
+.rigcmp .rg{display:grid;justify-items:end;gap:5px;flex:none}.rigcmp .rg .meter{display:block;width:72px}
+.pc{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px;font-size:14px}.pc li{display:flex;gap:9px;align-items:baseline}.pc li::before{flex:none;width:18px;height:18px;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:700;transform:translateY(2px)}
+.pc .pro::before{content:"✓";background:color-mix(in srgb,var(--sup) 22%,transparent);color:var(--sup)}.pc .con::before{content:"!";background:color-mix(in srgb,#f2c94c 22%,transparent);color:#f2c94c}
 .planrow{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0}
 .planrow dt{color:var(--mute)}
 .planrow dd{margin:0}
@@ -1035,7 +1041,7 @@ function plan(o,r,N,ev){
   const samp=ratio<1?`Undersampled at ${st.scale.toFixed(2)}″/px: dither and drizzle 2×`:ratio>3.2?`Oversampled at ${st.scale.toFixed(2)}″/px: bin 2×2`:`Well matched at ${st.scale.toFixed(2)}″/px`;
   const gain=r.color==='dslr'?'ISO 800–1600 (your camera’s ISO-invariant point)':kind==='nb'?'High-conversion-gain step, offset just clear of zero':'Unity gain or the low-read-noise step';
   const notes=[];
-  if(note)notes.push(note);notes.push(...notes0);
+  notes.push(...notes0);
   if(o.type==='CO')notes.push('Stack twice: once aligned on the stars and once on the comet’s head (Siril and PixInsight both have a comet mode), then blend so neither smears.');
   if(ev&&ev.pen>.3&&kind==='bb')notes.push(`The moon (${Math.round(N.ill*100)}% lit, ${Math.round(ev.ms)}° away) will wash out faint detail. A darker night or a cluster is a better use of tonight.`);
   if(kind==='bb'&&nbT&&!hasNB(r))notes.push('A dual-band or Ha filter would let you shoot this through moonlight and town glow.');
@@ -1384,8 +1390,8 @@ function openDetail(id){
   dr.innerHTML=`<div class="dhead"><div class="frame" id="dframe"><svg></svg></div><button class="x" id="dx" aria-label="Close">×</button></div>
   <div class="dtitle"><h2>${esc(label(o))}</h2><p>${TYPES[o.type]}${o.con?' in '+o.con:''} · ${verdict}</p></div>
   <div class="subtabs dtabs" id="dtabs" role="tablist"><button data-p="plan">Plan</button><button data-p="when">When</button><button data-p="about">About</button><button data-p="log">Log${caps.length?` (${caps.length})`:''}</button></div>
-  <div class="dpane" data-p="plan"><div class="row" style="margin:14px 0 4px"><select id="drig" style="width:auto" aria-label="Rig"></select><small>${esc(e.fit.txt)}</small></div><small class="mute" id="dcap" style="display:block"></small>
-  ${e.visual?visPlanHTML(o,r,N,e):''}${p?`<h3>Suggested plan</h3><dl class="planrow"><dt>Filter</dt><dd>${esc(p.filter)}</dd><dt>Sub length</dt><dd>${p.sub} s</dd><dt>This night</dt><dd>${p.tonight?`${p.tonight} subs (${fmtInt(p.tonight*p.sub)})`:'Not enough time up'}</dd><dt>Goal</dt><dd>${p.goal} subs, about ${p.hrs} h total</dd><dt>Gain</dt><dd>${esc(p.gain)}</dd><dt>Sampling</dt><dd>${esc(p.samp)}</dd><dt>Dither</dt><dd>${esc(p.dither)}</dd></dl>${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  <div class="dpane" data-p="plan"><div class="row" style="margin:14px 0 4px"${rigs().filter(x=>kindOf(x)===kindOf(r)).length>1?' hidden':''}><select id="drig" style="width:auto" aria-label="Rig"></select><small>${esc(e.fit.txt)}</small></div><small class="mute" id="dcap" style="display:block"></small>
+  ${rigsHTML(o,N,r,e)}${e.visual?visPlanHTML(o,r,N,e):''}${p?`${planDL(o,r,p,e)}${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
   <div style="margin-top:12px"><small>Progress toward goal: ${fmtInt(got)} of ${p.hrs} h</small><div class="meter acc" style="margin-top:4px"><i style="width:${clamp(got/3600/p.hrs*100,0,100)}%"></i></div></div>`:''}</div>
   <div class="dpane" data-p="when"><h3>This night</h3>
   ${e.hours?`<p style="margin:0">Above ${P.prefs.minAlt}° in darkness from <b>${fmtT(e.first)}</b> to <b>${fmtT(e.last)}</b> (${fmtH(e.hours)}), highest ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}. Moon ${Math.round(N.ill*100)}% lit and ${Math.round(e.ms)}° away${e.cloud!=null?`; clouds about ${Math.round(e.cloud)}%`:''}.</p>`:`<p style="margin:0" class="mute">Doesn’t clear ${P.prefs.minAlt}° in darkness this night${e.maxAlt>0?` (best ${Math.round(e.maxAlt)}°)`:''}.</p>`}
@@ -1399,6 +1405,7 @@ function openDetail(id){
   dsel(dTab);$('#dtabs').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b){dsel(b.dataset.p);const t=$('#dtabs');if(dr.scrollTop>t.offsetTop)dr.scrollTop=t.offsetTop-0}};
   fillRigSelect($('#drig'),drawerRig);
   $('#drig').onchange=ev=>{drawerRig=ev.target.value;openDetail(id)};
+  dr.querySelectorAll('[data-rig]').forEach(b=>b.onclick=()=>{drawerRig=b.dataset.rig;const y=dr.scrollTop;openDetail(id);dr.scrollTop=y});
   $('#dx').onclick=closeDetail;
   $('#dlog').onclick=()=>{closeDetail();resetForm();fillForm(e.visual?{kind:'visual',target:o.id,date:nightKey,rig:drawerRig,eye:e.eye.opt?`${e.eye.opt.name} (${Math.round(e.eye.opt.m)}×)`:'',bortle:P.loc.bortle,rating:3}:{target:o.id,date:nightKey,rig:drawerRig,filter:p?p.filter:'',sub:p?p.sub:'',count:p?(p.tonight||''):'',bortle:P.loc.bortle,rating:3});location.hash='log';setTimeout(()=>$('#f-target').focus(),50)};
   document.body.classList.add('open');
@@ -1554,6 +1561,50 @@ $('#eplist').addEventListener('click',e=>{const b=e.target.closest('[data-epdel]
 $('#ep-barlows').addEventListener('change',e=>{P.barlows=e.target.value.split(/[,\s]+/).map(Number).filter(x=>x>1&&x<=6);saveProfile();renderEP()});
 $('#vf-list').addEventListener('change',()=>{P.vfilters=[...document.querySelectorAll('#vf-list input:checked')].map(i=>i.dataset.vf);saveProfile()});
 
+/* ---------- rig advice: pros, cons and which rig suits a target best ---------- */
+const isSmart=r=>!!r&&SMART.some(s=>s.n===r.scope||r.cam===s.n+' camera');
+function rigAdvice(o,r,e){const pros=[],cons=[];if(!r)return {m:0,pros,cons};
+  if(isVis(r)){const x=e.eye&&e.eye.opt,faint=['G','GG','PN','SNR'].includes(o.type)||(o.mag!=null&&o.mag>9);
+    if(r.ap>=200)pros.push(`${Math.round(r.ap/25.4)}-inch aperture gathers plenty of light${faint?', which this faint target needs':''}`);else if(faint)cons.push(`${r.ap} mm aperture: faint objects like this stay dim and small`);
+    if(x){if(e.eye.fill>1.05)cons.push(`Bigger than the ${x.tf.toFixed(1)}° field of your widest view: you’ll sweep across it`);else if(e.eye.fill!=null&&e.eye.fill<.05&&o.type!=='DS')cons.push(`Small even at ${Math.round(x.m)}×; more magnification would help`);else pros.push(`${esc(x.name)} frames it well at ${Math.round(x.m)}×`);
+      if(x.xp>=2&&x.xp<=7&&['G','GG','EN','SNR','RN'].includes(o.type))pros.push(`${x.xp.toFixed(1)} mm exit pupil keeps faint glow bright`)}else cons.push('Add eyepieces in Setup to get framing advice');
+    return {m:clamp((e.vis||0)*(e.fit?e.fit.f:1),0,1),pros,cons}}
+  const st=rigStats(r),fit=fitOf(o,r),ratio=(+P.prefs.seeing||2.5)/st.scale,nbT=NB.has(o.type),big=o.a>=40,bort=+P.loc.bortle||5;
+  const pct=fit.fill!=null?Math.round(fit.fill*100):null;
+  if(/mosaic/.test(fit.txt))cons.push(`Too big for the ${(st.fw/60).toFixed(1)}° × ${(st.fh/60).toFixed(1)}° frame: ${fit.txt.toLowerCase()}`);
+  else if(/Tiny/.test(fit.txt)||pct<8)cons.push(`Tiny in the frame (${pct}%): expect a small, soft result after cropping`);
+  else if(pct<20)cons.push(`Only ${pct}% of the frame, so you’ll crop in`);
+  else pros.push(`Fills ${pct}% of the frame: nicely framed`);
+  const spd=clamp(5.5/st.fr,.6,1.25)/1.25;
+  if(st.fr<=5)pros.push(`Fast f/${st.fr.toFixed(1)}: collects faint signal quickly`);else if(st.fr>=7)cons.push(`Slow f/${st.fr.toFixed(1)}: needs more total time`);
+  let ap=clamp(.55+Math.log2(r.ap/30)*.2,.55,1);if(big)ap=1-(1-ap)*.3;
+  if(r.ap<60&&!big)cons.push(`Small ${r.ap} mm lens: fine detail on a target this size stays soft`);else if(r.ap>=150&&!big)pros.push(`${r.ap} mm aperture resolves fine detail`);
+  let samp=1;if(ratio<1&&!big){samp=.75;cons.push(`Coarse pixels (${st.scale.toFixed(1)}″ each) blur small details`)}else if(ratio>3.2){samp=.9;cons.push(`Very fine pixels (${st.scale.toFixed(2)}″): bin 2×2 to cut noise`)}else if(ratio>=1)pros.push(`Pixel scale suits typical seeing`);
+  let nbF=1;if(nbT){if(hasNB(r))pros.push('Narrowband filter cuts moonlight and town glow on this nebula');else{nbF=bort>=5?.8:.95;if(bort>=5)cons.push('No narrowband filter: town glow limits contrast on this nebula')}}
+  if(isSmart(r))pros.push('Automatic: it tracks, stacks and dithers for you');
+  else if(!r.guided&&(+r.unguided||30)<60)cons.push(`Unguided, so subs stay at ${+r.unguided||30} s or less and you need many of them`);else if(r.guided)pros.push('Guided: long subs are fine');
+  if(isSmart(r)&&(+r.unguided||30)<=20&&!big)cons.push(`Short ${+r.unguided||30} s subs and a small sensor: plan on several nights`);
+  return {m:clamp(fit.f*spd*ap*samp*nbF,0,1),pros,cons}}
+const gradeOf=m=>m>=.6?['Excellent','good']:m>=.4?['Good','ok']:m>=.22?['Fair','poor']:['Poor','poor'];
+function rigsHTML(o,N,r,e){const ls=rigs().filter(x=>kindOf(x)===kindOf(r));if(!r)return '';
+  const adv=rigAdvice(o,r,e);let cmp='';
+  if(ls.length>1){const rows=ls.map(x=>{const ex=x.id===r.id?e:evalT(o,N,x);return {x,a:x.id===r.id?adv:rigAdvice(o,x,ex),ex}}).sort((a,b)=>b.a.m-a.a.m);const top=rows[0].x.id;
+    cmp=`<h3>Which ${isVis(r)?'telescope':'rig'} suits it best</h3><div class="rigcmp">${rows.map(({x,a,ex})=>{const g=gradeOf(a.m);return `<button type="button" data-rig="${esc(x.id)}" aria-pressed="${x.id===r.id}"><span class="rn"><b>${esc(x.name)}</b>${x.id===top?'<span class="tag good">Best fit</span>':''}<small>${esc(ex.fit.txt)}</small></span><span class="rg"><span class="tag ${g[1]}">${g[0]}</span><i class="meter acc"><i style="width:${Math.round(a.m*100)}%"></i></i></span></button>`}).join('')}</div><small class="mute">Graded on framing, speed, aperture, pixel scale and filters for this target. Tap one to plan with it.</small>`}
+  const g=gradeOf(adv.m);
+  return `${cmp}<h3>With ${esc(r.name)} <span class="tag ${g[1]}">${g[0]}</span></h3><ul class="pc">${adv.pros.map(t=>`<li class="pro">${t}</li>`).join('')}${adv.cons.map(t=>`<li class="con">${t}</li>`).join('')}</ul>`}
+function planDL(o,r,p,e){const st=rigStats(r),sm=isSmart(r),b=+P.loc.bortle||5,see=+P.prefs.seeing||2.5,ratio=see/st.scale,capped=p.notes.some(n=>/unguided limit/.test(n));
+  const fx=p.kind==='nb'?'Passes only the glow of hydrogen and oxygen, so moonlight and street light are mostly blocked.':/Light-pollution/.test(p.filter)?'Trims some street-light glow from your sky.':/LRGB|Luminance/.test(p.filter)?'Mono camera: shoot through each filter, then combine them into colour.':'Nothing special needed; a UV/IR cut just keeps stars tight.';
+  const row=(t,v,x)=>`<div><dt>${t}</dt><dd><b>${v}</b><small>${x}</small></dd></div>`;
+  const tn=p.tonight>=p.goal?`${p.goal} × ${p.sub} s (${fmtH(p.goal*p.sub/3600)})`:p.tonight?`${p.tonight} × ${p.sub} s (${fmtH(p.tonight*p.sub/3600)})`:'Not enough time up';
+  const tx=p.tonight>=p.goal?`Enough dark time tonight to reach the whole goal (${fmtH(e.hours)} usable).`:p.tonight?`About ${Math.round(p.tonight/p.goal*100)}% of the goal; finish on other nights.`:'Try another night.';
+  return `<h3>Suggested plan</h3><dl class="plan2">
+  ${row('Filter',esc(p.filter),fx)}
+  ${row('Each exposure',`${p.sub} s`,capped?`The longest your mount tracks without guiding${sm?' (the scope’s own limit)':''}. Short subs are fine; you just take more of them.`:`Long enough to rise above camera noise under a Bortle ${b} sky.`)}
+  ${row('Total goal',`${p.hrs} h (${p.goal} subs)`,`Total exposure for a clean, low-noise image of this target from Bortle ${b}. It can be spread over several nights.`)}
+  ${row('Tonight',tn,tx)}
+  ${sm?row('Camera settings','Automatic',`${esc(r.name)} sets gain, stacks and dithers on its own; just pick the target and exposure.`):row('Gain',esc(p.gain),'The camera’s sensitivity setting.')+row('Dither',esc(p.dither),'Shift the aim slightly between shots so sensor flaws don’t line up when stacked.')}
+  ${row('Sharpness',ratio<1?'Pixels coarser than the seeing':ratio>3.2?'Pixels finer than needed':'Well matched',`Each pixel covers ${st.scale.toFixed(1)}″ of sky; the air blurs stars to about ${see}″. ${ratio<1?(o.a>=40?'For a target this large that’s fine.':'Small details get lost; drizzle 2× when stacking to recover some.'):ratio>3.2?'Bin 2×2 for less noise at no cost in detail.':'You capture all the detail the sky allows.'}`)}
+  </dl>`}
 /* ---------- light pollution: David Lorenz, World Atlas 2025 (tiles in lp/) ---------- */
 const LPZ=['0','1a','1b','2a','2b','3a','3b','4a','4b','5a','5b','6a','6b','7a','7b'],LPT=new Map();
 function lpTile(k){if(!LPT.has(k))LPT.set(k,fetch(`lp/${k}.png`).then(async r=>{if(r.status===404)return null;if(!r.ok)throw 0;
