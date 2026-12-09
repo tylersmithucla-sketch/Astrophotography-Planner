@@ -19,8 +19,8 @@
    COLOUR near-black sky blue, starlight ink, hydrogen-alpha red accent, OIII teal support; red-light mode
    TYPE Inter Tight display + Inter text, tabular figures
    LAYOUT laptop: pill nav, figures beside the timeline, week strip, ranked picks; phone: chart first, bottom tab bar */
-:root{color-scheme:dark;--bg:#05070d;--glow:rgba(70,95,200,.20);--surf:rgba(255,255,255,.035);--surf2:rgba(255,255,255,.07);--field:rgba(255,255,255,.05);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#eef2fb;--mute:#8e99b0;--acc:#ff5c70;--sup:#46d9cf;--moon:#dfe5f1;--c1:#ff5c70;--c2:#46d9cf;--c3:#9fb3ff;--c4:#f4a3d6;--c5:#d2ea7a;--solid:#0b0f19;--r:16px}
-:root.red{--bg:#000;--glow:rgba(120,0,0,.18);--surf:rgba(255,40,30,.05);--surf2:rgba(255,40,30,.10);--field:rgba(255,40,30,.06);--line:rgba(255,60,50,.16);--line2:rgba(255,60,50,.28);--ink:#ff6b5c;--mute:#b0443b;--acc:#ff3b2f;--sup:#e0503f;--moon:#c9493f;--c1:#ff3b2f;--c2:#e06a3c;--c3:#c2443a;--c4:#ff7d6e;--c5:#9e2f28;--solid:#0a0000}
+:root{color-scheme:dark;--twi:#4f63b0;--bg:#05070d;--glow:rgba(70,95,200,.20);--surf:rgba(255,255,255,.035);--surf2:rgba(255,255,255,.07);--field:rgba(255,255,255,.05);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#eef2fb;--mute:#8e99b0;--acc:#ff5c70;--sup:#46d9cf;--moon:#dfe5f1;--c1:#ff5c70;--c2:#46d9cf;--c3:#9fb3ff;--c4:#f4a3d6;--c5:#d2ea7a;--solid:#0b0f19;--r:16px}
+:root.red{--twi:#6a1410;--bg:#000;--glow:rgba(120,0,0,.18);--surf:rgba(255,40,30,.05);--surf2:rgba(255,40,30,.10);--field:rgba(255,40,30,.06);--line:rgba(255,60,50,.16);--line2:rgba(255,60,50,.28);--ink:#ff6b5c;--mute:#b0443b;--acc:#ff3b2f;--sup:#e0503f;--moon:#c9493f;--c1:#ff3b2f;--c2:#e06a3c;--c3:#c2443a;--c4:#ff7d6e;--c5:#9e2f28;--solid:#0a0000}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;background:radial-gradient(1100px 520px at 50% -140px,var(--glow),transparent 72%) no-repeat,var(--bg);-webkit-font-smoothing:antialiased}
@@ -86,7 +86,12 @@ nav#nav a[aria-current]{color:var(--ink);background:var(--surf2);box-shadow:inse
 .moonrow{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:14px}
 .chart{min-height:470px;overflow:hidden}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px;color:var(--mute)}
-.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend{align-items:center}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend .lg{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:99px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-size:13px;transition:opacity .15s,background .15s}
+.legend .lg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.legend .lg b{width:20px;height:20px;border-radius:99px;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#05070d}
+.legend .lg[aria-pressed=true]{background:var(--surf2);border-color:var(--line2)}.legend.focus .lg[aria-pressed=false]{opacity:.45}
+.legend .lgk{font-size:12.5px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:20px}
 .day{padding:12px;font-size:14px;display:grid;gap:7px;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .day:hover{background:var(--surf2)}
@@ -959,27 +964,43 @@ function plan(o,r,N,ev){
 function moonIcon(phase,size=44){const r=size/2-2,lit=(1-Math.cos(phase*R))/2,rx=Math.abs(Math.cos(phase*R))*r,waning=phase>180;
   return `<svg width="${size}" height="${size}" viewBox="${-size/2} ${-size/2} ${size} ${size}" aria-hidden="true"><circle r="${r}" fill="var(--line)"/><path transform="${waning?'scale(-1,1)':''}" d="M0,${-r}A${r},${r} 0 0 1 0,${r}A${rx},${r} 0 0 ${lit>.5?1:0} 0,${-r}Z" fill="var(--moon)"/></svg>`}
 const COLS=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
+let tlFocus=null;
 function drawTL(svg,N,list,compact){
-  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
-  const ml=compact?34:40,mr=14,mt=compact?12:30,mb=26,cw=W-ml-mr,ch=Hh-mt-mb,t0=N.start.getTime(),t1=N.end.getTime();
-  const x=t=>ml+(t-t0)/(t1-t0)*cw,y=a=>mt+ch*(1-clamp(a,0,90)/90);
-  let g='';const S=N.samples,sw=cw/(S.length-1);
-  S.forEach(s=>{const op=s.sun>-6?.34:s.sun>-12?.22:s.sun>-18?.11:0;if(op)g+=`<rect x="${x(s.d.getTime())-sw/2}" y="${mt}" width="${sw+.5}" height="${ch}" fill="var(--c3)" opacity="${op}"/>`});
-  if(!compact&&S.some(s=>s.cloud!=null))S.forEach(s=>{if(s.cloud!=null)g+=`<rect x="${x(s.d.getTime())-sw/2}" y="${mt-14}" width="${sw+.5}" height="10" fill="var(--ink)" opacity="${(s.cloud/100*.8).toFixed(2)}"/>`});
-  if(!compact)g+=`<text x="${ml}" y="${mt-18}">${S.some(s=>s.cloud!=null)?'Cloud cover':''}</text>`;
-  [30,60].forEach(a=>{g+=`<line x1="${ml}" x2="${ml+cw}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/>`});
-  [0,30,60,90].forEach(a=>{g+=`<text x="${ml-6}" y="${y(a)+4}" text-anchor="end">${a}°</text>`});
-  const min=+P.prefs.minAlt||30;if(min!==30)g+=`<line x1="${ml}" x2="${ml+cw}" y1="${y(min)}" y2="${y(min)}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
-  const st=cw<480?2:1;for(let t=Math.ceil(t0/H)*H;t<=t1;t+=H){const d=new Date(t);if(parts(d).hour%st)continue;g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${mt+ch}" y2="${mt+ch+4}" stroke="var(--mute)"/><text x="${x(t)}" y="${mt+ch+18}" text-anchor="middle">${d.toLocaleTimeString([],{hour:'numeric',timeZone:TZ()}).replace(/\s/g,'')}</text>`}
-  const path=vals=>{let p='',on=false;vals.forEach((a,i)=>{const X=x(S[i].d.getTime()).toFixed(1);if(a>0){p+=(on?'L':'M')+X+','+y(a).toFixed(1);on=true}else on=false});return p};
-  const mv=S.map(s=>s.moon);g+=`<path d="${path(mv)}" fill="none" stroke="var(--moon)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
-  const labs=[];
-  list.forEach((e,i)=>{g+=`<path d="${path(e.alts)}" fill="none" stroke="${COLS[i%5]}" stroke-width="${i?2:3}" stroke-linejoin="round"/>`;
-    if(e.tMax){let lx=x(e.tMax.getTime()),ly=y(e.maxAlt)-8;for(const L of labs)if(Math.abs(L.x-lx)<90&&Math.abs(L.y-ly)<15)ly=L.y+16;labs.push({x:lx,y:ly});
-      if(!compact)g+=`<text x="${clamp(lx,ml+30,ml+cw-30)}" y="${clamp(ly,mt+12,mt+ch-4)}" text-anchor="middle" style="fill:var(--ink)">${esc(e.o.id)}</text>`}});
-  const now=Date.now();if(now>t0&&now<t1)g+=`<line x1="${x(now)}" x2="${x(now)}" y1="${mt}" y2="${mt+ch}" stroke="var(--acc)" stroke-width="1.5"/><text x="${x(now)+4}" y="${mt+ch-6}" style="fill:var(--acc)">now</text>`;
+  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;const S=N.samples,hasCl=!compact&&S.some(s=>s.cloud!=null);
+  const ml=compact?34:42,mr=compact?14:16,mt=compact?12:hasCl?38:18,mb=28,cw=W-ml-mr,ch=Hh-mt-mb,t0=N.start.getTime(),t1=N.end.getTime();
+  const x=t=>ml+(t-t0)/(t1-t0)*cw,y=a=>mt+ch*(1-clamp(a,0,90)/90),gid='tw'+(svg.id||'x');
+  const tw=s=>s.sun>=0?.5:s.sun>-18?.5*Math.pow((s.sun+18)/18,1.4):0;
+  let g=`<defs><linearGradient id="${gid}" x1="0" x2="1">${S.map(s=>`<stop offset="${((x(s.d.getTime())-ml)/cw).toFixed(4)}" stop-color="var(--twi)" stop-opacity="${tw(s).toFixed(3)}"/>`).join('')}</linearGradient></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${cw}" height="${ch}" rx="8" fill="url(#${gid})"/>`;
+  const min=+P.prefs.minAlt||30;
+  g+=`<rect x="${ml}" y="${y(min)}" width="${cw}" height="${y(0)-y(min)}" fill="var(--ink)" opacity=".035"/>`;
+  [30,60,90].filter(a=>a!==min).forEach(a=>{g+=`<line x1="${ml}" x2="${ml+cw}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/>`});
+  g+=`<line x1="${ml}" x2="${ml+cw}" y1="${y(min)}" y2="${y(min)}" stroke="var(--mute)" stroke-opacity=".55" stroke-dasharray="3 5"/>`;
+  [0,30,60,90].forEach(a=>{g+=`<text x="${ml-8}" y="${y(a)+4}" text-anchor="end">${a}°</text>`});
+  if(hasCl){const cy=mt-22,sw=cw/(S.length-1);g+=`<rect x="${ml}" y="${cy}" width="${cw}" height="9" rx="4.5" fill="var(--surf2)"/><g clip-path="inset(0 round 4.5px)">`;
+    S.forEach(s=>{if(s.cloud!=null&&s.cloud>2)g+=`<rect x="${Math.max(ml,x(s.d.getTime())-sw/2)}" y="${cy}" width="${sw+.6}" height="9" fill="var(--ink)" opacity="${(.12+s.cloud/100*.75).toFixed(2)}"/>`});
+    g+=`</g><text x="${ml-8}" y="${cy+8}" text-anchor="end" style="font-size:11px">Cloud</text>`}
+  const st=cw<480?2:1;for(let t=Math.ceil(t0/H)*H;t<=t1;t+=H){const d=new Date(t);if(parts(d).hour%st)continue;g+=`<text x="${x(t)}" y="${mt+ch+19}" text-anchor="middle">${d.toLocaleTimeString([],{hour:'numeric',timeZone:TZ()}).replace(/\s/g,'')}</text>`}
+  const pts=(vals)=>vals.map((a,i)=>a>0?[x(S[i].d.getTime()),y(a)]:null);
+  const path=vals=>{let p='',on=false;pts(vals).forEach(q=>{if(q){p+=(on?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1);on=true}else on=false});return p};
+  const mv=S.map(s=>s.moon);if(mv.some(a=>a>0)){g+=`<path d="${path(mv)}" fill="none" stroke="var(--moon)" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" opacity=".8"/>`;
+    if(!compact){const k=mv.indexOf(Math.max(...mv));g+=`<text x="${clamp(x(S[k].d.getTime()),ml+20,ml+cw-20)}" y="${y(mv[k])-9}" text-anchor="middle" style="fill:var(--moon);font-size:11px">Moon</text>`}}
+  const foc=list.some(e=>e.o.id===tlFocus)?tlFocus:null,order=list.map((e,i)=>[e,i]).sort((a,b)=>(a[0].o.id===foc)-(b[0].o.id===foc));
+  order.forEach(([e,i])=>{const d=path(e.alts),f=e.o.id===foc,dim=foc&&!f;
+    g+=`<path d="${d}" fill="none" stroke="${COLS[i%5]}" stroke-width="${compact?3:f?4:2.5}" stroke-linejoin="round" stroke-linecap="round" opacity="${dim?.18:1}"/>`;
+    if(!compact)g+=`<path d="${d}" fill="none" stroke="transparent" stroke-width="16" data-f="${esc(e.o.id)}" style="cursor:pointer;pointer-events:stroke"/>`});
+  const now=Date.now(),nx=x(now),nIn=now>t0&&now<t1,nLeft=nx>ml+cw-40,npx=nLeft?nx-38:nx+4,npy=mt+ch-26;
+  if(!compact){const placed=nIn?[[npx+17,npy+9],[npx+5,npy+9],[npx+29,npy+9]]:[];
+    order.slice().sort((a,b)=>a[1]-b[1]).forEach(([e,i])=>{const P2=pts(e.alts);let k0=e.alts.indexOf(Math.max(...e.alts));if(!P2[k0])return;
+      let best=null;for(let n=0;n<=24&&!best;n++)for(const sg of n?[1,-1]:[1]){const k=k0+sg*n*3,q=P2[k];if(!q||q[0]<ml+12||q[0]>ml+cw-12)continue;if(placed.every(z=>Math.hypot(z[0]-q[0],z[1]-q[1])>24)){best=q;break}}
+      if(!best)return;placed.push(best);const f=e.o.id===foc,dim=foc&&!f;
+      g+=`<g data-f="${esc(e.o.id)}" style="cursor:pointer" opacity="${dim?.3:1}"><circle cx="${best[0]}" cy="${best[1]}" r="${f?12:10.5}" fill="${COLS[i%5]}" stroke="var(--solid)" stroke-width="2.5"/><text x="${best[0]}" y="${best[1]+4}" text-anchor="middle" style="stroke:none;fill:#05070d;font-weight:700;font-size:11.5px">${i+1}</text></g>`;
+      if(f){const lx=best[0]+16>ml+cw-110?best[0]-16:best[0]+16;g+=`<text x="${lx}" y="${best[1]+4}" text-anchor="${lx<best[0]?'end':'start'}" style="fill:var(--ink);font-weight:600">${esc(label(e.o))}</text>`}})}
+  if(nIn){g+=`<line x1="${nx}" x2="${nx}" y1="${mt}" y2="${mt+ch}" stroke="var(--acc)" stroke-width="1.5" stroke-opacity=".9"/>`;
+    if(!compact){g+=`<rect x="${npx}" y="${npy}" width="34" height="18" rx="9" fill="var(--acc)"/><text x="${npx+17}" y="${npy+13}" text-anchor="middle" style="stroke:none;fill:#05070d;font-weight:600;font-size:11px">now</text>`}}
   svg.innerHTML=g;
 }
+function setFocus(id){tlFocus=tlFocus===id?null:id;const tl=$('#tl');if(tl._draw)tl._draw();document.querySelectorAll('#tllegend .lg').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===tlFocus));$('#tllegend').classList.toggle('focus',!!tlFocus)}
 const skyUrl=(ra,dec,fov,px)=>`https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=${px}&height=${px}&fov=${(+clamp(fov,.02,25).toPrecision(3))}&projection=TAN&coordsys=icrs&ra=${(ra*15).toFixed(4)}&dec=${dec.toFixed(4)}&format=jpg`;
 const thumbUrl=o=>skyUrl(o.ra,o.dec,o.type==='DS'?.3:Math.max(o.a,o.b,1.5)*1.5/60,128);
 function skyWire(box,cap,okTxt,failTxt){const im=box.querySelector('image.sky');if(!im)return;const set=t=>{if(cap)cap.textContent=t};
@@ -1026,7 +1047,8 @@ function renderTonight(){
   $('#picknote').textContent=MODE()==='visual'?`Scored on time above ${P.prefs.minAlt}° in darkness, how visible it is through ${r?r.ap+' mm of aperture':'your telescope'} from Bortle ${P.loc.bortle} with tonight’s moon and clouds, and how it fits your eyepieces.`:`Scored on hours above ${P.prefs.minAlt}° in darkness, moon, clouds, sky brightness and how well it fits ${r?r.name:'your rig'}.`;
   $('#plannote').textContent=MODE()==='visual'?'At the eyepiece: the highest power the air allows, best when highest in the sky.':'For planetary work: short video, best near the meridian.';
   const tl=$('#tl');tl._draw=()=>drawTL(tl,N,top.slice(0,5));tl._draw();
-  $('#tllegend').innerHTML=top.slice(0,5).map((e,i)=>`<span><i style="background:${COLS[i]}"></i>${esc(label(e.o))}</span>`).join('')+`<span><i style="background:var(--moon)"></i>Moon</span><span><i style="background:var(--c3);opacity:.5;height:10px"></i>Twilight</span>`;
+  if(!top.slice(0,5).some(e=>e.o.id===tlFocus))tlFocus=null;
+  $('#tllegend').classList.toggle('focus',!!tlFocus);$('#tllegend').innerHTML=top.slice(0,5).map((e,i)=>`<button type="button" class="lg" data-f="${esc(e.o.id)}" aria-pressed="${e.o.id===tlFocus}"><b style="background:${COLS[i]}">${i+1}</b>${esc(label(e.o))}</button>`).join('')+`<span class="lgk"><i style="background:var(--moon);height:2px"></i>Moon</span><span class="lgk"><i style="background:var(--twi);opacity:.7;height:10px"></i>Twilight</span>`;
   $('#picks').innerHTML=!r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?top.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     return `<li class="pick" data-id="${esc(e.o.id)}" tabindex="0"><span class="rk"><img src="${thumbUrl(e.o)}" alt="" loading="lazy" onerror="this.remove()"><i>${i+1}</i></span>
     <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${e.visual?(seen?'<span class="tag got">Seen</span>':''):got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${sizeTxt(e.o)}</small></div>
@@ -1281,6 +1303,8 @@ $('#prevn').onclick=()=>shift(-1);$('#nextn').onclick=()=>shift(1);
 $('#todayn').onclick=()=>{nightKey=todayKey();refresh()};
 $('#nightdate').onchange=e=>{if(e.target.value){nightKey=e.target.value;refresh()}};
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
+$('#tllegend').onclick=e=>{const b=e.target.closest('.lg');if(b)setFocus(b.dataset.f)};
+$('#tl').addEventListener('click',e=>{const t=e.target.closest('[data-f]');setFocus(t?t.dataset.f:tlFocus)});
 $('#rigsel').onchange=e=>{if(!e.target.value)return;if(MODE()==='visual')P.activeVisual=e.target.value;else P.activeRig=e.target.value;saveProfile();refresh()};
 $('#modeseg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===mode)return;mode=b.dataset.m;try{localStorage.setItem('anp.mode',mode)}catch(x){}drawerRig=null;refresh()};
 $('#hidecap').onchange=e=>{P.prefs.hideCap=e.target.checked;saveProfile();renderTonight()};
