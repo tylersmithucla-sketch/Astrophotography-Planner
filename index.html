@@ -360,6 +360,28 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .hrank{background:rgba(5,7,13,.55);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .seg.big2 button[aria-pressed=true]{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
 @media(max-width:600px){.ndate{font-size:19px}.verdict b{font-size:17px}}
+/* Tonight: centred date, and the night as one sky card (moon + clouds over the night) */
+.drow{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;width:100%;max-width:520px;margin:0 auto}
+.dctr{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.dctr .ntag{margin:0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;min-height:18px;line-height:18px}
+.linkb{all:unset;cursor:pointer;color:var(--mute);font-size:12.5px;min-height:18px;line-height:18px;text-decoration:underline;text-underline-offset:3px}.linkb:hover{color:var(--ink)}
+.verdict{text-align:center}
+.skyc{--sk1:#33427f;--sk2:#141c48;--sk3:#070a17;--sk0:#04060c;--skt:#cdd5f0;position:relative;height:176px;border-radius:18px;overflow:hidden;border:1px solid var(--line);isolation:isolate}
+:root.red .skyc{--sk1:#4a0c08;--sk2:#1c0302;--sk3:#080000;--sk0:#000;--skt:var(--ink)}
+.skyc .stars{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(1.2px 1.2px at 18% 30%,#fff,transparent),radial-gradient(1px 1px at 27% 68%,#fff,transparent),radial-gradient(1px 1px at 39% 22%,#dfe5ff,transparent),radial-gradient(1.3px 1.3px at 48% 55%,#fff,transparent),radial-gradient(1px 1px at 57% 35%,#fff,transparent),radial-gradient(1px 1px at 66% 72%,#fff,transparent),radial-gradient(1.2px 1.2px at 74% 28%,#fff,transparent),radial-gradient(1px 1px at 83% 60%,#cfd6ff,transparent),radial-gradient(1px 1px at 33% 44%,#fff,transparent),radial-gradient(1px 1px at 61% 50%,#fff,transparent),radial-gradient(1px 1px at 90% 20%,#fff,transparent),radial-gradient(1px 1px at 12% 75%,#fff,transparent),radial-gradient(1px 1px at 52% 14%,#fff,transparent),radial-gradient(1px 1px at 44% 80%,#dfe5ff,transparent);opacity:.8}
+:root.red .skyc .stars{opacity:.35}
+.skyc svg.mp{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.skyc .st{position:absolute;top:14px;display:flex;align-items:center;gap:10px;max-width:calc(50% - 22px);min-width:0}.skyc .st>div{min-width:0}.skyc .st.l{left:16px}.skyc .st.r{right:16px;text-align:right}
+.skyc .num{display:block;font:600 30px/1.05 "Inter Tight",Inter,sans-serif;color:var(--ink)}.skyc .cap{display:block;color:var(--skt);font-size:12.5px;margin-top:2px;line-height:1.3}
+.skyc .st select{margin-top:3px;min-height:28px;padding:0 22px 0 8px;font-size:13px;border-radius:8px;background-color:rgba(255,255,255,.08);background-position:right 6px center;color:var(--ink)}
+.skyc .lab{position:absolute;bottom:38px;font-size:11.5px;color:var(--skt);padding:1px 6px;border-radius:6px;background:rgba(4,6,12,.45)}
+.skyc .cs{position:absolute;left:12px;right:12px;bottom:24px;display:flex;gap:2px;height:5px}.skyc .cs i{flex:1;border-radius:2px;opacity:.85;background:rgba(255,255,255,.14)}
+.skyc .cs i.k0{background:#30d158}.skyc .cs i.k1{background:#a3d94a}.skyc .cs i.k2{background:#f2c94c}.skyc .cs i.k3{background:#ff9f0a}.skyc .cs i.k4{background:#8a93a8}
+:root.red .skyc .cs i.k0,:root.red .skyc .cs i.k1{background:#ff3b2f}:root.red .skyc .cs i.k2{background:#c2443a}:root.red .skyc .cs i.k3{background:#7d2a24}:root.red .skyc .cs i.k4{background:#3d1512}
+.skyc .hrs{position:absolute;left:12px;right:12px;bottom:5px;height:14px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+.skyc .now{z-index:-1;position:absolute;top:0;bottom:22px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 30%,rgba(255,255,255,.35))}
+@media(max-width:400px){.skyc .st{gap:8px}.skyc .st.l>svg{width:42px;height:42px}.skyc .st.r>svg{width:32px;height:32px}.skyc .st select{max-width:100%}}
+@media(max-width:350px){.skyc .num{font-size:26px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -385,9 +407,9 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 <main>
 <section id="v-tonight" class="band"><div class="wrap">
   <div class="tsum" id="tsum">
-    <div class="tsrow"><label class="ndate"><span id="nighttitle">Tonight</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="nightdate" aria-label="Pick a night"></label><small id="nightsub" class="ntag"></small><span class="sp"></span><button class="btn sm" id="todayn" hidden>Today</button><button class="arr" id="prevn" aria-label="Previous night">‹</button><button class="arr" id="nextn" aria-label="Next night">›</button></div>
+    <div class="drow"><button class="arr" id="prevn" aria-label="Previous night">‹</button><div class="dctr"><label class="ndate"><span id="nighttitle">Tonight</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="nightdate" aria-label="Pick a night"></label><small id="nightsub" class="ntag">Tonight</small><button class="linkb" id="todayn" hidden>Back to tonight</button></div><button class="arr" id="nextn" aria-label="Next night">›</button></div>
     <div class="verdict" id="verdict"></div>
-    <div class="tchips" id="figs"></div>
+    <div class="skyc" id="skyc"></div>
   </div>
   <div class="subtabs" id="tsub" role="tablist"><button data-p="targets" aria-selected="true">Targets</button><button data-p="planets" aria-selected="false">Planets</button><button data-p="chart" aria-selected="false">Night chart</button><button data-p="week" aria-selected="false">Week</button></div>
   <div class="tpane" data-p="targets">
@@ -571,6 +593,7 @@ const todayKey=()=>{const now=new Date(),p=parts(now),k=dkey(now);if(p.hour>=12)
   try{const o=new A.Observer(+P.loc.lat,+P.loc.lon,+P.loc.elev||0),sr=A.SearchRiseSet(A.Body.Sun,o,+1,new Date(now.getTime()-(p.hour*60+p.minute)*60000),1);if(sr&&now>=sr.date)return k}catch(e){}
   return dkey(new Date(now.getTime()-12*3600000))};
 const fmtT=d=>d?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZone:TZ()}):'—';
+const shortT=d=>d?fmtT(d).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase()):'—';
 const fmtD=d=>d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',timeZone:TZ()});
 const fmtH=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)}h ${pad(m%60)}m`};
 const fmtInt=s=>{const h=s/3600;return h>=1?`${(Math.round(h*10)/10)}h`:`${Math.round(s/60)}m`};
@@ -1224,11 +1247,48 @@ function vhint(b,r){if(MODE()!=='visual'||!r||!isVis(r))return '';const opts=eye
   const PF={Moon:['moon'],Jupiter:['80a'],Mars:['21','25'],Saturn:['12'],Venus:['25']};const f=(PF[b]||[]).filter(hasVF).map(k=>VFNAME[k]);
   return eye||f.length?`<br><small>${eye?`${esc(eye.name)}, ${Math.round(eye.m)}×${b==='Moon'?' (whole disc)':''}`:''}${eye&&f.length?' · ':''}${f.length?`${f.join(' or ')} filter`:''}</small>`:''}
 let tPane='targets',showAll=false,dTab='plan',dLast=null;
+function moonEvent(N){const inN=t=>t&&t>N.start&&t<N.end;const up0=N.samples.length&&N.samples[0].moon>0;
+  if(up0&&inN(N.moonset))return {k:'set',t:N.moonset};if(!up0&&inN(N.moonrise))return {k:'rise',t:N.moonrise};
+  return {k:null,up:N.samples.some(s=>s.moon>0)}}
+const cloudWord=c=>c<15?'clear':c<35?'mostly clear':c<65?'partly cloudy':c<85?'mostly cloudy':'overcast';
+function moonDisc(phase,size){const r=size/2-1,lit=(1-Math.cos(phase*R))/2,rx=Math.abs(Math.cos(phase*R))*r,waning=phase>180;
+  return `<svg width="${size}" height="${size}" viewBox="${-size/2} ${-size/2} ${size} ${size}" aria-hidden="true" style="flex:none;display:block"><defs><radialGradient id="mdg" cx=".35" cy=".35"><stop offset="0" stop-color="#3a3f4c"/><stop offset="1" stop-color="#15181f"/></radialGradient></defs><circle r="${r}" fill="url(#mdg)" stroke="rgba(255,255,255,.14)"/><path transform="${waning?'scale(-1,1)':''}" d="M0,${-r}A${r},${r} 0 0 1 0,${r}A${rx},${r} 0 0 ${lit>.5?1:0} 0,${-r}Z" fill="var(--moon)"/></svg>`}
+const cloudGlyph=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="var(--skt)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>`;
+function localMin(d){return +new Intl.DateTimeFormat('en-US',{minute:'numeric',timeZone:TZ()}).format(d)}
+function renderSky(N){
+  const t0=N.start.getTime(),t1=N.end.getTime(),X=t=>clamp((t-t0)/(t1-t0)*100,0,100),S=N.samples;
+  const d=N.dusk?X(N.dusk):35,w=N.dawn?X(N.dawn):65;
+  const bg=`linear-gradient(90deg,var(--sk1) 0%,var(--sk2) ${(d*.45).toFixed(1)}%,var(--sk3) ${d.toFixed(1)}%,var(--sk0) ${((d+w)/2).toFixed(1)}%,var(--sk3) ${w.toFixed(1)}%,var(--sk2) ${(w+(100-w)*.55).toFixed(1)}%,var(--sk1) 100%)`;
+  // the moon's path: dashed where it is above the horizon
+  const segs=[];let cur=null;S.forEach(s=>{if(s.moon>0){cur=cur||[];cur.push([X(s.d.getTime())*10,72-s.moon/90*62])}else if(cur){segs.push(cur);cur=null}});if(cur)segs.push(cur);
+  const path=segs.map(g=>`<path d="M${g.map(([a,b])=>a.toFixed(1)+','+b.toFixed(1)).join('L')}" fill="none" stroke="rgba(233,236,244,.5)" stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`).join('');
+  const now=Date.now(),showNow=now>t0&&now<t1;let dot='';
+  if(showNow){const s=S.reduce((a,b)=>Math.abs(b.d-now)<Math.abs(a.d-now)?b:a,S[0]);if(s&&s.moon>0)dot=`<span style="position:absolute;left:calc(${X(now)}% - 5px);top:calc(${72-s.moon/90*62}% - 5px);width:10px;height:10px;border-radius:50%;background:var(--moon);box-shadow:0 0 10px var(--moon)"></span>`}
+  // hourly clouds
+  const n=Math.max(1,Math.round((t1-t0)/H)),cells=[];let any=false;
+  for(let i=0;i<n;i++){const a=t0+i*(t1-t0)/n,b=a+(t1-t0)/n,c=S.filter(s=>s.d>=a&&s.d<b&&s.cloud!=null);
+    if(!c.length){cells.push('<i></i>');continue}any=true;const v=c.reduce((m,s)=>m+s.cloud,0)/c.length;
+    cells.push(`<i class="k${v<15?0:v<35?1:v<65?2:v<85?3:4}" title="${Math.round(v)}%"></i>`)}
+  // hour marks every 2 h on the location's clock
+  let h=Math.ceil(t0/9e5)*9e5;for(let k=0;k<8&&localMin(new Date(h))!==0;k++)h+=9e5;
+  const hl=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',timeZone:TZ()}).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase());
+  const hrs=[];for(let t=h;t<t1;t+=2*H){const x=X(t);if(x>3&&x<97)hrs.push(`<span style="left:${x.toFixed(1)}%">${hl(t)}</span>`)}
+  const ev=moonEvent(N),mcap=ev.k?`Moon ${ev.k}s ${shortT(ev.t)}`:ev.up?'Moon up all night':'Moon down all night';
+  const live=WX.src==='live',cv=N.cloud??N.manual;
+  const right=live?`<div><span class="num">${cv==null?'—':Math.round(cv)+'%'}</span><span class="cap">${cv==null?'No forecast':cloudWord(cv).replace(/^./,m=>m.toUpperCase())}</span></div>`
+    :`<div><span class="num">${N.manual==null?'—':Math.round(N.manual)+'%'}</span><select id="cloudsel" aria-label="Expected clouds">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
+  const el=$('#skyc');el.style.background=bg;
+  el.setAttribute('aria-label',`Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}. Dark ${shortT(N.dusk)} to ${shortT(N.dawn)}.`);
+  el.innerHTML=`<div class="stars"></div><svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
+   <div class="st l">${moonDisc(N.phase,50)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
+   <div class="st r">${right}${cloudGlyph(40)}</div>
+   <span class="lab" style="left:12px">${N.astro?'dusk':'dark'} ${shortT(N.dusk)}</span><span class="lab" style="right:12px">${N.astro?'dawn':'light'} ${shortT(N.dawn)}</span>
+   <div class="cs" aria-hidden="true">${any||live?cells.join(''):''}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>`}
 function nightVerdict(N){const c=N.cloud,mh=N.moonlessH,dk=N.darkH||0;let lvl=mh>=5?3:mh>=3?2:mh>=1.5?1:0;const moonLvl=lvl;
   if(c!=null){if(c>=70)lvl=0;else if(c>=45)lvl=Math.min(lvl,1);else if(c>=25)lvl=Math.min(lvl,2)}
-  const moon=N.ill<.2||mh>=dk*.85?'moon out of the way':mh<1?`${Math.round(N.ill*100)}% moon up all night`:`moon up ${fmtH(dk-mh)} of the dark`;
-  const cl=c==null?'no cloud forecast':c<15?'clear skies':c<45?`${Math.round(c)}% cloud`:`cloudy (${Math.round(c)}%)`;
-  let why=`${fmtH(mh)} of moonless dark · ${moon} · ${cl}`;
+  const ev=moonEvent(N),moon=N.ill<.2||mh>=dk*.85?(ev.k==='set'?'moon sets early':ev.k==='rise'?'moon rises late':'moon out of the way'):mh<1?'bright moon all night':ev.k?`moon ${ev.k}s ${shortT(ev.t)}`:'moon up part of the night';
+  const cl=c==null?'no cloud forecast':c<15?'clear':c<45?'some cloud':c<70?'cloudy':'overcast';
+  let why=`${cl}, ${moon}`;
   if(moonLvl<=1&&lvl===moonLvl&&(c==null||c<45))why+=MODE()==='visual'?'. Still great for the moon, planets, clusters and doubles.':'. Narrowband, clusters and the moon still work.';
   return {lvl,name:['Poor night','Fair night','Good night','Great night'][lvl],col:['#8a93a8','#f2c94c','#46d9cf','#5ef0a0'][lvl],why}}
 function setPane(pn){tPane=pn;document.querySelectorAll('#tsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-tonight .tpane').forEach(d=>d.hidden=d.dataset.p!==pn);if(pn==='chart'){const t=$('#tl');requestAnimationFrame(()=>t._draw&&t._draw())}}
@@ -1236,15 +1296,11 @@ function renderTonight(){
   const N=nightOf(nightKey),r=rigNow();
   $('#nightdate').value=nightKey;
   const today=todayKey();
-  $('#nighttitle').textContent=fmtD(N.date);{const dd=Math.round((fromKey(nightKey)-fromKey(today))/864e5);$('#nightsub').textContent=dd===0?'Tonight':'';$('#nightsub').hidden=dd!==0}
+  $('#nighttitle').textContent=fmtD(N.date);{const dd=Math.round((fromKey(nightKey)-fromKey(today))/864e5);$('#nightsub').hidden=dd!==0}
   const phaseName=p=>p<10||p>350?'New moon':p<80?'Waxing crescent':p<100?'First quarter':p<170?'Waxing gibbous':p<190?'Full moon':p<260?'Waning gibbous':p<280?'Last quarter':'Waning crescent';
-  const cloudTxt=N.cloud==null?(WX.src==='live'?'No data':'Not set'):`${Math.round(N.cloud)}%`;
-  const sT=d=>d?fmtT(d).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase()):'—';
   $('#todayn').hidden=nightKey===today;
   const V=nightVerdict(N);$('#verdict').innerHTML=`<i class="vdot" style="color:${V.col};background:${V.col}"></i><div><b>${V.name}</b><small>${esc(V.why)}</small></div>`;
-  $('#figs').innerHTML=`<div class="tchip"><small>${N.astro?'Dark':'Darkest'}</small><b>${sT(N.dusk)}–${sT(N.dawn)}</b></div>
-   <div class="tchip"><small>Moon</small><b>${moonIcon(N.phase,16)}${Math.round(N.ill*100)}%</b></div>
-   <div class="tchip"><small>Clouds</small>${WX.src!=='live'?`<select id="cloudsel" aria-label="Expected clouds">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select>`:`<b>${cloudTxt}</b>`}</div>`;
+  renderSky(N);
   $('#tkv').innerHTML=`<dt>Sunset</dt><dd>${fmtT(N.sunset)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dusk</dt><dd>${fmtT(N.dusk)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dawn</dt><dd>${fmtT(N.dawn)}</dd><dt>Total darkness</dt><dd>${fmtH(N.darkH)}</dd><dt>Dark with the moon down</dt><dd>${fmtH(N.moonlessH)}</dd><dt>Moon</dt><dd>${phaseName(N.phase)}, ${Math.round(N.ill*100)}%</dd><dt>Moonrise / set</dt><dd>${fmtT(N.moonrise&&N.moonrise<N.end?N.moonrise:null)} / ${fmtT(N.moonset&&N.moonset<N.end?N.moonset:null)}</dd>${WX.src==='live'?`<dt>Max wind</dt><dd>${Math.round(N.wind)} km/h</dd><dt>Dew risk</dt><dd>${N.dew?'High':'Low'}</dd>`:''}<dt>Forecast</dt><dd>${WX.src==='live'?(WX.stale?`saved ${fmtD(WX.at)}`:`Open-Meteo, ${fmtT(WX.at)}`):`<a href="https://clearoutside.com/forecast/${(+P.loc.lat).toFixed(2)}/${(+P.loc.lon).toFixed(2)}" target="_blank" rel="noopener">Clear Outside</a>`}</dd>`;
   const cs=$('#cloudsel');if(cs)cs.onchange=()=>{P.clouds=P.clouds||{};P.clouds[nightKey]=cs.value;saveProfile();nightCache.clear();renderTonight()};
   curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);

@@ -1,0 +1,40 @@
+# Design notes
+
+These are the owner's style preferences, gathered while designing Thule.
+Follow them for new screens in this app, and use them as the starting point for future projects.
+
+## Who it's for
+
+- Used on an iPhone almost all the time, and sometimes on a computer. Design for one-handed phone use first.
+- Keep friction low and the look Apple-like: few controls, nothing to set up that the app can work out itself.
+  Example: the app knows the Dwarf can run in EQ mode and picks alt-az or EQ for each target. There's no switch to flip.
+
+## Look
+
+- **One calm theme.** A dark night-sky base, with neutral glass surfaces (soft translucent fills and thin light borders).
+  Colour is kept for meaning (status, cloud cover), never for decoration.
+  Loud accent blocks are out: an earlier coral switch "dominated the screen" and was toned down to grey.
+- **The pictures are the focal point.** Photos of the targets should catch the eye first. Controls stay quiet: small icons, not big coloured buttons.
+- **Atmospheric, not chart-like.** Data drawn as a scene is preferred to rows of stats.
+  The Tonight card (layout "C2") is the reference: the card is the night sky itself, with
+  - a gradient from twilight to dark and back,
+  - faint stars,
+  - the moon's path dashed across it,
+  - big numbers for the moon and the clouds,
+  - an hourly cloud strip coloured by cover,
+  - small hour marks.
+- **Big, readable numbers** with short plain captions under them ("Moon sets 6:38p", "Mostly clear").
+- **Balanced, centred headers** that use the full width. The date sits in the middle as a pill button with a chevron, the ‹ › arrows sit at the edges, and a small uppercase "TONIGHT" goes under the date.
+  Don't crowd everything to one side.
+- **No hint text** like "tap to change": make the thing look tappable instead.
+
+## Content
+
+- Lead with a one-line verdict ("Great night · clear, moon sets early"), then the details.
+- Leave out figures that don't change a decision. Total dark time was dropped because it's always longer than a session.
+- Use plain words in captions and notes, and short times (6:38p).
+
+## Process
+
+- Show two or three visual options as side-by-side phone mock-ups before building. Iterate on the favourite.
+- Test in iPhone emulation, including red night mode.
