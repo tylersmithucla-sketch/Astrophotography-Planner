@@ -2262,8 +2262,12 @@ async function ghInbox(){
   let n=0,i=0;
   for(const {f,m} of list){
     if(n>=8){GH.again=true;break}
+    const bad=LS.get('anp.dwbad')||{};
+    if(m&&m.key&&bad[m.key])continue; // couldn't be read before: leave it in the inbox rather than lose it
     if(m&&m.key){const id='dw'+m.key;
-      if(!PH.some(p=>p.id===id)&&!DEL[id]){ghStatus(`Importing from the Dwarf (${++i} of ${list.length})…`);if(await importDwarf(m,id))n++}}
+      if(!PH.some(p=>p.id===id)&&!DEL[id]){ghStatus(`Importing from the Dwarf (${++i} of ${list.length})…`);const ok=await importDwarf(m,id);
+        if(ok==='bad'){bad[m.key]=Date.now();LS.set('anp.dwbad',bad);toast(`Couldn’t read the Dwarf file for ${m.target||m.name}; it stays in the inbox`);continue}
+        if(ok)n++}}
     const d=await ghApi(ghPath('inbox/'+f.name),{method:'DELETE',body:{message:'Thule: imported '+f.name,sha:f.sha}});
     if(!d.ok&&d.status!==404&&d.status!==409)throw ghErr(d)}
   if(n){toast(`Imported ${n} session${n===1?'':'s'} from the Dwarf`);refresh();if(view==='log')renderLog()}
@@ -2271,7 +2275,7 @@ async function ghInbox(){
 async function importDwarf(m,id){
   let blob;try{blob=await ghRaw(m.fits)}catch(e){if(e.status===404)return false;throw e}
   const file=new File([blob],(m.name||id)+'.fits',{type:'application/fits'});
-  let img,prep;try{img=await ThuleImg.read(file);prep=ThuleImg.prepare(img)}catch(e){console.warn('Dwarf import: unreadable FITS',m.key,e);return false}
+  let img,prep;try{img=await ThuleImg.read(file);prep=ThuleImg.prepare(img)}catch(e){console.warn('Dwarf import: unreadable FITS',m.key,e);return 'bad'}
   const opts=ThuleImg.defaults(prep),full=await ThuleImg.toBlob(ThuleImg.toCanvas(ThuleImg.render(prep,opts)),.92);
   const t=guessTarget([m.target,m.mainTarget,m.name],{ra:m.ra!=null?m.ra*15:null,dec:m.dec}),target=t?t.id:(m.target||'Unknown');
   const date=nightFrom({dateLocal:m.start},m.name),rig=(photoRig()||{}).id||'',now=Date.now();
