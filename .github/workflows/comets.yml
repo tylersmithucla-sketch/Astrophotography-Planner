@@ -1,0 +1,19 @@
+name: Update comet data
+on:
+  schedule:
+    - cron: '17 11 * * *'   # daily, early morning in the US
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  comets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/fetch_comets.py
+      - name: Commit if changed
+        run: |
+          git config user.name "comet-bot"
+          git config user.email "comet-bot@users.noreply.github.com"
+          git add comets.json
+          git diff --cached --quiet || (git commit -m "Update comet data" && git push)
