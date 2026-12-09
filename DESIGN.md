@@ -5,7 +5,8 @@ Follow them for new screens in this app, and use them as the starting point for 
 
 ## Who it's for
 
-- Used on an iPhone almost all the time, and sometimes on a computer. Design for one-handed phone use first.
+- Used on an iPhone 16 Pro Max almost all the time, and sometimes on a computer. Design for one-handed phone use first.
+  In Safari that is a 440 × 858 pt viewport, and the app's tab bar starts at about 787 pt: test at that size.
 - Keep friction low and the look Apple-like: few controls, nothing to set up that the app can work out itself.
   Example: the app knows the Dwarf can run in EQ mode and picks alt-az or EQ for each target. There's no switch to flip.
 
