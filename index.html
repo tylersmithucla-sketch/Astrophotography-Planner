@@ -497,6 +497,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
     <div class="empty pempty" id="pempty" hidden><b>Your astrophotos live here</b>Add a photo or FITS file from your Dwarf. Thule works out the target and night, logs the session and can enhance it in one tap.<div style="margin-top:14px"><button class="btn pri" id="paddbig">Add photos</button></div></div>
     <div class="pgrid" id="pgrid"></div>
     <details class="panel howto"><summary>Getting the best file from your Dwarf</summary>
+      <p><b>Easiest: automatic.</b> <a href="widget/dwarf.html">Set up automatic import</a> once and each new session comes into Thule by itself, logged and enhanced, whenever your phone and the Dwarf are home.</p>
       <p><b>Best: the stacked FITS file.</b> It is the Dwarf’s stacked data before any editing, with all the faint detail still in it, so Thule’s Enhance has the most to work with. The Dwarf mini saves one for each session.</p>
       <ol><li>In the DwarfLab app open the Album, pick the session and save its stacked FITS (the file ending in <i>.fits</i>) to the Files app. Or plug the Dwarf into a computer with USB: it shows up as a drive with a folder per session.</li>
       <li>In Thule tap <b>+ Photos</b>, then <i>Choose Files</i>, and pick the FITS. If the session folder has a <i>.json</i> file, pick it too: it holds the exposure details.</li></ol>
@@ -1288,7 +1289,7 @@ function renderSky(N,V){
   const right=live?`<div><span class="num">${cv==null?'—':Math.round(cv)+'%'}</span><span class="cap">${cv==null?'No forecast':cloudWord(cv).replace(/^./,m=>m.toUpperCase())}</span></div>`
     :`<div><span class="num">${N.manual==null?'—':Math.round(N.manual)+'%'}</span><select id="cloudsel" aria-label="Expected clouds">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   const el=$('#skyc');
-  el.setAttribute('aria-label',`${V.name}: ${V.why}. Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}. Dark ${shortT(N.dusk)} to ${shortT(N.dawn)}.`);
+  el.setAttribute('aria-label',`${V.name}: ${V.why.replace(/\.$/,'')}. Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}. Dark ${shortT(N.dusk)} to ${shortT(N.dawn)}.`);
   el.innerHTML=`<div class="stars"></div><svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
    <div class="srow"><div class="st l">${moonDisc(N.phase,48)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
    <div class="st r">${right}${cloudGlyph(38)}</div></div>
@@ -2249,6 +2250,44 @@ async function ghFetchPhoto(m,l){
   let full=l&&l.full,thumb=l&&l.thumb;
   if(!l||m.fsha!==l.fsha){if(!m.fsha)return false;full=new Blob([await ghRaw(`photos/${m.id}.jpg`)],{type:'image/jpeg'});thumb=await thumbOf(full)}
   await savePhoto({...(l||{}),...m,full,thumb,orig:l&&l.osha===m.osha?l.orig:null});return true}
+/* Dwarf sessions dropped into inbox/ by the Scriptable importer (widget/dwarf-import.js).
+   Each inbox/<key>.json describes one session; its stacked FITS is already at photos/dw<key>-original.fits.
+   Ids are derived from the key, so two devices importing the same session make the same records. */
+async function ghInbox(){
+  const r=await ghApi(ghPath('inbox'));if(r.status===404)return 0;if(!r.ok)throw ghErr(r);
+  const files=(await r.json()).filter(f=>f.type==='file'&&/\.json$/.test(f.name));
+  const list=[];for(const f of files){let m=null;try{m=JSON.parse(await (await ghRaw('inbox/'+f.name)).text())}catch(e){}list.push({f,m})}
+  // sessions before restacks (a restack attaches to its sessions), oldest first
+  list.sort((a,b)=>((a.m&&a.m.kind==='restack')-(b.m&&b.m.kind==='restack'))||String(a.m&&a.m.start).localeCompare(String(b.m&&b.m.start)));
+  let n=0,i=0;
+  for(const {f,m} of list){
+    if(n>=8){GH.again=true;break}
+    if(m&&m.key){const id='dw'+m.key;
+      if(!PH.some(p=>p.id===id)&&!DEL[id]){ghStatus(`Importing from the Dwarf (${++i} of ${list.length})…`);if(await importDwarf(m,id))n++}}
+    const d=await ghApi(ghPath('inbox/'+f.name),{method:'DELETE',body:{message:'Thule: imported '+f.name,sha:f.sha}});
+    if(!d.ok&&d.status!==404&&d.status!==409)throw ghErr(d)}
+  if(n){toast(`Imported ${n} session${n===1?'':'s'} from the Dwarf`);refresh();if(view==='log')renderLog()}
+  return n}
+async function importDwarf(m,id){
+  let blob;try{blob=await ghRaw(m.fits)}catch(e){if(e.status===404)return false;throw e}
+  const file=new File([blob],(m.name||id)+'.fits',{type:'application/fits'});
+  let img,prep;try{img=await ThuleImg.read(file);prep=ThuleImg.prepare(img)}catch(e){console.warn('Dwarf import: unreadable FITS',m.key,e);return false}
+  const opts=ThuleImg.defaults(prep),full=await ThuleImg.toBlob(ThuleImg.toCanvas(ThuleImg.render(prep,opts)),.92);
+  const t=guessTarget([m.target,m.mainTarget,m.name],{ra:m.ra!=null?m.ra*15:null,dec:m.dec}),target=t?t.id:(m.target||'Unknown');
+  const date=nightFrom({dateLocal:m.start},m.name),rig=(photoRig()||{}).id||'',now=Date.now();
+  let cap=null;
+  if(m.kind==='restack'){
+    // a restack combines sessions that are logged already: attach the photo to the latest one, log no new time
+    const src=(m.sources||[]).map(k=>CAPS.find(c=>c.id==='dc'+k)).filter(Boolean).sort((a,b)=>a.date<b.date?1:-1)[0];cap=src?src.id:null;
+  }else{
+    const extra=[m.eq?'EQ mode':'',m.taken&&m.count&&m.taken!==m.count?`${m.taken} taken, ${m.count} stacked`:''].filter(Boolean).join(' · ');
+    let c=(capsSample?[]:CAPS).find(x=>x.id==='dc'+m.key)||(capsSample?[]:CAPS).find(x=>x.kind!=='visual'&&x.date===date&&!x.photo&&x.target&&(findTarget(x.target)||{}).id===(t||{}).id);
+    const temp=m.tmin!=null&&m.tmax!=null?Math.round((m.tmin+m.tmax)/2):'';
+    c=c?{...c,photo:c.photo||id,sub:c.sub||m.sub||'',count:c.count||m.count||'',gain:c.gain||m.gain||'',edited:new Date().toISOString()}
+      :{id:'dc'+m.key,kind:'photo',target,date,rig,filter:m.filter&&m.filter!=='Astro'?m.filter:'',sub:m.sub||'',count:m.count||'',gain:m.gain!=null?String(m.gain):'',offset:'',temp,bin:1,bortle:P.loc.bortle,seeing:'',rating:4,notes:['From the Dwarf',extra].filter(Boolean).join(' · '),eq:!!m.eq,photo:id,at:new Date(m.modified||now).toISOString()};
+    putCap(c);cap=c.id}
+  await savePhoto({id,cap,target,date,name:m.name||id,kind:img.kind,w:img.w,h:img.h,edit:opts,at:now,added:now,full,thumb:await thumbOf(full),orig:null,otype:'application/fits',oext:'fits',fsha:null,osha:m.fitsSha||'dwarf'});
+  return true}
 const digest=s=>JSON.stringify([s.profile||null,[...(s.captures||[])].sort((a,b)=>a.id<b.id?-1:1),[...(s.photos||[])].sort((a,b)=>a.id<b.id?-1:1),s.del||{}]);
 async function ghSync(){
   if(!ghCfg())return;if(GH.busy){GH.again=true;return}GH.busy=true;ghStatus('Syncing…');
@@ -2258,6 +2297,7 @@ async function ghSync(){
       if(r.ok){const j=await r.json();sha=j.sha;const txt=j.content&&j.encoding==='base64'?new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))):await (await ghApi(ghPath('thule.json'),{raw:true})).text();R=JSON.parse(txt)}
       else if(r.status!==404)throw ghErr(r);
       if(R&&await mergeState(R,ghFetchPhoto)){refresh();if(drawerId)openDetail(drawerId)}
+      if(attempt===0)await ghInbox();
       const rm=LS.get('anp.ghrm')||[];while(rm.length){const s=await ghSha(rm[0]);if(s){const d=await ghApi(ghPath(rm[0]),{method:'DELETE',body:{message:'Thule: delete '+rm[0],sha:s}});if(!d.ok&&d.status!==404)throw ghErr(d)}rm.shift();LS.set('anp.ghrm',rm)}
       for(const p of [...PH]){let ch=false;
         if(p.full&&!p.fsha){p.fsha=await ghPut(`photos/${p.id}.jpg`,await b64(p.full),null);ch=true}

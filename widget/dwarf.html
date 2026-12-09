@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thule: automatic import from your Dwarf</title><meta name="theme-color" content="#05070d"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#05070d;--surf:#0f1424;--line:#1c2440;--ink:#eef2ff;--mute:#8a93a8;--acc:#ff5d6c;--sup:#46d9cf}
+body{margin:0;background:radial-gradient(900px 420px at 50% -120px,#16203d,transparent 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:620px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px 40px}
+a{color:var(--sup)}h1{font-size:26px;line-height:1.2;margin:8px 0 6px}p{margin:6px 0}.mute{color:var(--mute)}
+ol{padding:0;margin:18px 0;list-style:none;counter-reset:s;display:grid;gap:12px}
+ol>li{counter-increment:s;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 52px;position:relative}
+ol>li::before{content:counter(s);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:99px;background:var(--acc);color:#05070d;font-weight:700;display:grid;place-items:center;font-size:14px}
+ol>li b{display:block;margin-bottom:2px}small{color:var(--mute);font-size:13.5px}
+.btn{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:99px;border:0;background:var(--acc);color:#05070d;font:600 15px system-ui;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+pre{background:#080b16;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:11px;overflow:auto;max-height:140px;color:#b9c1d9;white-space:pre-wrap;word-break:break-all}
+code{background:#0b1022;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:14px}
+.ok{color:var(--sup);font-size:14px;margin-left:8px}
+</style></head><body><main>
+<a href="../#log">← Back to Thule</a>
+<h1>Automatic import from your Dwarf</h1>
+<p class="mute">After a session, your Dwarf’s stacked FITS goes into Thule by itself: logged with the target, frames, exposure, gain, temperature and EQ mode, and added to your photos already enhanced. It uses the free Scriptable app and your Thule GitHub sync, so connect sync first (Thule › Setup › Backup and sync).</p>
+<ol>
+<li><b>Get Scriptable</b><small>Free on the App Store. Skip this if you already use the Thule widget.</small><br><a class="btn ghost" href="https://apps.apple.com/app/scriptable/id1405459188">Open App Store</a></li>
+<li><b>Copy the script</b><small>A short loader that fetches the latest importer from this site and keeps a copy for when you’re on the Dwarf’s hotspot. In Scriptable tap <b style="display:inline">+</b>, paste, and name it <code>Thule Dwarf import</code>.</small><br><button class="btn" id="copy">Copy script</button><span class="ok" id="ok" hidden>Copied ✓</span>
+<pre id="code">// Thule Dwarf import for Scriptable. Paste this whole script into a new Scriptable script (name it &quot;Thule Dwarf import&quot;).
+// It fetches the latest importer from the Thule site when online, and uses the saved copy on the Dwarf&#x27;s hotspot.
+const url = &#x27;https://tylersmithucla-sketch.github.io/Astrophotography-Planner/widget/dwarf-import.js&#x27;;
+const fm = FileManager.local(), path = fm.joinPath(fm.documentsDirectory(), &#x27;thule-dwarf-import.js&#x27;);
+let code = null;
+try { const r = new Request(url + &#x27;?v=&#x27; + Date.now()); r.headers = { &#x27;Cache-Control&#x27;: &#x27;no-cache&#x27; }; r.timeoutInterval = 6; code = await r.loadString(); if (!code.includes(&#x27;THULE_DWARF_IMPORT&#x27;)) throw 0; fm.writeString(path, code); }
+catch (e) { if (fm.fileExists(path)) code = fm.readString(path); }
+if (!code) throw new Error(&#x27;Couldn’t download the Thule Dwarf importer. Run it once while you have internet.&#x27;);
+await new (Object.getPrototypeOf(async function () {}).constructor)(code)();
+</pre></li>
+<li><b>Run it once at home</b><small>With the Dwarf on and on your home Wi‑Fi, tap the script. Allow <i>local network</i> if asked. Paste your Thule GitHub token (from the Passwords app) when it asks. It then offers to import the sessions already on the Dwarf, or only new ones from now on.</small></li>
+<li><b>Make it automatic</b><small>In the Shortcuts app: <b style="display:inline">Automation</b> › <b style="display:inline">+</b> › <b style="display:inline">Wi‑Fi</b> › choose your home network › <b style="display:inline">Run Immediately</b> › Next › <b style="display:inline">New Blank Automation</b> › Add Action › search <i>Scriptable</i> › <b style="display:inline">Run Script</b> › pick <code>Thule Dwarf import</code>. Now every time your phone joins home Wi‑Fi with the Dwarf on, new sessions go to Thule. You get a notification saying what came in.</small></li>
+<li><b>Optional: in the field</b><small>Make a second automation the same way for the Dwarf’s own Wi‑Fi (its hotspot). Sessions are copied to your phone there and uploaded when you’re back online, even if the Dwarf is off by then.</small></li>
+</ol>
+<p class="mute" style="font-size:14px">Open Thule after it runs: the next sync builds the photos and log entries. A restack (several nights combined) is added as a photo on its sessions without counting the time twice.</p>
+<p class="mute" style="font-size:13px">Each session adds about 13 MB to your private GitHub repository (the FITS plus Thule’s finished JPG). Nothing on the Dwarf is changed or deleted. The Dwarf’s local connection is not an official DwarfLab feature, so a DwarfLab firmware update could change it. If imports ever stop after an update, that’s the likely reason.</p>
+</main>
+<script>document.getElementById('copy').onclick=async()=>{const t=document.getElementById('code').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy')}document.getElementById('ok').hidden=false}</script>
+</body></html>
