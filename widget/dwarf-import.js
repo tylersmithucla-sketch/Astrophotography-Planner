@@ -7,8 +7,8 @@
 //     this network before, then a search of this network (the Shortcut passes the phone's local IP as the parameter).
 //  2. Lists the astro sessions on the Dwarf and downloads the stacked FITS of each one it hasn't seen, with its details.
 //     (On the Dwarf's hotspot there is no internet, so these wait on the phone.)
-//  3. When GitHub is reachable, uploads waiting sessions: the FITS to photos/dw<key>-original.fits and the details to
-//     inbox/<key>.json. Thule picks the inbox up on its next sync, builds the photo and logs the session.
+//  3. When GitHub is reachable, uploads waiting sessions: the FITS to photos/dw<key>-original.fits, DwarfLab's own
+//     picture (stacked.jpg, shown as it is) to photos/dw<key>-dwarf.jpg and the details to inbox/<key>.json. Thule picks the inbox up on its next sync, builds the photo and logs the session.
 // The Dwarf's HTTP API is community-documented (port 8082 JSON, port 80 files); nothing on the Dwarf is changed or deleted.
 
 const VERSION = 1;
@@ -102,6 +102,7 @@ function metaOf(it) {
   let sources = []; try { sources = JSON.parse(d.srcStackedPath || '[]').map(s => keyOf(folderOf(s))); } catch (e) {}
   let srcStart = null; try { srcStart = JSON.parse(d.srcStackedPath || '[]').map(s => startOf(folderOf(s))).filter(Boolean).sort().pop() || null; } catch (e) {}
   const fits = (it.downloadInfos || []).find(x => x.type === 2 || /\.fits?$/i.test(x.path || ''));
+  const jpg = (it.downloadInfos || []).find(x => x.type === 0 || /\.jpe?g$/i.test(x.path || '')) || (/\.jpe?g$/i.test(it.filePath || '') ? { path: it.filePath } : null);
   return {
     v: VERSION, key: keyOf(it.fileName), name: it.fileName, kind: restack ? 'restack' : 'session',
     target: d.target || it.astroTargetName || null, mainTarget: main,
@@ -111,7 +112,7 @@ function metaOf(it) {
     tmin: d.minTemp != null ? d.minTemp : null, tmax: d.maxTemp != null ? d.maxTemp : null,
     start: restack ? srcStart : startOf(it.fileName), modified: it.modificationTime ? it.modificationTime * 1000 : null,
     sources: restack ? sources : [],
-    dwarfFits: fits ? fits.path : null, dwarfFitsSize: fits ? fits.fileSize : null,
+    dwarfFits: fits ? fits.path : null, dwarfFitsSize: fits ? fits.fileSize : null, dwarfJpg: jpg ? jpg.path : null,
   };
 }
 
@@ -170,7 +171,7 @@ async function run() {
     if (!c) return;
   }
   let state = loadState();
-  let fetched = 0, sentNow = 0, on = null;
+  let fetched = 0, sentNow = 0, lookSent = 0, on = null;
   const failed = [];
   const log = t => console.log(t);
   // send one copied session to GitHub; 'stop' when GitHub refuses (token, network), so the rest wait
@@ -179,10 +180,11 @@ async function run() {
     if (!fm.fileExists(fm.joinPath(dir, 'meta.json'))) return 'skip'; beat();
     const m = JSON.parse(fm.readString(fm.joinPath(dir, 'meta.json')));
     try {
-      const fitsPath = `photos/dw${m.key}-original.fits`;
-      const fitsSha = await ghPut(c, fitsPath, fm.read(fm.joinPath(dir, 'stacked.fits')).toBase64String());
-      await ghPut(c, `inbox/${m.key}.json`, Data.fromString(JSON.stringify({ ...m, fits: fitsPath, fitsSha })).toBase64String());
-      fm.remove(dir); sentNow++; return 'ok';
+      const out = { ...m };
+      if (fm.fileExists(fm.joinPath(dir, 'stacked.fits'))) { out.fits = `photos/dw${m.key}-original.fits`; out.fitsSha = await ghPut(c, out.fits, fm.read(fm.joinPath(dir, 'stacked.fits')).toBase64String()); }
+      if (fm.fileExists(fm.joinPath(dir, 'stacked.jpg'))) { out.jpg = `photos/dw${m.key}-dwarf.jpg`; out.jpgSha = await ghPut(c, out.jpg, fm.read(fm.joinPath(dir, 'stacked.jpg')).toBase64String()); }
+      await ghPut(c, `inbox/${m.key}.json`, Data.fromString(JSON.stringify(out)).toBase64String());
+      fm.remove(dir); if (m.kind === 'look') lookSent++; else sentNow++; return 'ok';
     } catch (e) {
       if (e.status === 401) { Keychain.remove(KC_GH); failed.push('GitHub turned the token down; run the script in Scriptable to paste a new one'); return 'stop'; }
       if (!e.status) { failed.push(`Upload paused (${e.message || e}); the rest go next time`); return 'stop'; }
@@ -220,6 +222,25 @@ async function run() {
       const moving = recent().filter(it => again.has(it.fileName) && modOf(again.get(it.fileName)) !== modOf(it));
       if (moving.length) { const drop = new Set(moving.map(it => it.fileName)); todo = todo.filter(it => !drop.has(it.fileName)); if (interactive) log(`Still capturing: ${moving.map(it => metaOf(it).target || it.fileName).join(', ')}. It will be imported once it stops.`); }
     }
+    // once: sessions sent by earlier versions were shown with Thule's automatic enhancement. Send DwarfLab's own
+    // picture for each one still on the Dwarf; Thule swaps it in unless you've edited or deleted that photo.
+    let looks = 0;
+    if (!state.looks) {
+      const sentBefore = items.filter(it => state.seen[keyOf(it.fileName)] && !todo.includes(it)).map(metaOf).filter(m => m.dwarfJpg);
+      let ok = true;
+      for (const m of sentBefore) {
+        if (fm.fileExists(fm.joinPath(pend, m.key))) continue; beat();
+        if (interactive) log(`DwarfLab picture ${++looks} of ${sentBefore.length}: ${m.target || m.name}`); else looks++;
+        try {
+          const j = await req(`http://${dw.ip}${encodeURI(m.dwarfJpg)}`, { kind: 'data', secs: 120 });
+          if (j.status !== 200) throw new Error('the Dwarf answered ' + j.status);
+          const dir = fm.joinPath(pend, m.key); fm.createDirectory(dir, true);
+          fm.write(fm.joinPath(dir, 'stacked.jpg'), j.data);
+          fm.writeString(fm.joinPath(dir, 'meta.json'), JSON.stringify({ v: VERSION, key: m.key, name: m.name, target: m.target, kind: 'look' }));
+        } catch (e) { ok = false; }
+      }
+      if (ok) { state.looks = 1; saveState(state); }
+    }
     const fresh = todo.map(it => ({ ...metaOf(it), update: !!state.seen[keyOf(it.fileName)] })).filter(m => m.dwarfFits)
       .sort((a, b) => (a.kind === 'restack') - (b.kind === 'restack') || String(a.start).localeCompare(String(b.start)));
     on = await online(c);
@@ -230,8 +251,11 @@ async function run() {
       try {
         const r = await req(`http://${dw.ip}${encodeURI(m.dwarfFits)}`, { kind: 'data', secs: 300 });
         if (r.status !== 200) throw new Error('the Dwarf answered ' + r.status);
+        // DwarfLab's own picture is what Thule shows; the FITS stays for Enhance. A missing JPG isn't fatal.
+        let jd = null; if (m.dwarfJpg) { try { const j = await req(`http://${dw.ip}${encodeURI(m.dwarfJpg)}`, { kind: 'data', secs: 120 }); if (j.status === 200) jd = j.data; } catch (e) {} }
         const dir = fm.joinPath(pend, m.key); if (!fm.fileExists(dir)) fm.createDirectory(dir, true);
         fm.write(fm.joinPath(dir, 'stacked.fits'), r.data);
+        if (jd) fm.write(fm.joinPath(dir, 'stacked.jpg'), jd);
         fm.writeString(fm.joinPath(dir, 'meta.json'), JSON.stringify(m));
         state.seen[m.key] = m.modified || 1; saveState(state); fetched++;
       } catch (e) { failed.push(`${m.target || m.name}: couldn’t download (${e.message || e})`); continue; }
@@ -253,9 +277,10 @@ async function run() {
 
   const left = fm.listContents(pend).length;
   // run from an automation: say nothing unless something came in, went out, or needs you
-  if (!interactive && !fetched && !sentNow && !failed.some(f => !/^Upload paused/.test(f))) return;
+  if (!interactive && !fetched && !sentNow && !lookSent && !failed.some(f => !/^Upload paused/.test(f))) return;
   const parts = [];
   if (fetched) parts.push(`${fetched} session${fetched === 1 ? '' : 's'} copied from the Dwarf`);
+  if (lookSent) parts.push(`DwarfLab’s own picture sent for ${lookSent} earlier session${lookSent === 1 ? '' : 's'}; Thule shows ${lookSent === 1 ? 'it' : 'them'} as they are`);
   if (sentNow) parts.push(`${sentNow} sent to Thule; open Thule to see ${sentNow === 1 ? 'it' : 'them'}`);
   if (left) parts.push(`${left} waiting to upload when you’re back online`);
   if (failed.length) parts.push(failed.slice(0, 4).join('. ') + (failed.length > 4 ? ` (and ${failed.length - 4} more)` : ''));
