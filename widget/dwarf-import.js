@@ -19,7 +19,8 @@ const pend = fm.joinPath(root, 'pending');
 for (const d of [root, pend]) if (!fm.fileExists(d)) fm.createDirectory(d, true);
 const statePath = fm.joinPath(root, 'state.json'), netsPath = fm.joinPath(root, 'nets.json'), lockPath = fm.joinPath(root, 'running');
 const SETTLE = 120e3; // a session written to in the last 2 minutes may still be capturing
-const phoneIp = (() => { const p = typeof args !== 'undefined' && args && args.shortcutParameter; const m = String(p == null ? '' : p).match(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/); return m ? m[1] : null; })();
+// the phone's local IP from the Shortcut: older Scriptable actions pass it as the Parameter, newer ones as Text input
+const phoneIp = (() => { let raw = ''; try { const a = typeof args !== 'undefined' && args ? args : {}; raw = [a.shortcutParameter, a.plainTexts, a.queryParameters, a.urls].map(x => x == null ? '' : typeof x === 'string' ? x : JSON.stringify(x)).join(' '); } catch (e) {} const m = raw.match(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/); return m ? m[1] : null; })();
 const interactive = config.runsInApp; // false when a Shortcuts automation runs it: then it reports by notification
 
 const loadState = () => { try { return JSON.parse(fm.readString(statePath)); } catch (e) { return null; } };
