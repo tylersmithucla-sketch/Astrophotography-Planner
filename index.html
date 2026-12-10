@@ -419,6 +419,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .top .arr{width:32px;height:40px;font-size:26px}
 .top .tools{justify-content:flex-end}
 .backn{display:flex;justify-content:center}.backn:has([hidden]){display:none}
+.ghver{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--surf);font-size:14px}.ghver small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.ghver:focus-visible{outline:2px solid var(--acc)}
 /* seamless: no section lines at rest; glass only once content scrolls under */
 .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s,border-color .2s}
 :root.scrolled .top{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom-color:var(--line);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
@@ -1038,7 +1039,7 @@ const S={db:null,uid:null,q:Promise.resolve()};
 const syncMsg=t=>{$('#syncnote').textContent=t};
 function dbDo(fn){if(!S.db)return;S.q=S.q.then(fn).catch(()=>{syncMsg('Could not save to your Claude account just now; kept in this browser.')})}
 let saveT=0;
-function saveProfile(){P.sample=false;P.mt=Date.now();LS.set('anp.profile',P);syncSoon();clearTimeout(saveT);saveT=setTimeout(()=>{const copy=JSON.parse(JSON.stringify(P));dbDo(()=>S.db.collection('data/users/'+S.uid).doc('profile').set(copy))},700);$('#samplebar').hidden=true}
+function saveProfile(){if(P.sample)P.seed=true;P.sample=false;P.mt=Date.now();LS.set('anp.profile',P);syncSoon();clearTimeout(saveT);saveT=setTimeout(()=>{const copy=JSON.parse(JSON.stringify(P));dbDo(()=>S.db.collection('data/users/'+S.uid).doc('profile').set(copy))},700);$('#samplebar').hidden=true}
 const capCol=()=>S.db.collection('data/users/'+S.uid+'/lists/captures');
 function saveCaps(){LS.set('anp.caps',CAPS)}
 function putCap(c){untomb(c.id);syncSoon();if(capsSample){CAPS=[];capsSample=false}const i=CAPS.findIndex(x=>x.id===c.id);if(i>=0)CAPS[i]=c;else CAPS.push(c);saveCaps();const copy={...c};dbDo(()=>capCol().doc(c.id).set(copy))}
@@ -1606,7 +1607,7 @@ function derived(){const r=rigById(rigEdit);if(!r){$('#r-derived').innerHTML='';
   $('#r-derived').innerHTML=`<div><b>f/${s.fr.toFixed(1)}</b><small>focal ratio</small></div><div><b>${Math.round(s.efl)} mm</b><small>effective focal length</small></div><div><b>${(s.fw/60).toFixed(2)}° × ${(s.fh/60).toFixed(2)}°</b><small>field of view</small></div><div><b>${s.scale.toFixed(2)}″/px</b><small>${ratio<1?'undersampled':ratio>3.2?'oversampled, bin 2×2':'well sampled'} for ${P.prefs.seeing}″ seeing</small></div>`}
 function readRig(){const r=rigById(rigEdit);if(!r)return;const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
   Object.assign(r,{kind:$('#r-kind').value,name:$('#r-name').value.trim()||'Rig',scope:$('#r-scope').value,cam:$('#r-cam').value,ap:n('#r-ap',r.ap),fl:n('#r-fl',r.fl),red:n('#r-red',1),color:$('#r-color').value,sw:n('#r-sw',r.sw),sh:n('#r-sh',r.sh),px:n('#r-px',r.px),unguided:n('#r-unguided',30),guided:$('#r-guided').checked,filters:[...document.querySelectorAll('#r-filters input:checked')].map(i=>i.dataset.f)});
-  fixActives();saveProfile();nightCache.clear();curEvals=[];derived();fillRigSelect($('#r-pick'),rigEdit);fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging')}
+  fixActives();saveProfile();delete P.seed;LS.set('anp.profile',P);nightCache.clear();curEvals=[];derived();fillRigSelect($('#r-pick'),rigEdit);fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging')}
 function renderEP(){const vr=rigById(P.activeVisual),hv=vr&&isVis(vr);
   $('#eplist').innerHTML=(P.eyepieces||[]).length?[...P.eyepieces].sort((a,b)=>b.fl-a.fl).map(ep=>`<li><span><b>${esc(ep.name)}</b>${hv?`<small style="display:block">${Math.round(vr.fl/ep.fl)}× in ${esc(vr.name)}${(P.barlows||[]).filter(b=>b>1).map(b=>`, ${Math.round(vr.fl*b/ep.fl)}× with ${b}× Barlow`).join('')}</small>`:''}</span><span class="n">${esc(ep.fl)} mm · ${esc(ep.afov)}°</span><button class="btn sm" data-epdel="${esc(ep.id)}">Remove</button></li>`).join(''):'<li class="empty">No eyepieces yet. Add the kit or your own below.</li>';
   $('#ep-barlows').value=(P.barlows||[]).join(', ');
@@ -1810,7 +1811,7 @@ const siteFields=['#s-name','#s-lat','#s-lon','#s-elev','#s-bortle','#s-minalt',
 siteFields.forEach(s=>$(s).addEventListener('change',async()=>{const n=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)?clamp(v,lo,hi):d};
   const moved=n('#s-lat',P.loc.lat,-90,90)!==P.loc.lat||n('#s-lon',P.loc.lon,-180,180)!==P.loc.lon;
   P.loc={name:$('#s-name').value.trim()||'My site',lat:n('#s-lat',P.loc.lat,-90,90),lon:n('#s-lon',P.loc.lon,-180,180),elev:n('#s-elev',0,-500,9000),bortle:Math.round(n('#s-bortle',5,1,9)),bortleSrc:s==='#s-bortle'?'manual':P.loc.bortleSrc,tz:validTZ($('#s-tz').value.trim())?$('#s-tz').value.trim():TZ()};$('#s-tz').value=P.loc.tz;
-  P.prefs.minAlt=n('#s-minalt',30,0,80);P.prefs.seeing=n('#s-seeing',2.5,.5,6);if(moved&&await autoBortle())$('#s-bortle').value=P.loc.bortle;saveProfile();nightCache.clear();EV=null;curEvals=[];TRIPS=null;derived();lpNote();if(moved)loadWeather()}));
+  delete P.seed;P.prefs.minAlt=n('#s-minalt',30,0,80);P.prefs.seeing=n('#s-seeing',2.5,.5,6);if(moved&&await autoBortle())$('#s-bortle').value=P.loc.bortle;saveProfile();nightCache.clear();EV=null;curEvals=[];TRIPS=null;derived();lpNote();if(moved)loadWeather()}));
 $('#s-geo').onclick=()=>locate(true);
 $('#geobtn').onclick=()=>locate(true);
 $('#s-follow').onchange=e=>{P.prefs.follow=e.target.checked;saveProfile();if(e.target.checked)locate(true)};
@@ -2312,12 +2313,12 @@ function download(file){const a=document.createElement('a');a.href=URL.createObj
 const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null});
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
 const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||''})};
-const stateOut=()=>({app:'thule',v:2,at:Date.now(),profile:P.sample?null:{...P,sample:false},captures:capsSample?[]:CAPS,photos:PH.map(photoMeta),del:DEL});
+const stateOut=()=>({app:'thule',v:2,at:Date.now(),profile:P.sample||P.seed?null:{...P,sample:false},captures:capsSample?[]:CAPS,photos:PH.map(photoMeta),del:DEL});
 const capTs=c=>Date.parse(c.edited||c.at||0)||0;
 async function mergeState(R,fetchPhoto){
   let changed=false;
   for(const [k,v] of Object.entries(R.del||{}))if(!(DEL[k]>=v)){DEL[k]=v;changed=true}LS.set('anp.del',DEL);
-  if(R.profile&&R.profile.loc&&(P.sample||(+R.profile.mt||0)>(+P.mt||0))){const keep=!P.sample&&P.prefs&&P.prefs.follow!==false?{loc:P.loc,lp:P.loc}:null;P=normP(JSON.parse(JSON.stringify(R.profile)));if(keep)P.loc=keep.loc;P.sample=false;LS.set('anp.profile',P);nightCache.clear();EV=null;curEvals=[];bmCache.clear();TRIPS=null;changed=true}
+  if(R.profile&&R.profile.loc&&(P.sample||P.seed||(+R.profile.mt||0)>(+P.mt||0))){const keep=!P.sample&&P.prefs&&P.prefs.follow!==false?{loc:P.loc,lp:P.loc}:null;P=normP(JSON.parse(JSON.stringify(R.profile)));if(keep)P.loc=keep.loc;P.sample=false;LS.set('anp.profile',P);nightCache.clear();EV=null;curEvals=[];bmCache.clear();TRIPS=null;changed=true}
   const map=new Map((capsSample?[]:CAPS).map(c=>[c.id,c]));let cc=false;
   for(const c of R.captures||[]){const l=map.get(c.id);if(!l||capTs(c)>capTs(l)){map.set(c.id,c);cc=true}}
   for(const [id,c] of map)if(DEL[id]&&DEL[id]>=capTs(c)){map.delete(id);cc=true}
@@ -2443,6 +2444,7 @@ async function ghSync(){
       if(r.ok){const j=await r.json();sha=j.sha;const txt=j.content&&j.encoding==='base64'?new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))):await (await ghApi(ghPath('thule.json'),{raw:true})).text();R=JSON.parse(txt)}
       else if(r.status!==404)throw ghErr(r);
       if(R&&await mergeState(R,ghFetchPhoto)){refresh();if(drawerId)openDetail(drawerId)}
+      if(P.seed){delete P.seed;LS.set('anp.profile',P)}
       if(attempt===0)await ghInbox();
       const rm=LS.get('anp.ghrm')||[];while(rm.length){const s=await ghSha(rm[0]);if(s){const d=await ghApi(ghPath(rm[0]),{method:'DELETE',body:{message:'Thule: delete '+rm[0],sha:s}});if(!d.ok&&d.status!==404)throw ghErr(d)}rm.shift();LS.set('anp.ghrm',rm)}
       for(const p of [...PH]){let ch=false;
@@ -2456,10 +2458,21 @@ async function ghSync(){
   }catch(e){GH.err=(e&&e.message)||String(e);if(/Failed to fetch|NetworkError|Load failed/i.test(GH.err))GH.err='Offline; will sync when you’re back online.';ghStatus('')}
   finally{GH.busy=false;if(view==='log')renderPhotos();if(GH.again){GH.again=false;setTimeout(ghSync,800)}}
 }
+const profSig=p=>JSON.stringify([(p.rigs||[]).map(r=>[r.name,r.scope,r.cam,r.ap,r.fl]),(p.eyepieces||[]).map(e=>e.fl),p.activeRig,p.activeVisual]);
+async function ghHistory(){const box=$('#ghvers'),c=ghCfg();if(!c||!box)return;box.innerHTML='<p class="mute" style="margin:10px 0 0">Looking through earlier syncs…</p>';
+  try{const r=await ghApi(`/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/commits?path=thule.json&per_page=60`);if(!r.ok)throw ghErr(r);
+    const list=await r.json(),seen=new Set([profSig(P)]),vers=[];
+    for(const cm of list){if(vers.length>=6)break;const f=await ghApi(ghPath('thule.json')+'?ref='+cm.sha,{raw:true});if(!f.ok)continue;let R;try{R=JSON.parse(await f.text())}catch(e){continue}
+      const p=R&&R.profile;if(!p||!p.loc)continue;const sg=profSig(p);if(seen.has(sg))continue;seen.add(sg);vers.push({at:Date.parse(cm.commit&&(cm.commit.committer||cm.commit.author).date)||R.at,p})}
+    if(!vers.length){box.innerHTML='<p class="mute" style="margin:10px 0 0">No earlier version of your gear differs from what you have now.</p>';return}
+    box.innerHTML=`<p class="mute" style="margin:12px 0 6px">Earlier versions of your site and gear. Tap one to bring it back; your log and photos aren’t touched.</p>`+vers.map((v,i)=>`<button type="button" class="ghver" data-i="${i}"><b>${esc(new Date(v.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</b> · ${esc(v.p.loc.name||'')}<small>${esc((v.p.rigs||[]).map(r=>r.name).join(', ')||'No gear')}</small></button>`).join('');
+    box.onclick=e=>{const b=e.target.closest('.ghver');if(!b)return;const v=vers[+b.dataset.i];if(!confirm(`Restore the site and gear from ${new Date(v.at).toLocaleString()}?`))return;
+      const here=P.prefs&&P.prefs.follow!==false?P.loc:null;P=normP(JSON.parse(JSON.stringify(v.p)));if(here&&P.prefs.follow!==false)P.loc=here;delete P.seed;saveProfile();nightCache.clear();EV=null;curEvals=[];bmCache.clear();TRIPS=null;box.innerHTML='';toast('Gear restored. Syncing…');ghSync();refresh()}}
+  catch(e){box.innerHTML=`<p class="mute" style="margin:10px 0 0">⚠︎ ${esc(e.message||String(e))}</p>`}}
 function syncSoon(){if(!ghCfg())return;clearTimeout(GH.t);GH.t=setTimeout(ghSync,3000)}
 function ghStatus(m){const el=$('#ghmsg');if(!el)return;const at=+LS.get('anp.ghat')||0;el.textContent=m||(GH.err?'⚠︎ '+GH.err:at?`Last synced ${ago(at)}.`:'')}
 function renderGh(){const box=$('#ghbox');if(!box)return;const c=ghCfg();
-  if(c){box.innerHTML=`<p style="margin:6px 0">Syncing your log, settings and photos to the private repository <b>${esc(c.owner)}/${esc(c.repo)}</b>. Open Thule on your computer and connect with the same token to see everything there.</p><div class="row"><button class="btn sm pri" id="ghnow">Sync now</button><button class="btn sm" id="ghoff">Disconnect</button></div><small id="ghmsg" style="display:block;margin-top:8px"></small>`;
+  if(c){box.innerHTML=`<p style="margin:6px 0">Syncing your log, settings and photos to the private repository <b>${esc(c.owner)}/${esc(c.repo)}</b>. Open Thule on your computer and connect with the same token to see everything there.</p><div class="row"><button class="btn sm pri" id="ghnow">Sync now</button><button class="btn sm" id="ghoff">Disconnect</button><button class="btn sm" id="ghhist">Restore gear…</button></div><small id="ghmsg" style="display:block;margin-top:8px"></small><div id="ghvers"></div>`;$('#ghhist').onclick=ghHistory;
     $('#ghnow').onclick=()=>ghSync();$('#ghoff').onclick=()=>{if(!confirm('Stop syncing on this device? Nothing is deleted from GitHub.'))return;localStorage.removeItem('anp.gh');renderGh()};ghStatus(GH.busy?'Syncing…':'');return}
   box.innerHTML=`<p class="mute" style="margin:6px 0">Keeps your log, settings and photos (originals too) in a private GitHub repository and syncs your iPhone and computer automatically. One-time setup:</p>
   <ol class="steps"><li><a href="https://github.com/new?name=thule-data&visibility=private&description=Thule%3A%20log%2C%20settings%20and%20photos" target="_blank" rel="noopener">Create a private repository</a> named <b>thule-data</b>. The link fills it in; tap <i>Create repository</i>.</li>
