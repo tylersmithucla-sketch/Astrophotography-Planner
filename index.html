@@ -1049,14 +1049,18 @@ const WX={src:'none',hours:new Map(),at:null,err:''};
 const CLOUDOPTS=[['','Clouds?'],['5','Clear'],['25','Mostly clear'],['50','Partly cloudy'],['75','Mostly cloudy'],['95','Overcast']];
 async function loadWeather(){
   WX.hours.clear();WX.src='none';
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${P.loc.lat}&longitude=${P.loc.lon}&hourly=cloud_cover,relative_humidity_2m,temperature_2m,dew_point_2m,wind_speed_10m&forecast_days=8&timeformat=unixtime&timezone=auto`;
+  const base=`https://api.open-meteo.com/v1/forecast?latitude=${P.loc.lat}&longitude=${P.loc.lon}&forecast_days=8&timeformat=unixtime&timezone=auto&hourly=cloud_cover,relative_humidity_2m,temperature_2m,dew_point_2m,wind_speed_10m`;
   WX.stale=false;
+  const get=async(u,ms)=>{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
+  // haze and wildfire smoke (aerosol optical depth), from Open-Meteo's air-quality forecast; optional
+  const aq=get(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${P.loc.lat}&longitude=${P.loc.lon}&forecast_days=5&timeformat=unixtime&hourly=aerosol_optical_depth,dust`,7000).catch(()=>null);
   try{
-    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),7000);
-    const r=await fetch(url,{signal:ctl.signal});clearTimeout(t);
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();const h=j.hourly;
-    h.time.forEach((u,i)=>WX.hours.set(Math.floor(u/3600),{c:h.cloud_cover[i],rh:h.relative_humidity_2m[i],t:h.temperature_2m[i],dp:h.dew_point_2m[i],w:h.wind_speed_10m[i]}));
+    // cloud by layer (thin high cloud reads differently from low overcast) and the jet-stream wind at 250 hPa,
+    // the usual stand-in for how steady the air is; if the service ever refuses these, fall back to plain cloud
+    let j;try{j=await get(base+',cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_250hPa',7000)}catch(e){if(/HTTP 4/.test(e.message))j=await get(base,7000);else throw e}
+    const h=j.hourly,v=(k,i)=>h[k]&&h[k][i]!=null?h[k][i]:null;
+    h.time.forEach((u,i)=>WX.hours.set(Math.floor(u/3600),{c:h.cloud_cover[i],rh:h.relative_humidity_2m[i],t:h.temperature_2m[i],dp:h.dew_point_2m[i],w:h.wind_speed_10m[i],lo:v('cloud_cover_low',i),mi:v('cloud_cover_mid',i),hi:v('cloud_cover_high',i),jet:v('wind_speed_250hPa',i)}));
+    const a=await aq;if(a&&a.hourly&&a.hourly.time)a.hourly.time.forEach((u,i)=>{const x=WX.hours.get(Math.floor(u/3600));if(x){x.aod=a.hourly.aerosol_optical_depth?a.hourly.aerosol_optical_depth[i]:null;x.dust=a.hourly.dust?a.hourly.dust[i]:null}});
     WX.src='live';WX.at=new Date();
     LS.set('anp.wx',{lat:P.loc.lat,lon:P.loc.lon,at:WX.at.getTime(),h:[...WX.hours.entries()]});
     if(P.prefs.follow!==false&&j.timezone&&validTZ(j.timezone)&&j.timezone!==P.loc.tz){P.loc.tz=j.timezone;saveProfile()}
@@ -1094,9 +1098,18 @@ function nightOf(key){
   const N={key,date:noon,start,end,sunset,sunrise,dusk,dawn,astro,samples,ill:ill.phase_fraction,phase,mra:mpos.ra,mdec:mpos.dec,
     moonrise:rs('Moon',+1,start,.75),moonset:rs('Moon',-1,start,.75),darkH:darkS.length/6,moonlessH:moonless.length/6,
     cloud:cl.length?cl.reduce((a,s)=>a+s.cloud,0)/cl.length:null,manual,
-    dew:darkS.some(s=>s.w&&s.w.t-s.w.dp<2),wind:darkS.reduce((m,s)=>Math.max(m,s.w?s.w.w:0),0)};
+    dew:darkS.some(s=>s.w&&s.w.t-s.w.dp<2),wind:darkS.reduce((m,s)=>Math.max(m,s.w?s.w.w:0),0),
+    hi:avgOf(darkS,'hi'),aod:avgOf(darkS,'aod'),jet:avgOf(darkS,'jet')};
   nightCache.set(key,N);return N;
 }
+// average of a forecast value over the dark samples, or null when the forecast doesn't have it
+function avgOf(S,k){const v=S.map(s=>s.w&&s.w[k]).filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+// how clear the air is between the clouds: aerosol optical depth (smoke, dust, haze) and, a little, humidity
+const hazeOf=N=>N.aod==null?null:N.aod>=.4?'smoky':N.aod>=.22?'hazy':null;
+// smoke and haze cost faint, diffuse targets most; clusters, bright nebulae and double stars barely notice
+const hazeF=(o,N)=>{const h=hazeOf(N);if(!h)return 1;const faint=['G','GG','RN','SNR'].includes(o.type)?1:['EN','PN','MW'].includes(o.type)?.5:.15;return 1-(h==='smoky'?.35:.15)*faint};
+// steadiness of the air for planets and the moon: jet-stream wind (km/h) at 250 hPa
+const steadyOf=N=>N.jet==null?null:N.jet>=150?'unsteady':N.jet>=100?'fair':'steady';
 function fitOf(o,r){if(!r)return {fill:null,f:1,txt:'—'};const st=rigStats(r);const fill=Math.max(o.a/st.fw,o.b/st.fh);
   if(o.a<1.5&&st.scale>1.5)return {fill,f:.35,txt:'Tiny at this scale'};
   if(fill>1.15){const nx=Math.ceil(o.a/(st.fw*.85)),ny=Math.ceil(o.b/(st.fh*.85));return {fill,f:clamp(.75-0.07*(nx*ny),.3,.7),txt:`Needs ${nx}×${ny} mosaic`}}
@@ -1121,7 +1134,7 @@ function visEval(o,N,r,b){
   if(o.type==='MW')vis=Math.min(vis,.5);
   const eye=bestEye(o,r),fitF=!eye.opt?1:o.type==='DS'?(eye.split?1:.5):eye.fill>1.05?.8:1;
   const cloudF=b.cloud==null?1:clamp(1-(b.cloud-15)/70,.05,1);
-  const score=b.good?Math.round(100*clamp(b.hours/4,.15,1)*vis*fitF*cloudF*(.6+.4*clamp((b.maxAlt-20)/50,0,1))):0;
+  const score=b.good?Math.round(100*clamp(b.hours/4,.15,1)*vis*fitF*cloudF*hazeF(o,N)*(.6+.4*clamp((b.maxAlt-20)/50,0,1))):0;
   return {...b,pen,vis,diff:vis>=.8?'Easy':vis>=.55?'Moderate':vis>=.3?'Challenging':'Very hard',eye,fit:{txt:eye.txt,f:fitF},score,visual:true}}
 function evalT(o,N,r){
   if(o.comet){o={...o};cometSet(o,N.samples[N.samples.length>>1].d)}
@@ -1137,7 +1150,7 @@ function evalT(o,N,r){
   const bort=+P.loc.bortle||5,sb=sbOf(o);
   const sbF=NB.has(o.type)&&hasNB(r)?1:clamp(1-Math.max(0,sb-(15.5-(bort-4)*.45))*.3,.25,1);
   const cloudF=cloud==null?1:clamp(1-(cloud-15)/70,.05,1);
-  const score=good?Math.round(100*clamp(hours/3.5,0,1)*(1-.75*pen)*fit.f*sbF*cloudF*(.6+.4*clamp((maxAlt-20)/50,0,1))):0;
+  const score=good?Math.round(100*clamp(hours/3.5,0,1)*(1-.75*pen)*fit.f*sbF*cloudF*hazeF(o,N)*(.6+.4*clamp((maxAlt-20)/50,0,1))):0;
   return {o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,pen,fit,sbF,score,alts}
 }
 const capsFor=id=>CAPS.filter(c=>{const t=findTarget(c.target);return t&&t.id===id});
@@ -1184,6 +1197,7 @@ function plan(o,r,N,ev){
   if(ev&&ev.pen>.3&&kind==='bb')notes.push(`The moon (${Math.round(N.ill*100)}% lit, ${Math.round(ev.ms)}° away) will wash out faint detail. A darker night or a cluster is a better use of tonight.`);
   if(kind==='bb'&&nbT&&!hasNB(r))notes.push('A dual-band or Ha filter would let you shoot this through moonlight and town glow.');
   if(N.dew)notes.push('Dew is likely after dark: run heaters from the start.');
+  if(hazeOf(N)&&['G','GG','RN'].includes(o.type))notes.push(`${hazeOf(N)==='smoky'?'Smoke':'Haze'} in the air will dim this faint target. Bright clusters and emission nebulae hold up better tonight.`);
   if(ev&&ev.cloud!=null&&ev.cloud>50)notes.push(`Forecast cloud averages ${Math.round(ev.cloud)}% while it is up.`);
   if(o.id==='M42')notes.push('Blend a set of 5–10 s subs to keep the Trapezium from clipping.');
   return {filter,kind,sub,goal,hrs,tonight,gain,samp,dither:r.guided?'Every 3–5 subs':'Nudge the mount every 15–20 minutes',notes,mount}
@@ -1286,10 +1300,12 @@ function renderSky(N,V){
   const hrs=[];for(let t=h;t<t1;t+=2*H){const x=X(t);if(x>3&&x<97)hrs.push(`<span style="left:${x.toFixed(1)}%">${hl(t)}</span>`)}
   const ev=moonEvent(N),mcap=ev.k?`Moon ${ev.k}s ${shortT(ev.t)}`:ev.up?'Moon up all night':'Moon down all night';
   const live=WX.src==='live',cv=N.cloud??N.manual;
-  const right=live?`<div><span class="num">${cv==null?'—':Math.round(cv)+'%'}</span><span class="cap">${cv==null?'No forecast':cloudWord(cv).replace(/^./,m=>m.toUpperCase())}</span></div>`
+  const hz=cv!=null&&cv<70?hazeOf(N):null,thin=cv!=null&&cv>=15&&cv<70&&N.hi!=null&&N.hi>=cv*.7;
+  const cword=cv==null?'No forecast':((thin?'thin high cloud':cloudWord(cv))+(hz?(hz==='smoky'?', smoky':', hazy'):'')).replace(/^./,m=>m.toUpperCase());
+  const right=live?`<div><span class="num">${cv==null?'—':Math.round(cv)+'%'}</span><span class="cap">${cword}</span></div>`
     :`<div><span class="num">${N.manual==null?'—':Math.round(N.manual)+'%'}</span><select id="cloudsel" aria-label="Expected clouds">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   const el=$('#skyc');
-  el.setAttribute('aria-label',`${V.name}: ${V.why.replace(/\.$/,'')}. Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}. Dark ${shortT(N.dusk)} to ${shortT(N.dawn)}.`);
+  el.setAttribute('aria-label',`${V.name}: ${V.why.replace(/\.$/,'')}. Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}${hz?', '+hz:''}. Dark ${shortT(N.dusk)} to ${shortT(N.dawn)}.`);
   el.innerHTML=`<div class="stars"></div><svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
    <div class="srow"><div class="st l">${moonDisc(N.phase,48)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
    <div class="st r">${right}${cloudGlyph(38)}</div></div>
@@ -1298,9 +1314,14 @@ function renderSky(N,V){
 function nightVerdict(N){const c=N.cloud,mh=N.moonlessH,dk=N.darkH||0;let lvl=mh>=5?3:mh>=3?2:mh>=1.5?1:0;const moonLvl=lvl;
   if(c!=null){if(c>=70)lvl=0;else if(c>=45)lvl=Math.min(lvl,1);else if(c>=25)lvl=Math.min(lvl,2)}
   const ev=moonEvent(N),moon=N.ill<.2||mh>=dk*.85?(ev.k==='set'?'moon sets early':ev.k==='rise'?'moon rises late':'moon out of the way'):mh<1?'bright moon all night':ev.k?`moon ${ev.k}s ${shortT(ev.t)}`:'moon up part of the night';
-  const cl=c==null?'no cloud forecast':c<15?'clear':c<45?'some cloud':c<70?'cloudy':'overcast';
-  let why=`${cl}, ${moon}`;
+  const thin=c!=null&&c>=15&&c<70&&N.hi!=null&&N.hi>=c*.7;
+  const cl=c==null?'no cloud forecast':c<15?'clear':thin?'thin high cloud':c<45?'some cloud':c<70?'cloudy':'overcast';
+  // smoke or haze dims faint objects even under a clear sky
+  const hz=c!=null&&c<70?hazeOf(N):null;
+  if(hz==='smoky')lvl=Math.max(0,Math.min(lvl,3)-1);else if(hz==='hazy')lvl=Math.min(lvl,2);
+  let why=`${cl}${hz?`, ${hz==='smoky'?'smoke in the air':'hazy'}`:''}, ${moon}`;
   if(moonLvl<=1&&lvl===moonLvl&&(c==null||c<45))why+=MODE()==='visual'?'. Still great for the moon, planets, clusters and doubles.':'. Narrowband, clusters and the moon still work.';
+  if(steadyOf(N)==='unsteady'&&(c==null||c<70))why+='. Unsteady air: planets and the moon will look soft.';
   return {lvl,name:['Poor night','Fair night','Good night','Great night'][lvl],col:['#8a93a8','#f2c94c','#46d9cf','#5ef0a0'][lvl],why}}
 function setPane(pn){tPane=pn;document.querySelectorAll('#tsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-tonight .tpane').forEach(d=>d.hidden=d.dataset.p!==pn);if(pn==='chart'){const t=$('#tl');requestAnimationFrame(()=>t._draw&&t._draw())}}
 function renderTonight(){
@@ -1311,13 +1332,14 @@ function renderTonight(){
   const phaseName=p=>p<10||p>350?'New moon':p<80?'Waxing crescent':p<100?'First quarter':p<170?'Waxing gibbous':p<190?'Full moon':p<260?'Waning gibbous':p<280?'Last quarter':'Waning crescent';
   $('#todayn').hidden=nightKey===today;
   renderSky(N,nightVerdict(N));
-  $('#tkv').innerHTML=`<dt>Sunset</dt><dd>${fmtT(N.sunset)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dusk</dt><dd>${fmtT(N.dusk)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dawn</dt><dd>${fmtT(N.dawn)}</dd><dt>Total darkness</dt><dd>${fmtH(N.darkH)}</dd><dt>Dark with the moon down</dt><dd>${fmtH(N.moonlessH)}</dd><dt>Moon</dt><dd>${phaseName(N.phase)}, ${Math.round(N.ill*100)}%</dd><dt>Moonrise / set</dt><dd>${fmtT(N.moonrise&&N.moonrise<N.end?N.moonrise:null)} / ${fmtT(N.moonset&&N.moonset<N.end?N.moonset:null)}</dd>${WX.src==='live'?`<dt>Max wind</dt><dd>${Math.round(N.wind)} km/h</dd><dt>Dew risk</dt><dd>${N.dew?'High':'Low'}</dd>`:''}<dt>Forecast</dt><dd>${WX.src==='live'?(WX.stale?`saved ${fmtD(WX.at)}`:`Open-Meteo, ${fmtT(WX.at)}`):`<a href="https://clearoutside.com/forecast/${(+P.loc.lat).toFixed(2)}/${(+P.loc.lon).toFixed(2)}" target="_blank" rel="noopener">Clear Outside</a>`}</dd>`;
+  $('#tkv').innerHTML=`<dt>Sunset</dt><dd>${fmtT(N.sunset)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dusk</dt><dd>${fmtT(N.dusk)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dawn</dt><dd>${fmtT(N.dawn)}</dd><dt>Total darkness</dt><dd>${fmtH(N.darkH)}</dd><dt>Dark with the moon down</dt><dd>${fmtH(N.moonlessH)}</dd><dt>Moon</dt><dd>${phaseName(N.phase)}, ${Math.round(N.ill*100)}%</dd><dt>Moonrise / set</dt><dd>${fmtT(N.moonrise&&N.moonrise<N.end?N.moonrise:null)} / ${fmtT(N.moonset&&N.moonset<N.end?N.moonset:null)}</dd>${WX.src==='live'?`<dt>Max wind</dt><dd>${Math.round(N.wind)} km/h</dd><dt>Dew risk</dt><dd>${N.dew?'High':'Low'}</dd>${N.hi!=null?`<dt>High cloud</dt><dd>${Math.round(N.hi)}%</dd>`:''}${N.aod!=null?`<dt>Smoke and haze</dt><dd>${hazeOf(N)==='smoky'?'Heavy':hazeOf(N)==='hazy'?'Some':'Little'} (AOD ${N.aod.toFixed(2)})</dd>`:''}${N.jet!=null?`<dt>Air steadiness</dt><dd>${steadyOf(N).replace(/^./,m=>m.toUpperCase())} (jet stream ${Math.round(N.jet)} km/h)</dd>`:''}`:''}<dt>Forecast</dt><dd>${WX.src==='live'?(WX.stale?`saved ${fmtD(WX.at)}`:`Open-Meteo, ${fmtT(WX.at)}`):`<a href="https://clearoutside.com/forecast/${(+P.loc.lat).toFixed(2)}/${(+P.loc.lon).toFixed(2)}" target="_blank" rel="noopener">Clear Outside</a>`}</dd>`;
   const cs=$('#cloudsel');if(cs)cs.onchange=()=>{P.clouds=P.clouds||{};P.clouds[nightKey]=cs.value;saveProfile();nightCache.clear();renderTonight()};
   curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);
   const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);
   $('#morepicks').hidden=top.length<=3;$('#morepicks').textContent=showAll?'Show fewer':`Show ${top.length-3} more`;
   $('#picknote').textContent=MODE()==='visual'?`Scored on time above ${P.prefs.minAlt}° in darkness, how visible it is through ${r?r.ap+' mm of aperture':'your telescope'} from Bortle ${P.loc.bortle} with tonight’s moon and clouds, and how it fits your eyepieces.`:`Scored on hours above ${P.prefs.minAlt}° in darkness, moon, clouds, sky brightness and how well it fits ${r?r.name:'your rig'}.`;
-  $('#plannote').textContent=MODE()==='visual'?'At the eyepiece: the highest power the air allows, best when highest in the sky.':'For planetary work: short video, best near the meridian.';
+  {const st=steadyOf(N),air=st==='unsteady'?' The air looks unsteady tonight (fast jet stream), so expect soft detail.':st==='steady'?' The air looks steady tonight: a good night for detail.':'';
+  $('#plannote').textContent=(MODE()==='visual'?'At the eyepiece: the highest power the air allows, best when highest in the sky.':'For planetary work: short video, best near the meridian.')+air}
   const tl=$('#tl');tl._draw=()=>drawTL(tl,N,top.slice(0,5));tl._draw();
   if(!top.slice(0,5).some(e=>e.o.id===tlFocus))tlFocus=null;
   $('#tllegend').classList.toggle('focus',!!tlFocus);$('#tllegend').innerHTML=top.slice(0,5).map((e,i)=>`<button type="button" class="lg" data-f="${esc(e.o.id)}" aria-pressed="${e.o.id===tlFocus}"><b style="background:${COLS[i]}">${i+1}</b>${esc(label(e.o))}</button>`).join('')+`<span class="lgk"><i style="background:var(--moon);height:2px"></i>Moon</span><span class="lgk"><i style="background:var(--twi);opacity:.7;height:10px"></i>Twilight</span>`;
