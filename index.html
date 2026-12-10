@@ -413,6 +413,12 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 :root.red .skyc .cs i.k0,:root.red .skyc .cs i.k1{background:#ff3b2f}:root.red .skyc .cs i.k2{background:#c2443a}:root.red .skyc .cs i.k3{background:#7d2a24}:root.red .skyc .cs i.k4{background:#3d1512}
 .skyc .hrs{position:relative;height:15px;margin-top:3px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
 .skyc .now{z-index:-1;position:absolute;top:0;bottom:26px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 30%,rgba(255,255,255,.35))}
+/* one top row: night picker on the left, mode / red light / gear on the right */
+.top .drow{display:flex;align-items:center;gap:0;width:auto;max-width:none;margin:0;flex:0 1 auto;min-width:0}.top .drow[hidden]{display:none}
+.top .ndate{font-size:18px;padding:5px 11px 5px 13px;min-width:0}.top .ndate span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .arr{width:32px;height:40px;font-size:26px}
+.top .tools{justify-content:flex-end}
+.backn{display:flex;justify-content:center}.backn:has([hidden]){display:none}
 /* seamless: no section lines at rest; glass only once content scrolls under */
 .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s,border-color .2s}
 :root.scrolled .top{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom-color:var(--line);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
@@ -432,9 +438,9 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 <small>Thule comes from <i>Ultima Thule</i>, the ancient name for the farthest place beyond the known world.</small>
 <button class="btn pri" id="wgo" type="button">Start exploring</button></div></div>
 <header class="top"><div class="wrap">
-  <div class="brand"><img src="icon.svg" alt="" class="brandicon"><span class="brandtxt">Thule</span></div>
+  <div class="drow" id="topdate"><button class="arr" id="prevn" aria-label="Previous night">‹</button><label class="ndate"><span id="nighttitle">Tonight</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="nightdate" aria-label="Pick a night"></label><button class="arr" id="nextn" aria-label="Next night">›</button></div>
   <nav id="nav"><a href="#tonight">Tonight</a><a href="#events">Upcoming</a><a href="#targets">Targets</a><a href="#log">Log</a></nav>
-  <div class="tools"><div class="seg modesw" id="modeseg" role="group" aria-label="Mode"><button data-m="photo" aria-pressed="true" aria-label="Photograph" title="Photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button data-m="visual" aria-pressed="false" aria-label="Observe" title="Observe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="chip" id="locchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="lbl">Location</span> <b id="locname">…</b></span><button class="btn sm iconbtn" id="redbtn" aria-pressed="false" aria-label="Red light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#ff3b2f"/></svg><span class="lbl">Red light</span></button><a class="btn sm iconbtn" id="gearbtn" href="#setup" aria-label="Gear and location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Gear</span></a></div>
+  <div class="tools"><div class="seg modesw" id="modeseg" role="group" aria-label="Mode"><button data-m="photo" aria-pressed="true" aria-label="Photograph" title="Photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button data-m="visual" aria-pressed="false" aria-label="Observe" title="Observe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="btn sm iconbtn" id="redbtn" aria-pressed="false" aria-label="Red light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#ff3b2f"/></svg><span class="lbl">Red light</span></button><a class="btn sm iconbtn" id="gearbtn" href="#setup" aria-label="Gear and location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Gear</span></a></div>
 </div></header>
 <div class="sample" id="geobar" hidden><span id="geobartxt"></span> <button id="geobtn">Use my location</button><details id="geohelp" style="margin-top:6px;text-align:left;max-width:640px;margin-inline:auto"><summary style="cursor:pointer">How to allow location</summary><ol style="margin:6px 0 0;padding-left:20px">
 <li>iPhone: Settings → Privacy &amp; Security → Location Services → turn it on, then Safari Websites → While Using the App (and Precise Location on).</li>
@@ -447,7 +453,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 <main>
 <section id="v-tonight" class="band"><div class="wrap">
   <div class="tsum" id="tsum">
-    <div class="drow"><button class="arr" id="prevn" aria-label="Previous night">‹</button><div class="dctr"><label class="ndate"><span id="nighttitle">Tonight</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="nightdate" aria-label="Pick a night"></label><small id="nightsub" class="ntag">Tonight</small><button class="linkb" id="todayn" hidden>Back to tonight</button></div><button class="arr" id="nextn" aria-label="Next night">›</button></div>
+    <div class="backn"><button class="linkb" id="todayn" hidden>Back to tonight</button></div>
     <div class="skyc" id="skyc"></div>
   </div>
   <div class="subtabs" id="tsub" role="tablist"><button data-p="targets" aria-selected="true">Targets</button><button data-p="planets" aria-selected="false">Planets</button><button data-p="chart" aria-selected="false">Night chart</button><button data-p="week" aria-selected="false">Week</button></div>
@@ -1411,7 +1417,7 @@ function renderTonight(){
   const N=nightOf(nightKey),r=rigNow();
   $('#nightdate').value=nightKey;
   const today=todayKey();
-  $('#nighttitle').textContent=fmtD(N.date);{const dd=Math.round((fromKey(nightKey)-fromKey(today))/864e5);$('#nightsub').hidden=dd!==0}
+  $('#nighttitle').textContent=nightKey===today?'Tonight':fmtD(N.date);
   const phaseName=p=>p<10||p>350?'New moon':p<80?'Waxing crescent':p<100?'First quarter':p<170?'Waxing gibbous':p<190?'Full moon':p<260?'Waning gibbous':p<280?'Last quarter':'Waning crescent';
   $('#todayn').hidden=nightKey===today;
   renderSky(N,nightVerdict(N));
@@ -1726,13 +1732,13 @@ setInterval(()=>{if(!document.hidden&&WX.src==='live')loadWeather()},60*60000);
 /* ---------- routing and wiring ---------- */
 const VIEWS=['tonight','events','targets','log','setup'];let view='tonight';
 function refresh(){
-  $('#locname').textContent=P.loc.name;$('#samplebar').hidden=!P.sample;$('#hidecap').checked=!!P.prefs.hideCap;
+  $('#samplebar').hidden=!P.sample;$('#hidecap').checked=!!P.prefs.hideCap;
   syncMode();fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging');curEvals=[];
   if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
 }
 function route(){if(document.body.classList.contains('open'))closeDetail();let h=location.hash.slice(1);
   // #t=<id>: opened from the widget, show that target's details over Tonight
-  if(/^t=/.test(h)){const id=decodeURIComponent(h.slice(2)),o=findTarget(id);history.replaceState(null,'','#tonight');h='tonight';if(o)setTimeout(()=>openDetail(o.id),60)}view=VIEWS.includes(h)?h:'tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
+  if(/^t=/.test(h)){const id=decodeURIComponent(h.slice(2)),o=findTarget(id);history.replaceState(null,'','#tonight');h='tonight';if(o)setTimeout(()=>openDetail(o.id),60)}view=VIEWS.includes(h)?h:'tonight';$('#topdate').hidden=view!=='tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 const shift=n=>{nightKey=addDays(nightKey,n);refresh()};
@@ -1804,7 +1810,7 @@ const siteFields=['#s-name','#s-lat','#s-lon','#s-elev','#s-bortle','#s-minalt',
 siteFields.forEach(s=>$(s).addEventListener('change',async()=>{const n=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)?clamp(v,lo,hi):d};
   const moved=n('#s-lat',P.loc.lat,-90,90)!==P.loc.lat||n('#s-lon',P.loc.lon,-180,180)!==P.loc.lon;
   P.loc={name:$('#s-name').value.trim()||'My site',lat:n('#s-lat',P.loc.lat,-90,90),lon:n('#s-lon',P.loc.lon,-180,180),elev:n('#s-elev',0,-500,9000),bortle:Math.round(n('#s-bortle',5,1,9)),bortleSrc:s==='#s-bortle'?'manual':P.loc.bortleSrc,tz:validTZ($('#s-tz').value.trim())?$('#s-tz').value.trim():TZ()};$('#s-tz').value=P.loc.tz;
-  P.prefs.minAlt=n('#s-minalt',30,0,80);P.prefs.seeing=n('#s-seeing',2.5,.5,6);if(moved&&await autoBortle())$('#s-bortle').value=P.loc.bortle;saveProfile();nightCache.clear();EV=null;curEvals=[];TRIPS=null;$('#locname').textContent=P.loc.name;derived();lpNote();if(moved)loadWeather()}));
+  P.prefs.minAlt=n('#s-minalt',30,0,80);P.prefs.seeing=n('#s-seeing',2.5,.5,6);if(moved&&await autoBortle())$('#s-bortle').value=P.loc.bortle;saveProfile();nightCache.clear();EV=null;curEvals=[];TRIPS=null;derived();lpNote();if(moved)loadWeather()}));
 $('#s-geo').onclick=()=>locate(true);
 $('#geobtn').onclick=()=>locate(true);
 $('#s-follow').onchange=e=>{P.prefs.follow=e.target.checked;saveProfile();if(e.target.checked)locate(true)};
