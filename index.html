@@ -420,7 +420,15 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .top .tools{justify-content:flex-end}
 .backn{display:flex;justify-content:center}.backn:has([hidden]){display:none}
 .ghver{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--surf);font-size:14px}.ghver small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.ghver:focus-visible{outline:2px solid var(--acc)}
-#v-tonight .tpane[data-p=targets]{position:relative}#v-tonight{overflow-x:clip}
+#v-tonight .tpane[data-p=targets],#v-events .wrap,#v-log .wrap{position:relative}#v-tonight,#v-events,#v-log{overflow-x:clip}
+.tchips{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:10px;margin:12px 0 2px;padding:2px 2px 4px}
+.tchip{all:unset;flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tchip .ti{width:60px;height:60px;border-radius:16px;overflow:hidden;background:var(--surf2) radial-gradient(1px 1px at 30% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),radial-gradient(1.4px 1.4px at 45% 75%,#fff,transparent),radial-gradient(1px 1px at 80% 20%,#fff,transparent);box-shadow:0 0 0 1px var(--line);transition:box-shadow .15s,transform .15s}
+.tchip .ti img{width:100%;height:100%;object-fit:cover;display:block}
+.tchip span{font-size:11.5px;line-height:1.2;color:var(--mute);text-align:center;max-width:68px}
+.tchip[aria-pressed=true] .ti{box-shadow:0 0 0 2px var(--acc)}.tchip[aria-pressed=true] span{color:var(--ink);font-weight:600}
+.tchip:active .ti{transform:scale(.95)}.tchip:focus-visible .ti{outline:2px solid var(--acc);outline-offset:2px}
+:root.red .tchip img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 /* seamless: no section lines at rest; glass only once content scrolls under */
 .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s,border-color .2s}
 :root.scrolled .top{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom-color:var(--line);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
@@ -484,16 +492,17 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 </div></section>
 <section id="v-targets" class="band" hidden><div class="wrap">
   <h2>Targets</h2><input id="tq" type="search" placeholder="Search M31, Veil, Orion…" aria-label="Search targets" style="margin-top:10px">
+  <div class="tchips hscroll" id="tchips" role="group" aria-label="Type"></div>
   <div><div class="filters hscroll" style="margin-top:10px">
-  <select id="ttype" style="width:auto" aria-label="Type"><option value="">All types</option></select>
+  <select id="ttype" hidden aria-hidden="true" tabindex="-1"><option value="">All types</option></select>
   <select id="tsort" style="width:auto" aria-label="Sort"><option value="tonight">Sort: tonight</option><option value="id">Sort: catalogue</option><option value="mag">Sort: brightness</option><option value="size">Sort: size</option></select>
   <label class="chk"><input type="checkbox" id="tunc">Not yet logged</label><label class="chk"><input type="checkbox" id="tvis">Reachable here</label></div><small id="catnote" class="note" style="margin:0 0 8px"></small></div>
   <ul class="tlist" id="tbody"></ul><button class="btn sm more" id="tmore" hidden></button>
 </div></section>
 
 <section id="v-log" class="band" hidden><div class="wrap">
-  <div class="row" style="justify-content:space-between"><h2>Log</h2><div class="row"><button class="btn sm" id="laddbtn">+ Entry</button><button class="btn sm pri" id="lphoto">+ Photos</button></div></div>
-  <div class="subtabs" id="lsub" role="tablist"><button data-p="photos" aria-selected="true">Photos</button><button data-p="entries" aria-selected="false">Entries</button><button data-p="add" aria-selected="false" id="laddtab">Add</button><button data-p="progress" aria-selected="false">Progress</button></div>
+  <div class="row" style="justify-content:space-between"><h2>Log</h2><div class="row"><button class="btn sm pri" id="lphoto">+ Photos</button></div></div>
+  <div class="subtabs" id="lsub" role="tablist"><button data-p="photos" aria-selected="true">Photos</button><button data-p="entries" aria-selected="false">Entries</button><button data-p="progress" aria-selected="false">Progress</button></div>
   <div class="lpane" data-p="progress" hidden>
   <div id="importbox" class="panel" hidden><label>Paste a backup copied from this app<textarea id="importtxt"></textarea></label><div class="row" style="margin-top:10px"><button class="btn pri sm" id="importgo">Replace my data with this backup</button><button class="btn sm" id="importx">Cancel</button><small id="importmsg"></small></div></div>
   <div class="stats" id="stats"></div>
@@ -1561,7 +1570,7 @@ function renderTargets(){
 
 /* ---------- log ---------- */
 let editing=null,lastDel=null,fkind='photo',lPane='photos';
-function setLPane(pn){lPane=pn;document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn);$('#laddbtn').hidden=pn==='add'}
+function setLPane(pn){lPane=pn;document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn)}
 function setKind(k){fkind=k;document.querySelectorAll('#kindseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('#capform .ph').forEach(el=>el.hidden=k==='visual');document.querySelectorAll('#capform .vi').forEach(el=>el.hidden=k!=='visual');$('#f-sub').required=$('#f-count').required=k!=='visual';$('#f-save').textContent=k==='visual'?'Save observation':'Save capture';if(!editing)$('#formtitle').textContent=k==='visual'?'Add an observation':'Add a capture';$('#f-notes').placeholder=k==='visual'?'What you saw, averted vision, what to try next time':'Focus, guiding, gradients, what to change next time';updInt()}
 function renderLog(){
   if(!renderLog.done){renderLog.done=1;setKind(MODE()==='visual'?'visual':'photo')}
@@ -1753,33 +1762,50 @@ let lastToday=todayKey();
 const rollNight=()=>{const t=todayKey();if(t===lastToday)return;if(nightKey===lastToday){nightKey=t;refresh()}lastToday=t};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollNight()});window.addEventListener('pageshow',rollNight);setInterval(rollNight,60000);
 $('#nightdate').onchange=e=>{if(e.target.value){nightKey=e.target.value;refresh()}};
-/* swipe the Targets list left/right to move between All, Galaxies, Nebulae, Clusters…: the next list sits just
-   off-screen and both move with the finger, like pages. Rubber-bands at either end. */
-{const pane=document.querySelector('#v-tonight .tpane[data-p=targets]'),pk=$('#picks');pane.style.touchAction='pan-y';
- let sx=null,sy=0,lock=null,dx=0,lt=0,lx=0,v=0,busy=false,gh={};const GAP=24;
- const btns=()=>[...document.querySelectorAll('#typeseg button')].filter(b=>!b.hidden),cur=()=>btns().findIndex(b=>b.getAttribute('aria-pressed')==='true');
- const W=()=>pk.offsetWidth+GAP;
- const ghost=d=>{if(gh[d]!==undefined)return gh[d];const bs=btns(),j=cur()+d;if(j<0||j>=bs.length||!PICKS_HTML)return gh[d]=null;
-   const g=document.createElement('ol');g.className=pk.className;g.setAttribute('aria-hidden','true');g.innerHTML=PICKS_HTML(bs[j].dataset.t).replace(/loading="lazy"/g,'loading="eager"');
-   Object.assign(g.style,{position:'absolute',top:pk.offsetTop+'px',left:pk.offsetLeft+'px',width:pk.offsetWidth+'px',margin:'0',pointerEvents:'none',willChange:'transform'});pane.appendChild(g);return gh[d]=g};
- const place=(x,tr)=>{for(const el of [pk,gh[1],gh[-1]]){if(!el)continue;el.style.transition=tr||'none'}
-   pk.style.transform=x?`translate3d(${x}px,0,0)`:'';if(gh[1])gh[1].style.transform=`translate3d(${x+W()}px,0,0)`;if(gh[-1])gh[-1].style.transform=`translate3d(${x-W()}px,0,0)`};
- const clear=()=>{for(const d of [1,-1])if(gh[d])gh[d].remove();gh={};pk.style.transform='';pk.style.transition='';pk.style.willChange=''};
- pane.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||e.target.closest('.hscroll,input,select,textarea,button')){sx=null;return}
+/* pager(): drag between neighbouring pages (type filters, sub-tabs) like turning pages. The neighbour sits just
+   off-screen and moves 1:1 with the finger; a release past a third of the width or a flick carries on and settles,
+   otherwise both ease back; the ends rubber-band. o: keys(), cur(), el() current page, peek(k) neighbour element,
+   unpeek(k,el), go(k), ok() whether swiping is allowed now. */
+function pager(area,o){area.style.touchAction='pan-y';const GAP=24,ease='cubic-bezier(.22,.75,.3,1)';
+ let sx=null,sy=0,lock=null,dx=0,lt=0,lx=0,v=0,busy=false,nb={},el=null;
+ const nk=d=>{const ks=o.keys(),i=ks.indexOf(o.cur()),j=i+d;return j>=0&&j<ks.length?ks[j]:null};
+ const W=()=>el.offsetWidth+GAP;
+ const peek=d=>{const k=nk(d);if(!k)return null;const g=o.peek(k);if(!g)return null;
+   Object.assign(g.style,{position:'absolute',top:el.offsetTop+'px',left:el.offsetLeft+'px',width:el.offsetWidth+'px',margin:'0',pointerEvents:'none',willChange:'transform'});return {k,g}};
+ const place=(x,tr)=>{el.style.transition=tr||'none';el.style.transform=x?`translate3d(${x}px,0,0)`:'';for(const d of [1,-1])if(nb[d]){nb[d].g.style.transition=tr||'none';nb[d].g.style.transform=`translate3d(${x+d*W()}px,0,0)`}};
+ const reset=g=>{for(const p of ['position','top','left','width','margin','pointerEvents','willChange','transform','transition'])g.style[p]=''};
+ const drop=d=>{const n=nb[d];if(!n)return;delete nb[d];reset(n.g);o.unpeek(n.k,n.g)};
+ const done=()=>{drop(1);drop(-1);reset(el);busy=false};
+ area.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||(o.ok&&!o.ok())||e.target.closest('.hscroll,input,select,textarea,.noswipe')){sx=null;return}
    const t=e.touches[0];sx=lx=t.clientX;sy=t.clientY;lt=e.timeStamp;lock=null;dx=0;v=0},{passive:true});
- pane.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
-   if(!lock){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lock=Math.abs(mx)>Math.abs(my)*1.2?'x':'y';if(lock==='x'){pk.style.willChange='transform';ghost(1);ghost(-1);sx+=Math.sign(mx)*8}}
+ area.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
+   if(!lock){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lock=Math.abs(mx)>Math.abs(my)*1.2?'x':'y';
+     if(lock==='x'){el=o.el();if(!el){lock='y';return}el.style.willChange='transform';nb={};const a=peek(1),b=peek(-1);if(a)nb[1]=a;if(b)nb[-1]=b;sx+=Math.sign(mx)*8}}
    if(lock!=='x')return;const m=t.clientX-sx,dt=e.timeStamp-lt;if(dt>0)v=.6*((t.clientX-lx)/dt)+.4*v;lx=t.clientX;lt=e.timeStamp;
-   dx=gh[m<0?1:-1]?m:m/(1+Math.abs(m)/90)*.55;place(dx)},{passive:true});
+   dx=nb[m<0?1:-1]?m:m/(1+Math.abs(m)/90)*.55;place(dx)},{passive:true});
  const end=()=>{if(sx==null)return;sx=null;if(lock!=='x'){lock=null;return}lock=null;
-   const d=dx<0?1:-1,g=gh[d],w=W(),go=!!g&&(Math.abs(dx)>w*.33||(Math.abs(v)>.3&&Math.sign(v)===Math.sign(dx)));
-   const ease='cubic-bezier(.22,.75,.3,1)';
-   if(!go){const ms=Math.round(Math.min(380,Math.max(240,Math.abs(dx)*1.6)));busy=true;place(0,`transform ${ms}ms ${ease}`);setTimeout(()=>{clear();busy=false},ms+20);return}
-   const rest=w-Math.abs(dx),ms=Math.round(Math.min(420,Math.max(200,rest/Math.max(.9,Math.abs(v))*1.7)));busy=true;place(-d*w,`transform ${ms}ms ${ease}`);
-   setTimeout(()=>{const b=btns()[cur()+d];const y=scrollY;b.click();scrollTo(0,y);b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
-     for(const k of [1,-1])if(gh[k]&&k!==d){gh[k].remove();delete gh[k]}pk.style.transition='none';pk.style.transform='';
-     const keep=gh[d];gh={};requestAnimationFrame(()=>requestAnimationFrame(()=>{if(keep)keep.remove();pk.style.willChange='';busy=false}))},ms)};
- pane.addEventListener('touchend',end,{passive:true});pane.addEventListener('touchcancel',()=>{if(sx==null)return;dx=0;v=0;end()},{passive:true})}
+   const d=dx<0?1:-1,n=nb[d],w=W(),go=!!n&&(Math.abs(dx)>w*.33||(Math.abs(v)>.3&&Math.sign(v)===Math.sign(dx)));busy=true;
+   if(!go){const ms=Math.round(Math.min(380,Math.max(240,Math.abs(dx)*1.6)));place(0,`transform ${ms}ms ${ease}`);setTimeout(done,ms+20);return}
+   const ms=Math.round(Math.min(420,Math.max(200,(w-Math.abs(dx))/Math.max(.9,Math.abs(v))*1.7)));place(-d*w,`transform ${ms}ms ${ease}`);
+   setTimeout(()=>{const y=scrollY;drop(-d);const keep=nb[d];delete nb[d];reset(el);el.style.transition='none';
+     if(keep){keep.g.style.transition='none'}o.go(n.k);scrollTo(0,y);
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(keep){reset(keep.g);o.unpeek(keep.k,keep.g)}reset(el);busy=false}))},ms)};
+ area.addEventListener('touchend',end,{passive:true});area.addEventListener('touchcancel',()=>{if(sx==null)return;dx=0;v=0;end()},{passive:true})}
+/* sub-tab pages that already exist in the page (hidden until chosen) */
+function tabPager(area,tabs,panes,go,ok){pager(area,{ok,
+  keys:()=>[...document.querySelectorAll(tabs+' button')].filter(b=>!b.hidden).map(b=>b.dataset.p),
+  cur:()=>{const b=document.querySelector(tabs+' button[aria-selected=true]');return b&&b.dataset.p},
+  el:()=>[...document.querySelectorAll(panes)].find(p=>!p.hidden),
+  peek:k=>{const p=document.querySelector(`${panes}[data-p="${k}"]`);if(p)p.hidden=false;return p},
+  unpeek:(k,p)=>{const b=document.querySelector(`${tabs} button[data-p="${k}"]`);p.hidden=!(b&&b.getAttribute('aria-selected')==='true')},
+  go:k=>{go(k);const b=document.querySelector(`${tabs} button[data-p="${k}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}})}
+{const pane=document.querySelector('#v-tonight .tpane[data-p=targets]'),pk=$('#picks');const btns=()=>[...document.querySelectorAll('#typeseg button')].filter(b=>!b.hidden);
+ pager(pane,{keys:()=>btns().map(b=>b.dataset.t),cur:()=>typeF,el:()=>pk,
+  peek:k=>{if(!PICKS_HTML)return null;const g=document.createElement('ol');g.className=pk.className;g.setAttribute('aria-hidden','true');g.innerHTML=PICKS_HTML(k).replace(/loading="lazy"/g,'loading="eager"');pane.appendChild(g);return g},
+  unpeek:(k,g)=>g.remove(),
+  go:k=>{const b=btns().find(x=>x.dataset.t===k);b.click();b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}})}
+tabPager(document.querySelector('#v-events .wrap'),'#usub','#v-events .upane',k=>setUPane(k));
+tabPager(document.querySelector('#v-log .wrap'),'#lsub','#v-log .lpane',k=>setLPane(k),()=>lPane!=='add');
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
 $('#ncseg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)ncSet(b.dataset.v)};ncSet(ncView);
 $('#nctime').onclick=e=>{const b=e.target.closest('.ncrow[data-id]');if(b)openDetail(b.dataset.id)};
@@ -1802,6 +1828,11 @@ $('#week').addEventListener('change',e=>{const s=e.target.closest('select[data-c
 $('#scrim').onclick=closeDetail;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
 ['#tq','#ttype','#tsort','#tunc','#tvis'].forEach(s=>$(s).addEventListener('input',renderTargets));
 $('#ttype').innerHTML+=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+setTimeout(()=>{const EX={G:[.712,41.27,3.2],GG:[11.33,13.3,1.1],EN:[5.588,-5.39,1.3],SNR:[5.575,22.01,.14],PN:[19.993,22.72,.18],RN:[5.779,.05,.3],OC:[3.79,24.1,2],GC:[16.695,36.46,.3],MW:[18.28,-18.5,2.2],AST:[19.43,20.18,1.6],DS:[19.512,27.96,.12]};
+ const NM={G:'Galaxies',GG:'Galaxy groups',EN:'Emission nebulae',SNR:'Supernova remnants',PN:'Planetary nebulae',RN:'Reflection nebulae',OC:'Open clusters',GC:'Globular clusters',MW:'Milky Way',AST:'Asterisms',DS:'Double stars',CO:'Comets'};
+ const box=$('#tchips'),sel=$('#ttype');
+ box.innerHTML=[['','All types']].concat(Object.keys(TYPES).map(k=>[k,NM[k]||TYPES[k]])).map(([k,n])=>`<button type="button" class="tchip" data-t="${k}" aria-pressed="${k===sel.value}"><span class="ti">${k===''?'':`<img alt="" loading="lazy" src="${k==='CO'?COMET_ICON:skyUrl(...EX[k],128)}" onerror="this.remove()">`}</span><span>${n}</span></button>`).join('');
+ box.onclick=e=>{const b=e.target.closest('.tchip');if(!b)return;sel.value=b.dataset.t;box.querySelectorAll('.tchip').forEach(x=>x.setAttribute('aria-pressed',x===b));b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});sel.dispatchEvent(new Event('input'))}},0);
 $('#targetlist').innerHTML=CAT.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
 try{$('#tzlist').innerHTML=Intl.supportedValuesOf('timeZone').map(z=>`<option value="${z}">`).join('')}catch(e){}
 $('#gosetup').onclick=()=>{location.hash='setup'};
@@ -1824,7 +1855,6 @@ $('#logbody').addEventListener('click',e=>{const pv=e.target.closest('[data-ph]'
   if(de){const c=CAPS.find(x=>x.id===de.dataset.del);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)}});
 $('#lq').addEventListener('input',renderLog);
 $('#lsub').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.p==='add'&&!editing)resetForm();setLPane(b.dataset.p)};
-$('#laddbtn').onclick=()=>{resetForm();setLPane('add');window.scrollTo(0,0)};
 $('#usub').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setUPane(b.dataset.p)};
 $('#tmore').onclick=()=>{tLimit+=40;renderTargets()};
 $('#tq').addEventListener('input',()=>{tLimit=30});
