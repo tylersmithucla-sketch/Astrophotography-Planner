@@ -11,6 +11,10 @@ const fm = FileManager.local();
 const dir = fm.joinPath(fm.cacheDirectory(), 'astro-night');
 if (!fm.fileExists(dir)) fm.createDirectory(dir, true);
 const cpath = n => fm.joinPath(dir, n);
+// how far the last home-screen run got: iOS gives a widget only seconds, and keeps the old picture if it runs over
+const INWIDGET = !!(config.runsInWidget || config.runsInAccessoryWidget);
+const RUN = { at: Date.now(), widget: INWIDGET, steps: [] };
+const mark = s => { RUN.steps.push(`${s} ${((Date.now() - RUN.at) / 1000).toFixed(1)}s`); if (INWIDGET) try { fm.writeString(cpath('lastrun.json'), JSON.stringify(RUN)); } catch (e) {} };
 const H = 3600000, R = Math.PI / 180;
 const COL = { bg1: '#05070d', bg2: '#0d1430', ink: '#eef2ff', mute: '#8a93a8', acc: '#ff5d6c', line: '#1c2440' };
 const LVL = [['Poor night', '#8a93a8'], ['Fair night', '#f2c94c'], ['Good night', '#46d9cf'], ['Great night', '#5ef0a0']];
@@ -182,7 +186,7 @@ function photoURL(o, px) {
 async function photo(o, px) {
   const p = cpath(`photo_${o.id.replace(/[^\w]/g, '_')}_${px}.jpg`);
   if (fm.fileExists(p)) { try { return fm.readImage(p); } catch (e) { } }
-  try { const r = new Request(photoURL(o, px)); r.timeoutInterval = 15; const im = await r.loadImage(); fm.writeImage(p, im); return im; } catch (e) { return null; }
+  try { const r = new Request(photoURL(o, px)); r.timeoutInterval = INWIDGET ? 6 : 15; const im = await r.loadImage(); fm.writeImage(p, im); return im; } catch (e) { return null; }
 }
 
 // ---------- look ----------
@@ -241,16 +245,19 @@ function backdrop(img, W, H, mode) {
 // ---------- build ----------
 async function build() {
   const fam = PREVIEW || config.widgetFamily || 'small';
-  const A = await loadAstronomy();
-  const loc = await where();
-  const [cat, wx] = await Promise.all([loadCatalog(), clouds(loc)]);
+  mark('start');
+  const A = await loadAstronomy(); mark('astronomy');
+  const loc = await where(); mark('location');
+  const [cat, wx] = await Promise.all([loadCatalog(), clouds(loc)]); mark('catalog+clouds');
   const now = new Date(), noon = new Date(now); noon.setHours(12, 0, 0, 0);
   // still last night until sunrise; once the sun is up, plan tonight
   let up = false;
   try { const mid = new Date(now); mid.setHours(0, 0, 0, 0); const sr = A.SearchRiseSet(A.Body.Sun, new A.Observer(loc.lat, loc.lon, loc.elev || 0), +1, mid, 1); up = !!sr && now >= sr.date; } catch (e) {}
   if (now.getHours() < 12 && !up) noon.setTime(noon.getTime() - 24 * H);
   const N = night(A, loc, noon, wx, 10 * 60000);
-  const top = picks(cat, N, loc.lat), best = rotate(top), mi = moonInfo(N);
+  const top = picks(cat, N, loc.lat), best = rotate(top), mi = moonInfo(N); mark('picks');
+  // run in the app: fetch every photo the rotation can show, so the widget itself never waits on a download
+  if (!INWIDGET) for (const p of top.filter(x => x.score >= (top[0] ? top[0].score * .5 : 0))) for (const px of [400, 600]) await photo(p.o, px);
 
   const w = new ListWidget();
   w.url = SITE + '#tonight';
@@ -273,7 +280,7 @@ async function build() {
   }
 
   const size = { small: [170, 170], medium: [364, 170], large: [364, 382] }[fam] || [170, 170];
-  const img = best ? await photo(best.o, fam === 'small' ? 400 : 600) : null;
+  const img = best ? await photo(best.o, fam === 'small' ? 400 : 600) : null; mark(img ? 'photo' : 'no photo');
   w.backgroundImage = backdrop(img, size[0], size[1], fam);
   const name = best ? title(best.o) : 'Nothing well placed tonight';
   const kind = best ? kindLine(A, best.o) : '';
@@ -333,11 +340,13 @@ async function errWidget(e) {
 }
 
 let widget, PREVIEW = null;
-try { widget = await build(); } catch (e) { widget = await errWidget(e); }
+try { widget = await build(); mark('done'); } catch (e) { mark('error: ' + (e && e.message || e)); widget = await errWidget(e); }
 if (config.runsInWidget || config.runsInAccessoryWidget) Script.setWidget(widget);
 else {
   // Run from the Scriptable app: pick a size to preview.
-  const a = new Alert(); a.title = 'Preview widget'; ['Small', 'Medium', 'Large'].forEach(x => a.addAction(x)); a.addCancelAction('Done');
+  const a = new Alert(); a.title = 'Preview widget';
+  let last = null; try { last = JSON.parse(fm.readString(cpath('lastrun.json'))); } catch (e) {}
+  if (last && last.steps) { const df = new DateFormatter(); df.dateFormat = 'MMM d, h:mm a'; a.message = `Last home-screen run: ${df.string(new Date(last.at))}\n${last.steps.join(' · ')}${/done|error/.test(last.steps.join()) ? '' : '\n(stopped before finishing)'}`; } ['Small', 'Medium', 'Large'].forEach(x => a.addAction(x)); a.addCancelAction('Done');
   const i = await a.presentSheet();
   if (i >= 0) {
     PREVIEW = ['small', 'medium', 'large'][i];
