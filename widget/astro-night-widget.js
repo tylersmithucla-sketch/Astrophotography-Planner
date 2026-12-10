@@ -274,8 +274,6 @@ async function build() {
   const w = new ListWidget();
   w.url = SITE + '#tonight';
   w.refreshAfterDate = new Date(Date.now() + H);
-  // tap opens that target in Thule, to read about it
-  if (best) w.url = SITE + '#t=' + encodeURIComponent(best.o.id);
 
   // moon phase + the night-quality dot, one quiet line
   const moonRow = (st, sz) => {
