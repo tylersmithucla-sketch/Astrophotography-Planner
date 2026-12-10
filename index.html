@@ -420,6 +420,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .top .tools{justify-content:flex-end}
 .backn{display:flex;justify-content:center}.backn:has([hidden]){display:none}
 .ghver{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--surf);font-size:14px}.ghver small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.ghver:focus-visible{outline:2px solid var(--acc)}
+#v-tonight .tpane[data-p=targets]{position:relative}#v-tonight{overflow-x:clip}
 /* seamless: no section lines at rest; glass only once content scrolls under */
 .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s,border-color .2s}
 :root.scrolled .top{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom-color:var(--line);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
@@ -1357,6 +1358,7 @@ let typeF='all',EV=null,curEvals=[];
 function rigNow(){const r=rigById($('#rigsel').value||curRigId());return r&&isVis(r)===(MODE()==='visual')?r:null}
 function evalAll(N,r){return CAT.map(o=>evalT(o,N,r))}
 function keepE(e){const v=MODE()==='visual';return (v||e.o.type!=='DS')&&!(P.prefs.hideCap&&(v?seenFor(e.o.id):intFor(e.o.id)>0))}
+let PICKS_HTML=null;
 function filtered(list){return list.filter(e=>e.score>0&&(typeF==='all'||GROUP[typeF].includes(e.o.type))&&keepE(e))}
 function syncMode(){const v=MODE()==='visual';document.querySelectorAll('#modeseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE()));$('#dblbtn').hidden=!v;if(!v&&typeF==='dbl')typeF='all';document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF));$('#hidecaplbl').textContent=v?'Hide observed':'Hide captured'}
 function vhint(b,r){if(MODE()!=='visual'||!r||!isVis(r))return '';const opts=eyeOpts(r).filter(x=>x.m<=maxMag(r)&&x.xp>=.5);let eye=null;
@@ -1431,7 +1433,7 @@ function renderTonight(){
   {const st=steadyOf(N),air=st==='unsteady'?' The air looks unsteady tonight (fast jet stream), so expect soft detail.':st==='steady'?' The air looks steady tonight: a good night for detail.':'';
   $('#plannote').textContent=(MODE()==='visual'?'At the eyepiece: the highest power the air allows, best when highest in the sky.':'For planetary work: short video, best near the meridian.')+air}
   drawNight(N,top.slice(0,5));
-  $('#picks').innerHTML=!r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
+  PICKS_HTML=f=>{const tf=typeF;typeF=f;const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);typeF=tf;return !r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     const sub=`${TYPES[e.o.type]}${e.o.con?' in '+esc(e.o.con):''}${e.o.mag!=null?' · mag '+e.o.mag:''}`,how=e.visual?(e.eye.opt?`${esc(e.eye.opt.name)} · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:e.diff):`${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${e.pen>.3?' · moon':''}`;
     const g=pickGrade(e.score);
     return `<li class="pick hpick" data-id="${esc(e.o.id)}" data-score="${e.score}" tabindex="0" aria-label="${i+1}. ${esc(label(e.o))}, ${g[0]}. ${sub}. ${fmtT(e.first)} to ${fmtT(e.last)}, peaks ${Math.round(e.maxAlt)}°. ${how}"><div class="himg"><img src="${heroUrl(e.o)}" alt="" loading="${i?'lazy':'eager'}" onerror="this.remove()"></div>
@@ -1441,7 +1443,8 @@ function renderTonight(){
     <div><b>${i<5?`<span class="sw" style="background:${COLS[i]}"></span>`:''}${esc(label(e.o))}</b>${e.visual?(seen?'<span class="tag got">Seen</span>':''):got?`<span class="tag got">Logged ${fmtInt(got)}</span>`:''}<small>${TYPES[e.o.type]} · ${esc(e.o.con)} · ${e.o.mag!=null?'mag '+e.o.mag+' · ':''}${sizeTxt(e.o)}</small></div>
     <div class="pw"><b style="white-space:nowrap">${fmtT(e.first)} – ${fmtT(e.last)}</b><small>${fmtH(e.hours)} above ${P.prefs.minAlt}°, peaks ${Math.round(e.maxAlt)}°${e.visual&&e.eye.opt?` · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:''}</small></div>
     <div class="ps"><div class="meter acc"><i style="width:${e.score}%"></i></div><small>Score ${e.score}</small></div>
-    <div class="pp">${e.visual?`<small>${e.eye.opt?esc(e.eye.opt.name)+' · '+Math.round(e.eye.opt.m)+'×':'Add eyepieces in Setup'}</small><small>${e.diff} · ${esc(e.fit.txt)}</small>`:`<small>${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${p.mount&&p.mount.eq?' · EQ mode':''}</small><small>${esc(e.fit.txt)}${e.pen>.3?' · moon':''}</small>`}</div></li>`}).join(''):`<li class="empty">Nothing clears ${P.prefs.minAlt}° in darkness with these filters. Try another type, lower the altitude limit in Setup, or pick another night.</li>`;
+    <div class="pp">${e.visual?`<small>${e.eye.opt?esc(e.eye.opt.name)+' · '+Math.round(e.eye.opt.m)+'×':'Add eyepieces in Setup'}</small><small>${e.diff} · ${esc(e.fit.txt)}</small>`:`<small>${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${p.mount&&p.mount.eq?' · EQ mode':''}</small><small>${esc(e.fit.txt)}${e.pen>.3?' · moon':''}</small>`}</div></li>`}).join(''):`<li class="empty">Nothing clears ${P.prefs.minAlt}° in darkness with these filters. Try another type, lower the altitude limit in Setup, or pick another night.</li>`};
+  $('#picks').innerHTML=PICKS_HTML(typeF);
   // week strip
   const wk=[];for(let i=-1;i<6;i++)wk.push(addDays(nightKey,i));
   $('#week').innerHTML=wk.map(k=>{const n=nightOf(k);const best=evalAll(n,r).filter(keepE).sort((a,b)=>b.score-a.score)[0];const V=nightVerdict(n);
@@ -1750,29 +1753,33 @@ let lastToday=todayKey();
 const rollNight=()=>{const t=todayKey();if(t===lastToday)return;if(nightKey===lastToday){nightKey=t;refresh()}lastToday=t};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollNight()});window.addEventListener('pageshow',rollNight);setInterval(rollNight,60000);
 $('#nightdate').onchange=e=>{if(e.target.value){nightKey=e.target.value;refresh()}};
-/* swipe the Targets list left/right to step through All, Galaxies, Nebulae, Clusters…; the list follows the finger,
-   then slides out and the next type slides in. Stops (with a soft rubber band) at either end. */
+/* swipe the Targets list left/right to move between All, Galaxies, Nebulae, Clusters…: the next list sits just
+   off-screen and both move with the finger, like pages. Rubber-bands at either end. */
 {const pane=document.querySelector('#v-tonight .tpane[data-p=targets]'),pk=$('#picks');pane.style.touchAction='pan-y';
- let sx=null,sy=0,lock=null,dx=0,lt=0,lx=0,v=0,busy=false;
+ let sx=null,sy=0,lock=null,dx=0,lt=0,lx=0,v=0,busy=false,gh={};const GAP=24;
  const btns=()=>[...document.querySelectorAll('#typeseg button')].filter(b=>!b.hidden),cur=()=>btns().findIndex(b=>b.getAttribute('aria-pressed')==='true');
- const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- const set=(x,o,tr)=>{pk.style.transition=tr||'none';pk.style.transform=x?`translate3d(${x}px,0,0)`:'';pk.style.opacity=o==null?'':o};
- pane.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||e.target.closest('.hscroll,input,select,textarea,button.linkb')){sx=null;return}
+ const W=()=>pk.offsetWidth+GAP;
+ const ghost=d=>{if(gh[d]!==undefined)return gh[d];const bs=btns(),j=cur()+d;if(j<0||j>=bs.length||!PICKS_HTML)return gh[d]=null;
+   const g=document.createElement('ol');g.className=pk.className;g.setAttribute('aria-hidden','true');g.innerHTML=PICKS_HTML(bs[j].dataset.t).replace(/loading="lazy"/g,'loading="eager"');
+   Object.assign(g.style,{position:'absolute',top:pk.offsetTop+'px',left:pk.offsetLeft+'px',width:pk.offsetWidth+'px',margin:'0',pointerEvents:'none',willChange:'transform'});pane.appendChild(g);return gh[d]=g};
+ const place=(x,tr)=>{for(const el of [pk,gh[1],gh[-1]]){if(!el)continue;el.style.transition=tr||'none'}
+   pk.style.transform=x?`translate3d(${x}px,0,0)`:'';if(gh[1])gh[1].style.transform=`translate3d(${x+W()}px,0,0)`;if(gh[-1])gh[-1].style.transform=`translate3d(${x-W()}px,0,0)`};
+ const clear=()=>{for(const d of [1,-1])if(gh[d])gh[d].remove();gh={};pk.style.transform='';pk.style.transition='';pk.style.willChange=''};
+ pane.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||e.target.closest('.hscroll,input,select,textarea,button')){sx=null;return}
    const t=e.touches[0];sx=lx=t.clientX;sy=t.clientY;lt=e.timeStamp;lock=null;dx=0;v=0},{passive:true});
  pane.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
-   if(!lock){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lock=Math.abs(mx)>Math.abs(my)*1.2?'x':'y'}
-   if(lock!=='x')return;const dt=e.timeStamp-lt;if(dt>0)v=.7*((t.clientX-lx)/dt)+.3*v;lx=t.clientX;lt=e.timeStamp;
-   const i=cur(),n=btns().length,edge=(mx<0&&i>=n-1)||(mx>0&&i<=0);dx=edge?mx/(1+Math.abs(mx)/60)*.6:mx;
-   set(dx,1-Math.min(.3,Math.abs(dx)/pane.clientWidth*.6))},{passive:true});
+   if(!lock){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lock=Math.abs(mx)>Math.abs(my)*1.2?'x':'y';if(lock==='x'){pk.style.willChange='transform';ghost(1);ghost(-1);sx+=Math.sign(mx)*8}}
+   if(lock!=='x')return;const m=t.clientX-sx,dt=e.timeStamp-lt;if(dt>0)v=.6*((t.clientX-lx)/dt)+.4*v;lx=t.clientX;lt=e.timeStamp;
+   dx=gh[m<0?1:-1]?m:m/(1+Math.abs(m)/90)*.55;place(dx)},{passive:true});
  const end=()=>{if(sx==null)return;sx=null;if(lock!=='x'){lock=null;return}lock=null;
-   const bs=btns(),i=cur(),dir=dx<0?1:-1,j=i+dir,w=pane.clientWidth,go=j>=0&&j<bs.length&&(Math.abs(dx)>w*.22||(Math.abs(v)>.35&&Math.abs(dx)>24&&Math.sign(v)===Math.sign(dx)));
-   if(!go){set(0,1,'transform .35s cubic-bezier(.2,.9,.25,1),opacity .35s');return}
-   if(still()){set(0);bs[j].click();bs[j].scrollIntoView({block:'nearest',inline:'nearest'});return}
-   busy=true;const out=Math.min(.22,Math.max(.12,(w-Math.abs(dx))/Math.max(.6,Math.abs(v))/1000));
-   set(-dir*w,0,`transform ${out}s cubic-bezier(.4,0,1,1),opacity ${out}s`);
-   setTimeout(()=>{bs[j].click();bs[j].scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});set(dir*w*.3,0);void pk.offsetWidth;
-     requestAnimationFrame(()=>{set(0,1,'transform .38s cubic-bezier(.2,.9,.25,1),opacity .3s ease-out');setTimeout(()=>{if(!sx)set(0);busy=false},400)})},out*1000)};
- pane.addEventListener('touchend',end,{passive:true});pane.addEventListener('touchcancel',()=>{if(sx!=null){sx=null;lock=null;set(0,1,'transform .3s ease-out,opacity .3s')}},{passive:true})}
+   const d=dx<0?1:-1,g=gh[d],w=W(),go=!!g&&(Math.abs(dx)>w*.33||(Math.abs(v)>.3&&Math.sign(v)===Math.sign(dx)));
+   const ease='cubic-bezier(.22,.75,.3,1)';
+   if(!go){const ms=Math.round(Math.min(380,Math.max(240,Math.abs(dx)*1.6)));busy=true;place(0,`transform ${ms}ms ${ease}`);setTimeout(()=>{clear();busy=false},ms+20);return}
+   const rest=w-Math.abs(dx),ms=Math.round(Math.min(420,Math.max(200,rest/Math.max(.9,Math.abs(v))*1.7)));busy=true;place(-d*w,`transform ${ms}ms ${ease}`);
+   setTimeout(()=>{const b=btns()[cur()+d];const y=scrollY;b.click();scrollTo(0,y);b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+     for(const k of [1,-1])if(gh[k]&&k!==d){gh[k].remove();delete gh[k]}pk.style.transition='none';pk.style.transform='';
+     const keep=gh[d];gh={};requestAnimationFrame(()=>requestAnimationFrame(()=>{if(keep)keep.remove();pk.style.willChange='';busy=false}))},ms)};
+ pane.addEventListener('touchend',end,{passive:true});pane.addEventListener('touchcancel',()=>{if(sx==null)return;dx=0;v=0;end()},{passive:true})}
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
 $('#ncseg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)ncSet(b.dataset.v)};ncSet(ncView);
 $('#nctime').onclick=e=>{const b=e.target.closest('.ncrow[data-id]');if(b)openDetail(b.dataset.id)};
