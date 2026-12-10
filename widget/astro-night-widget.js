@@ -190,6 +190,13 @@ const DOT = ['#8E8E93', '#FFD60A', '#64D2FF', '#30D158'];   // poor, fair, good,
 const PHASES = [['moonphase.new.moon', 'New moon'], ['moonphase.waxing.crescent', 'Waxing crescent'], ['moonphase.first.quarter', 'First quarter'], ['moonphase.waxing.gibbous', 'Waxing gibbous'], ['moonphase.full.moon', 'Full moon'], ['moonphase.waning.gibbous', 'Waning gibbous'], ['moonphase.last.quarter', 'Last quarter'], ['moonphase.waning.crescent', 'Waning crescent']];
 const fmtClock = d => { if (!d) return '—'; const df = new DateFormatter(); df.dateFormat = 'h:mm a'; return df.string(d); };
 const title = o => o.name || o.id, subId = o => o.name ? o.id : '';
+const KIND = { G: 'Galaxy', GG: 'Galaxy group', EN: 'Emission nebula', SNR: 'Supernova remnant', PN: 'Planetary nebula', RN: 'Reflection nebula', OC: 'Open cluster', GC: 'Globular cluster', MW: 'Milky Way field', AST: 'Asterism', DS: 'Double star' };
+// "Galaxy in Andromeda": what it is and where it sits, to learn the sky as the widget rotates
+function kindLine(A, o) {
+  let con = ''; try { con = A.Constellation(o.ra, o.dec).name; } catch (e) {}
+  const k = KIND[o.type] || '';
+  return k && con ? `${k} in ${con}` : k || con;
+}
 function T(st, s, size, weight, alpha, lines) {
   const t = st.addText(s); t.textColor = new Color('#ffffff', alpha == null ? 1 : alpha);
   const F = { b: Font.boldRoundedSystemFont, s: Font.semiboldRoundedSystemFont, m: Font.mediumRoundedSystemFont };
@@ -269,6 +276,7 @@ async function build() {
   const img = best ? await photo(best.o, fam === 'small' ? 400 : 600) : null;
   w.backgroundImage = backdrop(img, size[0], size[1], fam);
   const name = best ? title(best.o) : 'Nothing well placed tonight';
+  const kind = best ? kindLine(A, best.o) : '';
 
   if (fam === 'medium') {
     w.setPadding(16, 16, 16, 16);
@@ -276,7 +284,7 @@ async function build() {
     const L = row.addStack(); L.layoutVertically(); L.size = new Size(size[0] - size[1] - 30, size[1] - 32);
     L.addSpacer();
     T(L, name, 21, 'b', 1, 2);
-    if (best && subId(best.o)) { L.addSpacer(2); T(L, subId(best.o), 13, 'm', .55); }
+    if (kind) { L.addSpacer(2); T(L, kind, 13, 'm', .7); }
     L.addSpacer(10);
     moonRow(L, 12);
     row.addSpacer();
@@ -286,7 +294,8 @@ async function build() {
   w.setPadding(12, 14, fam === 'small' ? 10 : 12, 14);
   w.addSpacer();                                    // the photo area
   T(w, name, fam === 'small' ? 15 : 22, 'b', 1, 1);
-  w.addSpacer(fam === 'small' ? 2 : 6);
+  if (kind) { w.addSpacer(1); T(w, kind, fam === 'small' ? 11 : 14, 'm', .7); }
+  w.addSpacer(fam === 'small' ? 3 : 6);
   moonRow(w, fam === 'small' ? 11 : 13);
 
   if (fam === 'large') {
