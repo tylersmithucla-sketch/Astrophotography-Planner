@@ -23,9 +23,10 @@ const SETTLE = 120e3; // a session written to in the last 2 minutes may still be
 const phoneIp = (() => { let raw = ''; try { const a = typeof args !== 'undefined' && args ? args : {}; raw = [a.shortcutParameter, a.plainTexts, a.queryParameters, a.urls].map(x => x == null ? '' : typeof x === 'string' ? x : JSON.stringify(x)).join(' '); } catch (e) {} const m = raw.match(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/); return m ? m[1] : null; })();
 const interactive = config.runsInApp; // false when a Shortcuts automation runs it: then it reports by notification
 
-const loadState = () => { try { return JSON.parse(fm.readString(statePath)); } catch (e) { return null; } };
+const loadState = () => { try { const s = JSON.parse(fm.readString(statePath)); return s && s.seen ? s : null; } catch (e) { return null; } };
 const saveState = s => fm.writeString(statePath, JSON.stringify(s));
-const loadNets = () => { try { return JSON.parse(fm.readString(netsPath)); } catch (e) { return { at: {}, miss: {} }; } };
+// (Scriptable's readString gives null for a file that doesn't exist yet, rather than throwing)
+const loadNets = () => { let n = null; try { n = JSON.parse(fm.readString(netsPath)); } catch (e) {} n = n && typeof n === 'object' ? n : {}; n.at = n.at || {}; n.miss = n.miss || {}; return n; };
 const saveNets = n => fm.writeString(netsPath, JSON.stringify(n));
 const beat = () => fm.writeString(lockPath, String(Date.now()));
 const sleep = ms => new Promise(r => Timer.schedule(ms, false, r));
