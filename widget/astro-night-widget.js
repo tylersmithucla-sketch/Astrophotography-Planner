@@ -82,8 +82,16 @@ async function clouds(loc) {
   const s = await cached(`wx_${loc.lat}_${loc.lon}.json`, url, 1);
   const m = new Map();
   try { const h = JSON.parse(s).hourly; h.time.forEach((u, i) => m.set(Math.floor(u / 3600), h.cloud_cover[i])); } catch (e) { }
+  // smoke and haze (aerosol optical depth), as in the app; optional, about 5 days ahead
+  m.aod = new Map();
+  try {
+    const a = await cached(`aq_${loc.lat}_${loc.lon}.json`, `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat}&longitude=${loc.lon}&hourly=aerosol_optical_depth&forecast_days=5&timeformat=unixtime`, 3);
+    const h = JSON.parse(a).hourly; h.time.forEach((u, i) => { if (h.aerosol_optical_depth[i] != null) m.aod.set(Math.floor(u / 3600), h.aerosol_optical_depth[i]); });
+  } catch (e) { }
   return m;
 }
+const hazeOf = N => N.aod == null ? null : N.aod >= .4 ? 'smoky' : N.aod >= .22 ? 'hazy' : null;
+const hazeF = (o, N) => { const h = hazeOf(N); if (!h) return 1; const faint = { G: 1, GG: 1, RN: 1, SNR: 1, EN: .5, PN: .5, MW: .5 }[o.type] ?? .15; return 1 - (h === 'smoky' ? .35 : .15) * faint; };
 
 // ---------- sky maths ----------
 function night(A, loc, noon, wx, step) {
@@ -94,17 +102,21 @@ function night(A, loc, noon, wx, step) {
     if (sun > 0 && S.length && S[S.length - 1].sun <= 0) break; // sunrise: night over
     if (sun > 0) continue;
     const c = wx.get(Math.floor(t / H));
-    S.push({ d, sun, moon: hz('Moon', d), lst: (A.SiderealTime(d) + loc.lon / 15 + 48) % 24, cloud: c == null ? null : c });
+    const aod = wx.aod ? wx.aod.get(Math.floor(t / H)) : null;
+    S.push({ d, sun, moon: hz('Moon', d), lst: (A.SiderealTime(d) + loc.lon / 15 + 48) % 24, cloud: c == null ? null : c, aod: aod == null ? null : aod });
   }
   let lim = -18; if (!S.some(s => s.sun < -18)) lim = -12;
   S.forEach(s => s.dark = s.sun < lim);
   const dk = S.filter(s => s.dark), ml = dk.filter(s => s.moon < 0), hpS = step / H;
   const mid = dk.length ? dk[dk.length >> 1].d : new Date(noon.getTime() + 12 * H);
   const ill = A.Illumination('Moon', mid).phase_fraction, phase = A.MoonPhase(mid);
-  const cl = dk.map(s => s.cloud).filter(c => c != null);
-  const N = { S, step, darkH: dk.length * hpS, moonlessH: ml.length * hpS, ill, phase, dusk: dk.length ? dk[0].d : null, dawn: dk.length ? new Date(dk[dk.length - 1].d.getTime() + step) : null, cloud: cl.length ? cl.reduce((a, b) => a + b, 0) / cl.length : null, astro: lim === -18, noon };
+  const cl = dk.map(s => s.cloud).filter(c => c != null), ad = dk.map(s => s.aod).filter(a => a != null);
+  const N = { S, step, darkH: dk.length * hpS, moonlessH: ml.length * hpS, ill, phase, dusk: dk.length ? dk[0].d : null, dawn: dk.length ? new Date(dk[dk.length - 1].d.getTime() + step) : null, cloud: cl.length ? cl.reduce((a, b) => a + b, 0) / cl.length : null, aod: ad.length ? ad.reduce((a, b) => a + b, 0) / ad.length : null, astro: lim === -18, noon };
   const mh = N.moonlessH, c = N.cloud; let lvl = mh >= 5 ? 3 : mh >= 3 ? 2 : mh >= 1.5 ? 1 : 0;
   if (c != null) { if (c >= 70) lvl = 0; else if (c >= 45) lvl = Math.min(lvl, 1); else if (c >= 25) lvl = Math.min(lvl, 2); }
+  // smoke drops the night a step, haze caps it at good: the same rule as the app
+  const haze = c == null || c < 70 ? hazeOf(N) : null;
+  if (haze === 'smoky') lvl = Math.max(0, lvl - 1); else if (haze === 'hazy') lvl = Math.min(lvl, 2);
   if (VISUAL && lvl < 2 && (c == null || c < 45)) lvl = Math.max(lvl, 1);
   N.lvl = lvl; return N;
 }
@@ -126,7 +138,7 @@ function picks(cat, N, lat) {
     const pen = N.ill * sens * (mUp / good);
     const bright = o.mag == null ? .8 : o.mag <= 6 ? 1 : o.mag <= 8 ? .9 : o.mag <= 10 ? .7 : .5;
     const famous = o.name ? 1 : .8;
-    const score = Math.min(hours, 4) / 4 * (1 - .75 * pen) * bright * famous * (.6 + .4 * Math.min(1, Math.max(0, (maxAlt - 20) / 50)));
+    const score = Math.min(hours, 4) / 4 * (1 - .75 * pen) * bright * famous * hazeF(o, N) * (.6 + .4 * Math.min(1, Math.max(0, (maxAlt - 20) / 50)));
     out.push({ o, hours, first, last: new Date(last.getTime() + N.step), score });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, 12);
