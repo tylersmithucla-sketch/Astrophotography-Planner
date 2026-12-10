@@ -1627,7 +1627,9 @@ function refresh(){
   syncMode();fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging');curEvals=[];
   if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
 }
-function route(){if(document.body.classList.contains('open'))closeDetail();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
+function route(){if(document.body.classList.contains('open'))closeDetail();let h=location.hash.slice(1);
+  // #t=<id>: opened from the widget, show that target's details over Tonight
+  if(/^t=/.test(h)){const id=decodeURIComponent(h.slice(2)),o=findTarget(id);history.replaceState(null,'','#tonight');h='tonight';if(o)setTimeout(()=>openDetail(o.id),60)}view=VIEWS.includes(h)?h:'tonight';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 const roT=new ResizeObserver(()=>{const t=$('#tl');t._draw&&t._draw()});roT.observe($('#tl'));
 const shift=n=>{nightKey=addDays(nightKey,n);refresh()};
