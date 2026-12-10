@@ -3,7 +3,8 @@
 // Widget parameter (optional, long-press the widget > Edit Widget > Parameter):
 //   "visual"            rank targets for viewing instead of photography
 //   "33.12,-117.09"     fixed latitude,longitude instead of the phone's location
-//   both, separated by a semicolon: "visual;33.12,-117.09"
+//   "top"               always show tonight's single best target (no rotation)
+//   any of these, separated by semicolons: "visual;33.12,-117.09"
 
 const SITE = 'https://tylersmithucla-sketch.github.io/Astrophotography-Planner/';
 const fm = FileManager.local();
@@ -17,6 +18,7 @@ const PAL = ['#ff5d6c', '#46d9cf', '#a5b4fc', '#f9a8d4', '#d9f99d'];
 
 const param = (args.widgetParameter || '').trim();
 const VISUAL = /visual|observe|view/i.test(param);
+const TOP_ONLY = /\btop\b|\bbest\b/i.test(param);
 const fixed = param.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
 
 // ---------- cached downloads ----------
@@ -123,7 +125,26 @@ function picks(cat, N, lat) {
     const score = Math.min(hours, 4) / 4 * (1 - .75 * pen) * bright * famous * (.6 + .4 * Math.min(1, Math.max(0, (maxAlt - 20) / 50)));
     out.push({ o, hours, first, last: new Date(last.getTime() + N.step), score });
   }
-  return out.sort((a, b) => b.score - a.score).slice(0, 5);
+  return out.sort((a, b) => b.score - a.score).slice(0, 12);
+}
+
+// Rotate through tonight's well-placed targets, so the widget teaches you the sky over time instead of showing
+// the same favourite every day. Each hour it moves on to the good target you've seen least recently; every one
+// shown is still worth pointing at tonight. Parameter "top" keeps it on the single best.
+function rotate(top) {
+  if (!top.length || TOP_ONLY) return top[0] || null;
+  const pool = top.filter(p => p.score >= top[0].score * .5);
+  const p = cpath('rotation.json'); let r = null;
+  try { r = JSON.parse(fm.readString(p)); } catch (e) {}
+  r = r && typeof r === 'object' ? r : {}; r.seen = r.seen || {};
+  const now = Date.now(), cur = pool.find(x => x.o.id === r.cur);
+  if (cur && now - (r.at || 0) < H) return cur;
+  // least recently shown first; never-shown ones by tonight's score
+  const next = [...pool].sort((a, b) => (r.seen[a.o.id] || 0) - (r.seen[b.o.id] || 0) || b.score - a.score)
+    .find(x => x.o.id !== r.cur || pool.length === 1);
+  r.cur = next.o.id; r.at = now; r.seen[next.o.id] = now;
+  try { fm.writeString(p, JSON.stringify(r)); } catch (e) {}
+  return next;
 }
 
 // ---------- formatting ----------
@@ -222,11 +243,13 @@ async function build() {
   try { const mid = new Date(now); mid.setHours(0, 0, 0, 0); const sr = A.SearchRiseSet(A.Body.Sun, new A.Observer(loc.lat, loc.lon, loc.elev || 0), +1, mid, 1); up = !!sr && now >= sr.date; } catch (e) {}
   if (now.getHours() < 12 && !up) noon.setTime(noon.getTime() - 24 * H);
   const N = night(A, loc, noon, wx, 10 * 60000);
-  const top = picks(cat, N, loc.lat), best = top[0], mi = moonInfo(N);
+  const top = picks(cat, N, loc.lat), best = rotate(top), mi = moonInfo(N);
 
   const w = new ListWidget();
   w.url = SITE + '#tonight';
   w.refreshAfterDate = new Date(Date.now() + H);
+  // tap opens that target in Thule, to read about it
+  if (best) w.url = SITE + '#t=' + encodeURIComponent(best.o.id);
 
   // moon phase + the night-quality dot, one quiet line
   const moonRow = (st, sz) => {
@@ -267,7 +290,7 @@ async function build() {
   moonRow(w, fam === 'small' ? 11 : 13);
 
   if (fam === 'large') {
-    const more = top.slice(1, 3);
+    const more = top.filter(p => p !== best).slice(0, 2);
     if (more.length) {
       w.addSpacer(14);
       const r = w.addStack(); r.centerAlignContent();
