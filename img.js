@@ -257,7 +257,7 @@ function prepare(img, opt) {
 function defaults(prep) {
   // A finished JPEG keeps roughly its own background level; linear data is brought up to a gentle grey
   const cur = prep.linear ? .16 : clamp(prep.med, .07, .2);
-  return { bright: +cur.toFixed(3), color: prep.linear ? 1.35 : 1.15, smooth: prep.linear ? .4 : .2, grad: true, flip: false };
+  return { bright: +cur.toFixed(3), color: prep.linear ? 1.35 : 1.15, smooth: prep.linear ? .4 : .2, depth: 0, mono: false, grad: true, flip: false };
 }
 function boxBlur(src, w, h, r) {
   const out = new Float32Array(src.length), tmp = new Float32Array(src.length), d = 2 * r + 1;
@@ -295,12 +295,15 @@ function render(prep, o, maxD) {
       for (let c = 0; c < 3; c++) { const co = st[p + c] - Lo, cb = bl[p + c] - Lb; out[p + c] = Ln + co + (cb - co) * ca; } }
   }
   // colour: more saturation in the target, little in the sky, so sky noise doesn't turn into confetti
-  const rgba = new Uint8ClampedArray(n * 4);
+  // depth: an S-curve pinned at black, white and a pivot just above the sky, so the sky sinks and the target lifts
+  const dp = clamp(+o.depth || 0, -1, 1), ex = Math.pow(2, dp * 1.3), pv = clamp(B * 1.6, .08, .6);
+  const curve = dp ? v => { v = clamp(v, 0, 1); return v < pv ? pv * Math.pow(v / pv, ex) : 1 - (1 - pv) * Math.pow((1 - v) / (1 - pv), ex); } : v => v;
+  const rgba = new Uint8ClampedArray(n * 4), mono = !!o.mono;
   for (let y = 0; y < h; y++) { const yy = o.flip ? h - 1 - y : y;
     for (let x = 0; x < w; x++) { const i = yy * w + x, p = i * 3, q = (y * w + x) * 4;
-      const L = .2126 * out[p] + .7152 * out[p + 1] + .0722 * out[p + 2], s = 1 + (o.color - 1) * sstep(B * .9, B * 2.6, L);
+      const L = .2126 * out[p] + .7152 * out[p + 1] + .0722 * out[p + 2], s = mono ? 0 : 1 + (o.color - 1) * sstep(B * .9, B * 2.6, L);
       const dz = (Math.random() - .5);
-      rgba[q] = (L + (out[p] - L) * s) * 255 + dz; rgba[q + 1] = (L + (out[p + 1] - L) * s) * 255 + dz; rgba[q + 2] = (L + (out[p + 2] - L) * s) * 255 + dz; rgba[q + 3] = 255; } }
+      rgba[q] = curve(L + (out[p] - L) * s) * 255 + dz; rgba[q + 1] = curve(L + (out[p + 1] - L) * s) * 255 + dz; rgba[q + 2] = curve(L + (out[p + 2] - L) * s) * 255 + dz; rgba[q + 3] = 255; } }
   return { w, h, rgba };
 }
 function original(prep, maxD) { // the file as it is, for compare: linear data gets a quick plain stretch
@@ -310,8 +313,29 @@ function original(prep, maxD) { // the file as it is, for compare: linear data g
   for (let i = 0; i < n; i++) rgba[i * 4 + 3] = 255;
   return { w: src.w, h: src.h, rgba };
 }
+function assess(r) { // print-quality measures of a rendered picture (0–255 scale); best on a preview about 900 px across
+  const { w, h, rgba } = r, n = w * h, L = new Float32Array(n);
+  let hot = 0, crush = 0;
+  for (let i = 0; i < n; i++) { const R = rgba[i * 4], G = rgba[i * 4 + 1], B = rgba[i * 4 + 2]; L[i] = .2126 * R + .7152 * G + .0722 * B; if (Math.max(R, G, B) >= 253) hot++; if (L[i] <= 2) crush++; }
+  const step = Math.max(1, Math.floor(n / 60000)), samp = []; for (let i = 0; i < n; i += step) samp.push(L[i]);
+  const sky = percentile(samp, .3), cut = percentile(samp, .6);
+  // noise: spread of (pixel minus its 3×3 mean) over the dark half
+  const hp = [], cs = [0, 0, 0]; let cn = 0;
+  for (let y = 1; y < h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) { const i = y * w + x; if (L[i] > cut) continue;
+    let m = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m += L[i + dy * w + dx];
+    hp.push(Math.abs(L[i] - m / 9)); cs[0] += rgba[i * 4]; cs[1] += rgba[i * 4 + 1]; cs[2] += rgba[i * 4 + 2]; cn++; }
+  const noise = median(hp) * 1.4826 * 1.12;
+  const mean = cs.map(v => cn ? v / cn : 0), cast = Math.max(...mean) - Math.min(...mean);
+  // evenness: the dark level of each cell in a grid, compared across the frame
+  const gw = 8, gh = Math.max(4, Math.round(8 * h / w)), cells = [];
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const v = [];
+    for (let y = Math.floor(j * h / gh); y < Math.floor((j + 1) * h / gh); y += 2) for (let x = Math.floor(i * w / gw); x < Math.floor((i + 1) * w / gw); x += 2) v.push(L[y * w + x]);
+    if (v.length) cells.push(percentile(v, .25)); }
+  const spread = percentile(cells, .55) - percentile(cells, .05); // the darker cells are sky; brighter ones hold the target
+  return { sky, noise, cast, spread, hot: hot / n, crush: crush / n, mean };
+}
 function toCanvas(r, cv) { cv = cv || document.createElement('canvas'); cv.width = r.w; cv.height = r.h; cv.getContext('2d').putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); return cv; }
 const toBlob = (cv, q) => new Promise(ok => cv.toBlob(ok, 'image/jpeg', q || .92));
 
-window.ThuleImg = { read, readFITS, readTIFF, exif, prepare, render, original, defaults, toCanvas, toBlob, downsample };
+window.ThuleImg = { read, readFITS, readTIFF, exif, prepare, render, original, defaults, assess, toCanvas, toBlob, downsample };
 })();
