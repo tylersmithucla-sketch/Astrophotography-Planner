@@ -473,10 +473,18 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 @media(max-width:350px){.skyc .num{font-size:26px}}
 
 /* studio */
-.ststrip{display:flex;gap:8px;padding:2px 2px 4px;margin:0 -2px 8px}
-.ststrip button{all:unset;flex:0 0 52px;height:52px;border-radius:11px;overflow:hidden;cursor:pointer;opacity:.55;transition:opacity .15s}
-.ststrip button img{width:100%;height:100%;object-fit:cover;display:block}
-.ststrip button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.stback{all:unset;cursor:pointer;color:var(--mute);font-size:15px;padding:4px 2px 10px;display:inline-flex;gap:6px;align-items:center}.stback span{font-size:22px;line-height:1}
+.sthero{all:unset;cursor:pointer;display:block;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;width:100%;background:var(--solid);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.4)}
+.sthero img{width:100%;height:100%;object-fit:cover;display:block}
+.sthero>span{position:absolute;inset:auto 0 0 0;padding:48px 16px 14px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.4) 40%,rgba(0,0,0,.75));color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.sthero b{display:block;font-size:21px}.sthero small{display:block;color:rgba(255,255,255,.8);font-size:13px}
+.sthero em{font-style:normal;font:600 34px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1;text-align:right}.sthero em small{font:400 12px Inter,sans-serif;margin-top:3px}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:16px}
+.stgrid button{all:unset;cursor:pointer;display:block;min-width:0}
+.stimg{display:block;position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--solid);box-shadow:0 0 0 1px var(--line)}
+.stimg img{width:100%;height:100%;object-fit:cover;display:block}
+.stimg em{position:absolute;right:8px;bottom:8px;font-style:normal;font-weight:600;font-size:15px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
+.stgrid b{display:block;margin:7px 2px 0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stgrid small{display:block;margin:1px 2px 0;color:var(--mute);font-size:12.5px;line-height:1.3}
 .stage{position:relative;margin:0 -20px;background:#000;min-height:240px;display:flex;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .stage canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain}
 .stbadge{position:absolute;left:12px;top:12px;font-size:10.5px;font-weight:600;letter-spacing:.09em;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.88);pointer-events:none}.stbadge:empty{display:none}
@@ -500,7 +508,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .look{all:unset;flex:0 0 68px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mute);cursor:pointer}
 .look img{width:68px;height:68px;border-radius:14px;object-fit:cover;display:block}
 .look[aria-pressed=true]{color:var(--ink)}.look[aria-pressed=true] img{box-shadow:0 0 0 2px var(--ink)}
-:root.red #stcv,:root.red .ststrip img,:root.red .look img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+:root.red #stcv,:root.red .sthero img,:root.red .stimg img,:root.red .look img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 /* viewer details */
 .sheet.viewer .sbody{display:block}
 .sheet.viewer .vimg{flex:none;min-height:30vh}.sheet.viewer .vimg img{max-height:64vh}
@@ -647,8 +655,9 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
   </div>
   <div class="lpane" data-p="studio" hidden>
     <div class="empty pempty" id="stempty" hidden><b>Your studio</b>Add a photo and it opens here to brighten, deepen and colour. The original is always kept.</div>
+    <div id="stpick" hidden></div>
     <div id="studio" hidden>
-      <div class="ststrip hscroll" id="ststrip"></div>
+      <button class="stback" id="stback"><span aria-hidden="true">‹</span> All photos</button>
       <div class="stage noswipe" id="ststage"><canvas id="stcv"></canvas><span class="stbadge" id="stbadge"></span>
         <div class="stico"><button id="streset" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M5.5 15a7 7 0 1 0 1-7.5L4 10"/></svg></button><button id="stprint" aria-label="Print for the wall"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg></button></div><div class="busy" id="stbusy">Opening…</div></div>
       <div class="sthead"><span><b id="stname"></b><small id="stsub"></small></span><button class="btn sm pri" id="stsave" hidden>Save</button></div>
@@ -2509,17 +2518,42 @@ const LOOKS_ASTRO=[{k:'raw',n:'Raw',f:D=>({...D,raw:true})},{k:'nat',n:'Natural'
   {k:'silver',n:'Silver',f:D=>({...D,mono:true,depth:.35,bright:+(D.bright*.9).toFixed(3)})}];
 const dialVal=(d,o,D)=>{if(d.tog)return o.grad!==false?'on':'off';const v=+o[d.k]||0;if(d.abs)return Math.round(v*100);const dv=v-(+D[d.k]||0),span=dv>=0?d.max-(+D[d.k]||0):(+D[d.k]||0)-d.min;const n=span>0?Math.round(dv/span*100):0;return n>0?'+'+n:String(n)};
 const origKept=p=>!!(p.orig||p.osha||p.base||p.bsha);
+/* the studio opens on your photos ranked by how well they'd print; tap one to edit it */
+const WALL=LS.get('anp.wallsc')||{};
+const wallKey=p=>p.id+'|'+(p.at||0);
+function wallBest(p){ // the largest size that still prints well, from the photo as it is now
+  const c=WALL[p.id];if(!c||c.k!==wallKey(p))return null;const asp=Math.max(c.w,c.h)/Math.min(c.w,c.h)||1.5;
+  const B=PRINT_LONG.map(l=>({l,s:Math.round(l/asp),sc:printScores(c.m,l,Math.round(l/asp),Math.max(c.w,c.h),c.mono)}));
+  const g=B.filter(x=>x.sc.total>=70).pop(),h=B.filter(x=>x.sc.total>=55).pop(),b=g||h||B[0];
+  return {l:b.l,s:b.s,total:b.sc.total,tier:g?2:h?1:0,top:Math.max(...B.map(x=>x.sc.total))}}
+let wallBusy=false;
+async function wallScoreAll(){
+  if(wallBusy)return;wallBusy=true;
+  try{for(const p of sortedPhotos()){if(WALL[p.id]&&WALL[p.id].k===wallKey(p))continue;if(lPane!=='studio')break;
+    try{const bmp=await createImageBitmap(p.full),f=Math.min(1,900/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*f)),h=Math.max(1,Math.round(bmp.height*f));
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(bmp,0,0,w,h);
+      const m=ThuleImg.assess({w,h,rgba:x.getImageData(0,0,w,h).data});WALL[p.id]={k:wallKey(p),m,w:bmp.width,h:bmp.height,mono:!!(p.edit&&p.edit.mono)};bmp.close&&bmp.close();
+      for(const k of Object.keys(WALL))if(!PH.some(q=>q.id===k))delete WALL[k];LS.set('anp.wallsc',WALL)}catch(e){WALL[p.id]={k:wallKey(p),m:null}}
+    if(ST.view!=='edit')renderPick();await tick()}}
+  finally{wallBusy=false}}
+function renderPick(){
+  const list=sortedPhotos().map(p=>({p,b:WALL[p.id]&&WALL[p.id].m?wallBest(p):null}));
+  list.sort((a,c)=>(c.b?c.b.tier*1000+c.b.l*10+c.b.total/10:-1)-(a.b?a.b.tier*1000+a.b.l*10+a.b.total/10:-1));
+  const nm=p=>{const t=findTarget(p.target);return esc(t?shortName(t)||label(t):p.target)};
+  const line=b=>!b?'Scoring…':b.tier===2?`Gallery quality up to ${prSize(b.l,b.s)}`:b.tier===1?`Good for the home up to ${prSize(b.l,b.s)}`:'Best kept small';
+  const [h,...rest]=list;
+  $('#stpick').innerHTML=`<button class="sthero" data-sp="${esc(h.p.id)}"><img src="${purl(h.p,'full')}" alt=""><span><span><b>${nm(h.p)}</b><small>${line(h.b)}</small></span>${h.b?`<em>${h.b.total}<small>print score</small></em>`:''}</span></button>
+    <div class="stgrid">${rest.map(({p,b})=>`<button data-sp="${esc(p.id)}"><span class="stimg"><img src="${purl(p)}" alt="" loading="lazy">${b?`<em>${b.total}</em>`:''}</span><b>${nm(p)}</b><small>${line(b)}</small></button>`).join('')}</div>`}
 function studioShow(){
-  const list=sortedPhotos();$('#stempty').hidden=!!list.length;$('#studio').hidden=!list.length;if(!list.length)return;
-  if(!ST.id||!PH.some(x=>x.id===ST.id))ST.id=null;
-  $('#ststrip').innerHTML=list.map(p=>`<button data-sp="${esc(p.id)}" aria-pressed="${p.id===ST.id}"><img src="${purl(p)}" alt=""></button>`).join('');
-  if(!ST.id)studioOpen(list[0].id);else{const b=$('#ststrip [aria-pressed=true]');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
-}
+  const list=sortedPhotos();$('#stempty').hidden=!!list.length;if(!list.length){$('#studio').hidden=$('#stpick').hidden=true;return}
+  if(!ST.id||!PH.some(x=>x.id===ST.id)){ST.id=null;ST.view='pick'}
+  const edit=ST.view==='edit';$('#studio').hidden=!edit;$('#stpick').hidden=edit;
+  if(!edit)renderPick();setTimeout(wallScoreAll,50)}
+$('#stpick').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;ST.view='edit';$('#stpick').hidden=true;$('#studio').hidden=false;scrollTo(0,0);studioOpen(b.dataset.sp)};
+$('#stback').onclick=()=>{ST.view='pick';ST.dirty=false;studioShow();scrollTo(0,0)};
 async function studioOpen(id){
-  if(ST.dirty&&ST.id!==id&&!confirm('Switch photos without saving your changes?'))return;
   const p=PH.find(x=>x.id===id);if(!p)return;const tok=++ST.tok;
   Object.assign(ST,{id,prep:null,dirty:false,looks:null});
-  document.querySelectorAll('#ststrip button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===id));
   const t=findTarget(p.target);$('#stname').textContent=t?label(t):p.target;$('#stsub').textContent=nightLong(p.date);$('#stsave').hidden=true;
   const cv=$('#stcv');cv.width=cv.width;$('#stbusy').textContent='Opening…';$('#stbusy').hidden=false;$('#stdials').innerHTML='';$('#stlooks').innerHTML='';$('#stbadge').textContent='';
   // start from the photo as it came in: the kept copy of it, or the photo itself while it hasn't been edited
@@ -2554,7 +2588,6 @@ function studioLooks(){
   $('#stlooks').innerHTML=ST.looks.map(L=>`<button class="look" data-look="${L.k}" aria-pressed="${JSON.stringify(L.o)===cur}"><img src="${L.src}" alt=""><span>${L.n}</span></button>`).join('');
 }
 function studioSet(o){ST.o=o;ST.dirty=true;$('#stsave').hidden=false;studioDials();studioDraw();document.querySelectorAll('#stlooks .look').forEach((b,i)=>b.setAttribute('aria-pressed',JSON.stringify(ST.looks[i].o)===JSON.stringify(o)))}
-$('#ststrip').onclick=e=>{const b=e.target.closest('[data-sp]');if(b)studioOpen(b.dataset.sp)};
 $('#stdials').onclick=e=>{const b=e.target.closest('[data-dial]');if(!b||!ST.prep)return;const d=DIALS.find(x=>x.k===b.dataset.dial);
   if(ST.o.raw){ST.dial=d.k;const o={...ST.o};delete o.raw;studioSet(o);return}
   if(d.tog){ST.dial=d.k;studioSet({...ST.o,grad:ST.o.grad===false});return}
@@ -2581,7 +2614,7 @@ $('#stsave').onclick=async()=>{const p=PH.find(x=>x.id===ST.id);if(!p||!ST.prep)
   catch(e){toast('Couldn’t save: '+((e&&e.message)||e))}
   b.disabled=false;b.textContent='Save'};
 $('#stprint').onclick=()=>{if(ST.prep)openPrint()};
-function openStudio(id){closeSheet(true);ST.id=null;if(view!=='log')location.hash='log';setTimeout(()=>{setLPane('studio');ST.id=id;studioShow();studioOpen(id);scrollTo(0,0)},30)}
+function openStudio(id){closeSheet(true);ST.id=null;if(view!=='log')location.hash='log';setTimeout(()=>{ST.id=id;ST.view='edit';setLPane('studio');studioShow();studioOpen(id);scrollTo(0,0)},30)}
 
 /* ---------- framed print in a room, drawn to scale ---------- */
 function redify(cv){if(!document.documentElement.classList.contains('red'))return;const x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){const L=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];a[i]=L*.46;a[i+1]=L*.035;a[i+2]=L*.02}x.putImageData(d,0,0)}
