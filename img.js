@@ -306,6 +306,31 @@ function render(prep, o, maxD) {
       rgba[q] = curve(L + (out[p] - L) * s) * 255 + dz; rgba[q + 1] = curve(L + (out[p + 1] - L) * s) * 255 + dz; rgba[q + 2] = curve(L + (out[p + 2] - L) * s) * 255 + dz; rgba[q + 3] = 255; } }
   return { w, h, rgba };
 }
+function renderPhoto(prep, o, maxD) {
+  // gentle adjustments to a finished picture (a JPEG as the camera or DwarfLab made it): with every dial at its
+  // starting point the picture comes out exactly as it went in
+  o = { bright: 0, depth: 0, color: 1, smooth: 0, grad: false, mono: false, flip: false, ...(o || {}) };
+  const key = maxD || 0; let src = prep.cache.get(key); if (!src) { src = maxD ? downsample(prep.img, maxD) : prep.img; prep.cache.set(key, src); }
+  const { w, h } = src, n = w * h; let d = src.data;
+  if (o.grad) { // take out a smooth glow, keep the sky's own level
+    const bg = prep.bgp || (prep.bgp = fitBackground(downsample(prep.img, AN), 2)), a = applyBG(src, bg, [1, 1, 1]); d = a.data; }
+  const lt = clamp(+o.bright || 0, -1, 1), mid = .5 - lt * .32; // light: a midtone curve, 0.5 leaves values alone
+  const dp = clamp(+o.depth || 0, -1, 1), ex = Math.pow(2, dp * 1.3), pv = clamp(prep.med * 1.6 + .04, .08, .6);
+  const curve = v => { v = clamp(v, 0, 1); if (lt) v = mtf(v, mid); if (dp) v = v < pv ? pv * Math.pow(v / pv, ex) : 1 - (1 - pv) * Math.pow((1 - v) / (1 - pv), ex); return v; };
+  let out = d;
+  if (o.smooth > 0) { // smooth the dark sky, keep stars and the target
+    const r = Math.max(1, Math.round(Math.max(w, h) / 900 * (1 + o.smooth * 2))), bl = boxBlur(boxBlur(d, w, h, r), w, h, r), B = clamp(prep.med, .02, .4);
+    out = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const p = i * 3, Lo = (d[p] + d[p + 1] + d[p + 2]) / 3, Lb = (bl[p] + bl[p + 1] + bl[p + 2]) / 3, a = o.smooth * (1 - sstep(B * 1.4, B * 4 + .06, Lo));
+      for (let c = 0; c < 3; c++) out[p + c] = d[p + c] + (bl[p + c] - d[p + c]) * a; }
+  }
+  const rgba = new Uint8ClampedArray(n * 4), sat = o.mono ? 0 : clamp(+o.color, 0, 3);
+  for (let y = 0; y < h; y++) { const yy = o.flip ? h - 1 - y : y;
+    for (let x = 0; x < w; x++) { const p = (yy * w + x) * 3, q = (y * w + x) * 4;
+      const L = .2126 * out[p] + .7152 * out[p + 1] + .0722 * out[p + 2];
+      rgba[q] = curve(L + (out[p] - L) * sat) * 255; rgba[q + 1] = curve(L + (out[p + 1] - L) * sat) * 255; rgba[q + 2] = curve(L + (out[p + 2] - L) * sat) * 255; rgba[q + 3] = 255; } }
+  return { w, h, rgba };
+}
 function original(prep, maxD) { // the file as it is, for compare: linear data gets a quick plain stretch
   const src = maxD ? downsample(prep.img, maxD) : prep.img, n = src.w * src.h, rgba = new Uint8ClampedArray(n * 4);
   const lin = prep.linear, c0 = Math.max(0, prep.med - 2.8 * prep.mad), xm = clamp((prep.med - c0) / (1 - c0), 1e-6, .99), B = .2, mb = xm * (B - 1) / (2 * B * xm - B - xm);
@@ -337,5 +362,5 @@ function assess(r) { // print-quality measures of a rendered picture (0–255 sc
 function toCanvas(r, cv) { cv = cv || document.createElement('canvas'); cv.width = r.w; cv.height = r.h; cv.getContext('2d').putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); return cv; }
 const toBlob = (cv, q) => new Promise(ok => cv.toBlob(ok, 'image/jpeg', q || .92));
 
-window.ThuleImg = { read, readFITS, readTIFF, exif, prepare, render, original, defaults, assess, toCanvas, toBlob, downsample };
+window.ThuleImg = { read, readFITS, readTIFF, exif, prepare, render, renderPhoto, original, defaults, assess, toCanvas, toBlob, downsample };
 })();
