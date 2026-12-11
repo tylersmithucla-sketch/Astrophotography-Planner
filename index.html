@@ -288,7 +288,15 @@ footer{color:var(--mute);font-size:13px}
 .trip{padding:14px;display:grid;gap:8px;margin-bottom:10px}
 .trip .th{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.trip .th b{font:600 17px "Inter Tight",sans-serif}
 .trip ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.trip li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;background:var(--surf);cursor:pointer;font-size:14px}
+.trip li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;background:var(--surf);cursor:pointer;font-size:14px}
+.trip li.open{background:var(--surf2)}
+.tripx{flex-basis:100%;cursor:default;padding:4px 0 4px;display:grid;gap:9px}
+.tripx p{margin:0;font-size:13.5px;color:var(--mute);line-height:1.45}.tripx p b{color:var(--ink);font-weight:600}
+.tw{display:grid;grid-template-columns:112px 1fr;gap:2px 12px;align-items:center}
+.tw b{font-size:13.5px;font-weight:600}.tw span{grid-column:2;font-size:13px;color:var(--mute);line-height:1.4}
+.tw i{position:relative;display:block;height:5px;border-radius:3px;background:var(--line)}
+.tw s{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ink);text-decoration:none}.tw s.was{background:var(--mute);opacity:.55;z-index:1}
+.tripx .btn{justify-self:start;margin-top:2px}
 .trip li small{color:var(--mute);white-space:nowrap}
 .trip .mw{font-size:13.5px;color:var(--ink)}
 .trip .row .btn{flex:1}
@@ -2012,7 +2020,31 @@ $('#usub').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setUPane(b.data
 $('#tmore').onclick=()=>{tLimit+=40;renderTargets()};
 $('#tq').addEventListener('input',()=>{tLimit=30});
 $('#trips').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){nightKey=g.dataset.goto;location.hash='tonight';setTimeout(()=>toast(`Planning the night of ${fmtD(fromKey(nightKey))}`),50);return}
-  const li=e.target.closest('[data-id]');if(li){nightKey=li.dataset.k;refresh();openDetail(li.dataset.id);toast(`Showing the night of ${fmtD(fromKey(nightKey))}`)}});
+  const op=e.target.closest('[data-open]');if(op){nightKey=op.dataset.k;refresh();openDetail(op.dataset.open);toast(`Showing the night of ${fmtD(fromKey(nightKey))}`);return}
+  if(e.target.closest('.tripx'))return;
+  const li=e.target.closest('li[data-id]');if(!li)return;const was=li.classList.contains('open');
+  document.querySelectorAll('#trips li.open').forEach(x=>{x.classList.remove('open');x.querySelector('.tripx')?.remove()});
+  if(was)return;const T=(TRIPS||[]).find(t=>t.bk===li.dataset.k),x=T&&T.picks.find(q=>q.e.o.id===li.dataset.id);if(!x)return;
+  li.classList.add('open');li.insertAdjacentHTML('beforeend',tripWhy(x,T))});
+// a short, plain breakdown of a trip pick's score: the same parts as every score, with the one a dark sky changes first
+function tripWhy(x,T){const e=x.e,h=x.h,v=!!e.visual,ts=tripSite(),site=ts?ts.n.replace(/,.*/,''):'a dark site',home=+P.loc.bortle||5,sb=ts?zoneB(ts.z):2;
+  const bar=(f,f0)=>`<i>${f0!=null?`<s class="was" style="width:${Math.round(f0*100)}%"></s>`:''}<s style="width:${Math.round(Math.max(.04,f)*100)}%"></s></i>`;
+  const row=(n,f,txt,f0)=>`<div class="tw"><b>${n}</b>${bar(f,f0)}<span>${txt}</span></div>`;
+  const high=e.maxAlt>=70?'Climbs nearly overhead':e.maxAlt>=50?'Climbs high in the sky':e.maxAlt>=35?'Gets about halfway up':'Stays fairly low, so it’s seen through more haze';
+  const moonTxt=!e.pen||e.pen<.05?'No moon in the way':e.pen<.3?'A little moonlight, far from the target':'Moonlight washes it out part of the night';
+  const cl=e.cloud==null?(T.cloud==null?'No forecast yet':`Forecast ${Math.round(T.cloud)}% cloud`):`Forecast ${Math.round(e.cloud)}% cloud while it’s up`;
+  const cf=e.cloud==null?1:Math.max(.05,Math.min(1,1-(e.cloud-15)/70)),hf=hazeF(e.o,T.N),wf=cf*hf;
+  let rows;
+  if(v){rows=[row('Sky darkness',e.vis,`${h.diff} from home (Bortle ${home}), ${e.diff.toLowerCase()} at ${site} (Bortle ${sb}). Faint glow needs a dark sky to show.`,h.vis),
+    row('Time in the dark',Math.min(1,e.hours/4),`${fmtH(e.hours)} high enough after dark`),row('Height',Math.max(0,Math.min(1,(e.maxAlt-20)/50)),high),
+    row('Moon',1-Math.min(1,e.pen||0),moonTxt),row('In the eyepiece',e.fit.f,e.fit.txt),row('Clouds and haze',wf,cl+(hf<1?'; some haze':''))]}
+  else{const nb=NB.has(e.o.type)&&hasNB(rigNow());
+    rows=[row('Sky darkness',e.sbF,nb?`Your narrowband filter cuts city glow, but a dark sky still helps: Bortle ${home} at home, ${sb} at ${site}.`:`Faint, spread-out light. At home (Bortle ${home}) city glow drowns it; at ${site} (Bortle ${sb}) it shows.`,h.sbF),
+    row('Time in the dark',Math.min(1,e.hours/3.5),`${fmtH(e.hours)} high enough after dark${e.hours>=3.5?', plenty for a full session':''}`),
+    row('Height',Math.max(0,Math.min(1,(e.maxAlt-20)/50)),high),row('Moon',1-.75*Math.min(1,e.pen||0),moonTxt),
+    row('Framing',e.fit.f,e.fit.txt),row('Clouds and haze',wf,cl+(hf<1?'; some haze':''))]}
+  return `<div class="tripx"><p>${v?`${h.diff} from home, ${e.diff.toLowerCase()} at ${site}`:`${h.score} at home, ${e.score} out of 100 at ${site}`}. The drive only changes <b>sky darkness</b> (grey is home). Every part counts, so one weak part pulls it down.</p>${rows.join('')}
+    <button class="btn sm" data-open="${esc(e.o.id)}" data-k="${T.bk}">Open ${esc(shortName(e.o)||label(e.o))}</button></div>`}
 function toast(msg,undo){$('#toastmsg').textContent=msg;$('#toastbtn').hidden=!undo;$('#toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('on'),undo?7000:3000)}
 $('#toastbtn').onclick=()=>{if(lastDel){if(lastDel.wasSample){CAPS.push(lastDel.c);saveCaps()}else putCap(lastDel.c);lastDel=null;$('#toast').classList.remove('on');renderLog()}};
 $('#copyjson').onclick=async()=>{const data=JSON.stringify({app:'astro-night-planner',v:1,profile:{...P,sample:false},captures:capsSample?[]:CAPS},null,1);try{await navigator.clipboard.writeText(data);toast('Backup copied. Paste it somewhere safe.')}catch(e){$('#importbox').hidden=false;$('#importtxt').value=data;$('#importmsg').textContent='Copy was blocked: select the text above and copy it yourself.'}};
