@@ -2721,6 +2721,12 @@ def Xform "Root" (
     token preliminary:anchoring:type = "plane"
     token preliminary:planeAnchoring:alignment = "vertical"
 
+    # on a wall anchor the model's +Y points out of the wall: turn the print so its face (+Z) points that way
+    def Xform "Print"
+    {
+    float xformOp:rotateX = -90
+    uniform token[] xformOpOrder = ["xformOp:rotateX"]
+
     def Mesh "Front" (
         prepend apiSchemas = ["MaterialBindingAPI"]
     )
@@ -2747,6 +2753,7 @@ def Xform "Root" (
         point3f[] points = [(-${hx}, -${hy}, 0), (${hx}, -${hy}, 0), (${hx}, ${hy}, 0), (-${hx}, ${hy}, 0), (-${hx}, -${hy}, ${d}), (${hx}, -${hy}, ${d}), (${hx}, ${hy}, ${d}), (-${hx}, ${hy}, ${d})]
         uniform token subdivisionScheme = "none"
         rel material:binding = </Root/Materials/Edge>
+    }
     }
 
     def Scope "Materials"
