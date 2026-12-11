@@ -471,6 +471,66 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 @media(max-width:600px){#v-tonight.band{padding-top:8px}.tsum{gap:8px}.ndate{padding:4px 12px 4px 14px}#v-tonight .subtabs{margin:10px 0 8px;padding:4px 0}#v-tonight .himg{aspect-ratio:16/9}}
 @media(max-width:400px){.skyc .st{gap:8px}.skyc .st.l>svg{width:42px;height:42px}.skyc .st.r>svg{width:32px;height:32px}.skyc .st select{max-width:100%}}
 @media(max-width:350px){.skyc .num{font-size:26px}}
+
+/* studio */
+.ststrip{display:flex;gap:8px;padding:2px 2px 4px;margin:0 -2px 8px}
+.ststrip button{all:unset;flex:0 0 52px;height:52px;border-radius:11px;overflow:hidden;cursor:pointer;opacity:.55;transition:opacity .15s}
+.ststrip button img{width:100%;height:100%;object-fit:cover;display:block}
+.ststrip button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.stage{position:relative;margin:0 -20px;background:#000;min-height:240px;display:flex;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.stage canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain}
+.stbadge{position:absolute;left:12px;top:12px;font-size:10.5px;font-weight:600;letter-spacing:.09em;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.88);pointer-events:none}.stbadge:empty{display:none}
+.stico{position:absolute;right:10px;top:8px;display:flex;gap:8px}
+.stico button{all:unset;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;cursor:pointer;color:#fff}
+.stico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sthead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 2px;min-height:40px}
+.sthead b{display:block;font-size:18px;line-height:1.2}.sthead small{display:block;color:var(--mute);font-size:13px}
+.dials{display:flex;justify-content:space-between;padding:8px 0 2px}
+.dial{all:unset;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dial svg{width:48px;height:48px;overflow:visible}
+.dial .dtr{fill:none;stroke:var(--line2);stroke-width:2.5}.dial .dfg{fill:none;stroke:var(--mute);stroke-width:2.5;stroke-linecap:round;transition:stroke-dasharray .12s}
+.dial text{font:500 12.5px Inter,sans-serif;fill:var(--mute);stroke:none}
+.dial[aria-pressed=true]{color:var(--ink)}.dial[aria-pressed=true] .dfg{stroke:var(--ink)}.dial[aria-pressed=true] text{fill:var(--ink);font-weight:600}
+.dial:disabled{opacity:.35}
+.ruler{position:relative;height:40px;margin:6px 8px 8px;cursor:ew-resize;touch-action:none;background-image:repeating-linear-gradient(90deg,var(--line2) 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 50px);background-size:600px 14px,600px 24px;background-repeat:repeat-x;background-position-y:center;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.ruler{background-position:0 13px,0 8px}
+.ruler i{position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+.ruler.off{opacity:.25;pointer-events:none}
+.looks{display:flex;gap:10px;padding:4px 2px 6px;margin:0 -2px}
+.look{all:unset;flex:0 0 68px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mute);cursor:pointer}
+.look img{width:68px;height:68px;border-radius:14px;object-fit:cover;display:block}
+.look[aria-pressed=true]{color:var(--ink)}.look[aria-pressed=true] img{box-shadow:0 0 0 2px var(--ink)}
+:root.red #stcv,:root.red .ststrip img,:root.red .look img,:root.red .wall{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+/* viewer details */
+.sheet.viewer .sbody{display:block}
+.sheet.viewer .vimg{flex:none;min-height:30vh}.sheet.viewer .vimg img{max-height:64vh}
+.vdet{padding:6px 20px 24px}
+.vkv{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin:8px 0 4px}
+.vkv div{font-size:12.5px;color:var(--mute)}.vkv b{display:block;font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.vnotes{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--surf);border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.vorig{font-size:13px;color:var(--mute);margin:14px 0 10px}
+/* print */
+.sheet.print .sbody{padding:0 0 20px}
+.wall{position:relative;background:linear-gradient(#2b2723,#1c1916);overflow:hidden}
+.wall:before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 0,rgba(255,236,205,.10),transparent)}
+.wfloor{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#3a2e24,#251d17)}
+.wsofa{position:absolute;left:50%;transform:translateX(-50%);border-radius:14px 14px 5px 5px;background:linear-gradient(#4d525d,#3c4049)}
+.wpic{position:absolute;left:50%;transform:translateX(-50%);object-fit:cover;box-shadow:0 14px 26px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);transition:width .25s,height .25s,bottom .25s}
+.psizes{display:flex;gap:8px;padding:12px 16px 4px}
+.psizes button{all:unset;flex:none;font-size:14px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--mute);cursor:pointer;white-space:nowrap}
+.psizes button[aria-pressed=true]{color:var(--ink);background:var(--surf2);border-color:var(--line2)}
+.pscore{display:flex;align-items:center;gap:14px;padding:8px 20px 2px}
+.pscore b{font:600 48px "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;line-height:1}.pscore span{font-size:14px;color:var(--mute);line-height:1.35}
+.prows{padding:6px 20px 0}
+.prow{display:grid;grid-template-columns:138px 1fr 22px;gap:10px;align-items:center;padding:4px 0;font-size:14px;color:var(--mute)}
+.prow i{height:4px;border-radius:2px;background:var(--line)}.prow s{display:block;height:4px;border-radius:2px;background:var(--ink);text-decoration:none}
+.prow em{font-style:normal;color:var(--ink);text-align:right}
+.pnote{font-size:13px;color:var(--mute);margin:8px 20px}
+.ptip{margin:10px 16px;padding:12px 14px;border-radius:14px;background:var(--surf);border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.ptip b{color:var(--ink)}.ptip .btn{display:flex;margin-top:10px}
+.ph3{font-size:17px;margin:18px 20px 6px}
+.pmed{margin:8px 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.pmed b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}.pmed.top{background:var(--surf)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -535,13 +595,14 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 
 <section id="v-log" class="band" hidden><div class="wrap">
   <div class="row" style="justify-content:space-between"><h2>Log</h2><div class="row"><button class="btn sm pri" id="lphoto">+ Photos</button></div></div>
-  <div class="subtabs" id="lsub" role="tablist"><button data-p="photos" aria-selected="true">Photos</button><button data-p="entries" aria-selected="false">Entries</button><button data-p="progress" aria-selected="false">Progress</button></div>
+  <div class="subtabs" id="lsub" role="tablist"><button data-p="photos" aria-selected="true">Photos</button><button data-p="studio" aria-selected="false">Studio</button><button data-p="progress" aria-selected="false">Progress</button></div>
   <div class="lpane" data-p="progress" hidden>
   <div id="importbox" class="panel" hidden><label>Paste a backup copied from this app<textarea id="importtxt"></textarea></label><div class="row" style="margin-top:10px"><button class="btn pri sm" id="importgo">Replace my data with this backup</button><button class="btn sm" id="importx">Cancel</button><small id="importmsg"></small></div></div>
   <div class="stats" id="stats"></div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="mtitle">Messier progress</h3><div class="mkey"><span><i style="background:var(--acc);border-color:var(--acc)"></i>Photographed</span><span><i style="border-color:var(--sup);background:color-mix(in srgb,var(--sup) 10%,transparent)"></i>Observed</span><span>Tap a square to open it</span></div></div><div class="mgrid" id="mgrid" style="margin-top:12px"></div></div>
   <h3 style="margin-top:22px">Settings that worked</h3><small>Your best-rated camera settings for each rig, filter and kind of target.</small>
   <ul class="list" id="worked"></ul>
+  <h3 style="margin-top:22px" id="nophh">Sessions without a photo</h3><input id="lq" type="hidden"><ul class="tlist" id="logbody" style="margin-top:8px"></ul>
   <p class="mute" style="margin-top:20px">Backup files and GitHub sync are in <a href="#setup">Setup</a>.</p><div class="row" hidden><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div>
   </div>
   <div class="lpane" data-p="add" hidden><div class="panel">
@@ -582,7 +643,18 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
       <p><b>TIFF</b> also works and keeps more detail than a JPG.</p>
     </details>
   </div>
-  <div class="lpane" data-p="entries" hidden><input id="lq" type="search" placeholder="Search target, filter, notes" aria-label="Filter sessions"><ul class="tlist" id="logbody" style="margin-top:10px"></ul></div>
+  <div class="lpane" data-p="studio" hidden>
+    <div class="empty pempty" id="stempty" hidden><b>Your studio</b>Add a photo and it opens here to brighten, deepen and colour. The original is always kept.</div>
+    <div id="studio" hidden>
+      <div class="ststrip hscroll" id="ststrip"></div>
+      <div class="stage noswipe" id="ststage"><canvas id="stcv"></canvas><span class="stbadge" id="stbadge"></span>
+        <div class="stico"><button id="streset" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M5.5 15a7 7 0 1 0 1-7.5L4 10"/></svg></button><button id="stprint" aria-label="Print for the wall"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg></button></div><div class="busy" id="stbusy">Opening…</div></div>
+      <div class="sthead"><span><b id="stname"></b><small id="stsub"></small></span><button class="btn sm pri" id="stsave" hidden>Save</button></div>
+      <div class="dials noswipe" id="stdials"></div>
+      <div class="ruler noswipe" id="struler"><i></i></div>
+      <div class="looks hscroll" id="stlooks"></div>
+    </div>
+  </div>
 </div></section>
 
 <section id="v-setup" class="band" hidden><div class="wrap">
@@ -661,7 +733,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 <div class="toast" id="toast"><span id="toastmsg"></span><button class="btn sm" id="toastbtn" hidden>Undo</button></div>
 
 <script src="astronomy.browser.min.js"></script>
-<script src="img.js"></script>
+<script src="img.js?v=3"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
 {
@@ -1637,8 +1709,9 @@ function renderTargets(){
 }
 
 /* ---------- log ---------- */
-let editing=null,lastDel=null,fkind='photo',lPane='photos';
-function setLPane(pn){lPane=pn;document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn)}
+let editing=null,lastDel=null,fkind='photo',lPane='photos',editRet=null;
+function formBack(){const r=editRet;editRet=null;setLPane(r?'photos':'progress');window.scrollTo(0,0);if(r&&PH.some(x=>x.id===r))openViewer(r)}
+function setLPane(pn){lPane=pn;if(pn==='studio')setTimeout(studioShow,0);document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn)}
 function setKind(k){fkind=k;document.querySelectorAll('#kindseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('#capform .ph').forEach(el=>el.hidden=k==='visual');document.querySelectorAll('#capform .vi').forEach(el=>el.hidden=k!=='visual');$('#f-sub').required=$('#f-count').required=k!=='visual';$('#f-save').textContent=k==='visual'?'Save observation':'Save capture';if(!editing)$('#formtitle').textContent=k==='visual'?'Add an observation':'Add a capture';$('#f-notes').placeholder=k==='visual'?'What you saw, averted vision, what to try next time':'Focus, guiding, gradients, what to change next time';updInt()}
 function renderLog(){
   if(!renderLog.done){renderLog.done=1;setKind(MODE()==='visual'?'visual':'photo')}
@@ -1650,11 +1723,11 @@ function renderLog(){
   $('#mtitle').textContent=`Messier progress: ${mAny} of 110`;
   $('#mgrid').innerHTML=CAT.filter(o=>isM(o.id)).map(o=>`<span class="${pIds.has(o.id)?'on':vIds.has(o.id)?'obs':''}" data-id="${o.id}" title="${esc(label(o))}">${o.id.slice(1)}</span>`).join('');
   const q=$('#lq').value.trim().toLowerCase();
-  const rows=[...real].filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+  const rows=[...real].filter(c=>!(c.photo&&PH.some(x=>x.id===c.photo))).filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));$('#nophh').hidden=!rows.length;
   $('#logbody').innerHTML=rows.length?rows.map(c=>{const t=findTarget(c.target),rg=rigById(c.rig),v=c.kind==='visual';
     const det=v?[esc(c.eye||''),c.vsee?'seeing '+esc(c.vsee)+'/5':''].filter(Boolean).join(' · '):`${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s = ${fmtInt((+c.sub||0)*(+c.count||0))}${c.gain?' · gain '+esc(c.gain):''}`;
     const ph=c.photo&&PH.find(x=>x.id===c.photo);
-    return `<li data-cap="${esc(c.id)}" data-edit="${esc(c.id)}"><span style="min-width:0">${ph?`<img class="lth" src="${purl(ph)}" alt="" data-ph="${esc(ph.id)}">`:''}<b>${esc(t?label(t):c.target)}</b>${v?'<span class="tag got">Visual</span>':''}<small>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')} · ${det}</small>${c.notes?`<small class="notes">${esc(c.notes)}</small>`:''}</span><span class="r"><b>${'★'.repeat(+c.rating||0)}</b><small>${esc(c.date)}</small></span></li>`}).join(''):`<li class="empty">Nothing logged yet. Open a target on Tonight and tap “Log”.</li>`;
+    return `<li data-cap="${esc(c.id)}" data-edit="${esc(c.id)}"><span style="min-width:0">${ph?`<img class="lth" src="${purl(ph)}" alt="" data-ph="${esc(ph.id)}">`:''}<b>${esc(t?label(t):c.target)}</b>${v?'<span class="tag got">Visual</span>':''}<small>${esc(rg&&rg.id===c.rig?rg.name:c.rig||'')} · ${det}</small>${c.notes?`<small class="notes">${esc(c.notes)}</small>`:''}</span><span class="r"><b>${'★'.repeat(+c.rating||0)}</b><small>${esc(c.date)}</small></span></li>`}).join(''):``;
   const vr=rigById(P.activeVisual);$('#eyelist').innerHTML=vr&&isVis(vr)?eyeOpts(vr).map(x=>`<option value="${esc(x.name)} (${Math.round(x.m)}×)">`).join(''):'';
   // settings that worked
   const groups=new Map();real.filter(c=>c.kind!=='visual').forEach(c=>{const t=findTarget(c.target);if(!t)return;const k=[c.rig,c.filter,NB.has(t.type)?'nebulae':GROUP.gal.includes(t.type)?'galaxies':'clusters and other'].join('|');const g=groups.get(k)||[];g.push(c);groups.set(k,g)});
@@ -1915,9 +1988,9 @@ $('#capform').addEventListener('submit',e=>{e.preventDefault();const t=findTarge
   const base={id:editing||uid(),kind:fkind,target:t?t.id:$('#f-target').value.trim(),date:$('#f-date').value,rig:$('#f-rig').value,filter:$('#f-filter').value.trim(),bortle:$('#f-bortle').value===''?'':+$('#f-bortle').value,rating:+$('#f-rating').value,notes:$('#f-notes').value.trim()};
   const c=fkind==='visual'?{...base,eye:$('#f-eye').value.trim(),vsee:$('#f-vsee').value,vtr:$('#f-vtr').value}:{...base,sub:+$('#f-sub').value,count:+$('#f-count').value,gain:$('#f-gain').value.trim(),offset:$('#f-offset').value.trim(),temp:$('#f-temp').value===''?'':+$('#f-temp').value,bin:+$('#f-bin').value,seeing:$('#f-seeing').value.trim()};
   const old=editing&&CAPS.find(x=>x.id===editing);c.at=old&&old.at?old.at:new Date().toISOString();if(old)c.edited=new Date().toISOString();
-  putCap(c);setTimeout(()=>{setLPane('entries');window.scrollTo(0,0)},0);toast(editing?'Entry updated':fkind==='visual'?`Saved your observation of ${t?label(t):c.target}`:`Saved ${t?label(t):c.target}: ${fmtInt(c.sub*c.count)}`);resetForm();renderLog()});
-$('#f-cancel').onclick=()=>{resetForm();setLPane('entries')};
-$('#f-del').onclick=()=>{const c=CAPS.find(x=>x.id===editing);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);resetForm();setLPane('entries');renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)};
+  putCap(c);setTimeout(formBack,0);toast(editing?'Entry updated':fkind==='visual'?`Saved your observation of ${t?label(t):c.target}`:`Saved ${t?label(t):c.target}: ${fmtInt(c.sub*c.count)}`);resetForm();renderLog()});
+$('#f-cancel').onclick=()=>{resetForm();formBack()};
+$('#f-del').onclick=()=>{const c=CAPS.find(x=>x.id===editing);if(!c)return;const wasSample=capsSample;if(capsSample){capsSample=false}lastDel={c,wasSample};delCap(c.id);resetForm();formBack();renderLog();toast(`Deleted ${c.target} on ${c.date}`,true)};
 $('#kindseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setKind(b.dataset.k);fillRigSelect($('#f-rig'),b.dataset.k==='visual'?P.activeVisual:P.activeRig)};
 $('#logbody').addEventListener('click',e=>{const pv=e.target.closest('[data-ph]');if(pv){openViewer(pv.dataset.ph);return}const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
   if(ed){const c=CAPS.find(x=>x.id===ed.dataset.edit);if(!c)return;editing=c.id;fillForm(c);$('#formtitle').textContent='Edit entry';$('#f-cancel').hidden=false;$('#f-del').hidden=false;window.scrollTo(0,0);return}
@@ -2384,14 +2457,24 @@ function renderPhotos(){
   else n.hidden=true;
 }
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:fmtD(new Date(t))};
+function viewerDetails(p,c,rg){
+  const kv=[];const add=(v,k)=>{if(v!==''&&v!=null&&v!==false)kv.push(`<div><b>${esc(v)}</b>${k}</div>`)};
+  if(c&&c.kind!=='visual'){if(c.sub&&c.count){add(fmtInt(c.sub*c.count),'Total light');add(`${c.count} × ${c.sub}s`,'Subs')}add(c.filter,'Filter');add(c.gain!==''&&c.gain!=null?'Gain '+c.gain:'','Camera');add(c.temp!==''&&c.temp!=null?c.temp+'°C':'','Sensor');add(c.seeing,'Seeing')}
+  if(c&&c.kind==='visual'){add(c.eye,'Eyepiece');add(c.vsee?c.vsee+'/5':'','Seeing');add(c.vtr?c.vtr+'/5':'','Transparency')}
+  if(c)add(c.bortle?'Bortle '+c.bortle:'','Sky');
+  if(c&&c.rating)add('★'.repeat(+c.rating),'Result');
+  const orig=p.orig?`Original ${(p.oext||'file').toUpperCase()} kept on this phone`:p.osha?'Original kept in your GitHub sync':'Only this copy is saved';
+  return `<div class="vdet">${kv.length?`<div class="vkv">${kv.join('')}</div>`:''}${c&&c.notes?`<p class="vnotes">${esc(c.notes)}</p>`:''}
+    <p class="vorig">${p.edit&&!p.edit.raw?'Edited in the studio · ':''}${orig}</p>${c?`<button class="btn sm" id="vedit">Edit details</button>`:''}</div>`}
 function openViewer(id){
   const list=VLIST&&VLIST.some(x=>x.id===id)?VLIST:sortedPhotos(),i=list.findIndex(p=>p.id===id),p=list[i];if(!p)return;
   const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
-  const det=[nightLong(p.date),c&&c.sub&&c.count?`${c.count} × ${c.sub}s = ${fmtInt(c.sub*c.count)}`:'',rg&&c&&rg.id===c.rig?rg.name:'',p.edit?'enhanced in Thule':''].filter(Boolean).join(' · ');
+  const det=[nightLong(p.date),rg&&c&&rg.id===c.rig?rg.name:''].filter(Boolean).join(' · ');
   openSheet({cls:'viewer',title:esc(t?label(t):p.target),sub:esc(det),
-    body:`<div class="vimg" id="vbox"><img src="${purl(p,'full')}" alt="${esc(t?label(t):p.target)}"></div>${list.length>1?`<p class="vnav">${i+1} of ${list.length} · swipe for more</p>`:''}`,
-    foot:`<button class="tb" id="venh">${ico('enh')}Enhance</button><button class="tb" id="vshare">${ico('share')}Share</button>${t?`<button class="tb" id="vtgt">${ico('tgt')}Target</button>`:''}<button class="tb del" id="vdel">${ico('del')}Delete</button>`});
-  $('#venh').onclick=()=>openEditor(p.id);
+    body:`<div class="vimg" id="vbox"><img src="${purl(p,'full')}" alt="${esc(t?label(t):p.target)}"></div>${list.length>1?`<p class="vnav">${i+1} of ${list.length}</p>`:''}${viewerDetails(p,c,rg)}`,
+    foot:`<button class="tb" id="venh">${ico('enh')}Studio</button><button class="tb" id="vshare">${ico('share')}Share</button>${t?`<button class="tb" id="vtgt">${ico('tgt')}Target</button>`:''}<button class="tb del" id="vdel">${ico('del')}Delete</button>`});
+  $('#venh').onclick=()=>openStudio(p.id);
+  const ve=$('#vedit');if(ve)ve.onclick=()=>{closeSheet(true);if(view!=='log')location.hash='log';setTimeout(()=>{editing=c.id;editRet=p.id;fillForm(c);$('#formtitle').textContent='Edit details';$('#f-cancel').hidden=false;$('#f-del').hidden=false;scrollTo(0,0)},30)};
   $('#vshare').onclick=()=>sharePhoto(p);
   if(t)$('#vtgt').onclick=()=>{closeSheet(true);openDetail(t.id)};
   $('#vdel').onclick=async()=>{if(!confirm('Delete this photo from Thule? Its log entry stays.'))return;await deletePhoto(p);closeSheet(true);renderLog();if(drawerId)openDetail(drawerId);toast('Photo deleted')};
@@ -2403,35 +2486,149 @@ async function deletePhoto(p){PH=PH.filter(x=>x.id!==p.id);dropUrls(p.id);try{aw
   if(p.fsha||p.osha){const rm=LS.get('anp.ghrm')||[];if(p.fsha)rm.push(`photos/${p.id}.jpg`);if(p.osha)rm.push(`photos/${p.id}-original.${p.oext||'bin'}`);LS.set('anp.ghrm',rm)}
   const c=CAPS.find(x=>x.photo===p.id);if(c){const d={...c,edited:new Date().toISOString()};delete d.photo;putCap(d)}else syncSoon()}
 
-/* enhance */
-async function openEditor(id){
-  const p=PH.find(x=>x.id===id);if(!p)return;let saved=false;
-  openSheet({title:'Enhance',sub:esc(p.name||''),onclose:()=>{if(!saved)openViewer(id)},
-    body:`<div class="pv"><canvas id="ecv"></canvas><div class="busy" id="ebusy">Preparing…</div></div>
-    <div class="sliders"><label>Brightness<input type="range" id="e-bright" min="0.04" max="0.4" step="0.005"></label><label>Colour<input type="range" id="e-color" min="0.5" max="2.2" step="0.05"></label><label>Smoothing<input type="range" id="e-smooth" min="0" max="1" step="0.05"></label></div>
-    <div class="row" style="margin-top:8px;justify-content:space-between"><label class="chk"><input type="checkbox" id="e-grad">Remove gradient</label><label class="chk"><input type="checkbox" id="e-flip">Flip</label></div>
-    <div class="row" style="margin-top:6px"><button class="btn sm" id="e-cmp" type="button" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none">Hold to compare</button><button class="btn sm" id="e-reset" type="button">Reset</button></div><small class="mute" id="e-note" style="display:block;margin-top:8px"></small>`,
-    foot:`<button class="btn" id="ecancel">Cancel</button><button class="btn pri" id="esave" disabled>Save</button>`});
-  $('#ecancel').onclick=()=>closeSheet();
-  let src=p.orig;if(!src&&p.osha&&ghCfg()){$('#ebusy').textContent='Downloading the original from GitHub…';try{src=await ghFetchOrig(p)}catch(e){}}
-  const fromCopy=!src;if(!src)src=p.full;
-  let prep;try{await tick();const img=await ThuleImg.read(new File([src],fromCopy?'copy.jpg':(p.name||'photo.'+(p.oext||'jpg')),{type:fromCopy?'image/jpeg':(p.otype||src.type||'')}));await tick();prep=ThuleImg.prepare(img)}
-  catch(e){$('#ebusy').textContent=(e&&e.message)||'Couldn’t open this photo.';return}
-  if(fromCopy)$('#e-note').textContent='Working from the saved copy; the original file isn’t on this device.';
-  const D=ThuleImg.defaults(prep);let o={...D,...(p.edit||{})};
-  const cv=$('#ecv'),PREV=Math.min(1200,Math.round(innerWidth*(devicePixelRatio||1)));
-  const ui=()=>{$('#e-bright').value=o.bright;$('#e-color').value=o.color;$('#e-smooth').value=o.smooth;$('#e-grad').checked=o.grad!==false;$('#e-flip').checked=!!o.flip};
-  let raf=0;const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>ThuleImg.toCanvas(ThuleImg.render(prep,o,PREV),cv))};
-  ui();ThuleImg.toCanvas(ThuleImg.render(prep,o,PREV),cv);$('#ebusy').hidden=true;$('#esave').disabled=false;
-  [['e-bright','bright'],['e-color','color'],['e-smooth','smooth']].forEach(([el,k])=>$('#'+el).addEventListener('input',e=>{o[k]=+e.target.value;draw()}));
-  $('#e-grad').onchange=e=>{o.grad=e.target.checked;draw()};$('#e-flip').onchange=e=>{o.flip=e.target.checked;draw()};
-  $('#e-reset').onclick=()=>{o={...D};ui();draw()};
-  const cmp=$('#e-cmp'),show=()=>{cancelAnimationFrame(raf);ThuleImg.toCanvas(ThuleImg.original(prep,PREV),cv)};
-  cmp.addEventListener('pointerdown',show);['pointerup','pointerleave','pointercancel'].forEach(ev=>cmp.addEventListener(ev,draw));cmp.addEventListener('contextmenu',e=>e.preventDefault());
-  $('#esave').onclick=async()=>{$('#esave').disabled=true;$('#esave').textContent='Saving…';$('#ebusy').textContent='Saving full size…';$('#ebusy').hidden=false;await tick();
-    try{const full=await ThuleImg.toBlob(ThuleImg.toCanvas(ThuleImg.render(prep,o)),.92);
-      const q={...p,full,thumb:await thumbOf(full),edit:{...o},at:Date.now(),fsha:null};await savePhoto(q);saved=true;closeSheet(true);openViewer(q.id);toast('Saved your enhanced version');syncSoon();if(view==='log')renderLog()}
-    catch(e){$('#ebusy').textContent='Couldn’t save: '+((e&&e.message)||e);$('#esave').disabled=false;$('#esave').textContent='Save'}};
+/* ---------- studio: edit over the kept original ---------- */
+const ST={id:null,prep:null,o:null,D:null,dial:'bright',dirty:false,copy:false,tok:0,looks:null};
+const DIALS=[{k:'bright',n:'Light',min:.04,max:.4},{k:'depth',n:'Depth',min:-1,max:1},{k:'color',n:'Color',min:0,max:2.2},{k:'smooth',n:'Smooth',min:0,max:1,abs:1},{k:'grad',n:'Glow fix',tog:1}];
+const LOOKS=[{k:'raw',n:'Raw',f:D=>({...D,raw:true})},{k:'nat',n:'Natural',f:D=>({...D})},
+  {k:'deep',n:'Deep',f:D=>({...D,bright:+(D.bright*.8).toFixed(3),depth:.45,color:Math.min(2.2,D.color*1.15),smooth:Math.max(D.smooth,.3)})},
+  {k:'vivid',n:'Vivid',f:D=>({...D,bright:+Math.min(.4,D.bright*1.12).toFixed(3),depth:.2,color:Math.min(2.2,D.color*1.55)})},
+  {k:'dream',n:'Soft',f:D=>({...D,bright:+Math.min(.4,D.bright*1.15).toFixed(3),depth:-.25,smooth:.85,color:Math.min(2.2,D.color*1.2)})},
+  {k:'silver',n:'Silver',f:D=>({...D,mono:true,depth:.35,bright:+(D.bright*.9).toFixed(3)})}];
+const dialVal=(d,o,D)=>{if(d.tog)return o.grad!==false?'on':'off';const v=+o[d.k]||0;if(d.abs)return Math.round(v*100);const dv=v-(+D[d.k]||0),span=dv>=0?d.max-(+D[d.k]||0):(+D[d.k]||0)-d.min;const n=span>0?Math.round(dv/span*100):0;return n>0?'+'+n:String(n)};
+const origKept=p=>!!(p.orig||p.osha);
+function studioShow(){
+  const list=sortedPhotos();$('#stempty').hidden=!!list.length;$('#studio').hidden=!list.length;if(!list.length)return;
+  if(!ST.id||!PH.some(x=>x.id===ST.id))ST.id=null;
+  $('#ststrip').innerHTML=list.map(p=>`<button data-sp="${esc(p.id)}" aria-pressed="${p.id===ST.id}"><img src="${purl(p)}" alt=""></button>`).join('');
+  if(!ST.id)studioOpen(list[0].id);else{const b=$('#ststrip [aria-pressed=true]');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+}
+async function studioOpen(id){
+  if(ST.dirty&&ST.id!==id&&!confirm('Switch photos without saving your changes?'))return;
+  const p=PH.find(x=>x.id===id);if(!p)return;const tok=++ST.tok;
+  Object.assign(ST,{id,prep:null,dirty:false,looks:null});
+  document.querySelectorAll('#ststrip button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===id));
+  const t=findTarget(p.target);$('#stname').textContent=t?label(t):p.target;$('#stsub').textContent=nightLong(p.date);$('#stsave').hidden=true;
+  const cv=$('#stcv');cv.width=cv.width;$('#stbusy').textContent='Opening…';$('#stbusy').hidden=false;$('#stdials').innerHTML='';$('#stlooks').innerHTML='';$('#stbadge').textContent='';
+  let src=p.orig;if(!src&&p.osha&&ghCfg()){$('#stbusy').textContent='Fetching the original from GitHub…';try{src=await ghFetchOrig(p)}catch(e){}}
+  const copy=!src;if(!src)src=p.full;
+  let prep;try{await tick();const img=await ThuleImg.read(new File([src],copy?'copy.jpg':(p.name||'photo.'+(p.oext||'jpg')),{type:copy?'image/jpeg':(p.otype||src.type||'')}));await tick();prep=ThuleImg.prepare(img)}
+  catch(e){if(tok===ST.tok)$('#stbusy').textContent=(e&&e.message)||'Couldn’t open this photo.';return}
+  if(tok!==ST.tok)return;
+  const D=ThuleImg.defaults(prep);Object.assign(ST,{prep,D,copy,o:{...D,...(copy?{}:(p.edit||{}))}});
+  if(copy)ST.o={...D,bright:+Math.max(.04,Math.min(.4,prep.med)).toFixed(3),color:1,smooth:0,grad:false};
+  $('#stbusy').hidden=true;studioDials();studioDraw();studioLooks();
+}
+function studioBadge(){const p=PH.find(x=>x.id===ST.id);if(!p)return;$('#stbadge').textContent=ST.o.raw?'RAW':ST.copy?'EDITING THE SAVED COPY':(p.edit||ST.dirty?'EDITED · RAW KEPT':'RAW KEPT')}
+const stPrev=()=>Math.min(1100,Math.round(($('#ststage').clientWidth||400)*(devicePixelRatio||1)));
+let stRaf=0;
+function studioDraw(fast){if(!ST.prep)return;cancelAnimationFrame(stRaf);stRaf=requestAnimationFrame(()=>{const W=fast?Math.min(560,stPrev()):stPrev();ThuleImg.toCanvas(ST.o.raw?ThuleImg.original(ST.prep,W):ThuleImg.render(ST.prep,ST.o,W),$('#stcv'))});studioBadge()}
+function studioDials(){
+  const C=2*Math.PI*19;
+  $('#stdials').innerHTML=DIALS.map(d=>{const v=dialVal(d,ST.o,ST.D),f=d.tog?(v==='on'?1:0):Math.min(1,Math.abs(parseInt(v,10)||0)/100),neg=String(v)[0]==='-';
+    return `<button class="dial" data-dial="${d.k}" aria-pressed="${ST.dial===d.k}" ${ST.o.raw?'disabled':''}><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" class="dtr"/><circle cx="23" cy="23" r="19" class="dfg" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="${neg?'translate(46 0) scale(-1 1) ':''}rotate(-90 23 23)"/><text x="23" y="27.5" text-anchor="middle">${v}</text></svg>${d.n}</button>`}).join('');
+  const d=DIALS.find(x=>x.k===ST.dial),r=$('#struler');r.classList.toggle('off',!!(d.tog||ST.o.raw));
+  if(!d.tog){const fr=((+ST.o[d.k]||0)-d.min)/(d.max-d.min);{const x=(-fr*600).toFixed(1);r.style.backgroundPosition=`${x}px 13px,${x}px 8px`}}
+}
+function studioLooks(){
+  const D=ST.D,cur=JSON.stringify(ST.o);
+  if(!ST.looks)ST.looks=LOOKS.map(L=>{const o=L.f(D),cv=document.createElement('canvas');try{ThuleImg.toCanvas(o.raw?ThuleImg.original(ST.prep,150):ThuleImg.render(ST.prep,o,150),cv)}catch(e){}return {k:L.k,n:L.n,o,src:cv.toDataURL('image/jpeg',.8)}});
+  $('#stlooks').innerHTML=ST.looks.map(L=>`<button class="look" data-look="${L.k}" aria-pressed="${JSON.stringify(L.o)===cur}"><img src="${L.src}" alt=""><span>${L.n}</span></button>`).join('');
+}
+function studioSet(o){ST.o=o;ST.dirty=true;$('#stsave').hidden=false;studioDials();studioDraw();document.querySelectorAll('#stlooks .look').forEach((b,i)=>b.setAttribute('aria-pressed',JSON.stringify(ST.looks[i].o)===JSON.stringify(o)))}
+$('#ststrip').onclick=e=>{const b=e.target.closest('[data-sp]');if(b)studioOpen(b.dataset.sp)};
+$('#stdials').onclick=e=>{const b=e.target.closest('[data-dial]');if(!b||!ST.prep)return;const d=DIALS.find(x=>x.k===b.dataset.dial);
+  if(d.tog){ST.dial=d.k;studioSet({...ST.o,grad:ST.o.grad===false});return}
+  if(ST.dial===d.k&&e.detail>=2){studioSet({...ST.o,[d.k]:ST.D[d.k]||0});return}
+  ST.dial=d.k;studioDials()};
+$('#stlooks').onclick=e=>{const b=e.target.closest('[data-look]');if(!b||!ST.looks)return;const L=ST.looks.find(x=>x.k===b.dataset.look);studioSet({...L.o})};
+$('#streset').onclick=()=>{if(!ST.prep)return;studioSet({...ST.D})};
+{ // drag the ruler to turn the chosen dial
+  const r=$('#struler');let x0=null,v0=0;
+  r.addEventListener('pointerdown',e=>{const d=DIALS.find(x=>x.k===ST.dial);if(!ST.prep||d.tog||ST.o.raw)return;x0=e.clientX;v0=+ST.o[d.k]||0;r.setPointerCapture(e.pointerId);e.preventDefault()});
+  r.addEventListener('pointermove',e=>{if(x0==null)return;const d=DIALS.find(x=>x.k===ST.dial),span=d.max-d.min;let v=v0+(e.clientX-x0)/(r.clientWidth*1.4)*span;v=Math.max(d.min,Math.min(d.max,v));
+    ST.o={...ST.o,[d.k]:+v.toFixed(3)};ST.dirty=true;$('#stsave').hidden=false;studioDials();studioDraw(true)});
+  const end=()=>{if(x0==null)return;x0=null;studioSet({...ST.o})};r.addEventListener('pointerup',end);r.addEventListener('pointercancel',end);
+}
+{ // hold the photo to see the raw
+  const st=$('#ststage'),cv=$('#stcv');let held=false;
+  const show=e=>{if(!ST.prep||e.target.closest('.stico'))return;held=true;cancelAnimationFrame(stRaf);ThuleImg.toCanvas(ThuleImg.original(ST.prep,stPrev()),cv);$('#stbadge').textContent='RAW'};
+  const back=()=>{if(!held)return;held=false;studioDraw()};
+  st.addEventListener('pointerdown',show);['pointerup','pointerleave','pointercancel'].forEach(ev=>st.addEventListener(ev,back));st.addEventListener('contextmenu',e=>e.preventDefault());
+}
+$('#stsave').onclick=async()=>{const p=PH.find(x=>x.id===ST.id);if(!p||!ST.prep)return;const b=$('#stsave');b.disabled=true;b.textContent='Saving…';await tick();
+  try{const o={...ST.o},full=await ThuleImg.toBlob(ThuleImg.toCanvas(o.raw?ThuleImg.original(ST.prep):ThuleImg.render(ST.prep,o)),.92);
+    const q={...p,full,thumb:await thumbOf(full),edit:o,at:Date.now(),fsha:null};await savePhoto(q);ST.dirty=false;b.hidden=true;toast(origKept(q)?'Saved. Your original is kept.':'Saved');syncSoon();renderPhotos();studioShow();studioBadge()}
+  catch(e){toast('Couldn’t save: '+((e&&e.message)||e))}
+  b.disabled=false;b.textContent='Save'};
+$('#stprint').onclick=()=>{if(ST.prep)openPrint()};
+function openStudio(id){closeSheet(true);ST.id=null;if(view!=='log')location.hash='log';setTimeout(()=>{setLPane('studio');ST.id=id;studioShow();studioOpen(id);scrollTo(0,0)},30)}
+
+/* ---------- print: sizes, a wall preview, scores and where to print ---------- */
+const PRINT_LONG=[12,18,24,30,36,48,60];
+function printScores(m,longIn,shortIn,px,mono){
+  const ppi=px/longIn,diag=Math.hypot(longIn,shortIn),dist=Math.max(16,1.2*diag),need=Math.max(100,3438/dist);
+  const cl=v=>Math.max(1,Math.min(10,v));
+  const detail=cl(10*Math.min(1,ppi/need)),noise=cl(10-(m.noise-1)*1.6),even=cl(10-(m.spread-2)*.5);
+  let black=m.sky>28?10-(m.sky-28)*.22:m.sky<8?10-(8-m.sky)*.6:10;if(m.crush>.25)black-=(m.crush-.25)*20;black=cl(black);
+  const hi=cl(10-Math.max(0,Math.log10(Math.max(m.hot,1e-6)/.0005))*3.3),col=mono?10:cl(10-(m.cast-2)*.6);
+  const A=[{k:'detail',n:'Detail at this size',v:detail,w:1.5},{k:'noise',n:'Clean background',v:noise,w:1},{k:'even',n:'Even sky',v:even,w:1},{k:'black',n:'Rich blacks',v:black,w:1},{k:'hi',n:'Highlights kept',v:hi,w:1},{k:'col',n:'Natural colour',v:col,w:1}];
+  // a print can't be better than its sharpness allows: low detail caps the total
+  const total=Math.round(Math.min(10*A.reduce((s,a)=>s+a.v*a.w,0)/A.reduce((s,a)=>s+a.w,0),detail*10+15));
+  return {A,total,ppi:Math.round(ppi)};
+}
+const printGrade=(t,d)=>t>=85?'Museum quality':t>=70?'Gallery quality':t>=55?'Good for the home':d<6?'Too large for this file':'Needs some work';
+const prSize=(l,s)=>`${s}×${l}″`;
+function openPrint(){
+  const p=PH.find(x=>x.id===ST.id),t=p&&findTarget(p.target),img=ST.prep.img,asp=Math.max(img.w,img.h)/Math.min(img.w,img.h),land=img.w>=img.h,px=Math.max(img.w,img.h);
+  const sizes=PRINT_LONG.map(l=>({l,s:Math.round(l/asp)}));
+  let m,prevUrl;
+  const measure=()=>{const r=ST.o.raw?ThuleImg.original(ST.prep,900):ThuleImg.render(ST.prep,ST.o,900);m=ThuleImg.assess(r);const cv=ThuleImg.toCanvas(r);prevUrl=cv.toDataURL('image/jpeg',.85)};
+  measure();
+  const best=()=>sizes.map(z=>({z,sc:printScores(m,z.l,z.s,px,ST.o.mono)}));
+  let sel=(()=>{const b=best();const g=b.filter(x=>x.sc.total>=70).pop()||b.filter(x=>x.sc.total>=55).pop();return (g||b[0]).z.l})();
+  const draw=()=>{
+    const B=best(),cur=B.find(x=>x.z.l===sel),sc=cur.sc,z=cur.z,museum=B.filter(x=>x.sc.total>=85).pop();
+    const wIn=land?z.l:z.s,hIn=land?z.s:z.l,K=2.75,bottom=Math.max(42,60-hIn/2);
+    const fix=fixFor(sc,B);
+    const sqin=z.l*z.s,metal=Math.max(30,Math.round(sqin*.28/10)*10);
+    const paperFirst=ST.o.mono||z.l<=12;
+    const media=[
+      {t:`Metal (ChromaLuxe gloss)`,d:`The deepest blacks, and stars that seem to glow under a light. Rough guide: about $${metal} unframed at ${prSize(z.l,z.s)}. Bay Photo and Mpix print on ChromaLuxe.`},
+      {t:'Acrylic face-mount',d:'The photo bonded behind clear acrylic, for a glass-like depth. The gallery favourite; expect about two to three times the price of metal.'},
+      {t:'Fine-art paper, framed',d:'What museums hang. Choose a glossy baryta paper behind anti-reflective glass; matte papers turn a black sky grey.'}];
+    if(paperFirst)media.unshift(media.pop());
+    $('#sbody').innerHTML=`<div class="wall" style="height:${Math.round(Math.max(110,12+bottom+hIn+8)*K)}px"><div class="wfloor" style="height:${12*K}px"></div><div class="wsofa" style="width:${84*K}px;height:${30*K}px;bottom:${12*K}px"></div>
+      <img class="wpic" src="${prevUrl}" alt="" style="width:${wIn*K}px;height:${hIn*K}px;bottom:${(12+bottom)*K}px"></div>
+      <div class="psizes hscroll">${B.map(x=>`<button data-ps="${x.z.l}" aria-pressed="${x.z.l===sel}">${prSize(x.z.l,x.z.s)}</button>`).join('')}</div>
+      <div class="pscore"><b>${sc.total}</b><span>${printGrade(sc.total,sc.A[0].v)} at ${prSize(z.l,z.s)}${museum&&museum.z.l!==sel?`<br>Museum quality up to ${prSize(museum.z.l,museum.z.s)}`:''}</span></div>
+      <div class="prows">${sc.A.map(a=>`<div class="prow"><span>${a.n}</span><i><s style="width:${a.v*10}%"></s></i><em>${Math.round(a.v)}</em></div>`).join('')}</div>
+      <p class="pnote">${sc.ppi} pixels per inch at this size${sc.ppi<100?', so a lab will enlarge it and it will look soft up close':''}.</p>
+      ${fix?`<div class="ptip"><b>Fix first:</b> ${fix.t}${fix.go?`<button class="btn sm" id="pfix">${fix.b||'Fix it'}</button>`:''}</div>`:`<div class="ptip"><b>Ready.</b> Nothing stands out to fix at this size.</div>`}
+      <h3 class="ph3">Where to print it</h3>${media.map((x,i)=>`<div class="pmed${i?'':' top'}"><b>${x.t}</b><span>${x.d}</span></div>`).join('')}
+      <p class="pnote">Skip canvas: its weave softens stars and greys the sky. Order a test print at a small size first; screens look brighter than prints.</p>`;
+    if(fix&&fix.go)$('#pfix').onclick=()=>{fix.go();draw()};
+  };
+  const fixFor=(sc,B)=>{const order=sc.A.filter(a=>a.k!=='detail'&&a.v<8).sort((a,b)=>a.v-b.v);const a=sc.A[0].v<6?null:order[0];const o=ST.o;
+    const apply=n=>()=>{studioSet({...o,...n,raw:false});measure()};
+    if(!a){const d=sc.A[0];if(d.v<6.5){const ok=B.filter(x=>x.sc.A[0].v>=6.5).pop();return ok?{t:`this file has too few pixels for ${prSize(B.find(x=>x.z.l===sel).z.l,B.find(x=>x.z.l===sel).z.s)}. It stays sharp up to ${prSize(ok.z.l,ok.z.s)}.`,b:'Use that size',go:()=>{sel=ok.z.l}}:{t:'this file has too few pixels to print large and stay sharp up close. A longer session or a mosaic gives more detail.'}}return null}
+    if(o.raw)return {t:'this is the raw file. Start from the Natural look and refine it.',b:'Use Natural',go:apply({...ST.D})};
+    if(a.k==='noise')return {t:'the dark sky looks grainy. Smooth it a little more.',go:apply({smooth:Math.min(1,(+o.smooth||0)+.25)})};
+    if(a.k==='even')return o.grad===false?{t:'one side of the sky is brighter. Turn on Glow fix.',go:apply({grad:true})}:{t:'the sky is still uneven, probably light pollution or nebulosity at the edges. Cropping at the lab can help.'};
+    if(a.k==='black')return m.sky>28?{t:'the sky prints grey rather than black. Lower Light and add Depth.',go:apply({bright:Math.max(.04,+(o.bright*.8).toFixed(3)),depth:Math.min(1,(+o.depth||0)+.2)})}:{t:'the shadows are crushed to pure black. Raise Light a little.',go:apply({bright:Math.min(.4,+(o.bright*1.15).toFixed(3)),depth:Math.max(-1,(+o.depth||0)-.2)})};
+    if(a.k==='hi')return {t:'the brightest parts are burnt white. Lower Light a little.',go:apply({bright:Math.max(.04,+(o.bright*.85).toFixed(3)),depth:Math.max(-1,(+o.depth||0)-.15)})};
+    if(a.k==='col')return {t:'the sky has a colour tint. Glow fix and a little less Color will neutralise it.',go:apply({grad:true,color:Math.max(0,+(o.color*.85).toFixed(2))})};
+    return null};
+  openSheet({cls:'print',title:'Print',sub:esc(t?label(t):p.target),body:'',foot:`<button class="btn" id="pdone">Done</button><button class="btn pri" id="pfile">Save print file</button>`});
+  draw();
+  $('#sbody').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){sel=+b.dataset.ps;draw()}});
+  $('#pdone').onclick=()=>closeSheet();
+  $('#pfile').onclick=async()=>{const b=$('#pfile');b.disabled=true;b.textContent='Preparing…';await tick();
+    try{const z=sizes.find(x=>x.l===sel),blob=await ThuleImg.toBlob(ThuleImg.toCanvas(ST.o.raw?ThuleImg.original(ST.prep):ThuleImg.render(ST.prep,ST.o)),.96);
+      const nm=((t?(t.id+(t.name&&t.name!==t.id?' '+shortName(t):'')):p.target)+' print '+z.s+'x'+z.l).replace(/[^\w .-]+/g,'').trim()+'.jpg';
+      const file=new File([blob],nm,{type:'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(!e||e.name!=='AbortError')download(file)}}else download(file)}
+    catch(e){toast('Couldn’t make the file: '+((e&&e.message)||e))}
+    b.disabled=false;b.textContent='Save print file'};
 }
 
 /* share */
@@ -2648,7 +2845,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length}catch(e){return null}};
-const busyNow=()=>document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;if(!VER.h){VER.h=h;return}if(h!==VER.h)VER.want=true;if(VER.want&&!busyNow())location.reload()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-VER.at>60000)checkVer()});
 setTimeout(checkVer,4000);
