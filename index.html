@@ -482,6 +482,24 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 
 /* studio */
 .stback{all:unset;cursor:pointer;color:var(--mute);font-size:15px;padding:4px 2px 10px;display:inline-flex;gap:6px;align-items:center}.stback span{font-size:22px;line-height:1}
+.chead{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px;color:var(--mute);font-size:14px}
+.cwall{position:relative;border-radius:20px;background:linear-gradient(180deg,#e2dfd8,#cfcbc2);padding-bottom:18px;overflow:hidden}
+.cwall canvas{display:block;width:100%}
+.plq{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:min(64%,250px);margin:-46px 16px 0 auto;position:relative;background:#fbfaf7;color:#1a1a1a;padding:12px 14px 13px;box-shadow:0 2px 7px rgba(0,0,0,.28);font:11.5px/1.45 Inter,system-ui,sans-serif}
+.plq b{display:block;font-size:15px;line-height:1.25;letter-spacing:-.01em;margin-bottom:3px}.plq span{display:block;color:#555}
+.plq i{display:block;margin-top:7px;font:italic 12.5px/1.45 Georgia,serif;color:#333}
+.cacts{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}.cacts .btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:1.7}
+.cacts #crm{margin-left:auto}.cacts #crm svg{margin:0}
+.cthumbs{display:flex;gap:10px;margin:12px 0 0;padding-bottom:4px}
+.cthumbs button{all:unset;cursor:pointer;flex:0 0 78px;height:58px;border-radius:10px;overflow:hidden;opacity:.7}.cthumbs button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.cthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.plform{display:grid;gap:10px;padding:4px 0}.plform label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.plform textarea{font:15px/1.45 inherit;resize:vertical}
+.bkprev{display:flex;gap:10px;margin:4px 0 14px}.bkprev canvas{width:180px;height:180px;border-radius:4px;flex:none;box-shadow:0 0 0 1px var(--line2)}
+.bkmed .pmed{margin:8px 0}
+.bktitle{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-bottom:14px}
+#pcoll{width:100%;margin:8px 0 6px}
+:root.red .cwall{background:linear-gradient(180deg,#2a0603,#180201)}:root.red .plq{background:#1a0302;color:var(--ink);box-shadow:0 0 0 1px var(--line2)}:root.red .plq span,:root.red .plq i{color:var(--mute)}
+:root.red .cthumbs img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 .sthero{all:unset;cursor:pointer;display:block;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;width:100%;background:var(--solid);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.4)}
 .sthero img{width:100%;height:100%;object-fit:cover;display:block}
 .sthero>span{position:absolute;inset:auto 0 0 0;padding:48px 16px 14px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.4) 40%,rgba(0,0,0,.75));color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
@@ -613,7 +631,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 
 <section id="v-log" class="band" hidden><div class="wrap">
   <div class="row" style="justify-content:space-between"><h2>Log</h2><div class="row"><button class="btn sm pri" id="lphoto">+ Photos</button></div></div>
-  <div class="subtabs" id="lsub" role="tablist"><button data-p="photos" aria-selected="true">Photos</button><button data-p="studio" aria-selected="false">Studio</button><button data-p="progress" aria-selected="false">Progress</button></div>
+  <div class="subtabs" id="lsub" role="tablist"><button data-p="photos" aria-selected="true">Photos</button><button data-p="studio" aria-selected="false">Studio</button><button data-p="coll" aria-selected="false">Collection</button><button data-p="progress" aria-selected="false">Progress</button></div>
   <div class="lpane" data-p="progress" hidden>
   <div id="importbox" class="panel" hidden><label>Paste a backup copied from this app<textarea id="importtxt"></textarea></label><div class="row" style="margin-top:10px"><button class="btn pri sm" id="importgo">Replace my data with this backup</button><button class="btn sm" id="importx">Cancel</button><small id="importmsg"></small></div></div>
   <div class="stats" id="stats"></div>
@@ -661,6 +679,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
       <p><b>TIFF</b> also works and keeps more detail than a JPG.</p>
     </details>
   </div>
+  <div class="lpane" data-p="coll" hidden><div id="collbox"></div></div>
   <div class="lpane" data-p="studio" hidden>
     <div class="empty pempty" id="stempty" hidden><b>Your studio</b>Add a photo and it opens here to brighten, deepen and colour. The original is always kept.</div>
     <div id="stpick" hidden></div>
@@ -1730,7 +1749,7 @@ function renderTargets(){
 /* ---------- log ---------- */
 let editing=null,lastDel=null,fkind='photo',lPane='photos',editRet=null;
 function formBack(){const r=editRet;editRet=null;setLPane(r?'photos':'progress');window.scrollTo(0,0);if(r&&PH.some(x=>x.id===r))openViewer(r)}
-function setLPane(pn){lPane=pn;if(pn==='studio')setTimeout(studioShow,0);document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn)}
+function setLPane(pn){lPane=pn;if(pn==='studio')setTimeout(studioShow,0);if(pn==='coll')setTimeout(renderColl,0);document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn)}
 function setKind(k){fkind=k;document.querySelectorAll('#kindseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('#capform .ph').forEach(el=>el.hidden=k==='visual');document.querySelectorAll('#capform .vi').forEach(el=>el.hidden=k!=='visual');$('#f-sub').required=$('#f-count').required=k!=='visual';$('#f-save').textContent=k==='visual'?'Save observation':'Save capture';if(!editing)$('#formtitle').textContent=k==='visual'?'Add an observation':'Add a capture';$('#f-notes').placeholder=k==='visual'?'What you saw, averted vision, what to try next time':'Focus, guiding, gradients, what to change next time';updInt()}
 function renderLog(){
   if(!renderLog.done){renderLog.done=1;setKind(MODE()==='visual'?'visual':'photo')}
@@ -2491,6 +2510,7 @@ function albumsHTML(list){
     return `<section class="albsec"><div class="albhd"><h3>${nm}</h3><small>${as.length} object${as.length>1?'s':''}</small></div><div class="albs">${as.map(a=>`<button type="button" class="alb" data-alb="${esc(a.k)}" aria-label="${esc(albName(a))}, ${esc(albLine(a))}"><span class="albc"><img src="${purl(a.ph[0])}" alt="" loading="lazy">${a.ph.length>1?`<i>${a.ph.length}</i>`:''}</span><b>${esc(a.t?shortName(a.t)||a.t.id:albName(a))}</b><small>${esc(a.t&&a.t.id!==shortName(a.t)?a.t.id+' · ':'')}${esc(albLine(a))}</small></button>`).join('')}</div></section>`}).join('')}
 function photoTiles(list){return list.map(p=>{const t=findTarget(p.target);return `<button class="ptile" data-ph="${esc(p.id)}" aria-label="${esc(t?label(t):p.target)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(t?shortName(t):p.target)}</span></button>`}).join('')}
 function renderPhotos(){
+  if(typeof lPane!=='undefined'&&lPane==='coll'&&$('#sheet').hidden)setTimeout(renderColl,0);
   const g=$('#pgrid');if(!g)return;const list=sortedPhotos();
   g.innerHTML=list.length?albumsHTML(list):'';$('#pempty').hidden=!!list.length;
   const gh=ghCfg(),bk=+LS.get('anp.bkat')||0,unsaved=PH.filter(p=>(p.added||0)>bk).length;
@@ -2840,7 +2860,7 @@ function openPrint(){
   const draw=()=>{
     const B=best(),cur=B.find(x=>x.z.l===sel),sc=cur.sc,z=cur.z,museum=B.filter(x=>x.sc.total>=85).pop();
     const wIn=land?z.l:z.s,hIn=land?z.s:z.l,F=frSpec(FRAMES.find(f=>f.k===frk),z.l),[ow,oh]=frOuter(F,wIn,hIn);
-    const fix=fixFor(sc,B);
+    const fix=fixFor(sc,B),cp=PH.find(x=>x.id===ST.id),inColl=!!(cp&&cp.fin);
     const sqin=z.l*z.s,metal=Math.max(30,Math.round(sqin*.28/10)*10);
     const paperFirst=F.media==='paper';
     const media=[
@@ -2855,6 +2875,7 @@ function openPrint(){
       <div class="psizes hscroll">${B.map(x=>`<button data-ps="${x.z.l}" aria-pressed="${x.z.l===sel}">${prSize(x.z.l,x.z.s)}</button>`).join('')}</div>
       <div class="pinfo"><b>${F.n} · ${prSize(z.l,z.s)}</b><span>${F.d}</span><small>${[F.mat?`${fin(F.mat)}″ mat`:'',F.fr?`${fin(F.fr)}″ frame`:'',F.gap?`${fin(F.gap)}″ gap`:''].filter(Boolean).join(', ')}${F.fr||F.mat?' · ':''}${Math.round(ow)}×${Math.round(oh)}″ (${Math.round(ow*2.54)}×${Math.round(oh*2.54)} cm) on the wall</small>
         ${AR_OK?`<button class="btn pri" id="par">${ico('cube')}See it on your wall</button>`:''}
+        <button class="btn" id="pcoll">${inColl?'In your collection · update':'Add to collection'}</button>
         <small>Over a sofa or bed, a print looks best at about two-thirds of the furniture’s width, with its bottom 8–10″ above it.</small></div>
       <div class="pscore"><b>${sc.total}</b><span>${printGrade(sc.total,sc.A[0].v)} at ${prSize(z.l,z.s)}${museum&&museum.z.l!==sel?`<br>Museum quality up to ${prSize(museum.z.l,museum.z.s)}`:''}</span></div>
       <div class="prows">${sc.A.map(a=>`<div class="prow"><span>${a.n}</span><i><s style="width:${a.v*10}%"></s></i><em>${Math.round(a.v)}</em></div>`).join('')}</div>
@@ -2863,6 +2884,11 @@ function openPrint(){
       <h3 class="ph3">Where to print it</h3>${media.map((x,i)=>`<div class="pmed${i?'':' top'}"><b>${x.t}</b><span>${x.d}</span></div>`).join('')}
       <p class="pnote">Skip canvas: its weave softens stars and greys the sky. Order a test print at a small size first; screens look brighter than prints.</p>`;
     if(fix&&fix.go)$('#pfix').onclick=()=>{fix.go();draw()};
+    $('#pcoll').onclick=async()=>{const b=$('#pcoll');b.disabled=true;b.textContent='Adding…';
+      try{if(ST.dirty)await $('#stsave').onclick();const q=PH.find(x=>x.id===ST.id);
+        await setFin(q,{fr:frk,l:sel,at:Date.now(),pl:q.fin&&q.fin.pl||await plaqueFor(q)});COLL_ID=q.id;closeSheet();
+        const k=await actionSheet([{t:'See your collection',pri:true},{t:'Stay in the studio'}]);if(k===0)collOpen(q.id)}
+      catch(e){toast('Couldn’t add it: '+((e&&e.message)||e));b.disabled=false}};
     drawBig($('#pbig'),F,art,wIn,hIn);redify($('#pbig'));
     if(AR_OK)$('#par').onclick=async()=>{const b=$('#par'),key=[frk,sel,ST.id,JSON.stringify(ST.o)].join('|');
       if(arKey!==key){b.disabled=true;b.lastChild.textContent='Building…';try{arBlob=await printUSDZ(F,art,wIn,hIn);arKey=key}catch(e){toast('Couldn’t build the 3D print: '+((e&&e.message)||e))}b.disabled=false;b.lastChild.textContent='See it on your wall'}
@@ -2893,6 +2919,112 @@ function openPrint(){
     b.disabled=false;b.textContent='Save print file'};
 }
 
+/* ---------- collection: finished prints with a museum label, and a book of them ---------- */
+const CON_N=(s=>Object.fromEntries(s.split(',').map(x=>x.split(':'))))('And:Andromeda,Ant:Antlia,Aps:Apus,Aqr:Aquarius,Aql:Aquila,Ara:Ara,Ari:Aries,Aur:Auriga,Boo:Boötes,Cae:Caelum,Cam:Camelopardalis,Cnc:Cancer,CVn:Canes Venatici,CMa:Canis Major,CMi:Canis Minor,Cap:Capricornus,Car:Carina,Cas:Cassiopeia,Cen:Centaurus,Cep:Cepheus,Cet:Cetus,Cha:Chamaeleon,Cir:Circinus,Col:Columba,Com:Coma Berenices,CrA:Corona Australis,CrB:Corona Borealis,Crv:Corvus,Crt:Crater,Cru:Crux,Cyg:Cygnus,Del:Delphinus,Dor:Dorado,Dra:Draco,Equ:Equuleus,Eri:Eridanus,For:Fornax,Gem:Gemini,Gru:Grus,Her:Hercules,Hor:Horologium,Hya:Hydra,Hyi:Hydrus,Ind:Indus,Lac:Lacerta,Leo:Leo,LMi:Leo Minor,Lep:Lepus,Lib:Libra,Lup:Lupus,Lyn:Lynx,Lyr:Lyra,Men:Mensa,Mic:Microscopium,Mon:Monoceros,Mus:Musca,Nor:Norma,Oct:Octans,Oph:Ophiuchus,Ori:Orion,Pav:Pavo,Peg:Pegasus,Per:Perseus,Phe:Phoenix,Pic:Pictor,Psc:Pisces,PsA:Piscis Austrinus,Pup:Puppis,Pyx:Pyxis,Ret:Reticulum,Sge:Sagitta,Sgr:Sagittarius,Sco:Scorpius,Scl:Sculptor,Sct:Scutum,Ser:Serpens,Sex:Sextans,Tau:Taurus,Tel:Telescopium,Tri:Triangulum,TrA:Triangulum Australe,Tuc:Tucana,UMa:Ursa Major,UMi:Ursa Minor,Vel:Vela,Vir:Virgo,Vol:Volans,Vul:Vulpecula');
+const PL_KEYS=['t','sub','where','date','by','gear','desc'];
+const hm=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} h${m%60?` ${m%60} min`:''}`:`${m} min`};
+async function plaqueFor(p){
+  const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigs().find(r=>r.id===c.rig);
+  const pl=t&&t.type==='PL'?t.id.slice(7):!t&&PLANET[p.target]?p.target:null,title=t?(t.type==='CO'?t.name:shortName(t)||t.id):p.target;
+  const kind=pl?(pl==='Moon'?'Earth’s Moon':'Planet'):t?TYPES[t.type]||'':'',con=t&&t.con?CON_N[t.con]||t.con:'';
+  const sub=[t&&!pl&&t.id!==title?t.id:'',kind&&con?`${kind} in ${con}`:kind].filter(Boolean).join(' · ');
+  let desc='';try{const w=(t||pl)&&await Promise.race([t?wikiFor(t):PWIKI(pl),new Promise(r=>setTimeout(()=>r(null),6000))]);
+    if(w&&w.x){const ss=w.x.match(/[^.!?]+[.!?]+(\s|$)/g)||[w.x];desc='';for(const s of ss){if((desc+s).length>240&&desc)break;desc+=s}desc=desc.trim()}}catch(e){}
+  return {t:title,sub,where:P.plwhere||(P.loc&&P.loc.name)||'',date:nightLong(c&&c.date||p.date),by:P.name||'',
+    gear:[rg?rg.name:'',c&&c.sub&&c.count?hm(c.sub*c.count):''].filter(Boolean).join(' · '),desc}}
+const collList=()=>PH.filter(p=>p.fin).sort((a,b)=>(b.fin.at||0)-(a.fin.at||0));
+async function setFin(p,fin){const q={...PH.find(x=>x.id===p.id)||p,fin,at:Date.now()};await savePhoto(q);syncSoon();return q}
+const plLines=pl=>[[pl.where,pl.date].filter(Boolean).join(' · '),[pl.by,pl.gear].filter(Boolean).join(' · ')].filter(Boolean);
+const plaqueHTML=pl=>`<b>${esc(pl.t)}</b>${pl.sub?`<span>${esc(pl.sub)}</span>`:''}${plLines(pl).map(l=>`<span>${esc(l)}</span>`).join('')}${pl.desc?`<i>${esc(pl.desc)}</i>`:''}`;
+// the label drawn to a canvas, for the plaque file and the book (x: context, l,t,w: box in px, u: 1 unit = body text size)
+const SANS='-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif',SERIF='Georgia,"Times New Roman",serif';
+function wrapText(x,s,w){const out=[];let line='';for(const word of String(s).split(/\s+/)){const tr=line?line+' '+word:word;if(x.measureText(tr).width>w&&line){out.push(line);line=word}else line=tr}if(line)out.push(line);return out}
+function drawLabel(x,pl,l,t,w,u,ink){ink=ink||['#1a1a1a','#555','#333'];x.textBaseline='alphabetic';x.textAlign='left';let y=t+u*1.3;
+  x.fillStyle=ink[0];x.font=`700 ${u*1.3}px ${SANS}`;for(const s of wrapText(x,pl.t,w)){x.fillText(s,l,y);y+=u*1.45}
+  x.fillStyle=ink[1];x.font=`400 ${u*.92}px ${SANS}`;y+=u*.1;for(const ln of [pl.sub,...plLines(pl)].filter(Boolean))for(const s of wrapText(x,ln,w)){x.fillText(s,l,y);y+=u*1.32}
+  if(pl.desc){y+=u*.55;x.fillStyle=ink[2];x.font=`italic 400 ${u}px ${SERIF}`;for(const s of wrapText(x,pl.desc,w)){x.fillText(s,l,y);y+=u*1.42}}
+  return y-u*.4}
+async function artOf(p,max){const bmp=await createImageBitmap(p.full),s=Math.min(1,(max||1600)/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();return c}
+const finFrame=p=>{const f=FRAMES.find(x=>x.k===p.fin.fr)||FRAMES[0],land=p.w>=p.h,s=Math.round(p.fin.l/(Math.max(p.w,p.h)/Math.min(p.w,p.h)));return {F:frSpec(f,p.fin.l),wIn:land?p.fin.l:s,hIn:land?s:p.fin.l,s}};
+let COLL_ID=null,COLL_ART=new Map();
+async function renderColl(){
+  const box=$('#collbox');if(!box)return;const list=collList();
+  if(!list.length){box.innerHTML=`<div class="empty pempty"><b>Your collection</b>Finished prints live here, each with a museum label. Open a photo in the Studio, tap the print button, and add it with its frame.</div>`;return}
+  if(!list.some(p=>p.id===COLL_ID))COLL_ID=list[0].id;const p=list.find(x=>x.id===COLL_ID);
+  box.innerHTML=`<div class="chead"><span>${list.length} print${list.length>1?'s':''}</span><button class="btn sm" id="cbook">Book ›</button></div>
+    <div class="cwall"><canvas id="ccv"></canvas><button class="plq" id="cplq" aria-label="Edit the label">${plaqueHTML(p.fin.pl)}</button></div>
+    <div class="cacts"><button class="btn sm" id="cfile">Plaque file</button>${AR_OK?`<button class="btn sm" id="car">${ico('cube')}On your wall</button>`:''}<button class="btn sm" id="cstudio">Studio</button><button class="btn sm" id="crm" aria-label="Remove from the collection">${ico('del')}</button></div>
+    ${list.length>1?`<div class="cthumbs hscroll">${list.map(q=>`<button data-ci="${esc(q.id)}" aria-pressed="${q.id===p.id}"><img src="${purl(q)}" alt=""></button>`).join('')}</div>`:''}`;
+  const key=p.id+'|'+p.at;let art=COLL_ART.get(key);if(!art){art=await artOf(p,1400);COLL_ART.clear();COLL_ART.set(key,art)}
+  const cv=$('#ccv');if(!cv||COLL_ID!==p.id)return;const {F,wIn,hIn}=finFrame(p);
+  const Wp=cv.clientWidth||400,[ow,oh]=frOuter(F,wIn,hIn),pad=30,K=Math.min((Wp-2*pad-30)/ow,Math.min(innerHeight*.42,Wp)/oh),Hp=Math.round(oh*K+pad*2),dpr=Math.min(3,devicePixelRatio||1);
+  cv.width=Wp*dpr;cv.height=Hp*dpr;cv.style.height=Hp+'px';const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const l=(Wp-ow*K)/2,t=pad;x.save();x.shadowColor='rgba(0,0,0,.38)';x.shadowBlur=20;x.shadowOffsetY=10;x.fillStyle='#000';x.fillRect(l,t,ow*K,oh*K);x.restore();
+  drawFramed(x,l,t,K,F,art,wIn,hIn);redify(cv)}
+function collOpen(id){COLL_ID=id;if(view!=='log')location.hash='log';setTimeout(()=>{setLPane('coll');scrollTo(0,0)},30)}
+$('#v-log').addEventListener('click',async e=>{if(!e.target.closest('#collbox'))return;const p=PH.find(x=>x.id===COLL_ID);
+  const th=e.target.closest('[data-ci]');if(th){COLL_ID=th.dataset.ci;renderColl();return}
+  if(e.target.closest('#cbook'))return openBook();if(!p||!p.fin)return;
+  if(e.target.closest('#cplq'))return editPlaque(p);
+  if(e.target.closest('#cfile'))return sharePlaque(p);
+  if(e.target.closest('#cstudio'))return openStudio(p.id);
+  if(e.target.closest('#crm')){const k=await actionSheet([{t:'Remove from the collection'},{t:'Keep it'}]);if(k===0){await setFin(p,null);renderColl()}return}
+  const ar=e.target.closest('#car');if(ar){ar.disabled=true;try{const {F,wIn,hIn,s}=finFrame(p),art=await artOf(p,2048);openAR(await printUSDZ(F,art,wIn,hIn),(p.target+' '+s+'x'+p.fin.l).replace(/[^\w .-]+/g,'')+'.usdz')}catch(x){toast('Couldn’t build the 3D print: '+((x&&x.message)||x))}ar.disabled=false}});
+function editPlaque(p){
+  const pl=p.fin.pl,F=[['t','Title'],['sub','Kind'],['where','Place'],['date','Date'],['by','By'],['gear','Gear and time']];
+  openSheet({title:'Label',body:`<div class="plform">${F.map(([k,n])=>`<label>${n}<input data-k="${k}" value="${esc(pl[k])}"${k==='by'?' placeholder="Your name"':''}></label>`).join('')}<label>About it<textarea data-k="desc" rows="5">${esc(pl.desc)}</textarea></label></div>`,
+    foot:`<button class="btn" id="plreset">Start over</button><button class="btn pri" id="plok">Done</button>`});
+  const read=()=>{const o={};document.querySelectorAll('.plform [data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());return o};
+  $('#plok').onclick=async()=>{const o=read();let ch=false;if(o.by!==(P.name||'')){P.name=o.by;ch=true}if(o.where&&o.where!==pl.where){P.plwhere=o.where;ch=true}if(ch)saveProfile();
+    await setFin(p,{...p.fin,pl:o});closeSheet();renderColl()};
+  $('#plreset').onclick=async()=>{const b=$('#plreset');b.disabled=true;const o=await plaqueFor(p);document.querySelectorAll('.plform [data-k]').forEach(i=>i.value=o[i.dataset.k]||'');b.disabled=false}}
+// 5 × 3.5 in at 300 ppi: print it on card, or order it as a small photo or metal print
+function plaqueCanvas(pl){const W=1500,H=1050,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  let u=46,hgt=0;for(;u>24;u-=2){hgt=drawLabel(x,pl,0,0,W-220,u);if(hgt<H-180)break}
+  x.fillStyle='#fbfaf7';x.fillRect(0,0,W,H);drawLabel(x,pl,110,(H-hgt)/2,W-220,u);return c}
+async function shareFiles(files){if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e&&e.name==='AbortError')return}}for(const f of files)download(f)}
+async function sharePlaque(p){const b=await ThuleImg.toBlob(plaqueCanvas(p.fin.pl),.95);await shareFiles([new File([b],(p.fin.pl.t+' label 3.5x5').replace(/[^\w .-]+/g,'').trim()+'.jpg',{type:'image/jpeg'})])}
+/* the book: square pages, one print per page, white like a gallery wall */
+const BOOK_PX=3600; // 12 in at 300 ppi
+async function bookPage(i,list,title,sz){
+  const S=sz||BOOK_PX,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+  if(i===0){x.fillStyle='#000';x.fillRect(0,0,S,S);const p=list[0],art=await artOf(p,S);const bw=S*.72,bh=S*.56,sc=Math.min(bw/art.width,bh/art.height),w=art.width*sc,h=art.height*sc;
+    x.drawImage(art,(S-w)/2,S*.14+(bh-h)/2,w,h);x.textAlign='center';x.fillStyle='#eef2fb';x.font=`600 ${S*.045}px ${SANS}`;x.fillText(title,S/2,S*.81,S*.84);
+    const ys=list.map(q=>(q.date||'').slice(0,4)).filter(Boolean).sort(),yr=ys.length?ys[0]===ys[ys.length-1]?ys[0]:ys[0]+'–'+ys[ys.length-1]:'';
+    x.fillStyle='#8e99b0';x.font=`400 ${S*.02}px ${SANS}`;x.fillText([P.name,yr].filter(Boolean).join(' · '),S/2,S*.86,S*.84);return c}
+  const p=list[i-1],art=await artOf(p,S*.8);x.fillStyle='#fff';x.fillRect(0,0,S,S);
+  const bw=S*.74,bh=S*.56,sc=Math.min(bw/art.width,bh/art.height),w=art.width*sc,h=art.height*sc,l=(S-w)/2,t=S*.1+(bh-h)/2;
+  x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=S*.012;x.shadowOffsetY=S*.004;x.fillStyle='#000';x.fillRect(l,t,w,h);x.restore();x.drawImage(art,l,t,w,h);
+  const lw=S*.36;drawLabel(x,p.fin.pl,Math.min(S*.87,l+w)-lw,Math.max(t+h+S*.05,S*.7),lw,S*.0155);
+  x.fillStyle='#999';x.textAlign='center';x.font=`400 ${S*.011}px ${SANS}`;x.fillText(String(i),S/2,S*.965);return c}
+function pdfOf(pages,inch){ // pages: Uint8Array JPEGs, square, inch on a side
+  const pt=inch*72,enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=u=>{if(typeof u==='string')u=enc.encode(u);parts.push(u);len+=u.length};
+  const obj=(n,body,stream)=>{offs[n]=len;push(`${n} 0 obj\n${body}\n`);if(stream){push('stream\n');push(stream);push('\nendstream\n')}push('endobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');const N=pages.length,kids=pages.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${kids}] /Count ${N} >>`);
+  pages.forEach((j,i)=>{const pg=3+i*3,ct=enc.encode(`q ${pt} 0 0 ${pt} 0 0 cm /Im Do Q`);const [w,h]=jpegSize(j);
+    obj(pg,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt} ${pt}] /Resources << /XObject << /Im ${pg+2} 0 R >> >> /Contents ${pg+1} 0 R >>`);
+    obj(pg+1,`<< /Length ${ct.length} >>`,ct);obj(pg+2,`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>`,j)});
+  const n=3+N*3,xs=len;push(`xref\n0 ${n}\n0000000000 65535 f \n`+offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xs}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'})}
+function jpegSize(u){let i=2;while(i<u.length){if(u[i]!==0xFF){i++;continue}const m=u[i+1],L=u[i+2]<<8|u[i+3];if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return [u[i+7]<<8|u[i+8],u[i+5]<<8|u[i+6]];i+=2+L}return [0,0]}
+function openBook(){
+  const list=collList().sort((a,b)=>(a.date||'').localeCompare(b.date||''));if(!list.length)return;
+  let title=LS.get('anp.booktitle')||(P.name?`${P.name}’s night sky`:'Night sky');const N=list.length+1;
+  openSheet({title:'Book',sub:`${N} pages · 12 × 12 in`,body:`<div class="bkprev hscroll"><canvas></canvas><canvas></canvas></div>
+    <label class="bktitle">Title<input id="bkt" value="${esc(title)}"></label><div class="bkmed">
+    <div class="pmed top"><b>Shutterfly</b><span>Save the pages as photos. Start a 12 × 12 photo book, pick a one-photo, full-page layout, and place them in order.</span></div>
+    <div class="pmed"><b>Blurb or Lulu</b><span>Upload the PDF to their PDF-to-book option. Check the size against their calculator first; the pages are white to the edge, so a little trim is fine.</span></div></div>`,
+    foot:`<button class="btn" id="bkpdf">PDF</button><button class="btn pri" id="bkjpg">Save pages</button>`});
+  const prev=async()=>{const cs=document.querySelectorAll('.bkprev canvas');for(let i=0;i<2&&i<N;i++){const c=await bookPage(i,list,title,600);const d=cs[i];if(!d)return;d.width=d.height=600;d.getContext('2d').drawImage(c,0,0);redify(d)}};prev();
+  $('#bkt').onchange=()=>{title=$('#bkt').value.trim()||'Night sky';LS.set('anp.booktitle',title);prev()};
+  const build=async(b,asPdf)=>{const lab=b.textContent;b.disabled=true;const out=[];try{for(let i=0;i<N;i++){b.textContent=`Page ${i+1} of ${N}…`;await tick();out.push(await ThuleImg.toBlob(await bookPage(i,list,title),.92))}
+      const nm=title.replace(/[^\w .-]+/g,'').trim()||'Night sky';
+      if(asPdf){const js=await Promise.all(out.map(async x=>new Uint8Array(await x.arrayBuffer())));await shareFiles([new File([pdfOf(js,12)],nm+' 12x12.pdf',{type:'application/pdf'})])}
+      else await shareFiles(out.map((x,i)=>new File([x],`${nm} page ${String(i+1).padStart(2,'0')}.jpg`,{type:'image/jpeg'})))}
+    catch(e){toast('Couldn’t make the book: '+((e&&e.message)||e))}b.disabled=false;b.textContent=lab};
+  $('#bkjpg').onclick=()=>build($('#bkjpg'),false);$('#bkpdf').onclick=()=>build($('#bkpdf'),true)}
+
 /* share */
 async function sharePhoto(p){
   const k=await actionSheet([{t:'Photo with details',pri:true},{t:'Photo only'}]);if(k<0)return;
@@ -2919,7 +3051,7 @@ async function sharePhoto(p){
 function download(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ---------- backup file ---------- */
-const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null});
+const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null,fin:p.fin||null});
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
 const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||''})};
 const stateOut=()=>({app:'thule',v:2,at:Date.now(),profile:P.sample||P.seed?null:{...P,sample:false},captures:capsSample?[]:CAPS,photos:PH.map(photoMeta),del:DEL});
