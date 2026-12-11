@@ -450,6 +450,18 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .albph span{position:absolute;left:0;right:0;bottom:0;padding:22px 7px 5px;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55))}
 .albtgt{display:block;margin:14px 2px 0}
 :root.red .albc img,:root.red .albhero img,:root.red .albph img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+#planets .planet{display:flex;align-items:center;gap:14px;padding:12px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#planets .planet:active{opacity:.7}
+.pimg{flex:none;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.08),rgba(0,0,0,.6));box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.45);overflow:hidden;display:grid;place-items:center}
+.pdisc,.pbig{display:block;width:100%;height:100%}.pdisc img,.pbig img{width:100%;height:100%;object-fit:cover;display:block}
+[data-pimg="Saturn"] img{object-fit:contain;transform:scale(1.35)}
+.ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptx b{font-size:17px}.ptx b small{font-weight:500;color:var(--mute);font-size:13px;margin-left:4px}.ptx span{font-size:14px;color:var(--ink)}.ptx>small{font-size:13px;color:var(--mute)}
+.pchev{flex:none;color:var(--mute);font-size:22px}
+#planets .pdown{display:block;padding:12px 2px 0;border-bottom:0}#planets .pdown small{color:var(--mute)}
+.phero{width:220px;height:220px;margin:4px auto 16px;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 0 60px rgba(120,140,255,.12)}
+.pfacts{display:grid;gap:12px}.pfacts div{display:grid;gap:2px}.pfacts b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}.pfacts span{font-size:15px;line-height:1.4}
+.pabout{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.pabout p{margin:0 0 8px;line-height:1.5}
+:root.red .pimg img,:root.red .phero img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 /* seamless: no section lines at rest; glass only once content scrolls under */
 .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s,border-color .2s}
 :root.scrolled .top{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom-color:var(--line);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
@@ -489,14 +501,14 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
   </div>
   <div class="subtabs" id="tsub" role="tablist"><button data-p="targets" aria-selected="true">Targets</button><button data-p="planets" aria-selected="false">Planets</button><button data-p="chart" aria-selected="false">Night chart</button><button data-p="week" aria-selected="false">Week</button></div>
   <div class="tpane" data-p="targets">
-    <div class="filters hscroll"><div class="seg" id="typeseg"><button data-t="all" aria-pressed="true">All</button><button data-t="gal">Galaxies</button><button data-t="neb">Nebulae</button><button data-t="clu">Clusters</button><button data-t="dbl" id="dblbtn" hidden>Doubles</button><button data-t="com" id="combtn" hidden>Comets</button></div>
+    <div class="filters hscroll"><div class="seg" id="typeseg"><button data-t="gal">Galaxies</button><button data-t="neb">Nebulae</button><button data-t="clu">Clusters</button><button data-t="dbl" id="dblbtn" hidden>Doubles</button></div>
     <select id="rigsel" style="width:auto" aria-label="Rig"></select>
     <label class="chk"><input type="checkbox" id="hidecap"><span id="hidecaplbl">Hide captured</span></label></div>
     <ol class="picks" id="picks"></ol>
     <button class="btn sm more" id="morepicks" hidden></button>
     <small id="picknote" class="note"></small>
   </div>
-  <div class="tpane" data-p="planets" hidden><ul class="list" id="planets"></ul><small id="plannote" class="note">For planetary work: short video, best near the meridian.</small></div>
+  <div class="tpane" data-p="planets" hidden><ul class="list" id="planets"></ul><small id="plannote" class="note">Planets look sharpest when they’re highest and the air is steady.</small></div>
   <div class="tpane" data-p="chart" hidden><div class="ncbar"><div class="seg" id="ncseg" role="group" aria-label="View"><button type="button" data-v="time" aria-pressed="true">Timeline</button><button type="button" data-v="sky" aria-pressed="false">Sky</button></div></div><div class="ncard" id="nctime"></div><div class="ncard" id="ncsky" hidden><svg id="dome" role="img" aria-label="The sky overhead, with tonight's best targets"></svg><div class="dctl"><button type="button" class="dplay" id="dplay" aria-label="Play the night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><div class="dsl"><input type="range" id="dslide" min="0" max="1000" aria-label="Time of night"><div class="dlbl"><span id="dfrom"></span><b id="dtime"></b><span id="dto"></span></div></div></div><p class="dnow" id="dnow"></p></div><dl class="kv tkv" id="tkv"></dl></div>
   <div class="tpane" data-p="week" hidden><div class="week" id="week"></div><small class="note">Tap a night to plan it.</small></div>
 </div></section>
@@ -1384,13 +1396,50 @@ function drawFrame(box,o,r){const W=box.clientWidth,Hh=box.clientHeight;if(!W||!
 
 /* ---------- views ---------- */
 let nightKey=todayKey();
-let typeF='all',EV=null,curEvals=[];
+let typeF=null,EV=null,curEvals=[];
 function rigNow(){const r=rigById($('#rigsel').value||curRigId());return r&&isVis(r)===(MODE()==='visual')?r:null}
 function evalAll(N,r){return CAT.map(o=>evalT(o,N,r))}
 function keepE(e){const v=MODE()==='visual';return (v||e.o.type!=='DS')&&!(P.prefs.hideCap&&(v?seenFor(e.o.id):intFor(e.o.id)>0))}
 let PICKS_HTML=null;
 function filtered(list){return list.filter(e=>e.score>0&&(typeF==='all'||GROUP[typeF].includes(e.o.type))&&keepE(e))}
-function syncMode(){const v=MODE()==='visual';document.querySelectorAll('#modeseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE()));$('#dblbtn').hidden=!v;if(!v&&typeF==='dbl')typeF='all';document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF));$('#hidecaplbl').textContent=v?'Hide observed':'Hide captured'}
+function syncMode(){const v=MODE()==='visual';document.querySelectorAll('#modeseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE()));$('#dblbtn').hidden=!v;if(!v&&typeF==='dbl')typeF=null;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF));$('#hidecaplbl').textContent=v?'Hide observed':'Hide captured'}
+/* ---------- planets: photos, plain-language timing, and an info page each ---------- */
+const PLANET={
+ Moon:{wiki:['Moon'],km:3474,see:'Craters and mountains along the line between light and shadow',shoot:'Single frames or a short video; the Dwarf’s Moon mode handles it',eye:'Any eyepiece; best when not full, along the shadow line'},
+ Mercury:{wiki:['Mercury (planet)'],km:4879,see:'A small pinkish dot low in the twilight',shoot:'Catch it in twilight before it sets; short exposures',eye:'Shows a tiny phase in a telescope'},
+ Venus:{wiki:['Venus'],km:12104,see:'A dazzling white point; a telescope shows its phase like a tiny Moon',shoot:'Very short exposures; it is bright enough to wash out',eye:'Low power and a filter to tame the glare'},
+ Mars:{wiki:['Mars'],km:6779,see:'A small orange disk; dark markings and a polar cap when close',shoot:'Short video, stack the sharpest frames',eye:'High power on steady nights'},
+ Jupiter:{wiki:['Jupiter'],km:139820,see:'Cloud bands and four bright moons that move night to night',shoot:'Short video, stack the sharpest frames; the moons show in single shots',eye:'Medium power shows the bands; watch the moons shift over an hour'},
+ Saturn:{wiki:['Saturn'],km:116460,see:'The rings, even at low power, and its moon Titan',shoot:'Short video, stack the sharpest frames',eye:'Any telescope shows the rings'},
+ Uranus:{wiki:['Uranus'],km:50724,see:'A tiny blue-green disk',shoot:'Long focal length; it stays a small dot',eye:'High power shows a disk rather than a star'},
+ Neptune:{wiki:['Neptune'],km:49244,see:'A faint blue dot that needs a finder chart',shoot:'A few seconds’ exposure shows it among the stars',eye:'Hard to tell from a star without a chart'}};
+let PLAN=[];
+const DIR=a=>['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(((a%360)+360)%360/45)%8];
+const HIGH=a=>a<20?'low':a<45?'halfway up':a<70?'high':'nearly overhead';
+const qT=d=>{const t=new Date(Math.round(d.getTime()/9e5)*9e5);return fmtT(t).replace(':00','')};
+function planetsTonight(N){const o=observer(),dk=N.samples.filter(s=>s.sun<=-6);const out=[];
+  for(const b of Object.keys(PLANET)){const up=[];let best=null;for(const s of dk){const h=hz(b,s.d,o);if(h.alt>10){up.push(s.d);if(!best||h.alt>best.alt)best={...h,d:s.d}}}
+    if(!best){out.push({b,up:false});continue}
+    const first=up[0],last=up[up.length-1],fromStart=first.getTime()===dk[0].d.getTime(),toEnd=last.getTime()===dk[dk.length-1].d.getTime();
+    const win=fromStart&&toEnd?'Up all night':fromStart?`Evening sky, until ${qT(last)}`:toEnd?`Rises ${qT(first)}, up until dawn`:`Up ${qT(first)} to ${qT(last)}`;
+    const ill=A.Illumination(b,best.d);out.push({b,up:true,win,best,first,last,where:`Best around ${qT(best.d)}, ${HIGH(best.alt)} in the ${DIR(best.az)}`,mag:ill.mag,phase:ill.phase_fraction})}
+  return out}
+const PWIKI=b=>wikiFor({id:'planet:'+b,type:'PL',name:'planet:'+b}).catch(()=>null);
+function planetImg(b,cls){const w=WIKI['planet:'+b];return `<span class="${cls}" data-pimg="${b}">${w&&w.img?`<img src="${esc(w.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`}
+function renderPlanets(r){const el=$('#planets');if(!el)return;const up=PLAN.filter(p=>p.up),down=PLAN.filter(p=>!p.up&&p.b!=='Moon');
+  el.innerHTML=(up.length?up.map(p=>`<li class="planet" data-planet="${p.b}" tabindex="0" role="button"><span class="pimg">${planetImg(p.b,'pdisc')}</span><span class="ptx"><b>${p.b}${p.b==='Moon'?` <small>${Math.round(p.phase*100)}% lit</small>`:''}</b><span>${esc(p.win)}</span><small>${esc(p.where)}</small></span><span class="pchev">›</span></li>`).join(''):'<li class="empty">No planets are up in darkness tonight.</li>')
+   +(down.length?`<li class="pdown"><small>Not up tonight: ${down.map(p=>p.b).join(', ')}</small></li>`:'');
+  up.forEach(p=>{if(!WIKI['planet:'+p.b])PWIKI(p.b).then(w=>{if(w&&w.img)document.querySelectorAll(`[data-pimg="${p.b}"]`).forEach(x=>{if(!x.querySelector('img'))x.innerHTML=`<img src="${esc(w.img)}" alt="" onerror="this.remove()">`})})})}
+async function openPlanet(b){const p=PLAN.find(x=>x.b===b);if(!p)return;const P0=PLANET[b],vis=MODE()==='visual';
+  const dkm=p.best.dist*149597870.7,lt=p.best.dist*499/60,size=P0.km/12742;
+  const far=b==='Moon'?`About ${(Math.round(dkm/1000)*1000).toLocaleString()} km away; its light takes about a second to reach you`:`${dkm>1e9?(dkm/1e9).toFixed(2)+' billion':Math.round(dkm/1e6)+' million'} km away; its light left ${lt<90?Math.round(lt)+' minutes':(lt/60).toFixed(1)+' hours'} ago`;
+  const big=b==='Moon'?'About a quarter the width of Earth':size>=1.5?`${size.toFixed(0)} times as wide as Earth`:size>=.9?'About the size of Earth':`About ${size<.45?'a third':'half'} the width of Earth`;
+  openSheet({cls:'planetv',title:b,body:`<div class="phero">${planetImg(b,'pbig')}</div>
+   <div class="pfacts"><div><b>When</b><span>${esc(p.win)}</span></div><div><b>Where</b><span>${esc(p.where)}</span></div>${b==='Moon'||b==='Venus'||b==='Mercury'?`<div><b>Phase</b><span>${Math.round(p.phase*100)}% lit</span></div>`:''}<div><b>What you’ll see</b><span>${esc(P0.see)}</span></div><div><b>${vis?'At the eyepiece':'Photographing it'}</b><span>${esc(vis?P0.eye:P0.shoot)}</span></div><div><b>Distance</b><span>${esc(far)}</span></div><div><b>Size</b><span>${esc(big)}</span></div></div>
+   <div id="pabout" class="pabout"><p class="mute"><small>Loading…</small></p></div>`});
+  const w=await PWIKI(b);const el=$('#pabout');if(!el)return;
+  if(w){el.innerHTML=`<p>${esc(w.x)}</p><small><a href="${esc(w.url)}" target="_blank" rel="noopener">Read more on Wikipedia</a> · photo from Wikipedia, taken by spacecraft or large telescopes</small>`;const pi=document.querySelector('.phero [data-pimg]');if(pi&&!pi.querySelector('img')&&w.img)pi.innerHTML=`<img src="${esc(w.img)}" alt="">`}
+  else el.innerHTML='<p class="mute"><small>Description unavailable offline.</small></p>'}
 function vhint(b,r){if(MODE()!=='visual'||!r||!isVis(r))return '';const opts=eyeOpts(r).filter(x=>x.m<=maxMag(r)&&x.xp>=.5);let eye=null;
   if(b==='Moon'){const w=opts.filter(x=>x.tf>=.55);eye=w[w.length-1]||opts[0]}else eye=opts[opts.length-1];
   const PF={Moon:['moon'],Jupiter:['80a'],Mars:['21','25'],Saturn:['12'],Venus:['25']};const f=(PF[b]||[]).filter(hasVF).map(k=>VFNAME[k]);
@@ -1457,11 +1506,13 @@ function renderTonight(){
   $('#tkv').innerHTML=`<dt>Sunset</dt><dd>${fmtT(N.sunset)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dusk</dt><dd>${fmtT(N.dusk)}</dd><dt>${N.astro?'Astronomical':'Nautical'} dawn</dt><dd>${fmtT(N.dawn)}</dd><dt>Total darkness</dt><dd>${fmtH(N.darkH)}</dd><dt>Dark with the moon down</dt><dd>${fmtH(N.moonlessH)}</dd><dt>Moon</dt><dd>${phaseName(N.phase)}, ${Math.round(N.ill*100)}%</dd><dt>Moonrise / set</dt><dd>${fmtT(N.moonrise&&N.moonrise<N.end?N.moonrise:null)} / ${fmtT(N.moonset&&N.moonset<N.end?N.moonset:null)}</dd>${WX.src==='live'?`<dt>Max wind</dt><dd>${Math.round(N.wind)} km/h</dd><dt>Dew risk</dt><dd>${N.dew?'High':'Low'}</dd>${N.hi!=null?`<dt>High cloud</dt><dd>${Math.round(N.hi)}%</dd>`:''}${N.aod!=null?`<dt>Smoke and haze</dt><dd>${hazeOf(N)==='smoky'?'Heavy':hazeOf(N)==='hazy'?'Some':'Little'} (AOD ${N.aod.toFixed(2)})</dd>`:''}${N.jet!=null?`<dt>Air steadiness</dt><dd>${steadyOf(N).replace(/^./,m=>m.toUpperCase())} (jet stream ${Math.round(N.jet)} km/h)</dd>`:''}`:''}<dt>Forecast</dt><dd>${WX.src==='live'?(WX.stale?`saved ${fmtD(WX.at)}`:`Open-Meteo, ${fmtT(WX.at)}`):`<a href="https://clearoutside.com/forecast/${(+P.loc.lat).toFixed(2)}/${(+P.loc.lon).toFixed(2)}" target="_blank" rel="noopener">Clear Outside</a>`}</dd>`;
   const cs=$('#cloudsel');if(cs)cs.onchange=()=>{P.clouds=P.clouds||{};P.clouds[nightKey]=cs.value;saveProfile();nightCache.clear();renderTonight()};
   curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);
+  {const ok=['gal','neb','clu'].concat(MODE()==='visual'?['dbl']:[]);if(!ok.includes(typeF)){const b=curEvals.find(e=>e.score>0&&keepE(e)&&ok.some(g=>GROUP[g].includes(e.o.type)));typeF=b?ok.find(g=>GROUP[g].includes(b.o.type)):'gal'}
+   document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF))}
   const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);
   $('#morepicks').hidden=top.length<=3;$('#morepicks').textContent=showAll?'Show fewer':`Show ${top.length-3} more`;
   $('#picknote').textContent=MODE()==='visual'?`Scored on time above ${P.prefs.minAlt}° in darkness, how visible it is through ${r?r.ap+' mm of aperture':'your telescope'} from Bortle ${P.loc.bortle} with tonight’s moon and clouds, and how it fits your eyepieces.`:`Scored on hours above ${P.prefs.minAlt}° in darkness, moon, clouds, sky brightness and how well it fits ${r?r.name:'your rig'}.`;
   {const st=steadyOf(N),air=st==='unsteady'?' The air looks unsteady tonight (fast jet stream), so expect soft detail.':st==='steady'?' The air looks steady tonight: a good night for detail.':'';
-  $('#plannote').textContent=(MODE()==='visual'?'At the eyepiece: the highest power the air allows, best when highest in the sky.':'For planetary work: short video, best near the meridian.')+air}
+  $('#plannote').textContent=(MODE()==='visual'?'At the eyepiece: they look sharpest when highest and the air is steady.':'Planets look sharpest when they’re highest and the air is steady.')+air}
   drawNight(N,top.slice(0,5));
   PICKS_HTML=f=>{const tf=typeF;typeF=f;const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);typeF=tf;return !r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     const sub=`${TYPES[e.o.type]}${e.o.con?' in '+esc(e.o.con):''}${e.o.mag!=null?' · mag '+e.o.mag:''}`,how=e.visual?(e.eye.opt?`${esc(e.eye.opt.name)} · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:e.diff):`${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${e.pen>.3?' · moon':''}`;
@@ -1480,11 +1531,7 @@ function renderTonight(){
   $('#week').innerHTML=wk.map(k=>{const n=nightOf(k);const best=evalAll(n,r).filter(keepE).sort((a,b)=>b.score-a.score)[0];const V=nightVerdict(n);
     return `<div class="day" role="button" tabindex="0" data-k="${k}" aria-pressed="${k===nightKey}"><i class="vdot" style="color:${V.col};background:${V.col}"></i><div><b>${fmtD(n.date)}${k===today?' · tonight':''}</b><small style="display:block;color:var(--mute)">${V.name}${best&&best.score?' · best: '+esc(label(best.o)):''}</small></div><div class="m" style="justify-self:end">${moonIcon(n.phase,16)} ${Math.round(n.ill*100)}% · ${fmtH(n.moonlessH)}${n.cloud!=null?` · ☁ ${Math.round(n.cloud)}%`:''}</div></div>`}).join('');
   // planets
-  const o=observer();const DIAM={Mercury:4879,Venus:12104,Mars:6779,Jupiter:139822,Saturn:116464,Uranus:50724,Neptune:49244};
-  const pl=['Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].map(b=>{let best=null;for(const s of N.samples){if(s.sun>-6)continue;const h=hz(b,s.d,o);if(!best||h.alt>best.alt)best={alt:h.alt,d:s.d,dist:h.dist}}
-    if(!best||best.alt<10)return null;const mag=A.Illumination(b,best.d).mag;const size=b==='Moon'?'':`${(2*Math.atan(DIAM[b]/2/(best.dist*149597870.7))/R*3600).toFixed(1)}″`;
-    return `<li><span><b>${b}</b> <small>mag ${mag.toFixed(1)}${size?' · '+size:''}</small>${vhint(b,r)}</span><span class="r">${Math.round(best.alt)}° at ${fmtT(best.d)}</span></li>`}).filter(Boolean);
-  $('#planets').innerHTML=pl.join('')||'<li class="empty">No planets above 10° in darkness.</li>';
+  PLAN=planetsTonight(N);renderPlanets(r);
 }
 function renderSoon(){
   if(!EV){$('#soon').innerHTML='<li><small>Searching…</small></li>';setTimeout(()=>{if(!EV){EV=computeEvents();if(view==='events')renderEvents()}},30);return}
@@ -1665,7 +1712,7 @@ function visPlanHTML(o,r,N,e){const x=e.eye.opt;
   return `<h3>At the eyepiece</h3><dl class="planrow"><dt>Eyepiece</dt><dd>${x?esc(x.name):'Add eyepieces in Setup'}</dd>${x?`<dt>Magnification</dt><dd>${Math.round(x.m)}×</dd><dt>True field</dt><dd>${x.tf.toFixed(2)}° (the moon is about 0.5°)</dd><dt>Exit pupil</dt><dd>${x.xp.toFixed(1)} mm</dd>`:''}<dt>Visibility</dt><dd>${e.diff} tonight${e.pen>.3?'; moonlight hurts':''}${(+P.loc.bortle||5)>=6&&!['OC','GC','DS','AST'].includes(o.type)?'; town glow too':''}</dd><dt>Filter</dt><dd>${esc(filt)}</dd><dt>Tip</dt><dd>${tips[o.type]||''}</dd></dl>
   ${e.eye.all.length?`<div class="scroll" style="margin-top:12px"><table class="eptbl"><thead><tr><th>Eyepiece</th><th class="n">Power</th><th class="n">Field</th><th class="n">Pupil</th><th>Fit</th></tr></thead><tbody>${e.eye.all.map(y=>{const f=o.a/60/y.tf;const note=y.m>maxMag(r)?'More than the air allows':y.xp>7.5?'Wastes light':o.type==='DS'?(y.m>=Math.max(25,180/(o.a*60))?'Splits it':'Too low to split'):f>1.05?'Too big to fit':f<.06?'Very small':'Fits';return `<tr class="${y===x?'sel':''}"><td>${esc(y.name)}</td><td class="n">${Math.round(y.m)}×</td><td class="n">${y.tf.toFixed(2)}°</td><td class="n">${y.xp.toFixed(1)}</td><td>${note}</td></tr>`}).join('')}</tbody></table></div>`:''}`}
 const WIKI_T={Veil:['Veil Nebula'],Sadr:['IC 1318'],'Sh2-129':['Sh2-129','Flying Bat Nebula'],'Sh2-155':['Cave Nebula'],'Sh2-240':['Simeis 147'],'Sh2-276':["Barnard's Loop"],Stephan:["Stephan's Quintet"],'Leo Triplet':['Leo Triplet'],Markarian:["Markarian's Chain"],'MW Core':['Galactic Center'],LMC:['Large Magellanic Cloud'],SMC:['Small Magellanic Cloud'],'IC 4604':['Rho Ophiuchi cloud complex'],'IC 434':['Horsehead Nebula'],'NGC 7331':['NGC 7331'],Mizar:['Mizar and Alcor'],EpsLyr:['Epsilon Lyrae'],Almach:['Gamma Andromedae'],Castor:['Castor (star)'],CorCaroli:['Cor Caroli'],Izar:['Epsilon Boötis'],GamDel:['Gamma Delphini'],Achird:['Eta Cassiopeiae']};
-const wikiTitles=o=>o.type==='CO'?[]:[...new Set([...(WIKI_T[o.id]||[]),...(/^M\d+$/.test(o.id)?['Messier '+o.id.slice(1)]:/^(NGC|IC) \d+$/.test(o.id)?[o.id]:[]),...(o.name&&o.name!==o.id?[o.name]:[])])];
+const wikiTitles=o=>o.type==='PL'?PLANET[o.id.slice(7)].wiki:o.type==='CO'?[]:[...new Set([...(WIKI_T[o.id]||[]),...(/^M\d+$/.test(o.id)?['Messier '+o.id.slice(1)]:/^(NGC|IC) \d+$/.test(o.id)?[o.id]:[]),...(o.name&&o.name!==o.id?[o.name]:[])])];
 let WIKI=(()=>{try{return JSON.parse(localStorage.getItem('anp.wiki'))||{}}catch(e){return {}}})();
 async function wikiFor(o){if(WIKI[o.id])return WIKI[o.id];const ts=wikiTitles(o);if(!ts.length)return null;
   const u='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts%7Cpageimages%7Cpageprops%7Cinfo&inprop=url&exintro=1&explaintext=1&exsentences=4&exlimit=20&pithumbsize=480&ppprop=disambiguation&titles='+encodeURIComponent(ts.join('|'));
@@ -1827,6 +1874,7 @@ function tabPager(area,tabs,panes,go,ok){pager(area,{ok,
   go:k=>{const b=btns().find(x=>x.dataset.t===k);b.click();b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}})}
 tabPager(document.querySelector('#v-events .wrap'),'#usub','#v-events .upane',k=>setUPane(k));
 tabPager(document.querySelector('#v-log .wrap'),'#lsub','#v-log .lpane',k=>setLPane(k),()=>lPane!=='add');
+$('#planets').addEventListener('click',e=>{const li=e.target.closest('[data-planet]');if(li)openPlanet(li.dataset.planet)});$('#planets').addEventListener('keydown',e=>{const li=e.target.closest('[data-planet]');if(li&&e.key==='Enter')openPlanet(li.dataset.planet)});
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
 $('#ncseg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)ncSet(b.dataset.v)};ncSet(ncView);
 $('#nctime').onclick=e=>{const b=e.target.closest('.ncrow[data-id]');if(b)openDetail(b.dataset.id)};
@@ -2155,7 +2203,7 @@ function addComets(j){const t=new Date(j.updated);if(!(t>0))return;
   for(const c of COMETS){c.off=c.cur!=null?clamp(c.cur-cometAt(c,t).mag,-3,3):0}
   for(let i=CAT.length-1;i>=0;i--)if(CAT[i].type==='CO')CAT.splice(i,1);
   const now=new Date();for(const c of COMETS){const o={id:c.id,name:c.name,type:'CO',con:'',comet:c};cometSet(o,now);if(o.mag<=15)CAT.push(o)}
-  $('#combtn').hidden=!CAT.some(o=>o.type==='CO');nightCache.clear();EV=null;curEvals=[];TRIPS=null;bmCache.clear()}
+  nightCache.clear();EV=null;curEvals=[];TRIPS=null;bmCache.clear()}
 const COMET_ICON='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#05070d"/><defs><linearGradient id="t" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#bfe8ff" stop-opacity=".9"/><stop offset="1" stop-color="#bfe8ff" stop-opacity="0"/></linearGradient><radialGradient id="h"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9fe0d0" stop-opacity=".8"/><stop offset="1" stop-color="#9fe0d0" stop-opacity="0"/></radialGradient></defs><path d="M44 44 L6 12 L14 6 Z" fill="url(#t)"/><circle cx="44" cy="44" r="11" fill="url(#h)"/><circle cx="12" cy="50" r=".8" fill="#fff"/><circle cx="54" cy="14" r="1" fill="#fff"/><circle cx="30" cy="56" r=".6" fill="#fff"/></svg>');
 function cometFacts(o){const c=o.comet;return `<div class="facts"><div><b>mag ${o.mag}</b><small>expected brightness tonight (COBS fit; comets often surprise)</small></div><div><b>${o.D.toFixed(2)} AU</b><small>from Earth; ${o.r.toFixed(2)} AU from the sun</small></div>${c.peri?`<div><b>${esc(c.peri.slice(0,10))}</b><small>closest to the sun (perihelion)</small></div>`:''}${c.peak!=null&&c.peakDate?`<div><b>mag ${c.peak}</b><small>predicted peak around ${esc(c.peakDate)}</small></div>`:''}</div>
   <p class="mute"><small>A comet moves against the stars from night to night, so its position here is worked out for the night you are planning. Orbit and brightness from <a href="https://cobs.si/comet/${c.cobs}/" target="_blank" rel="noopener">COBS</a>, updated ${fmtD(COMETS_AT)}.</small></p>`}
