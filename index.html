@@ -430,6 +430,26 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .tchip[aria-pressed=true] .ti{box-shadow:0 0 0 2px var(--acc)}.tchip[aria-pressed=true] span{color:var(--ink);font-weight:600}
 .tchip:active .ti{transform:scale(.95)}.tchip:focus-visible .ti{outline:2px solid var(--acc);outline-offset:2px}
 :root.red .tchip img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+.pgrid:has(.albsec),.pgrid:has(.albv){display:block}
+.albsec{margin:18px 0 6px}.albsec:first-child{margin-top:8px}
+.albhd{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 10px}.albhd h3{margin:0;font-size:19px}.albhd small{color:var(--mute);font-size:12.5px}
+.albs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+@media(min-width:760px){.albs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.alb{all:unset;display:block;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
+.albc{position:relative;display:block;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--solid);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.35);transition:transform .15s}
+.alb:active .albc{transform:scale(.97)}.alb:focus-visible .albc{outline:2px solid var(--acc);outline-offset:2px}
+.albc img{width:100%;height:100%;object-fit:cover;display:block}
+.albc i{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:rgba(5,7,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 12px/22px Inter,sans-serif;font-style:normal;color:#fff;text-align:center}
+.alb b{display:block;margin:8px 2px 0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alb small{display:block;margin:1px 2px 0;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.albv{margin-top:6px}.albback{all:unset;cursor:pointer;color:var(--acc);font-size:15px;font-weight:500;padding:6px 2px 10px;display:inline-block}
+.albhero{all:unset;cursor:pointer;display:block;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:var(--solid);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.4)}
+.albhero img{width:100%;height:100%;object-fit:cover;display:block}
+.albhero span{position:absolute;inset:auto 0 0 0;padding:48px 16px 14px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.35) 40%,rgba(0,0,0,.72));color:#fff}.albhero b{display:block;font-size:21px}.albhero small{color:rgba(255,255,255,.8);font-size:13px}
+.albgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.albph{all:unset;cursor:pointer;position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--solid)}.albph img{width:100%;height:100%;object-fit:cover;display:block}
+.albph span{position:absolute;left:0;right:0;bottom:0;padding:22px 7px 5px;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55))}
+.albtgt{display:block;margin:14px 2px 0}
+:root.red .albc img,:root.red .albhero img,:root.red .albph img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 /* seamless: no section lines at rest; glass only once content scrolls under */
 .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s,border-color .2s}
 :root.scrolled .top{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom-color:var(--line);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
@@ -2284,10 +2304,31 @@ function importOne(file,jm,i,n){return new Promise(async done=>{
 /* gallery, viewer */
 const IC={enh:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="2.5"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',tgt:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+/* Log photos: one album per object, grouped by kind; open an album to see every shot of it */
+let ALBUM=null,VLIST=null;
+const SOLAR=/^(moon|sun|mercury|venus|mars|jupiter|saturn|uranus|neptune)\b/i;
+const albKey=p=>{const t=findTarget(p.target);return t?t.id:String(p.target||'Unknown').trim()};
+const albKind=(t,key)=>{if(t){for(const [g,ts] of Object.entries(GROUP))if(ts.includes(t.type))return g;return 'other'}return SOLAR.test(key)?'sol':'other'};
+const ALBK=[['neb','Nebulae'],['gal','Galaxies'],['clu','Clusters'],['sol','Moon, Sun & planets'],['com','Comets'],['dbl','Double stars'],['other','Other']];
+function albums(list){const m=new Map();for(const p of list){const k=albKey(p);if(!m.has(k)){const t=findTarget(p.target);m.set(k,{k,t,ph:[],kind:albKind(t,k)})}m.get(k).ph.push(p)}return [...m.values()]}
+const dShort=k=>fromKey(k).toLocaleDateString([],{month:'short',day:'numeric',timeZone:TZ()});
+const albName=a=>a.t?label(a.t):a.k.replace(/^./,c=>c.toUpperCase());
+const albLine=a=>{const n=a.ph.length,h=a.t?intFor(a.t.id):0;return [`${n} photo${n>1?'s':''}`,h>=600?fmtInt(h):'',dShort(a.ph[0].date)].filter(Boolean).join(' · ')};
+function albumsHTML(list){
+  const all=albums(list);
+  if(ALBUM){const a=all.find(x=>x.k===ALBUM);if(a){VLIST=a.ph;const [h,...rest]=a.ph;
+    return `<div class="albv"><button type="button" class="albback" data-albback>‹ All photos</button>
+    <button type="button" class="albhero" data-ph="${esc(h.id)}"><img src="${purl(h)}" alt=""><span><b>${esc(albName(a))}</b><small>${esc(albLine(a))}</small></span></button>
+    ${rest.length?`<div class="albgrid">${rest.map(p=>`<button type="button" class="albph" data-ph="${esc(p.id)}" aria-label="${esc(albName(a))}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(dShort(p.date))}</span></button>`).join('')}</div>`:''}
+    ${a.t?`<button type="button" class="linkb albtgt" data-albtgt="${esc(a.t.id)}">About ${esc(shortName(a.t)||a.t.id)} ›</button>`:''}</div>`}
+    ALBUM=null}
+  VLIST=null;
+  return ALBK.map(([g,nm])=>{const as=all.filter(a=>a.kind===g);if(!as.length)return '';
+    return `<section class="albsec"><div class="albhd"><h3>${nm}</h3><small>${as.length} object${as.length>1?'s':''}</small></div><div class="albs">${as.map(a=>`<button type="button" class="alb" data-alb="${esc(a.k)}" aria-label="${esc(albName(a))}, ${esc(albLine(a))}"><span class="albc"><img src="${purl(a.ph[0])}" alt="" loading="lazy">${a.ph.length>1?`<i>${a.ph.length}</i>`:''}</span><b>${esc(a.t?shortName(a.t)||a.t.id:albName(a))}</b><small>${esc(a.t&&a.t.id!==shortName(a.t)?a.t.id+' · ':'')}${esc(albLine(a))}</small></button>`).join('')}</div></section>`}).join('')}
 function photoTiles(list){return list.map(p=>{const t=findTarget(p.target);return `<button class="ptile" data-ph="${esc(p.id)}" aria-label="${esc(t?label(t):p.target)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(t?shortName(t):p.target)}</span></button>`}).join('')}
 function renderPhotos(){
   const g=$('#pgrid');if(!g)return;const list=sortedPhotos();
-  g.innerHTML=list.length?photoTiles(list):'';$('#pempty').hidden=!!list.length;
+  g.innerHTML=list.length?albumsHTML(list):'';$('#pempty').hidden=!!list.length;
   const gh=ghCfg(),bk=+LS.get('anp.bkat')||0,unsaved=PH.filter(p=>(p.added||0)>bk).length;
   const n=$('#bknote');
   if(gh){const at=+LS.get('anp.ghat')||0,pend=PH.filter(p=>!p.fsha).length;n.innerHTML=`<span>${GH.err?`⚠︎ Sync problem: ${esc(GH.err)}`:pend?`Syncing ${pend} photo${pend>1?'s':''} to GitHub…`:at?`Synced with GitHub ${ago(at)}`:'GitHub sync is on'}</span>`;n.hidden=!list.length&&!GH.err}
@@ -2296,7 +2337,7 @@ function renderPhotos(){
 }
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:fmtD(new Date(t))};
 function openViewer(id){
-  const list=sortedPhotos(),i=list.findIndex(p=>p.id===id),p=list[i];if(!p)return;
+  const list=VLIST&&VLIST.some(x=>x.id===id)?VLIST:sortedPhotos(),i=list.findIndex(p=>p.id===id),p=list[i];if(!p)return;
   const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
   const det=[nightLong(p.date),c&&c.sub&&c.count?`${c.count} × ${c.sub}s = ${fmtInt(c.sub*c.count)}`:'',rg&&c&&rg.id===c.rig?rg.name:'',p.edit?'enhanced in Thule':''].filter(Boolean).join(' · ');
   openSheet({cls:'viewer',title:esc(t?label(t):p.target),sub:esc(det),
@@ -2567,7 +2608,7 @@ setTimeout(checkVer,4000);
 loadPhotos().then(()=>{if(ghCfg())setTimeout(ghSync,1500)});
 $('#lphoto').onclick=()=>pickPhotos();
 $('#pempty').addEventListener('click',e=>{if(e.target.closest('#paddbig'))pickPhotos()});
-$('#pgrid').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)openViewer(b.dataset.ph)};
+$('#pgrid').onclick=e=>{const b=e.target.closest('[data-ph]');if(b){openViewer(b.dataset.ph);return}const a=e.target.closest('[data-alb]');if(a){ALBUM=a.dataset.alb;renderPhotos();$('#v-log').scrollIntoView({block:'start'});scrollTo(0,0);return}if(e.target.closest('[data-albback]')){ALBUM=null;renderPhotos();return}const t=e.target.closest('[data-albtgt]');if(t)openDetail(t.dataset.albtgt)};
 
 /* ---------- welcome / dedication ---------- */
 const showWelcome=()=>{$('#welcome').hidden=false};
