@@ -512,16 +512,13 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 /* print */
 .sheet.print .sbody{padding:0 0 20px}
 .wall{position:relative;overflow:hidden;line-height:0}.wall canvas{display:block;width:100%}
-.prooms{display:flex;gap:8px;padding:12px 16px 10px;margin:0}
-.prooms button,.psizes button{all:unset;flex:none;font-size:14px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--mute);cursor:pointer;white-space:nowrap}
-.prooms button[aria-pressed=true]{color:var(--ink);background:var(--surf2);border-color:var(--line2)}
+.psizes button{all:unset;flex:none;font-size:14px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--mute);cursor:pointer;white-space:nowrap}
 .pframes{display:flex;gap:10px;padding:12px 16px 2px;margin:0}
 .pframes button{all:unset;flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mute);cursor:pointer;text-align:center;line-height:1.2}
 .pframes canvas{width:64px;height:52px;border-radius:10px;display:block}
 .pframes button[aria-pressed=true]{color:var(--ink)}.pframes button[aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--ink)}
-.pclose{display:flex;gap:12px;padding:12px 16px 4px;align-items:flex-start}
-.pclose .wall{flex:0 0 46%;border-radius:14px}.pclose canvas{height:140px}
-.pclose b{display:block;font-size:15px;line-height:1.3}.pclose span{display:block;font-size:13.5px;color:var(--mute);margin-top:3px;line-height:1.4}.pclose small{display:block;font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.4}
+.pinfo{padding:10px 20px 2px}.pinfo b{display:block;font-size:16px;line-height:1.3}.pinfo span{display:block;font-size:14px;color:var(--mute);margin-top:3px;line-height:1.4}.pinfo small{display:block;font-size:13px;color:var(--mute);margin-top:6px;line-height:1.45}
+#par{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 6px}#par svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .psizes{display:flex;gap:8px;padding:12px 16px 4px}
 .psizes button[aria-pressed=true]{color:var(--ink);background:var(--surf2);border-color:var(--line2)}
 .pscore{display:flex;align-items:center;gap:14px;padding:8px 20px 2px}
@@ -2428,7 +2425,7 @@ function importOne(file,jm,i,n){return new Promise(async done=>{
 })}
 
 /* gallery, viewer */
-const IC={enh:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="2.5"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',tgt:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const IC={cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',enh:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="2.5"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',tgt:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 /* Log photos: one album per object, grouped by kind; open an album to see every shot of it */
 let ALBUM=null,VLIST=null;
@@ -2594,7 +2591,6 @@ const FRAMES=[{k:'metal',n:'Metal',fr:0,mat:0,gap:0,c:null,d:'Printed on alumini
   {k:'blackmat',n:'Black + mat',fr:1,mat:3,gap:0,c:'#151515',d:'The museum look: a white mat, slim black frame and anti-reflective glass.',media:'paper'},
   {k:'oakmat',n:'Oak + mat',fr:1,mat:3,gap:0,c:'#a9784a',d:'Warm natural oak with a white mat, behind anti-reflective glass.',media:'paper'},
   {k:'white',n:'White',fr:1,mat:0,gap:0,c:'#f1f0ec',d:'A clean white frame that suits a light wall.',media:'paper'}];
-const ROOMS=[{k:'living',n:'Living room'},{k:'bedroom',n:'Bedroom'},{k:'office',n:'Office'},{k:'gallery',n:'Gallery'}];
 const frSpec=(f,long)=>({...f,mat:f.mat?(long>30?4:long>18?3:2):0});
 const frOuter=(f,w,h)=>{const e=2*(f.fr+f.gap+f.mat);return [w+e,h+e]};
 function grain(x,l,t,w,h,seed){let s=seed||7;const r=()=>(s=(s*16807)%2147483647)/2147483647;x.save();x.beginPath();x.rect(l,t,w,h);x.clip();for(let i=0;i<Math.max(12,h/2);i++){x.strokeStyle=`rgba(70,38,15,${.08+r()*.12})`;x.lineWidth=.6+r();const y=t+r()*h;x.beginPath();x.moveTo(l,y);x.bezierCurveTo(l+w*.3,y+r()*4-2,l+w*.7,y+r()*4-2,l+w,y+r()*3-1.5);x.stroke()}x.restore()}
@@ -2615,54 +2611,134 @@ function drawFramed(x,l,t,K,f,art,w,h){ // l,t: outer top-left in px; w,h: print
   else pic(il,it,iw,ih);
   if(f.k!=='metal'&&f.k!=='float'){const g=x.createLinearGradient(l,t,l+W*.8,t+H);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(.35,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(il,it,iw,ih)}
 }
-const RCOL={living:{wall:['#5d5248','#3d352e'],light:'255,225,180',floor:['#6b4f38','#3a2a1e'],base:'#2e2722'},
-  bedroom:{wall:['#46535b','#2c363c'],light:'255,228,190',floor:['#7a6650','#4a3c2e'],base:'#2a3136'},
-  office:{wall:['#d8d4cc','#b5b0a6'],light:'255,248,235',floor:['#8a7a66','#5c5042'],base:'#efede8'},
-  gallery:{wall:['#ecebe7','#cdcac3'],light:'255,250,240',floor:['#a39a8f','#787066'],base:'#f6f5f1'}};
-function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
-function drawRoom(cv,room,f,art,w,h){
-  const Wp=cv.clientWidth||400,[ow,oh]=frOuter(f,w,h),hang=Math.max(room==='gallery'?36:44,58-oh/2),need=14+hang+oh+10,Hp=Math.round(Math.max(300,Math.min(420,need*3)));
-  const K=Hp/Math.max(108,need),dpr=Math.min(3,devicePixelRatio||1);cv.width=Wp*dpr;cv.height=Hp*dpr;cv.style.height=Hp+'px';
-  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);const C=RCOL[room],floorY=Hp-14*K,cx=Wp/2;
-  let g=x.createLinearGradient(0,0,0,floorY);g.addColorStop(0,C.wall[1]);g.addColorStop(.55,C.wall[0]);g.addColorStop(1,C.wall[1]);x.fillStyle=g;x.fillRect(0,0,Wp,floorY);
-  g=x.createRadialGradient(cx,-30,10,cx,40,Wp*.8);g.addColorStop(0,`rgba(${C.light},${room==='gallery'||room==='office'?.45:.25})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,Wp,floorY);
-  g=x.createLinearGradient(0,floorY,0,Hp);g.addColorStop(0,C.floor[0]);g.addColorStop(1,C.floor[1]);x.fillStyle=g;x.fillRect(0,floorY,Wp,Hp-floorY);
-  x.fillStyle=C.base;x.fillRect(0,floorY-4*K,Wp,4*K);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,floorY,Wp,1.5);
-  const sh=(cxx,ww)=>{x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cxx,floorY+1,ww/2,4,0,0,7);x.fill()};
-  if(room==='living'){const sw=84*K,sx=cx-sw/2,sy=floorY-32*K;sh(cx,sw*1.05);
-    x.fillStyle='#55606b';rr(x,sx,sy+10*K,sw,22*K,8);x.fill();x.fillStyle='#626e7a';rr(x,sx+6*K,sy,sw-12*K,15*K,8);x.fill();
-    x.fillStyle='#4a545e';rr(x,sx-3,sy+9*K,9*K,23*K,7);x.fill();rr(x,sx+sw-9*K+3,sy+9*K,9*K,23*K,7);x.fill();
-    x.fillStyle='#b9a37e';rr(x,sx+14*K,sy+3*K,15*K,12*K,5);x.fill();x.fillStyle='#8c5a46';rr(x,sx+sw-29*K,sy+3*K,15*K,12*K,5);x.fill();
-    const lx=sx+sw+18*K;x.fillStyle='#1d1d1d';x.fillRect(lx-1,floorY-58*K,2,58*K);x.fillRect(lx-5*K,floorY-1.2*K,10*K,1.2*K);x.fillStyle='#eadcc0';x.beginPath();x.moveTo(lx-7*K,floorY-57*K);x.lineTo(lx+7*K,floorY-57*K);x.lineTo(lx+4.5*K,floorY-69*K);x.lineTo(lx-4.5*K,floorY-69*K);x.fill();
-    g=x.createRadialGradient(lx,floorY-62*K,2,lx,floorY-62*K,55*K);g.addColorStop(0,'rgba(255,215,150,.28)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,Wp,Hp);
-    plant(x,sx-20*K,floorY,K)}
-  if(room==='bedroom'){const bw=64*K,bx=cx-bw/2;sh(cx,bw*1.3);
-    x.fillStyle='#3b3330';rr(x,bx-2*K,floorY-46*K,bw+4*K,30*K,5);x.fill(); // headboard
-    x.fillStyle='#e8e3da';rr(x,bx,floorY-24*K,bw,14*K,4);x.fill();x.fillStyle='#d8d0c3';rr(x,bx+4*K,floorY-28*K,24*K,8*K,4);x.fill();rr(x,bx+bw-28*K,floorY-28*K,24*K,8*K,4);x.fill();
-    x.fillStyle='#6f7f8c';rr(x,bx-1*K,floorY-20*K,bw+2*K,10*K,3);x.fill();x.fillStyle='#2e2724';x.fillRect(bx,floorY-10*K,bw,10*K);
-    for(const s of[-1,1]){const nx=cx+s*(bw/2+14*K);x.fillStyle='#4b3b2f';rr(x,nx-10*K,floorY-24*K,20*K,24*K,2);x.fill();x.fillStyle='#3a2d24';x.fillRect(nx-9*K,floorY-14*K,18*K,.6*K);
-      x.fillStyle='#cfc6b6';x.fillRect(nx-1,floorY-36*K,2,12*K);x.fillStyle='#efe3c9';x.beginPath();x.moveTo(nx-5*K,floorY-35*K);x.lineTo(nx+5*K,floorY-35*K);x.lineTo(nx+3.5*K,floorY-43*K);x.lineTo(nx-3.5*K,floorY-43*K);x.fill();
-      g=x.createRadialGradient(nx,floorY-40*K,2,nx,floorY-40*K,34*K);g.addColorStop(0,'rgba(255,215,160,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,Wp,Hp)}}
-  if(room==='office'){const dw=60*K,dx=cx-dw/2-8*K;sh(cx-8*K,dw*1.1);
-    x.fillStyle='#8b6a4c';x.fillRect(dx,floorY-30*K,dw,1.6*K);x.fillStyle='#2b2b2b';x.fillRect(dx+2*K,floorY-28.4*K,1.2*K,28.4*K);x.fillRect(dx+dw-3.2*K,floorY-28.4*K,1.2*K,28.4*K);
-    x.fillStyle='#3a3a3a';rr(x,dx+dw*.15,floorY-33*K,14*K,3*K,1);x.fill();x.fillStyle='#d9d4c8';x.fillRect(dx+dw*.7,floorY-36*K,1,6*K);x.fillStyle='#2c2c2c';x.beginPath();x.arc(dx+dw*.7,floorY-37*K,3*K,Math.PI,0);x.fill();
-    const chx=dx+dw*.55;x.fillStyle='#222';rr(x,chx-9*K,floorY-40*K,18*K,20*K,4);x.fill();x.fillRect(chx-9*K,floorY-21*K,18*K,3*K);x.fillRect(chx-.7*K,floorY-18*K,1.4*K,15*K);x.fillRect(chx-10*K,floorY-3*K,20*K,1.2*K);
-    plant(x,dx+dw+20*K,floorY,K)}
-  if(room==='gallery'){const bw=60*K,bx=cx-bw/2;sh(cx,bw*1.1);x.fillStyle='#3a3a3a';x.fillRect(bx,floorY-18*K,bw,3.5*K);x.fillRect(bx+4*K,floorY-14.5*K,3*K,14.5*K);x.fillRect(bx+bw-7*K,floorY-14.5*K,3*K,14.5*K);
-    const hx=Math.min(Wp-14*K,cx+Math.max(bw/2,ow*K/2)+16*K),hh=69*K;x.fillStyle='rgba(32,32,36,.88)';x.beginPath();x.arc(hx,floorY-hh+4.5*K,4.5*K,0,7);x.fill();rr(x,hx-8*K,floorY-hh+10*K,16*K,26*K,6);x.fill();x.fillRect(hx-6*K,floorY-hh+34*K,5*K,35*K);x.fillRect(hx+1*K,floorY-hh+34*K,5*K,35*K)}
-  // the print
-  const l=cx-ow*K/2,t=floorY-(hang+oh)*K;
-  x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=Math.max(8,1.6*K*(f.k==='metal'?3:2));x.shadowOffsetY=Math.max(4,K*(f.k==='metal'?2:1.2));x.fillStyle='#000';x.fillRect(l,t,ow*K,oh*K);x.restore();
-  drawFramed(x,l,t,K,f,art,w,h);
-  if(room==='gallery'){g=x.createRadialGradient(cx,t+oh*K/2,ow*K*.3,cx,t+oh*K/2,ow*K*1.2);g.addColorStop(0,'rgba(255,248,230,.18)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,Wp,floorY)}
+/* ---------- big framed view, and a life-size model for AR Quick Look ---------- */
+function drawBig(cv,f,art,w,h){
+  const Wp=cv.clientWidth||400,[ow,oh]=frOuter(f,w,h),Hmax=Math.round(Math.min(innerHeight*.56,Wp*1.25)),pad=26;
+  const K=Math.min((Wp-2*pad)/ow,(Hmax-2*pad)/oh),Hp=Math.round(oh*K+2*pad),dpr=Math.min(3,devicePixelRatio||1);
+  cv.width=Wp*dpr;cv.height=Hp*dpr;cv.style.height=Hp+'px';const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  let g=x.createLinearGradient(0,0,0,Hp);g.addColorStop(0,'#3a3530');g.addColorStop(1,'#25221f');x.fillStyle=g;x.fillRect(0,0,Wp,Hp);
+  g=x.createRadialGradient(Wp/2,-Hp*.2,10,Wp/2,Hp*.3,Wp);g.addColorStop(0,'rgba(255,236,205,.16)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,Wp,Hp);
+  const l=(Wp-ow*K)/2,t=pad;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=22;x.shadowOffsetY=12;x.fillStyle='#000';x.fillRect(l,t,ow*K,oh*K);x.restore();
+  drawFramed(x,l,t,K,f,art,w,h)}
+const AR_OK=(()=>{try{const a=document.createElement('a');return !!(a.relList&&a.relList.supports&&a.relList.supports('ar'))}catch(e){return false}})();
+// a stored (uncompressed) zip with every file's data on a 64-byte boundary, as USDZ requires
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xffffffff;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xffffffff)>>>0};
+function zipStore(files){ // files: [{name, data:Uint8Array}]
+  const parts=[],cen=[];let off=0;const enc=new TextEncoder();
+  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),base=30+nm.length,padN=(64-((off+base+4)%64))%64,ex=new Uint8Array(4+padN);
+    new DataView(ex.buffer).setUint16(0,0x1986,true);new DataView(ex.buffer).setUint16(2,padN,true);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,ex.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,ex,f.data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+ex.length+f.data.length}
+  const cs=cen.reduce((s,u)=>s+u.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'model/vnd.usdz+zip'})}
+async function printUSDZ(f,art,w,h){
+  const [ow,oh]=frOuter(f,w,h),M=.0254,W=ow*M,H=oh*M,D=f.c?.035:.02,px=Math.min(2048,Math.round(Math.max(ow,oh)*40)),K=px/Math.max(ow,oh);
+  const cv=document.createElement('canvas');cv.width=Math.round(ow*K);cv.height=Math.round(oh*K);drawFramed(cv.getContext('2d'),0,0,K,f,art,w,h);
+  const tex=new Uint8Array(await (await ThuleImg.toBlob(cv,.9)).arrayBuffer());
+  const hx=(W/2).toFixed(4),hy=(H/2).toFixed(4),d=D.toFixed(4),side=f.c||'#202022',rgb=[1,3,5].map(i=>(parseInt(side.slice(i,i+2),16)/255).toFixed(3)).join(', ');
+  const usda=`#usda 1.0
+(
+    customLayerData = {
+        string creator = "Thule"
+    }
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "Root" (
+    prepend apiSchemas = ["Preliminary_AnchoringAPI"]
+)
+{
+    token preliminary:anchoring:type = "plane"
+    token preliminary:planeAnchoring:alignment = "vertical"
+
+    def Mesh "Front" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(-${hx}, -${hy}, ${d}), (${hx}, -${hy}, ${d}), (${hx}, ${hy}, ${d}), (-${hx}, ${hy}, ${d})]
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1)] (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Root/Materials/Print>
+    }
+
+    def Mesh "Sides" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-${hx}, -${hy}, 0), (${hx}, -${hy}, 0), (${hx}, ${hy}, 0), (-${hx}, ${hy}, 0), (-${hx}, -${hy}, ${d}), (${hx}, -${hy}, ${d}), (${hx}, ${hy}, ${d}), (-${hx}, ${hy}, ${d})]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Root/Materials/Edge>
+    }
+
+    def Scope "Materials"
+    {
+        def Material "Print"
+        {
+            token outputs:surface.connect = </Root/Materials/Print/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Root/Materials/Print/Image.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = ${f.k==='metal'||f.k==='float'?'0.25':'0.45'}
+                token outputs:surface
+            }
+
+            def Shader "Coords"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Image"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/print.jpg@
+                float2 inputs:st.connect = </Root/Materials/Print/Coords.outputs:result>
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+        def Material "Edge"
+        {
+            token outputs:surface.connect = </Root/Materials/Edge/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (${rgb})
+                float inputs:metallic = 0
+                float inputs:roughness = 0.6
+                token outputs:surface
+            }
+        }
+    }
 }
-function plant(x,px,floorY,K){x.fillStyle='#6d5a49';rr(x,px-6*K,floorY-14*K,12*K,14*K,2);x.fill();x.strokeStyle='#3f6b48';x.lineWidth=Math.max(1.5,K*.8);x.lineCap='round';
-  for(let i=0;i<9;i++){const a=(i-4)/4;x.beginPath();x.moveTo(px,floorY-14*K);x.quadraticCurveTo(px+a*8*K,floorY-28*K,px+a*15*K,floorY-(36-Math.abs(a)*10)*K);x.stroke()}}
-function drawCorner(cv,room,f,art,w,h){ // close-up of the top-left corner at about 3 inches across per 40 px
-  const Wp=cv.clientWidth||180,Hp=cv.clientHeight||150,dpr=Math.min(3,devicePixelRatio||1);cv.width=Wp*dpr;cv.height=Hp*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
-  x.fillStyle=RCOL[room].wall[0];x.fillRect(0,0,Wp,Hp);const K=Math.max(12,Math.min(26,Wp/(f.fr+f.gap+f.mat+5)));
-  x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=12;x.shadowOffsetY=5;x.fillStyle='#000';const [ow,oh]=frOuter(f,w,h);x.fillRect(14,14,ow*K,oh*K);x.restore();
-  drawFramed(x,14,14,K,f,art,w,h)}
+`;
+  return zipStore([{name:'print.usda',data:new TextEncoder().encode(usda)},{name:'textures/print.jpg',data:tex}])}
+function openAR(blob,name){
+  // AR Quick Look opens from a link marked rel="ar" that holds an image; no pinch-resizing, so it stays life size
+  const a=document.createElement('a');a.rel='ar';a.href=URL.createObjectURL(blob)+'#allowsContentScaling=0';a.download=name;a.appendChild(document.createElement('img'));
+  a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href.split('#')[0]);a.remove()},60000)}
+
 function drawSwatch(cv,f,art){const Wp=64,Hp=52,dpr=Math.min(3,devicePixelRatio||1);cv.width=Wp*dpr;cv.height=Hp*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#2a2622';x.fillRect(0,0,Wp,Hp);
   const s=frSpec(f,16),pw=12,ph=8.5,[ow,oh]=frOuter(s,pw,ph),K=Math.min((Wp-10)/ow,(Hp-10)/oh);drawFramed(x,(Wp-ow*K)/2,(Hp-oh*K)/2,K,s,art,pw,ph)}
 
@@ -2684,7 +2760,7 @@ const prSize=(l,s)=>`${s}×${l}″`;
 function openPrint(){
   const p=PH.find(x=>x.id===ST.id),t=p&&findTarget(p.target),img=ST.prep.img,asp=Math.max(img.w,img.h)/Math.min(img.w,img.h),land=img.w>=img.h,px=Math.max(img.w,img.h);
   const sizes=PRINT_LONG.map(l=>({l,s:Math.round(l/asp)}));
-  let m,art,room=LS.get('anp.prroom')||'living',frk=LS.get('anp.prframe')||'metal';if(!ROOMS.some(r=>r.k===room))room='living';if(!FRAMES.some(f=>f.k===frk))frk='metal';
+  let m,art,frk=LS.get('anp.prframe')||'metal',arBlob=null,arKey='';if(!FRAMES.some(f=>f.k===frk))frk='metal';
   const measure=()=>{const r=stRender(ST.o,900);m=ThuleImg.assess(r);art=ThuleImg.toCanvas(r)};
   measure();
   const best=()=>sizes.map(z=>({z,sc:printScores(m,z.l,z.s,px,ST.o.mono)}));
@@ -2702,11 +2778,12 @@ function openPrint(){
     if(paperFirst)media.unshift(media.pop());
     const fin=v=>+v.toFixed(2)%1?String(+v.toFixed(2)).replace('.75','¾').replace('.5','½').replace('.25','¼').replace(/^0/,''):String(v);
     const sct=$('#sbody').scrollTop;
-    $('#sbody').innerHTML=`<div class="prooms hscroll">${ROOMS.map(r=>`<button data-pr="${r.k}" aria-pressed="${r.k===room}">${r.n}</button>`).join('')}</div>
-      <div class="wall"><canvas id="proom"></canvas></div>
+    $('#sbody').innerHTML=`<div class="wall"><canvas id="pbig"></canvas></div>
       <div class="pframes hscroll">${FRAMES.map(f=>`<button data-pf="${f.k}" aria-pressed="${f.k===frk}"><canvas></canvas><span>${f.n}</span></button>`).join('')}</div>
       <div class="psizes hscroll">${B.map(x=>`<button data-ps="${x.z.l}" aria-pressed="${x.z.l===sel}">${prSize(x.z.l,x.z.s)}</button>`).join('')}</div>
-      <div class="pclose"><div class="wall"><canvas id="pcorner"></canvas></div><div><b>${F.n} · ${prSize(z.l,z.s)}</b><span>${F.d}</span><small>${[F.mat?`${fin(F.mat)}″ mat`:'',F.fr?`${fin(F.fr)}″ frame`:'',F.gap?`${fin(F.gap)}″ gap`:''].filter(Boolean).join(', ')}${F.fr||F.mat?'<br>':''}About ${Math.round(ow)}×${Math.round(oh)}″ on the wall</small></div></div>
+      <div class="pinfo"><b>${F.n} · ${prSize(z.l,z.s)}</b><span>${F.d}</span><small>${[F.mat?`${fin(F.mat)}″ mat`:'',F.fr?`${fin(F.fr)}″ frame`:'',F.gap?`${fin(F.gap)}″ gap`:''].filter(Boolean).join(', ')}${F.fr||F.mat?' · ':''}${Math.round(ow)}×${Math.round(oh)}″ (${Math.round(ow*2.54)}×${Math.round(oh*2.54)} cm) on the wall</small>
+        ${AR_OK?`<button class="btn pri" id="par">${ico('cube')}See it on your wall</button>`:''}
+        <small>Over a sofa or bed, a print looks best at about two-thirds of the furniture’s width, with its bottom 8–10″ above it.</small></div>
       <div class="pscore"><b>${sc.total}</b><span>${printGrade(sc.total,sc.A[0].v)} at ${prSize(z.l,z.s)}${museum&&museum.z.l!==sel?`<br>Museum quality up to ${prSize(museum.z.l,museum.z.s)}`:''}</span></div>
       <div class="prows">${sc.A.map(a=>`<div class="prow"><span>${a.n}</span><i><s style="width:${a.v*10}%"></s></i><em>${Math.round(a.v)}</em></div>`).join('')}</div>
       <p class="pnote">${sc.ppi} pixels per inch at this size${sc.ppi<100?', so a lab will enlarge it and it will look soft up close':''}.</p>
@@ -2714,7 +2791,10 @@ function openPrint(){
       <h3 class="ph3">Where to print it</h3>${media.map((x,i)=>`<div class="pmed${i?'':' top'}"><b>${x.t}</b><span>${x.d}</span></div>`).join('')}
       <p class="pnote">Skip canvas: its weave softens stars and greys the sky. Order a test print at a small size first; screens look brighter than prints.</p>`;
     if(fix&&fix.go)$('#pfix').onclick=()=>{fix.go();draw()};
-    drawRoom($('#proom'),room,F,art,wIn,hIn);drawCorner($('#pcorner'),room,F,art,wIn,hIn);redify($('#proom'));redify($('#pcorner'));
+    drawBig($('#pbig'),F,art,wIn,hIn);redify($('#pbig'));
+    if(AR_OK)$('#par').onclick=async()=>{const b=$('#par'),key=[frk,sel,ST.id,JSON.stringify(ST.o)].join('|');
+      if(arKey!==key){b.disabled=true;b.lastChild.textContent='Building…';try{arBlob=await printUSDZ(F,art,wIn,hIn);arKey=key}catch(e){toast('Couldn’t build the 3D print: '+((e&&e.message)||e))}b.disabled=false;b.lastChild.textContent='See it on your wall'}
+      if(arBlob)openAR(arBlob,((t?t.id:p.target)+' '+z.s+'x'+z.l).replace(/[^\w .-]+/g,'')+'.usdz')};
     document.querySelectorAll('.pframes button').forEach(b=>{const c=b.querySelector('canvas');drawSwatch(c,FRAMES.find(f=>f.k===b.dataset.pf),art);redify(c)});
     $('#sbody').scrollTop=sct;
   };
@@ -2730,7 +2810,7 @@ function openPrint(){
     return null};
   openSheet({cls:'print',title:'Print',sub:esc(t?label(t):p.target),body:'',foot:`<button class="btn" id="pdone">Done</button><button class="btn pri" id="pfile">Save print file</button>`});
   draw();
-  $('#sbody').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){sel=+b.dataset.ps;draw();return}const r=e.target.closest('[data-pr]');if(r){room=r.dataset.pr;LS.set('anp.prroom',room);draw();return}const f=e.target.closest('[data-pf]');if(f){frk=f.dataset.pf;LS.set('anp.prframe',frk);draw()}});
+  $('#sbody').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){sel=+b.dataset.ps;draw();return}const f=e.target.closest('[data-pf]');if(f){frk=f.dataset.pf;LS.set('anp.prframe',frk);draw()}});
   $('#pdone').onclick=()=>closeSheet();
   $('#pfile').onclick=async()=>{const b=$('#pfile');b.disabled=true;b.textContent='Preparing…';await tick();
     try{const z=sizes.find(x=>x.l===sel),blob=await ThuleImg.toBlob(ThuleImg.toCanvas(stRender(ST.o)),.96);
