@@ -6,7 +6,7 @@
 <title>Thule</title>
 <meta name="claude:search" content="A stargazing and astrophotography planner that ranks the galaxies, nebulae, clusters and double stars worth photographing or viewing tonight from your location, telescope, camera or eyepieces, moon and clouds. It lists upcoming eclipses, oppositions, conjunctions and meteor showers, suggests filters and exposure settings, and keeps a log of photo sessions and visual observations with a Messier progress grid. Sleek dark night-sky look with altitude tracks from dusk to dawn, a phone tab bar and a red-light mode.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#06102a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-title" content="Thule">
@@ -19,7 +19,7 @@
    COLOUR near-black sky blue, starlight ink, hydrogen-alpha red accent, OIII teal support; red-light mode
    TYPE Inter Tight display + Inter text, tabular figures
    LAYOUT laptop: pill nav, figures beside the timeline, week strip, ranked picks; phone: chart first, bottom tab bar */
-:root{color-scheme:dark;--twi:#4f63b0;--bg:#05070d;--glow:rgba(70,95,200,.20);--surf:rgba(255,255,255,.035);--surf2:rgba(255,255,255,.07);--field:rgba(255,255,255,.05);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#eef2fb;--mute:#8e99b0;--acc:#ff5c70;--sup:#46d9cf;--moon:#dfe5f1;--c1:#ff5c70;--c2:#46d9cf;--c3:#9fb3ff;--c4:#f4a3d6;--c5:#d2ea7a;--solid:#0b0f19;--r:16px}
+:root{color-scheme:dark;--twi:#4f63b0;--bg:#06102a;--glow:rgba(60,110,255,.30);--surf:rgba(120,160,255,.06);--surf2:rgba(120,160,255,.11);--field:rgba(120,160,255,.08);--line:rgba(140,175,255,.13);--line2:rgba(140,175,255,.22);--ink:#eef2fb;--mute:#8fa3cc;--acc:#4f8cff;--sup:#46d9cf;--moon:#dfe5f1;--c1:#4f8cff;--c2:#46d9cf;--c3:#9fb3ff;--c4:#f4a3d6;--c5:#d2ea7a;--solid:#0a1736;--r:16px}
 :root.red{--twi:#6a1410;--bg:#000;--glow:rgba(120,0,0,.18);--surf:rgba(255,40,30,.05);--surf2:rgba(255,40,30,.10);--field:rgba(255,40,30,.06);--line:rgba(255,60,50,.16);--line2:rgba(255,60,50,.28);--ink:#ff6b5c;--mute:#b0443b;--acc:#ff3b2f;--sup:#e0503f;--moon:#c9493f;--c1:#ff3b2f;--c2:#e06a3c;--c3:#c2443a;--c4:#ff7d6e;--c5:#9e2f28;--solid:#0a0000}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
@@ -142,13 +142,13 @@ nav#nav a[aria-current]{color:var(--ink);background:var(--surf2);box-shadow:inse
 .pick{display:grid;grid-template-columns:56px minmax(0,2.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr);gap:14px;align-items:center;padding:14px 16px;cursor:pointer;transition:background .15s,border-color .15s}
 .pick:hover{background:var(--surf2);border-color:var(--line2)}
 .pick.hpick{display:block;position:relative;padding:0!important;overflow:hidden;border-radius:18px}
-.himg{aspect-ratio:16/10;background:radial-gradient(circle at 50% 45%,#16203d,#04060c 70%)}.himg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.himg{aspect-ratio:16/10;background:radial-gradient(circle at 50% 45%,#16203d,#04060c 70%)}:root.red .himg{background:radial-gradient(circle at 50% 45%,#2a0604,#000 70%)}:root.red .hrank,:root.red .albc i,:root.red .dhead .x{background:rgba(0,0,0,.6)}.himg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .hpick:hover .himg img{transform:scale(1.03)}
 .hrank{position:absolute;left:12px;top:12px;min-width:28px;height:28px;border-radius:99px;display:grid;place-items:center;font:700 14px "Inter Tight",sans-serif;color:#05070d;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .htag{position:absolute;right:12px;top:12px;margin:0!important}
 .hcap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(rgba(4,6,12,0),rgba(4,6,12,.82));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .hcap b{font:600 20px/1.2 "Inter Tight",sans-serif!important;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hgr{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:#fff;padding:4px 10px;border-radius:999px;background:rgba(5,7,13,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.hgr i{width:8px;height:8px;border-radius:50%}
+.hgr{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;color:#fff;padding:4px 10px;border-radius:999px;background:rgba(6,16,42,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.hgr i{width:8px;height:8px;border-radius:50%}
 :root.red .hcap b,:root.red .hgr{color:var(--ink)}:root.red .hgr i{background:var(--acc)!important}
 .hcap small{display:block!important;color:var(--mute);font-size:13px!important}
 .hrow{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:500;margin-top:4px}
@@ -311,7 +311,7 @@ footer{color:var(--mute);font-size:13px}
 .dcover{position:sticky;top:calc(-18px - env(safe-area-inset-top,0px));z-index:6;height:env(safe-area-inset-top,0px);margin:calc(-18px - env(safe-area-inset-top,0px)) -22px 0;background:#000}
 .dhead{position:relative;margin:0 -22px 0}
 .dhead .frame{border-radius:0;border:0;border-bottom:1px solid var(--line);height:240px}
-.dhead .x{position:absolute;top:10px;right:12px;float:none;background:rgba(5,7,13,.6);backdrop-filter:blur(6px);color:#fff;z-index:3}
+.dhead .x{position:absolute;top:10px;right:12px;float:none;background:rgba(6,16,42,.6);backdrop-filter:blur(6px);color:#fff;z-index:3}
 .dtitle{padding:14px 0 0}.dtitle h2{font-size:24px;margin:0;line-height:1.2}.dtitle p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .dtabs{position:sticky;top:-18px;z-index:4;margin:12px -22px 0;padding:6px 22px;background:var(--solid);border-bottom:1px solid var(--line)}
 .dtabs.subtabs{top:-18px}
@@ -395,7 +395,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .modesw svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 .tools #modeseg{order:1}.tools #locchip{order:0}.tools #redbtn{order:2}.tools #gearbtn{order:3}
 /* one calm theme: rank numbers are glass, not five colours */
-.hrank{background:rgba(5,7,13,.55);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hrank{background:rgba(6,16,42,.55);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .seg.big2 button[aria-pressed=true]{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
 @media(max-width:600px){.ndate{font-size:19px}.verdict b{font-size:17px}}
 /* Tonight: centred date, and the night as one sky card (moon + clouds over the night) */
@@ -447,7 +447,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .albc{position:relative;display:block;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--solid);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.35);transition:transform .15s}
 .alb:active .albc{transform:scale(.97)}.alb:focus-visible .albc{outline:2px solid var(--acc);outline-offset:2px}
 .albc img{width:100%;height:100%;object-fit:cover;display:block}
-.albc i{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:rgba(5,7,13,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 12px/22px Inter,sans-serif;font-style:normal;color:#fff;text-align:center}
+.albc i{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:rgba(6,16,42,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 12px/22px Inter,sans-serif;font-style:normal;color:#fff;text-align:center}
 .alb b{display:block;margin:8px 2px 0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alb small{display:block;margin:1px 2px 0;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .albv{margin-top:6px}.albback{all:unset;cursor:pointer;color:var(--acc);font-size:15px;font-weight:500;padding:6px 2px 10px;display:inline-block}
 .albhero{all:unset;cursor:pointer;display:block;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:var(--solid);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.4)}
@@ -1499,7 +1499,7 @@ function drawFrame(box,o,r){const W=box.clientWidth,Hh=box.clientHeight;if(!W||!
   const side=Math.max(W,Hh);
   let s=`<image class="sky" href="${skyUrl(o.ra,o.dec,side/sc/60,Math.min(1024,Math.round(side*1.6)))}" x="${cx-side/2}" y="${cy-side/2}" width="${side}" height="${side}"/>`;
   s+=`<g class="schem"><ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="var(--acc)" opacity=".28" transform="rotate(-25 ${cx} ${cy})"/><ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="none" stroke="var(--acc)" transform="rotate(-25 ${cx} ${cy})"/></g>`;
-  s+=`<path d="M0 0H${W}V${Hh}H0Z M${cx-fw/2} ${cy-fh/2}h${fw}v${fh}h${-fw}Z" fill="#05070d" fill-opacity=".6" fill-rule="evenodd"/><rect x="${cx-fw/2}" y="${cy-fh/2}" width="${fw}" height="${fh}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.5"/>`;
+  s+=`<path d="M0 0H${W}V${Hh}H0Z M${cx-fw/2} ${cy-fh/2}h${fw}v${fh}h${-fw}Z" fill="#06102a" fill-opacity=".6" fill-rule="evenodd"/><rect x="${cx-fw/2}" y="${cy-fh/2}" width="${fw}" height="${fh}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.5"/>`;
   s+=`<text x="${cx-fw/2+6}" y="${cy-fh/2+16}" style="paint-order:stroke;stroke:#000;stroke-width:3px">${(st.fw/60).toFixed(2)}° × ${(st.fh/60).toFixed(2)}°</text>`;
   box.querySelector('svg').innerHTML=s;
   skyWire(box,$('#dcap'),`Real sky photo (DSS2 survey) with your ${r.name} frame. A few hours of stacking gets you close to this; single frames show much less.`,'Sky photo unavailable (offline?), so this is a diagram of the object’s size in your frame.')}
@@ -3033,7 +3033,7 @@ async function sharePhoto(p){
   if(k===0){const card=async withIcon=>{
     const bmp=await createImageBitmap(p.full),W=Math.min(2048,bmp.width),s=W/bmp.width,H=Math.round(bmp.height*s),band=Math.round(W*.15),pad=Math.round(W*.04);
     const cv=document.createElement('canvas');cv.width=W;cv.height=H+band;const x=cv.getContext('2d');
-    x.drawImage(bmp,0,0,W,H);x.fillStyle='#05070d';x.fillRect(0,H,W,band);
+    x.drawImage(bmp,0,0,W,H);x.fillStyle='#06102a';x.fillRect(0,H,W,band);
     const F='-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif';
     x.fillStyle='#eef2fb';x.textBaseline='alphabetic';x.font=`600 ${Math.round(W*.042)}px ${F}`;x.fillText(t?label(t):p.target,pad,H+band*.42,W*.75);
     x.fillStyle='#8e99b0';x.font=`400 ${Math.round(W*.024)}px ${F}`;

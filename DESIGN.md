@@ -12,9 +12,10 @@ Follow them for new screens in this app, and use them as the starting point for 
 
 ## Look
 
-- **One calm theme.** A dark night-sky base, with neutral glass surfaces (soft translucent fills and thin light borders).
+- **One calm theme: midnight blue.** A deep navy night-sky base (#06102a) with a blue accent (#4f8cff) and blue-tinted glass surfaces (soft translucent fills and thin light borders).
   Colour is kept for meaning (status, cloud cover), never for decoration.
   Loud accent blocks are out: an earlier coral switch "dominated the screen" and was toned down to grey.
+  The owner chose midnight blue over a blue accent alone or a bright blue base: everything reads blue but stays dark. Red night mode stays red.
 - **The pictures are the focal point.** Photos of the targets should catch the eye first. Controls stay quiet: small icons, not big coloured buttons.
 - **Atmospheric, not chart-like.** Data drawn as a scene is preferred to rows of stats.
   The Tonight card (layout "C2") is the reference: the card is the night sky itself, with
