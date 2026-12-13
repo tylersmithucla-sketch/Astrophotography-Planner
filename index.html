@@ -3033,9 +3033,13 @@ function openPrint(){
     document.querySelectorAll('.pframes button').forEach(b=>{const c=b.querySelector('canvas');drawSwatch(c,FRAMES.find(f=>f.k===b.dataset.pf),art);redify(c)});
     $('#sbody').scrollTop=sct;
   };
-  const fixFor=(sc,B)=>{const order=sc.A.filter(a=>a.k!=='detail'&&a.v<8).sort((a,b)=>a.v-b.v);const a=sc.A[0].v<6?null:order[0];const o=ST.o;
+  const fixFor=(sc,B)=>{const FS=a=>a.k==='focus'||a.k==='subject',bad=sc.A.filter(a=>FS(a)&&a.v<=2.5).sort((x,y)=>(x.k==='subject'?0:1)-(y.k==='subject'?0:1));
+    // things the studio can change come first; focus and an empty frame only lead when they are severe (a retake, not an edit)
+    const order=bad.concat(sc.A.filter(a=>!FS(a)&&a.k!=='detail'&&a.v<8).sort((x,y)=>x.v-y.v),sc.A.filter(a=>FS(a)&&a.v>2.5&&a.v<8).sort((x,y)=>x.v-y.v));const a=sc.A[0].v<6?null:order[0];const o=ST.o;
     const apply=n=>()=>{studioSet({...o,...n,raw:false});measure()};
     if(!a){const d=sc.A[0];if(d.v<6.5){const ok=B.filter(x=>x.sc.A[0].v>=6.5).pop();return ok?{t:`this file has too few pixels for ${prSize(B.find(x=>x.z.l===sel).z.l,B.find(x=>x.z.l===sel).z.s)}. It stays sharp up to ${prSize(ok.z.l,ok.z.s)}.`,b:'Use that size',go:()=>{sel=ok.z.l}}:{t:'this file has too few pixels to print large and stay sharp up close. A longer session or a mosaic gives more detail.'}}return null}
+    if(a.k==='subject'&&bad[0]===a)return {t:'there is almost nothing in the frame to print. Check it is the right photo, or shoot again with the target in view.'};
+    if(a.k==='focus'&&bad[0]===a)return {t:'the picture is out of focus, and the studio can’t put focus back. Check focus on a bright star or the edge of the Moon and shoot again.'};
     if(o.raw)return {t:'this is the photo as it came in. The Natural look is a gentle place to start.',b:'Use Natural',go:apply((ST.mode==='photo'?LOOKS_PHOTO:LOOKS_ASTRO)[1].f(ST.D))};
     if(a.k==='noise')return {t:'the dark sky looks grainy. Smooth it a little more.',go:apply({smooth:Math.min(1,(+o.smooth||0)+.25)})};
     if(a.k==='even')return o.grad===false?{t:'one side of the sky is brighter. Turn on Glow fix.',go:apply({grad:true})}:{t:'the sky is still uneven, probably light pollution or nebulosity at the edges. Cropping at the lab can help.'};
