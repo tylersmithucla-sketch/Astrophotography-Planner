@@ -363,7 +363,7 @@ function assess(r) { // print-quality measures of a rendered picture (0–255 sc
   const run = (i, st) => { let mn = 1e9, mx = -1e9, g = 0, pv = 0; for (let k = 0; k < K; k++) { const v = L[i + k * st]; if (v < mn) mn = v; if (v > mx) mx = v; if (k) { const d = Math.abs(v - pv); if (d > g) g = d; } pv = v; } rng.push(mx - mn); jmp.push(g); };
   for (let y = 0; y < h; y += 2) for (let x = 0; x + K <= w; x += 2) run(y * w + x, 1);
   for (let y = 0; y + K <= h; y += 2) for (let x = 0; x < w; x += 2) run(y * w + x, w);
-  const sr = Float32Array.from(rng).sort(), top = sr.length ? sr[sr.length - 1] : 0, thr = Math.max(sr.length ? sr[Math.floor(.99 * sr.length)] : 0, .35 * (sr.length ? sr[Math.floor(.9995 * sr.length)] : 0), 3);
+  const sr = Float32Array.from(rng).sort(), top = sr.length ? sr[sr.length - 1] : 0, thr = Math.max(sr.length ? sr[Math.floor(.99 * sr.length)] : 0, .35 * (sr.length ? sr[Math.floor(.9995 * sr.length)] : 0), 12 * noise, 12); // grain alone never counts as detail
   const rat = [], big = []; for (let i = 0; i < rng.length; i++) if (rng[i] >= thr) { rat.push(jmp[i] / rng[i]); big.push(rng[i]); }
   const focus = rat.length >= 12 ? median(rat) : 0, edge = rat.length >= 12 ? median(big) : 0;
   return { sky, noise, cast, spread, hot: hot / n, crush: crush / n, mean, focus, edge };
