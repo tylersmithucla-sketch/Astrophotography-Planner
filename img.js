@@ -357,7 +357,16 @@ function assess(r) { // print-quality measures of a rendered picture (0–255 sc
     for (let y = Math.floor(j * h / gh); y < Math.floor((j + 1) * h / gh); y += 2) for (let x = Math.floor(i * w / gw); x < Math.floor((i + 1) * w / gw); x += 2) v.push(L[y * w + x]);
     if (v.length) cells.push(percentile(v, .25)); }
   const spread = percentile(cells, .55) - percentile(cells, .05); // the darker cells are sky; brighter ones hold the target
-  return { sky, noise, cast, spread, hot: hot / n, crush: crush / n, mean };
+  // focus and subject: look at short 7 px runs. A real edge or star jumps most of its height in one pixel when it is in focus
+  // and spreads over several when it is soft; a plain wall or ceiling has no strong run at all.
+  const K = 7, rng = [], jmp = [];
+  const run = (i, st) => { let mn = 1e9, mx = -1e9, g = 0, pv = 0; for (let k = 0; k < K; k++) { const v = L[i + k * st]; if (v < mn) mn = v; if (v > mx) mx = v; if (k) { const d = Math.abs(v - pv); if (d > g) g = d; } pv = v; } rng.push(mx - mn); jmp.push(g); };
+  for (let y = 0; y < h; y += 2) for (let x = 0; x + K <= w; x += 2) run(y * w + x, 1);
+  for (let y = 0; y + K <= h; y += 2) for (let x = 0; x < w; x += 2) run(y * w + x, w);
+  const sr = Float32Array.from(rng).sort(), top = sr.length ? sr[sr.length - 1] : 0, thr = Math.max(sr.length ? sr[Math.floor(.99 * sr.length)] : 0, .35 * (sr.length ? sr[Math.floor(.9995 * sr.length)] : 0), 3);
+  const rat = [], big = []; for (let i = 0; i < rng.length; i++) if (rng[i] >= thr) { rat.push(jmp[i] / rng[i]); big.push(rng[i]); }
+  const focus = rat.length >= 12 ? median(rat) : 0, edge = rat.length >= 12 ? median(big) : 0;
+  return { sky, noise, cast, spread, hot: hot / n, crush: crush / n, mean, focus, edge };
 }
 function toCanvas(r, cv) { cv = cv || document.createElement('canvas'); cv.width = r.w; cv.height = r.h; cv.getContext('2d').putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); return cv; }
 const toBlob = (cv, q) => new Promise(ok => cv.toBlob(ok, 'image/jpeg', q || .92));
