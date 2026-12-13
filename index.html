@@ -2706,7 +2706,7 @@ const dialVal=(d,o,D)=>{if(d.tog)return o.grad!==false?'on':'off';const v=+o[d.k
 const origKept=p=>!!(p.orig||p.osha||p.base||p.bsha);
 /* the studio opens on your photos ranked by how well they'd print; tap one to edit it */
 const WALL=LS.get('anp.wallsc')||{};
-const wallKey=p=>p.id+'|'+(p.at||0)+'|3';
+const wallKey=p=>p.id+'|'+(p.at||0)+'|4';
 function wallBest(p){ // the largest size that still prints well, from the photo as it is now
   const c=WALL[p.id];if(!c||c.k!==wallKey(p))return null;const asp=Math.max(c.w,c.h)/Math.min(c.w,c.h)||1.5;
   const B=PRINT_LONG.map(l=>({l,s:Math.round(l/asp),sc:printScores(c.m,l,Math.round(l/asp),Math.max(c.w,c.h),c.mono)}));
@@ -2726,7 +2726,7 @@ function renderPick(){
   const list=sortedPhotos().map(p=>({p,b:WALL[p.id]&&WALL[p.id].m?wallBest(p):null}));
   list.sort((a,c)=>(c.b?c.b.tier*1000+c.b.l*10+c.b.total/10:-1)-(a.b?a.b.tier*1000+a.b.l*10+a.b.total/10:-1));
   const nm=p=>{const t=findTarget(p.target);return esc(t?shortName(t)||label(t):p.target)};
-  const line=b=>!b?'Scoring…':b.tier===2?`Gallery quality up to ${prSize(b.l,b.s)}`:b.tier===1?`Good for the home up to ${prSize(b.l,b.s)}`:'Best kept small';
+  const line=b=>!b?'Scoring…':b.top<15?'Nothing to print here':b.tier===2?`Gallery quality up to ${prSize(b.l,b.s)}`:b.tier===1?`Good for the home up to ${prSize(b.l,b.s)}`:'Best kept small';
   const [h,...rest]=list;
   $('#stpick').innerHTML=`<button class="sthero" data-sp="${esc(h.p.id)}"><img src="${purl(h.p,'full')}" alt=""><span><span><b>${nm(h.p)}</b><small>${line(h.b)}</small></span>${h.b?`<em>${h.b.top}<small>print score</small></em>`:''}</span></button>
     <div class="stgrid">${rest.map(({p,b})=>`<button data-sp="${esc(p.id)}"><span class="stimg"><img src="${purl(p)}" alt="" loading="lazy">${b?`<em>${b.top}</em>`:''}</span><b>${nm(p)}</b><small>${line(b)}</small></button>`).join('')}</div>`}
@@ -2979,7 +2979,9 @@ function printScores(m,longIn,shortIn,px,mono){
   const hi=cl(10-Math.max(0,Math.log10(Math.max(m.hot,1e-6)/.0005))*3.3),col=mono?10:cl(10-(m.cast-2)*.6);
   const A=[{k:'detail',n:'Detail at this size',v:detail,w:1.5},{k:'noise',n:'Clean background',v:noise,w:1},{k:'even',n:'Even sky',v:even,w:1},{k:'black',n:'Rich blacks',v:black,w:1},{k:'hi',n:'Highlights kept',v:hi,w:1},{k:'col',n:'Natural colour',v:col,w:1},{k:'focus',n:'Sharp focus',v:focus,w:2},{k:'subject',n:'Something to see',v:subject,w:1}];
   // a print can't be better than its sharpness allows: low detail caps the total
-  const total=Math.round(Math.min(10*A.reduce((s,a)=>s+a.v*a.w,0)/A.reduce((s,a)=>s+a.w,0),Math.min(detail,focus,subject)*10+(detail<=focus&&detail<=subject?15:25)));
+  // nothing in the frame scores zero, and softness pulls the score down hard; a sharp, real subject is left alone
+  const gate=Math.min(1,Math.max(0,(subject-1)/4))*(.2+.8*Math.min(1,Math.max(0,(focus-1)/5)));
+  const total=Math.round(Math.min(10*A.reduce((s,a)=>s+a.v*a.w,0)/A.reduce((s,a)=>s+a.w,0),detail*10+15)*gate);
   return {A,total,ppi:Math.round(ppi)};
 }
 const printGrade=(t,d)=>t>=85?'Museum quality':t>=70?'Gallery quality':t>=55?'Good for the home':d<6?'Too large for this file':'Needs some work';
