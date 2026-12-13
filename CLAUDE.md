@@ -9,7 +9,8 @@ After finishing a change, ship it without asking:
 1. Test it first (open the page in headless Chromium at 440 × 858 and check the changed screens for errors), and say what you tested.
 2. Commit, push a `claude/<topic>` branch, open a pull request into `main`, and merge it.
    `main` is the live app (GitHub Pages), so don't merge anything you haven't tested.
-3. If a test fails or you couldn't test something, don't merge: report it instead.
+3. Merge after you've tested it, and give a brief summary of what you tested.
+4. If a test fails or you couldn't test something, don't merge: report it instead.
 
 Use the GitHub REST API (`gh api repos/.../pulls`), since GraphQL isn't available from Claude Code sessions.
 
