@@ -598,6 +598,20 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .subtabs:not(.dtabs)::before{left:calc(-1 * max(4vw,16px));right:calc(-1 * max(4vw,16px));top:-1px}
 .subtabs.stuck,.subtabs.stuck:not(.dtabs){background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .subtabs.stuck::before{opacity:1}
+.skyc .cs{display:block;position:relative;height:auto;min-height:6px;margin-top:6px;gap:0}.skyc .cs:has(.wtag){min-height:24px}.skyc .cs.two{min-height:48px}.skyc .cs .wisp{top:12px!important}
+.skyc .cs .wisp{position:absolute;top:50%;width:46px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(205,215,240,calc(var(--c) * .6));filter:blur(5px);pointer-events:none}
+.skyc .cs .wtag{position:absolute;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;color:var(--ink);background:rgba(0,0,0,.28);border-radius:999px;padding:2px 9px 2px 7px}
+.skyc .cs .wtag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root.red .skyc .cs .wisp{background:rgba(255,60,40,calc(var(--c) * .35))}
+.tpsum{display:flex;gap:22px;margin:4px 0 14px}.tpsum b{display:block;white-space:nowrap;font:600 24px "Inter Tight",Inter,sans-serif;line-height:1.05}.tpsum small{color:var(--mute);font-size:12.5px;line-height:1.3;display:block;margin-top:3px}
+.tps{display:grid;grid-template-columns:58px 16px 1fr;gap:0 8px;padding-bottom:14px;position:relative}
+.tps time{color:var(--mute);font-size:13px;text-align:right;padding-top:1px}
+.tps>i{position:relative}.tps>i::before{content:"";position:absolute;left:4px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.tps>i::after{content:"";position:absolute;left:7.5px;top:16px;bottom:-16px;width:1px;background:var(--line)}.tps:last-child>i::after{display:none}
+.tps.k>i::before{background:var(--acc);box-shadow:0 0 8px var(--acc)}.tps.dk>i::before{background:#000;border:1px solid var(--mute);width:7px;height:7px}
+.tps b{display:block;font-weight:600}.tps span{display:block;color:var(--mute);font-size:13.5px;line-height:1.4}
+.tpg{margin-top:6px;border-radius:12px;background:var(--surf2);padding:8px 10px;font-size:13px;color:var(--mute)}.tpg em{font-style:normal;color:var(--ink);font-weight:600}
+.tpck{display:flex;flex-direction:column;gap:8px}.tpck label{display:flex;gap:10px;align-items:center;font-size:14px}.tpck input{width:18px;height:18px;flex:none;margin:0}.tpck input:checked+span{color:var(--mute);text-decoration:line-through}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1262,7 +1276,7 @@ const WX={src:'none',hours:new Map(),at:null,err:''};
 const CLOUDOPTS=[['','Clouds?'],['5','Clear'],['25','Mostly clear'],['50','Partly cloudy'],['75','Mostly cloudy'],['95','Overcast']];
 async function loadWeather(){
   WX.hours.clear();WX.src='none';
-  const base=`https://api.open-meteo.com/v1/forecast?latitude=${P.loc.lat}&longitude=${P.loc.lon}&forecast_days=8&timeformat=unixtime&timezone=auto&hourly=cloud_cover,relative_humidity_2m,temperature_2m,dew_point_2m,wind_speed_10m`;
+  const base=`https://api.open-meteo.com/v1/forecast?latitude=${P.loc.lat}&longitude=${P.loc.lon}&forecast_days=8&timeformat=unixtime&timezone=auto&hourly=cloud_cover,relative_humidity_2m,temperature_2m,dew_point_2m,wind_speed_10m,precipitation_probability,weather_code,wind_gusts_10m`;
   WX.stale=false;
   const get=async(u,ms)=>{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
   // haze and wildfire smoke (aerosol optical depth), from Open-Meteo's air-quality forecast; optional
@@ -1272,7 +1286,7 @@ async function loadWeather(){
     // the usual stand-in for how steady the air is; if the service ever refuses these, fall back to plain cloud
     let j;try{j=await get(base+',cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_250hPa',7000)}catch(e){if(/HTTP 4/.test(e.message))j=await get(base,7000);else throw e}
     const h=j.hourly,v=(k,i)=>h[k]&&h[k][i]!=null?h[k][i]:null;
-    h.time.forEach((u,i)=>WX.hours.set(Math.floor(u/3600),{c:h.cloud_cover[i],rh:h.relative_humidity_2m[i],t:h.temperature_2m[i],dp:h.dew_point_2m[i],w:h.wind_speed_10m[i],lo:v('cloud_cover_low',i),mi:v('cloud_cover_mid',i),hi:v('cloud_cover_high',i),jet:v('wind_speed_250hPa',i)}));
+    h.time.forEach((u,i)=>WX.hours.set(Math.floor(u/3600),{c:h.cloud_cover[i],rh:h.relative_humidity_2m[i],t:h.temperature_2m[i],dp:h.dew_point_2m[i],w:h.wind_speed_10m[i],lo:v('cloud_cover_low',i),mi:v('cloud_cover_mid',i),hi:v('cloud_cover_high',i),jet:v('wind_speed_250hPa',i),p:v('precipitation_probability',i),wc:v('weather_code',i),g:v('wind_gusts_10m',i)}));
     const a=await aq;if(a&&a.hourly&&a.hourly.time)a.hourly.time.forEach((u,i)=>{const x=WX.hours.get(Math.floor(u/3600));if(x){x.aod=a.hourly.aerosol_optical_depth?a.hourly.aerosol_optical_depth[i]:null;x.dust=a.hourly.dust?a.hourly.dust[i]:null}});
     WX.src='live';WX.at=new Date();
     LS.set('anp.wx',{lat:P.loc.lat,lon:P.loc.lon,at:WX.at.getTime(),h:[...WX.hours.entries()]});
@@ -1596,11 +1610,21 @@ function renderSky(N,V){
   const path=segs.map(g=>`<path d="M${g.map(([a,b])=>a.toFixed(1)+','+b.toFixed(1)).join('L')}" fill="none" stroke="rgba(233,236,244,.5)" stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`).join('');
   const now=Date.now(),showNow=now>t0&&now<t1;let dot='';
   if(showNow){const s=S.reduce((a,b)=>Math.abs(b.d-now)<Math.abs(a.d-now)?b:a,S[0]);if(s&&s.moon>0)dot=`<span style="position:absolute;left:calc(${X(now)}% - 5px);top:calc(${72-s.moon/90*62}% - 5px);width:10px;height:10px;border-radius:50%;background:var(--moon);box-shadow:0 0 10px var(--moon)"></span>`}
-  // hourly clouds
-  const n=Math.max(1,Math.round((t1-t0)/H)),cells=[];let any=false;
-  for(let i=0;i<n;i++){const a=t0+i*(t1-t0)/n,b=a+(t1-t0)/n,c=S.filter(s=>s.d>=a&&s.d<b&&s.cloud!=null);
-    if(!c.length){cells.push('<i></i>');continue}any=true;const v=c.reduce((m,s)=>m+s.cloud,0)/c.length;
-    cells.push(`<i class="k${v<15?0:v<35?1:v<65?2:v<85?3:4}" title="${Math.round(v)}%"></i>`)}
+  // clouds only: soft wisps where it's cloudy, nothing when clear; small icons for rain, storms, fog and gusts
+  const n=Math.max(1,Math.round((t1-t0)/H)),hz0=[];
+  for(let i=0;i<n;i++){const a=t0+i*(t1-t0)/n,b=a+(t1-t0)/n,c=S.filter(s=>s.d>=a&&s.d<b);const cc=c.filter(s=>s.cloud!=null);
+    const w=c.map(s=>s.w).filter(Boolean),mx=k=>w.reduce((m,x)=>Math.max(m,x[k]==null?-1:+x[k]),-1);
+    hz0.push({a,b,v:cc.length?cc.reduce((m,s)=>m+s.cloud,0)/cc.length:null,p:mx('p'),g:mx('g'),th:w.some(x=>x.wc>=95),fog:w.some(x=>x.wc===45||x.wc===48)})}
+  const wisps=hz0.map(h=>h.v!=null&&h.v>=25?`<span class="wisp" style="left:${X((h.a+h.b)/2).toFixed(1)}%;--c:${(h.v/100).toFixed(2)}"></span>`:'').join('');
+  const mph=/^America\//.test(TZ()),gl=40; // gusts (km/h) that shake a small scope
+  const kinds=[['th','storm',h=>h.th],['rain','rain',h=>h.p>=40],['fog','fog',h=>h.fog],['wind','gusts',h=>h.g>=gl],['cloud','clouds',h=>h.v!=null&&h.v>=50]];
+  const tags=[];for(const [ic,word,f] of kinds){let st=null;hz0.forEach((h,i)=>{const on=f(h);if(on&&st==null)st=i;if((!on||i===n-1)&&st!=null){const en=on?i:i-1;
+      const g=Math.max(...hz0.slice(st,en+1).map(x=>x.g));tags.push({ic,a:hz0[st].a,b:hz0[en].b,txt:ic==='wind'?`gusts ${Math.round(mph?g/1.609:g)} ${mph?'mph':'km/h'}`:word});st=null}})}
+  const st0=tags.filter(t=>t.ic==='th');const tags2=tags.filter(t=>t.ic!=='rain'||!st0.some(u=>t.a<u.b+H&&t.b>u.a-H));
+  const CW=($('#skyc')&&$('#skyc').clientWidth-32)||370,wOf=t=>(t.txt.length+11)*6.6+30;
+  const shown=[];for(const t of tags2){const w=wOf(t),half=w/2/CW*100,x=clamp(X((t.a+t.b)/2),half,100-half);const row=[0,1].find(r=>!shown.some(u=>u.row===r&&Math.abs(u.x-x)*CW/100<(u.w+w)/2+6));if(row==null||shown.length>=4)continue;shown.push({...t,x,row,w})}
+  const hr=d=>ncT(new Date(Math.round(d/H)*H));
+  const tagH=shown.map(t=>`<span class="wtag" style="left:${t.x.toFixed(1)}%;top:${t.row?36:12}px">${WICON[t.ic]}${t.txt} ${hr(t.a)}–${hr(t.b)}</span>`).join('');const rows2=shown.some(t=>t.row);
   // hour marks every 2 h on the location's clock
   let h=Math.ceil(t0/9e5)*9e5;for(let k=0;k<8&&localMin(new Date(h))!==0;k++)h+=9e5;
   const hl=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',timeZone:TZ()}).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase());
@@ -1617,7 +1641,8 @@ function renderSky(N,V){
    <div class="srow"><div class="st l">${moonDisc(N.phase,48)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
    <div class="st r">${right}${cloudGlyph(38)}</div></div>
    <div class="vrow"><span class="lab">${N.astro?'dusk':'dark'} ${ncT(N.dusk)}</span><span class="vd" id="verdict" title="${esc(V.why)}"><i style="background:${V.col};box-shadow:0 0 10px ${V.col}"></i>${V.name}</span><span class="lab">${N.astro?'dawn':'light'} ${ncT(N.dawn)}</span></div>
-   <div class="cs" aria-hidden="true">${any||live?cells.join(''):''}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>`}
+   <div class="cs${rows2?' two':''}" aria-hidden="true">${wisps}${tagH}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>`}
+const WICON={th:'<svg viewBox="0 0 24 24"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg>',rain:'<svg viewBox="0 0 24 24"><path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/></svg>',fog:'<svg viewBox="0 0 24 24"><path d="M4 9h16M6 13h12M4 17h16"/></svg>',wind:'<svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/></svg>',cloud:'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10.5 3.8 3.8 0 0 0 7 18z"/></svg>'};
 function nightVerdict(N){const c=N.cloud,mh=N.moonlessH,dk=N.darkH||0;let lvl=mh>=5?3:mh>=3?2:mh>=1.5?1:0;const moonLvl=lvl;
   if(c!=null){if(c>=70)lvl=0;else if(c>=45)lvl=Math.min(lvl,1);else if(c>=25)lvl=Math.min(lvl,2)}
   const ev=moonEvent(N),moon=N.ill<.2||mh>=dk*.85?(ev.k==='set'?'moon sets early':ev.k==='rise'?'moon rises late':'moon out of the way'):mh<1?'bright moon all night':ev.k?`moon ${ev.k}s ${ncT(ev.t)}`:'moon up part of the night';
@@ -1767,7 +1792,41 @@ function renderTrips(){const r=rigNow(),home=homeB(),v=MODE()==='visual';
       <small class="mute">Up to ${fmtH(T.N.moonlessH)} of moonless dark · ${cl}</small>
       ${T.mw>=.5?`<div class="mw">Milky Way core up ${fmtH(T.mw)} in full darkness</div>`:''}
       ${T.picks.length?`<ul>${T.picks.map(x=>`<li data-id="${esc(x.e.o.id)}" data-k="${T.bk}"><span>${esc(label(x.e.o))}</span><small>${v?`${x.h.diff} → ${x.e.diff}`:`score ${x.h.score} → ${x.e.score}`}</small></li>`).join('')}</ul>`:''}
-      <div class="row">${ts?`<a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${ts.lat},${ts.lon}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn sm" data-goto="${T.bk}">Plan ${fmtD(fromKey(T.bk)).replace(/,.*/,'')}</button></div></div>`}).join(''):'<p class="mute">No new-moon weekends found in the next few months.</p>'}
+      <div class="row">${ts?`<a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${ts.lat},${ts.lon}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn sm" data-tplan="${T.bk}">Plan ${fmtD(fromKey(T.bk)).replace(/,.*/,'')}</button></div></div>`}).join(''):'<p class="mute">No new-moon weekends found in the next few months.</p>'}
+/* a night-of plan for a dark-site trip: when to leave, what to shoot in what order, what to bring */
+function openTripPlan(T){
+  const N=T.N,r=rigNow(),v=MODE()==='visual',ts=tripSite(),siteB=ts?zoneB(ts.z):2,home=homeB(),O=TO();
+  const drive=ts?ts.h:null,darkA=N.dusk||N.sunset,darkB=N.dawn||N.sunrise;
+  const arrive=new Date(Math.min((N.sunset||darkA).getTime()-20*60000,darkA.getTime()-80*60000)),leave=drive?new Date(arrive.getTime()-drive*3600000):null;
+  // order the targets by when they're highest, and split the dark hours between them
+  const ps=T.picks.filter(x=>x.e.hours>0&&x.e.first&&x.e.last).sort((a,b)=>a.e.tMax-b.e.tMax).slice(0,3);
+  const slots=[];ps.forEach((x,i)=>{const nx=ps[i+1],pv=slots[slots.length-1];let a=Math.max(x.e.first.getTime(),darkA.getTime(),pv?pv.b:0),b=Math.min(x.e.last.getTime(),darkB.getTime());
+    if(nx)b=Math.min(b,Math.max(a,(x.e.tMax.getTime()+nx.e.tMax.getTime())/2,nx.e.first.getTime()));if(b-a>=45*60000)slots.push({x,a,b})});
+  if(slots.length){slots[slots.length-1].b=Math.min(slots[slots.length-1].x.e.last.getTime(),darkB.getTime())}
+  {const keepB=P.loc.bortle;let all;P.loc.bortle=Math.min(home,siteB);try{all=evalAll(N,r)}finally{P.loc.bortle=keepB}
+   const used=new Set(slots.map(s=>s.x.e.o.id)),pool=all.filter(e=>keepE(e)&&e.hours>0&&e.first&&e.last&&e.score>=40&&!used.has(e.o.id)).sort((a,b)=>b.score-a.score);
+   const fill=(a,b)=>{if(b-a<75*60000)return;const c=pool.find(e=>!used.has(e.o.id)&&e.first.getTime()<=a+30*60000&&e.last.getTime()>=Math.min(b,a+2*3600000));if(!c)return;used.add(c.o.id);
+     const end=Math.min(b,c.last.getTime());slots.push({x:{e:c,filler:true},a:Math.max(a,c.first.getTime()),b:end});slots.sort((p,q)=>p.a-q.a);fill(end,b)};
+   const edges=[darkA.getTime(),...slots.flatMap(s=>[s.a,s.b]),darkB.getTime()];for(let i=0;i<edges.length;i+=2)fill(edges[i],edges[i+1]);slots.sort((p,q)=>p.a-q.a)}
+  const best=T.picks.slice().sort((a,b)=>b.gain-a.gain)[0];
+  const keep=P.loc.bortle;let plans;P.loc.bortle=Math.min(home,siteB);try{plans=slots.map(s=>v?null:plan(s.x.e.o,r,N,s.x.e))}finally{P.loc.bortle=keep}
+  const t=d=>ncT(d instanceof Date?d:new Date(d)),step=(tm,ti,tx,cls,extra)=>`<div class="tps${cls?' '+cls:''}"><time>${tm?t(tm):''}</time><i></i><div><b>${ti}</b>${tx?`<span>${tx}</span>`:''}${extra||''}</div></div>`;
+  const why=(s,i)=>s.x.filler?`A good use of the ${s.a<(darkA.getTime()+darkB.getTime())/2?'early evening':'hours before dawn'} while your main targets are low.`:s.x===best?'The reason for the trip: it gains the most from the dark sky.':i===0&&slots.length>1?'Start here: it’s highest early and sets first.':i===slots.length-1&&slots.length>1?'Highest late in the night.':`Highest around ${t(s.x.e.tMax)}.`;
+  const tl=[leave?step(leave,`Leave ${P.home?'home':esc(O.name||'')}`,'Arrive with daylight left to set up.'):'',
+    step(arrive,'Arrive and set up',v?'Set the scope out to cool, find a level spot, and let your eyes adjust: no white lights from here on.':'Level the scope on firm ground, power it on so it cools to the air, and check focus on a bright star.'),
+    step(darkA,'Fully dark',N.moonlessH>=N.darkH-.2?'No moon all night.':`Moon ${N.moonset&&N.moonset>darkA?'sets '+t(N.moonset):N.moonrise?'rises '+t(N.moonrise):'up part of the night'}.`,'dk'),
+    ...slots.map((s,i)=>{const p=plans[i];const set=v?`${esc(s.x.e.diff||'')}`:p?`${p.sub} s subs, about ${fmtH((s.b-s.a)/3600000*.9)} · ${esc(p.filter)}${p.mount&&p.mount.eq?' · EQ mode':''}`:'';
+      return step(s.a,esc(label(s.x.e.o)),why(s,i),'k',`<div class="tpg"><em>${t(s.a)}–${t(s.b)}</em>${set?' · '+set:''}</div>`)}),
+    T.mw>=.5?step(null,'Milky Way core',`Up ${fmtH(T.mw)} in full darkness before dawn: worth a wide shot on the phone or a camera.`,''):'',
+    step(darkB,'Dawn · pack up',drive?`About ${drive<1?'under an hour':(Math.round(drive*2)/2)+' h'} home. Take a break if you’re tired.`:'Pack up before the sky brightens.')].join('');
+  const cl=N.cloud!=null?`${Math.round(N.cloud)}%`:'—',clc=N.cloud!=null?'forecast cloud':'clouds: forecast comes about a week ahead';
+  const bring=[v?'Eyepieces, finder and a red light':(r&&isSmart(r)?'Charged scope and a power bank':'Batteries for the mount and camera'),
+    'Warm layers: dark sites get much colder than home',N.dew?'Dew heater or strap: dew is likely':'Dew strap or lens hood','Water, snacks and a chair','Open Thule once before you leave, so it works with no signal'];
+  openSheet({title:`${fmtD(fromKey(T.bk))} · Dark-sky trip`,sub:esc([ts?ts.n.replace(/,.*/,''):'a dark site',drive?`about ${drive<1?'1':(Math.round(drive*2)/2)} h from ${P.home?'home':'here'}`:'',`Bortle ${siteB}`].filter(Boolean).join(' · ')),
+    body:`<div class="tpsum"><div><b>${fmtH(N.moonlessH)}</b><small>moonless dark</small></div>${best?`<div><b>${v?esc(best.e.diff):`${best.h.score}→${best.e.score}`}</b><small>${esc(shortName(best.e.o)||label(best.e.o))}, home → there</small></div>`:''}<div><b>${cl}</b><small>${clc}</small></div></div>
+      <div class="tpl">${tl}</div><h3 class="uph3">Bring</h3><div class="tpck">${bring.map(x=>`<label><input type="checkbox"><span>${esc(x)}</span></label>`).join('')}</div>`,
+    foot:`${ts?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${ts.lat},${ts.lon}" target="_blank" rel="noopener">Directions</a>`:''}<button class="btn pri" id="tpgo">Open this night</button>`});
+  $('#tpgo').onclick=()=>{closeSheet();nightKey=T.bk;location.hash='tonight';setTimeout(()=>toast(`Planning the night of ${fmtD(fromKey(nightKey))}`),50)}}
 function renderEvents(){renderSoon();renderTrips();setUPane(uPane);
   if(!EV){$('#evlist').innerHTML='<p class="mute">Searching the next year…</p>';setTimeout(()=>{EV=computeEvents();renderEvents()},30);return}
   let m='',h='';EV.filter(e=>e.cat!=='Moon'&&e.d.getTime()>Date.now()+45*864e5).forEach(e=>{const mk=e.d.toLocaleDateString([],{month:'long',year:'numeric',timeZone:TZ()});if(mk!==m){m=mk;h+=`<div class="month">${mk}</div>`}
@@ -2089,7 +2148,7 @@ $('#v-events').addEventListener('click',e=>{if(e.target.closest('#homeset'))setH
 $('#usub').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setUPane(b.dataset.p)};
 $('#tmore').onclick=()=>{tLimit+=40;renderTargets()};
 $('#tq').addEventListener('input',()=>{tLimit=30});
-$('#trips').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){nightKey=g.dataset.goto;location.hash='tonight';setTimeout(()=>toast(`Planning the night of ${fmtD(fromKey(nightKey))}`),50);return}
+$('#trips').addEventListener('click',e=>{const tp=e.target.closest('[data-tplan]');if(tp){const T=TRIPS&&TRIPS.find(x=>x.bk===tp.dataset.tplan);if(T)openTripPlan(T);return}const g=e.target.closest('[data-goto]');if(g){nightKey=g.dataset.goto;location.hash='tonight';setTimeout(()=>toast(`Planning the night of ${fmtD(fromKey(nightKey))}`),50);return}
   const op=e.target.closest('[data-open]');if(op){nightKey=op.dataset.k;refresh();openDetail(op.dataset.open);toast(`Showing the night of ${fmtD(fromKey(nightKey))}`);return}
   if(e.target.closest('.tripx'))return;
   const li=e.target.closest('li[data-id]');if(!li)return;const was=li.classList.contains('open');
