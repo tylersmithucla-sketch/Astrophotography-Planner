@@ -27,6 +27,7 @@ Follow them for new screens in this app, and use them as the starting point for 
   - small hour marks.
 - **Seamless, not sectioned.** No divider lines or contrasting bands between the header, the summary card and the list.
   Bars get their glass background only while content scrolls under them. Avoid decorative colour bands, like the blue "bookends" on an earlier sky card.
+- **Titles live in the top bar.** Upcoming, Targets and Gallery put their name in the top bar's empty left side (Tonight has its date there), with no separate heading below. Use warm names over rigid ones: the Log tab became Gallery.
 - **Compact top section.** On the phone, pick #1 must be fully visible without scrolling.
   Fold summary info (like the night's verdict) into the card it describes rather than giving it its own line.
 - **Cards show only what helps you choose.** A pick card is the photo with the name and a one-word grade over it.
