@@ -586,7 +586,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .ptip b{color:var(--ink)}.ptip .btn{display:flex;margin-top:10px}
 .ph3{font-size:17px;margin:18px 20px 6px}
 .pmed{margin:8px 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
-.pmed b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}.pmed.top{background:var(--surf)}
+.pmed b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}.pmed.top{background:var(--surf)}.plabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.plabs .btn{text-decoration:none}
 /* soft top: the bar's tint and blur fade out below it instead of stopping at a hard edge */
 .top,:root.scrolled .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 .top::before,.subtabs:not(.dtabs)::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-22px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
@@ -2986,6 +2986,38 @@ function printScores(m,longIn,shortIn,px,mono){
 }
 const printGrade=(t,d)=>t>=85?'Museum quality':t>=70?'Gallery quality':t>=55?'Good for the home':d<6?'Too large for this file':'Needs some work';
 const prSize=(l,s)=>`${s}×${l}″`;
+
+/* a print file the labs read correctly: the JPEG is tagged sRGB and carries its print resolution (dpi) */
+const be32=(v,n)=>{const a=[];for(let i=n-1;i>=0;i--)a.push((v>>>(8*i))&255);return a};
+const s15=v=>be32(Math.round(v*65536)>>>0,4);
+function srgbICC(){
+  const asc=(s,n)=>{const a=[...s].map(c=>c.charCodeAt(0));while(a.length<n)a.push(0);return a};
+  const xyz=(x,y,z)=>[...asc('XYZ ',4),0,0,0,0,...s15(x),...s15(y),...s15(z)];
+  const curve=[...asc('curv',4),0,0,0,0,...be32(256,4)];
+  for(let i=0;i<256;i++){const c=i/255,v=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4),n=Math.round(v*65535);curve.push(n>>8,n&255)}
+  const name='sRGB IEC61966-2.1',dsc=[...asc('desc',4),0,0,0,0,...be32(name.length+1,4),...asc(name,name.length+1),...be32(0,4),...be32(0,4),0,0,...new Array(67).fill(0)];
+  const txt='Public domain',cpr=[...asc('text',4),0,0,0,0,...asc(txt,txt.length+1)];
+  const pad=a=>{const r=a.slice();while(r.length%4)r.push(0);return r};
+  const tags=[['desc',pad(dsc)],['cprt',pad(cpr)],['wtpt',xyz(.9642,1,.8249)],['rXYZ',xyz(.4360747,.2225045,.0139322)],['gXYZ',xyz(.3850649,.7168786,.0971045)],['bXYZ',xyz(.1430804,.0606169,.7141733)],['rTRC',curve],['gTRC',curve,1],['bTRC',curve,1]];
+  let off=128+4+tags.length*12;const table=[],body=[],at={};
+  tags.forEach(([sig,data,dup])=>{if(dup){table.push(...asc(sig,4),...be32(at.rTRC,4),...be32(data.length,4));return}
+    at[sig]=off;table.push(...asc(sig,4),...be32(off,4),...be32(data.length,4));body.push(...data);off+=data.length});
+  const total=off,h=new Array(128).fill(0);
+  const put=(i,a)=>a.forEach((b,k)=>h[i+k]=b);
+  put(0,be32(total,4));put(8,[2,0x10,0,0]);put(12,asc('mntr',4));put(16,asc('RGB ',4));put(20,asc('XYZ ',4));put(24,[7,0xE0,0,1,0,1,0,0,0,0,0,0]);put(36,asc('acsp',4));put(68,[...s15(.9642),...s15(1),...s15(.8249)]);
+  return new Uint8Array([...h,...be32(tags.length,4),...table,...body])}
+async function printReady(blob,ppi){
+  const b=new Uint8Array(await blob.arrayBuffer());if(b[0]!==0xFF||b[1]!==0xD8)return blob;
+  let rest=b.subarray(2);const d=Math.max(1,Math.min(65535,Math.round(ppi)));
+  if(rest[0]===0xFF&&rest[1]===0xE0&&String.fromCharCode(...rest.subarray(4,8))==='JFIF'){rest=rest.slice();rest[11]=1;rest[12]=d>>8;rest[13]=d&255;rest[14]=d>>8;rest[15]=d&255}
+  // some browsers already tag the picture with a profile; keep theirs rather than adding a second
+  for(let i=0;i+4<rest.length&&rest[i]===0xFF&&rest[i+1]!==0xDA;){const L=rest[i+2]<<8|rest[i+3];if(rest[i+1]===0xE2&&String.fromCharCode(...rest.subarray(i+4,i+15))==='ICC_PROFILE')return new Blob([new Uint8Array([0xFF,0xD8]),rest],{type:'image/jpeg'});i+=2+L}
+  const prof=srgbICC(),id=[...'ICC_PROFILE'].map(c=>c.charCodeAt(0)),len=2+id.length+1+2+prof.length;
+  const app2=new Uint8Array([0xFF,0xE2,len>>8,len&255,...id,0,1,1,...prof]);
+  // keep the JFIF header first, then the profile
+  const jf=rest[0]===0xFF&&rest[1]===0xE0?2+(rest[2]<<8|rest[3]):0;
+  return new Blob([new Uint8Array([0xFF,0xD8]),rest.subarray(0,jf),app2,rest.subarray(jf)],{type:'image/jpeg'})}
+const LABS=[['Bay Photo','https://www.bayphoto.com'],['Mpix','https://www.mpix.com'],['Nations Photo Lab','https://www.nationsphotolab.com']];
 function openPrint(){
   const p=PH.find(x=>x.id===ST.id),t=p&&findTarget(p.target),img=ST.prep.img,asp=Math.max(img.w,img.h)/Math.min(img.w,img.h),land=img.w>=img.h,px=Math.max(img.w,img.h);
   const sizes=PRINT_LONG.map(l=>({l,s:Math.round(l/asp)}));
@@ -3019,6 +3051,11 @@ function openPrint(){
       <p class="pnote">${sc.ppi} pixels per inch at this size${sc.ppi<100?', so a lab will enlarge it and it will look soft up close':''}.</p>
       ${fix?`<div class="ptip"><b>Fix first:</b> ${fix.t}${fix.go?`<button class="btn sm" id="pfix">${fix.b||'Fix it'}</button>`:''}</div>`:`<div class="ptip"><b>Ready.</b> Nothing stands out to fix at this size.</div>`}
       <h3 class="ph3">Where to print it</h3>${media.map((x,i)=>`<div class="pmed${i?'':' top'}"><b>${x.t}</b><span>${x.d}</span></div>`).join('')}
+      <h3 class="ph3">Order it</h3>
+      <div class="pmed"><b>1 · Save the print file</b><span>Tap Save print file below. It is a full-size sRGB JPEG tagged for ${Math.round(px/z.l)} pixels per inch at ${prSize(z.l,z.s)}${Math.round(px/z.l)<150?' (low for this size, so a lab will enlarge it; a smaller size will look sharper)':''}.</span></div>
+      <div class="pmed"><b>2 · Upload it to a lab and pick the same size</b><span>Choose ${prSize(z.l,z.s)}${paperFirst?', fine-art paper with a frame':', metal (ChromaLuxe) or acrylic'}. Turn off any auto-enhance or auto-crop, and pick the closest ratio so nothing is cut off. Add the frame or hanging kit there.</span>
+        <div class="plabs">${LABS.map(([n,u])=>`<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>
+      <div class="pmed"><b>3 · Ship it home</b><span>Enter your address at checkout. Labs usually take 3 to 7 working days and send it insured; check the box for damage before you sign.</span></div>
       <p class="pnote">Skip canvas: its weave softens stars and greys the sky. Order a test print at a small size first; screens look brighter than prints.</p>`;
     if(fix&&fix.go)$('#pfix').onclick=()=>{fix.go();draw()};
     $('#pcoll').onclick=async()=>{const b=$('#pcoll');b.disabled=true;b.textContent='Adding…';
@@ -3049,13 +3086,13 @@ function openPrint(){
     if(a.k==='subject')return {t:'there is almost nothing in the frame to print. Check it is the right photo, or shoot again with the target in view.'};
     if(a.k==='col')return {t:'the sky has a colour tint. Glow fix and a little less Color will neutralise it.',go:apply({grad:true,color:Math.max(0,+(o.color*.85).toFixed(2))})};
     return null};
-  openSheet({cls:'print',title:'Print',sub:esc(t?label(t):p.target),body:'',foot:`<button class="btn" id="pdone">Done</button><button class="btn pri" id="pfile">Save print file</button>`});
+  openSheet({cls:'print',title:'Print',sub:esc(t?label(t):p.target),body:'',foot:`<button class="btn" id="pdone">Done</button><button class="btn pri" id="pprintfile">Save print file</button>`});
   draw();
   $('#sbody').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){sel=+b.dataset.ps;draw();return}const f=e.target.closest('[data-pf]');if(f){frk=f.dataset.pf;LS.set('anp.prframe',frk);draw()}});
   $('#pdone').onclick=()=>closeSheet();
-  $('#pfile').onclick=async()=>{const b=$('#pfile');b.disabled=true;b.textContent='Preparing…';await tick();
-    try{const z=sizes.find(x=>x.l===sel),blob=await ThuleImg.toBlob(ThuleImg.toCanvas(stRender(ST.o)),.96);
-      const nm=((t?(t.id+(t.name&&t.name!==t.id?' '+shortName(t):'')):p.target)+' print '+z.s+'x'+z.l).replace(/[^\w .-]+/g,'').trim()+'.jpg';
+  $('#pprintfile').onclick=async()=>{const b=$('#pprintfile');b.disabled=true;b.textContent='Preparing…';await tick();
+    try{const z=sizes.find(x=>x.l===sel),cv=ThuleImg.toCanvas(stRender(ST.o)),blob=await printReady(await ThuleImg.toBlob(cv,.96),Math.max(cv.width,cv.height)/z.l);
+      const nm=((t?(t.id+(t.name&&t.name!==t.id?' '+shortName(t):'')):p.target)+' print '+z.s+'x'+z.l+'in '+cv.width+'x'+cv.height+'px').replace(/[^\w .-]+/g,'').trim()+'.jpg';
       const file=new File([blob],nm,{type:'image/jpeg'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(!e||e.name!=='AbortError')download(file)}}else download(file)}
     catch(e){toast('Couldn’t make the file: '+((e&&e.message)||e))}
