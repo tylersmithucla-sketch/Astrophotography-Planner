@@ -440,21 +440,25 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .skyc .cs i.k0{background:#30d158}.skyc .cs i.k1{background:#a3d94a}.skyc .cs i.k2{background:#f2c94c}.skyc .cs i.k3{background:#ff9f0a}.skyc .cs i.k4{background:#8a93a8}
 :root.red .skyc .vd i{background:var(--acc)!important;box-shadow:none!important}
 :root.red .skyc .cs i.k0,:root.red .skyc .cs i.k1{background:#ff3b2f}:root.red .skyc .cs i.k2{background:#c2443a}:root.red .skyc .cs i.k3{background:#7d2a24}:root.red .skyc .cs i.k4{background:#3d1512}
-.skyc .cond{display:flex;justify-content:center;gap:6px 18px;margin-top:6px;padding:4px 4px 8px}
-.skyc .ci{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border-radius:99px;color:var(--skt);font-size:12.5px;font-weight:600;-webkit-tap-highlight-color:transparent}
-.skyc .ci.off{opacity:.38}.skyc .ci.warn{color:#f2c94c}.skyc .ci small{font-size:10.5px;font-weight:500;opacity:.8;margin-left:2px}
-.skyc .ci svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.skyc .ci:active{opacity:.7}
+.skyc .cond{display:flex;justify-content:center;gap:6px 16px;margin-top:6px;padding:3px 4px 8px}
+.skyc .ci{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:99px;color:var(--skt);font-size:12.5px;font-weight:600;-webkit-tap-highlight-color:transparent;--c1:#e9f2ff;--c2:#8fb8ff}
+.skyc .ci.dew{--c1:#d3ecff;--c2:#4c97ea}.skyc .ci.haze{--c1:#d9cdb8;--c2:#a89572}.skyc .ci.air{--c1:#fff6d8;--c2:#ffd36b}
+.skyc .ci.warn{--c1:#ffe6a3;--c2:#f2a33a}.skyc .ci.warn.wind,.skyc .ci.warn.haze,.skyc .ci.warn.air{color:#f2c94c}
+.skyc .ci.off svg{opacity:.4;filter:saturate(.5)}.skyc .ci small{font-size:10.5px;font-weight:500;opacity:.8;margin-left:2px}
+.skyc .ci svg{width:25px;height:25px;overflow:visible}.skyc .ci:active{opacity:.7}
+:root.red .skyc .ci,:root.red .skyc .ci.dew,:root.red .skyc .ci.haze,:root.red .skyc .ci.air,:root.red .skyc .ci.warn{--c1:#ff9a90;--c2:#c2443a;color:var(--ink)}
 @keyframes ciwind{0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}}
 @keyframes cidew{0%,100%{transform:translateY(-.8px)}50%{transform:translateY(1.4px)}}
-@keyframes cihaze{0%,100%{transform:translateX(-2px);opacity:.6}50%{transform:translateX(2px);opacity:1}}
-@keyframes ciair{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.78);opacity:.55}}
-.skyc .ci.wind.on svg path{animation:ciwind var(--d,3.5s) ease-in-out infinite}.skyc .ci.wind.on svg path:nth-child(2){animation-delay:-.6s}.skyc .ci.wind.on svg path:nth-child(3){animation-delay:-1.2s}
-.skyc .ci.dew.on svg{animation:cidew 2.6s ease-in-out infinite}
-.skyc .ci.haze.on svg path{animation:cihaze 5s ease-in-out infinite}.skyc .ci.haze.on svg path:nth-child(2){animation-delay:-1.6s}.skyc .ci.haze.on svg path:nth-child(3){animation-delay:-3.2s}
-.skyc .ci.air.on svg{animation:ciair 3.4s ease-in-out infinite;transform-origin:center}.skyc .ci.air.fast svg{animation-duration:.9s}
-:root.red .skyc .ci.warn{color:var(--ink)}
-@media(prefers-reduced-motion:reduce){.skyc .ci svg,.skyc .ci svg path{animation:none!important}}.skyc .hrs{position:relative;height:15px;margin-top:3px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+@keyframes cihl{0%,100%{opacity:.6}50%{opacity:.25}}
+@keyframes cihaze{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@keyframes cigl{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+@keyframes cisp{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.82);opacity:.6}}
+.skyc .ci.wind.on .w1{animation:ciwind var(--d,3.5s) ease-in-out infinite}.skyc .ci.wind.on .w2{animation:ciwind var(--d,3.5s) ease-in-out -.7s infinite}.skyc .ci.wind.on .w3{animation:ciwind var(--d,3.5s) ease-in-out -1.4s infinite}
+.skyc .ci.dew.on svg{animation:cidew 2.6s ease-in-out infinite}.skyc .ci.dew.on .hl{animation:cihl 2.6s ease-in-out infinite}
+.skyc .ci.haze.on .hb1{animation:cihaze 6s ease-in-out infinite}.skyc .ci.haze.on .hb2{animation:cihaze 7s ease-in-out -2s infinite}.skyc .ci.haze.on .hb3{animation:cihaze 8s ease-in-out -4s infinite}
+.skyc .ci.air .gl,.skyc .ci.air .sp{transform-origin:14px 14px}
+.skyc .ci.air.on .gl{animation:cigl 3.4s ease-in-out infinite}.skyc .ci.air.on .sp{animation:cisp 3.4s ease-in-out infinite}.skyc .ci.air.fast .gl,.skyc .ci.air.fast .sp{animation-duration:.9s}
+@media(prefers-reduced-motion:reduce){.skyc .ci svg,.skyc .ci svg *{animation:none!important}}
 .skyc .now{z-index:-1;position:absolute;top:0;bottom:26px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 30%,rgba(255,255,255,.35))}
 /* one top row: night picker on the left, mode / red light / gear on the right */
 .top .drow{display:flex;align-items:center;gap:0;width:auto;max-width:none;margin:0;flex:0 1 auto;min-width:0}.top .drow[hidden]{display:none}
@@ -1600,8 +1604,12 @@ function renderSky(N,V){
   const right=live?`<div><span class="num">${cv==null?'—':Math.round(cv)+'%'}</span><span class="cap">${cword}</span></div>`
     :`<div><span class="num">${N.manual==null?'—':Math.round(N.manual)+'%'}</span><select id="cloudsel" aria-label="Expected clouds">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   // the night's air as four small icons (wind, dew, haze, steadiness); calm when fine, amber and livelier when not. Tap one for the plain sentence.
-  const CI={wind:'<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/>',dew:'<path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/>',haze:'<path d="M4 8h16M6 12h12M4 16h16"/>',air:'<path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z"/>'};
-  const chips=[];if(live){const stw=steadyOf(N),hz2=hazeOf(N),ci=(k,cls,tip,txt,style)=>chips.push(`<button type="button" class="ci ${k} ${cls}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"${style?` style="${style}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${CI[k]}</svg>${txt?`<span>${txt}</span>`:''}</button>`);
+  const CI={
+   wind:'<defs><linearGradient id="gw" gradientUnits="userSpaceOnUse" x1="2" x2="26" y1="0" y2="0"><stop offset="0" stop-color="var(--c2)" stop-opacity="0"/><stop offset=".4" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs><g fill="none" stroke="url(#gw)" stroke-width="2.3" stroke-linecap="round"><path class="w1" d="M3 9.5h14a3.4 3.4 0 1 0-3.4-3.4"/><path class="w2" d="M3 14.5h19.5a3.4 3.4 0 1 1-3.4 3.4"/><path class="w3" d="M6 19.5h9.5"/></g>',
+   dew:'<defs><linearGradient id="gd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs><path d="M14 3.5c4.2 5.4 7 8.7 7 12.2a7 7 0 0 1-14 0c0-3.5 2.8-6.8 7-12.2z" fill="url(#gd)"/><ellipse class="hl" cx="11.1" cy="16.2" rx="1.5" ry="3" fill="#fff" opacity=".6" transform="rotate(16 11.1 16.2)"/>',
+   haze:'<defs><filter id="fh" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.1"/></filter><radialGradient id="gh"><stop offset="0" stop-color="#fff2c9"/><stop offset="1" stop-color="#ffd98a"/></radialGradient></defs><circle cx="18" cy="9.5" r="5.5" fill="url(#gh)" opacity=".55"/><g filter="url(#fh)" fill="var(--c1)"><rect class="hb1" x="3" y="11.5" width="22" height="3.6" rx="1.8" opacity=".85"/><rect class="hb2" x="6" y="17" width="19" height="3.6" rx="1.8" opacity=".7"/><rect class="hb3" x="2" y="22.2" width="17" height="3" rx="1.5" fill="var(--c2)" opacity=".7"/></g>',
+   air:'<defs><radialGradient id="ga"><stop offset="0" stop-color="var(--c1)" stop-opacity=".55"/><stop offset="1" stop-color="var(--c2)" stop-opacity="0"/></radialGradient></defs><circle class="gl" cx="14" cy="14" r="12" fill="url(#ga)"/><path class="sp" d="M14 4.5l2.1 7.4L23.5 14l-7.4 2.1L14 23.5l-2.1-7.4L4.5 14l7.4-2.1z" fill="var(--c1)"/><circle cx="14" cy="14" r="2" fill="#fff"/>'};
+  const chips=[];if(live){const stw=steadyOf(N),hz2=hazeOf(N),ci=(k,cls,tip,txt,style)=>chips.push(`<button type="button" class="ci ${k} ${cls}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"${style?` style="${style}"`:''}><svg viewBox="0 0 28 28" aria-hidden="true">${CI[k]}</svg>${txt?`<span>${txt}</span>`:''}</button>`);
     if(N.wind!=null){const sp=Math.round(mph?N.wind/1.609:N.wind),u=mph?'mph':'km/h';ci('wind',N.wind>=30?'on warn':'on',`Wind about ${sp} ${u}${N.wind>=30?', enough to shake a small scope':''}`,`${sp}<small>${u}</small>`,`--d:${(4.6-Math.min(N.wind,45)/12).toFixed(1)}s`)}
     ci('dew',N.dew?'on':'off',N.dew?'Dew is likely: use a dew strap':'Dew is unlikely');
     if(N.aod!=null)ci('haze',hz2==='smoky'?'on warn':hz2?'on':'off',hz2==='smoky'?'Smoky air: faint targets will look dim':hz2?'Some haze in the air':'Little haze in the air');
