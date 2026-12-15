@@ -440,7 +440,21 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .skyc .cs i.k0{background:#30d158}.skyc .cs i.k1{background:#a3d94a}.skyc .cs i.k2{background:#f2c94c}.skyc .cs i.k3{background:#ff9f0a}.skyc .cs i.k4{background:#8a93a8}
 :root.red .skyc .vd i{background:var(--acc)!important;box-shadow:none!important}
 :root.red .skyc .cs i.k0,:root.red .skyc .cs i.k1{background:#ff3b2f}:root.red .skyc .cs i.k2{background:#c2443a}:root.red .skyc .cs i.k3{background:#7d2a24}:root.red .skyc .cs i.k4{background:#3d1512}
-.skyc .cond{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:6px;padding:7px 4px 8px;border-top:0;opacity:.9;font-size:12px;color:var(--skt)}.skyc .hrs{position:relative;height:15px;margin-top:3px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+.skyc .cond{display:flex;justify-content:center;gap:6px 18px;margin-top:6px;padding:4px 4px 8px}
+.skyc .ci{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border-radius:99px;color:var(--skt);font-size:12.5px;font-weight:600;-webkit-tap-highlight-color:transparent}
+.skyc .ci.off{opacity:.38}.skyc .ci.warn{color:#f2c94c}.skyc .ci small{font-size:10.5px;font-weight:500;opacity:.8;margin-left:2px}
+.skyc .ci svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.skyc .ci:active{opacity:.7}
+@keyframes ciwind{0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}}
+@keyframes cidew{0%,100%{transform:translateY(-.8px)}50%{transform:translateY(1.4px)}}
+@keyframes cihaze{0%,100%{transform:translateX(-2px);opacity:.6}50%{transform:translateX(2px);opacity:1}}
+@keyframes ciair{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.78);opacity:.55}}
+.skyc .ci.wind.on svg path{animation:ciwind var(--d,3.5s) ease-in-out infinite}.skyc .ci.wind.on svg path:nth-child(2){animation-delay:-.6s}.skyc .ci.wind.on svg path:nth-child(3){animation-delay:-1.2s}
+.skyc .ci.dew.on svg{animation:cidew 2.6s ease-in-out infinite}
+.skyc .ci.haze.on svg path{animation:cihaze 5s ease-in-out infinite}.skyc .ci.haze.on svg path:nth-child(2){animation-delay:-1.6s}.skyc .ci.haze.on svg path:nth-child(3){animation-delay:-3.2s}
+.skyc .ci.air.on svg{animation:ciair 3.4s ease-in-out infinite;transform-origin:center}.skyc .ci.air.fast svg{animation-duration:.9s}
+:root.red .skyc .ci.warn{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.skyc .ci svg,.skyc .ci svg path{animation:none!important}}.skyc .hrs{position:relative;height:15px;margin-top:3px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
 .skyc .now{z-index:-1;position:absolute;top:0;bottom:26px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 30%,rgba(255,255,255,.35))}
 /* one top row: night picker on the left, mode / red light / gear on the right */
 .top .drow{display:flex;align-items:center;gap:0;width:auto;max-width:none;margin:0;flex:0 1 auto;min-width:0}.top .drow[hidden]{display:none}
@@ -1585,13 +1599,14 @@ function renderSky(N,V){
   const cword=cv==null?'No forecast':((thin?'thin high cloud':cloudWord(cv))+(hz?(hz==='smoky'?', smoky':', hazy'):'')).replace(/^./,m=>m.toUpperCase());
   const right=live?`<div><span class="num">${cv==null?'—':Math.round(cv)+'%'}</span><span class="cap">${cword}</span></div>`
     :`<div><span class="num">${N.manual==null?'—':Math.round(N.manual)+'%'}</span><select id="cloudsel" aria-label="Expected clouds">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
-  // one quiet line for the night's air: wind, dew, haze, steadiness (only with a live forecast)
-  const cparts=[];if(live){const stw=steadyOf(N);
-    if(N.wind!=null)cparts.push(`Wind ${Math.round(mph?N.wind/1.609:N.wind)} ${mph?'mph':'km/h'}`);
-    cparts.push(N.dew?'Dew likely':'Dew unlikely');
-    if(N.aod!=null)cparts.push(hazeOf(N)==='smoky'?'Smoky air':hazeOf(N)==='hazy'?'Some haze':'Little haze');
-    if(stw)cparts.push(stw==='steady'?'Steady air':stw==='fair'?'Fair air':'Unsteady air')}
-  const cond=cparts.length?`<div class="cond">${cparts.map(x=>`<span>${x}</span>`).join('')}</div>`:'';
+  // the night's air as four small icons (wind, dew, haze, steadiness); calm when fine, amber and livelier when not. Tap one for the plain sentence.
+  const CI={wind:'<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/>',dew:'<path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/>',haze:'<path d="M4 8h16M6 12h12M4 16h16"/>',air:'<path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z"/>'};
+  const chips=[];if(live){const stw=steadyOf(N),hz2=hazeOf(N),ci=(k,cls,tip,txt,style)=>chips.push(`<button type="button" class="ci ${k} ${cls}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"${style?` style="${style}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${CI[k]}</svg>${txt?`<span>${txt}</span>`:''}</button>`);
+    if(N.wind!=null){const sp=Math.round(mph?N.wind/1.609:N.wind),u=mph?'mph':'km/h';ci('wind',N.wind>=30?'on warn':'on',`Wind about ${sp} ${u}${N.wind>=30?', enough to shake a small scope':''}`,`${sp}<small>${u}</small>`,`--d:${(4.6-Math.min(N.wind,45)/12).toFixed(1)}s`)}
+    ci('dew',N.dew?'on':'off',N.dew?'Dew is likely: use a dew strap':'Dew is unlikely');
+    if(N.aod!=null)ci('haze',hz2==='smoky'?'on warn':hz2?'on':'off',hz2==='smoky'?'Smoky air: faint targets will look dim':hz2?'Some haze in the air':'Little haze in the air');
+    if(stw)ci('air',stw==='unsteady'?'on warn fast':stw==='fair'?'on':'off',stw==='steady'?'Steady air: good for fine detail':stw==='fair'?'Fair air: some blur in fine detail':'Unsteady air: expect soft detail')}
+  const cond=chips.length?`<div class="cond">${chips.join('')}</div>`:'';
   const el=$('#skyc');
   el.setAttribute('aria-label',`${V.name}: ${V.why.replace(/\.$/,'')}. Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}${hz?', '+hz:''}. Dark ${ncT(N.dusk)} to ${ncT(N.dawn)}.`);
   el.innerHTML=`<div class="stars"></div><svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
@@ -2047,6 +2062,7 @@ function tabPager(area,tabs,panes,go,ok){pager(area,{ok,
 tabPager(document.querySelector('#v-events .wrap'),'#usub','#v-events .upane',k=>setUPane(k));
 tabPager(document.querySelector('#v-log .wrap'),'#lsub','#v-log .lpane',k=>setLPane(k),()=>lPane!=='add');
 $('#planets').addEventListener('click',e=>{const li=e.target.closest('[data-planet]');if(li)openPlanet(li.dataset.planet)});$('#planets').addEventListener('keydown',e=>{const li=e.target.closest('[data-planet]');if(li&&e.key==='Enter')openPlanet(li.dataset.planet)});
+$('#skyc').addEventListener('click',e=>{const c=e.target.closest('.ci[data-tip]');if(c)toast(c.dataset.tip)});
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
 $('#rigsel').onchange=e=>{if(!e.target.value)return;if(MODE()==='visual')P.activeVisual=e.target.value;else P.activeRig=e.target.value;saveProfile();refresh()};
 $('#modeseg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===mode)return;mode=b.dataset.m;try{localStorage.setItem('anp.mode',mode)}catch(x){}drawerRig=null;refresh()};
