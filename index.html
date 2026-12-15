@@ -440,7 +440,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .skyc .cs i.k0{background:#30d158}.skyc .cs i.k1{background:#a3d94a}.skyc .cs i.k2{background:#f2c94c}.skyc .cs i.k3{background:#ff9f0a}.skyc .cs i.k4{background:#8a93a8}
 :root.red .skyc .vd i{background:var(--acc)!important;box-shadow:none!important}
 :root.red .skyc .cs i.k0,:root.red .skyc .cs i.k1{background:#ff3b2f}:root.red .skyc .cs i.k2{background:#c2443a}:root.red .skyc .cs i.k3{background:#7d2a24}:root.red .skyc .cs i.k4{background:#3d1512}
-.skyc .hrs{position:relative;height:15px;margin-top:3px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+.skyc .cond{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:6px;padding:7px 4px 8px;border-top:0;opacity:.9;font-size:12px;color:var(--skt)}.skyc .hrs{position:relative;height:15px;margin-top:3px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
 .skyc .now{z-index:-1;position:absolute;top:0;bottom:26px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 30%,rgba(255,255,255,.35))}
 /* one top row: night picker on the left, mode / red light / gear on the right */
 .top .drow{display:flex;align-items:center;gap:0;width:auto;max-width:none;margin:0;flex:0 1 auto;min-width:0}.top .drow[hidden]{display:none}
@@ -1585,13 +1585,20 @@ function renderSky(N,V){
   const cword=cv==null?'No forecast':((thin?'thin high cloud':cloudWord(cv))+(hz?(hz==='smoky'?', smoky':', hazy'):'')).replace(/^./,m=>m.toUpperCase());
   const right=live?`<div><span class="num">${cv==null?'—':Math.round(cv)+'%'}</span><span class="cap">${cword}</span></div>`
     :`<div><span class="num">${N.manual==null?'—':Math.round(N.manual)+'%'}</span><select id="cloudsel" aria-label="Expected clouds">${CLOUDOPTS.map(([v,t])=>`<option value="${v}" ${String(N.manual??'')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
+  // one quiet line for the night's air: wind, dew, haze, steadiness (only with a live forecast)
+  const cparts=[];if(live){const stw=steadyOf(N);
+    if(N.wind!=null)cparts.push(`Wind ${Math.round(mph?N.wind/1.609:N.wind)} ${mph?'mph':'km/h'}`);
+    cparts.push(N.dew?'Dew likely':'Dew unlikely');
+    if(N.aod!=null)cparts.push(hazeOf(N)==='smoky'?'Smoky air':hazeOf(N)==='hazy'?'Some haze':'Little haze');
+    if(stw)cparts.push(stw==='steady'?'Steady air':stw==='fair'?'Fair air':'Unsteady air')}
+  const cond=cparts.length?`<div class="cond">${cparts.map(x=>`<span>${x}</span>`).join('')}</div>`:'';
   const el=$('#skyc');
   el.setAttribute('aria-label',`${V.name}: ${V.why.replace(/\.$/,'')}. Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}${hz?', '+hz:''}. Dark ${ncT(N.dusk)} to ${ncT(N.dawn)}.`);
   el.innerHTML=`<div class="stars"></div><svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
    <div class="srow"><div class="st l">${moonDisc(N.phase,48)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
    <div class="st r">${right}${cloudGlyph(38)}</div></div>
    <div class="vrow"><span class="lab">${N.astro?'dusk':'dark'} ${ncT(N.dusk)}</span><span class="vd" id="verdict" title="${esc(V.why)}"><i style="background:${V.col};box-shadow:0 0 10px ${V.col}"></i>${V.name}</span><span class="lab">${N.astro?'dawn':'light'} ${ncT(N.dawn)}</span></div>
-   <div class="cs${rows2?' two':''}" aria-hidden="true">${wisps}${tagH}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>`}
+   <div class="cs${rows2?' two':''}" aria-hidden="true">${wisps}${tagH}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>${cond}`}
 const WICON={th:'<svg viewBox="0 0 24 24"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg>',rain:'<svg viewBox="0 0 24 24"><path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/></svg>',fog:'<svg viewBox="0 0 24 24"><path d="M4 9h16M6 13h12M4 17h16"/></svg>',wind:'<svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/></svg>',cloud:'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10.5 3.8 3.8 0 0 0 7 18z"/></svg>'};
 function nightVerdict(N){const c=N.cloud,mh=N.moonlessH,dk=N.darkH||0;let lvl=mh>=5?3:mh>=3?2:mh>=1.5?1:0;const moonLvl=lvl;
   if(c!=null){if(c>=70)lvl=0;else if(c>=45)lvl=Math.min(lvl,1);else if(c>=25)lvl=Math.min(lvl,2)}
