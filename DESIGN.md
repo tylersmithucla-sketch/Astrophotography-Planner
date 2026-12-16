@@ -58,3 +58,6 @@ A block at the end of the stylesheet in `index.html` ("one system") holds these 
 - **Selected picture tiles** (types, looks, print types) get a 2 px white ring. Blue is for the one main action and for status.
 - **Cards** (panels, notes, order boxes) all use the same 16 px corner radius.
 - **Rows of filters wrap** on the phone instead of scrolling off the edge.
+
+## Symmetry and width
+Rows of controls span the full content width and line up with the cards above and below (equal-width segments, no ragged right edge or dead space). Check edges align before shipping.
