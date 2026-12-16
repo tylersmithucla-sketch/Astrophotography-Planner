@@ -531,7 +531,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .bkprev{display:flex;gap:10px;margin:4px 0 14px}.bkprev canvas{width:180px;height:180px;border-radius:4px;flex:none;box-shadow:0 0 0 1px var(--line2)}
 .bkmed .pmed{margin:8px 0}
 .bktitle{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-bottom:14px}
-#pcoll{width:100%;margin:8px 0 6px}
+#pcoll,#pbuy{width:100%;margin:8px 0 6px}
 :root.red .cwall{background:linear-gradient(180deg,#2a0603,#180201)}:root.red .plq{background:#1a0302;color:var(--ink);box-shadow:0 0 0 1px var(--line2)}:root.red .plq span,:root.red .plq i{color:var(--mute)}
 :root.red .cthumbs img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 .sthero{all:unset;cursor:pointer;display:block;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;width:100%;background:var(--solid);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.4)}
@@ -593,6 +593,11 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .pq.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;color:var(--ink);font-size:16px}.pq.tot b{font-weight:600}
 .pbuy .btn.pri{display:flex;width:100%;margin-top:12px}.pset{display:grid;gap:8px}.pset label{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}.pset .prow2{display:grid;grid-template-columns:1fr 64px 92px;gap:8px}
 .pord{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.pord b{font-size:13px}.po{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);padding:5px 0}.po em{font-style:normal;color:var(--ink);text-align:right}.pord .btn{margin-top:6px}
+.rev{padding:0 16px 20px}.rev .ph3{margin:16px 0 6px;padding:0}
+.rvbox{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surf);font-size:14px;color:var(--mute)}
+.rvbox b{display:block;color:var(--ink);font-size:15px;font-weight:600}.rvbox span{display:block;margin-top:3px;line-height:1.4}.rvbox small{display:block;margin-top:6px;font-size:13px;line-height:1.4}.rvbox a{color:var(--sup)}
+.rvbox .em{font-style:normal;color:var(--ink);font-weight:600}.rvbox .pmute{display:inline;color:var(--mute)}.rvbox small.pmsg{color:#ff8a7a}.rvbox .pq{padding:4px 0}.rvbox #pprice small{margin-top:8px}.rvbox .pset{margin:0}
+.rvok{padding:12px 14px;border-radius:14px;background:rgba(80,200,140,.12);border:1px solid rgba(80,200,140,.4);margin-bottom:6px}.rvok b{display:block;font-size:15px}.rvok span{font-size:13px;color:var(--mute);line-height:1.4}
 .pcols{display:flex;gap:8px;padding:6px 16px 2px;margin:0}
 .pcols button{all:unset;flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);cursor:pointer;padding:3px 9px 3px 4px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
 .pcols i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:block}
@@ -3021,8 +3026,12 @@ function openPrint(){
   const pickSel=()=>{const b=best(),g=b.filter(x=>x.sc.total>=70).pop()||b.filter(x=>x.sc.total>=55).pop();return (g||b[0]).z.l};
   const useFrame=k=>{const keep=sel;frk=k;LS.set('anp.prframe',k);sizes=sizesFor(frFind(k).ty,asp);sel=sizes.some(z=>z.l===keep)?keep:keep?sizes.reduce((a,z)=>Math.abs(z.l-keep)<Math.abs(a.l-keep)?z:a).l:pickSel()};
   sel=pickSel();
-  const buyHTML=(F,z)=>{const c=SHOP.get(),a=c.addr||{},ok=!!(c.url&&c.token&&a.line1&&a.city&&a.state&&a.zip&&a.name),test=c.live!==true,orders=ORDERS.get().slice(0,3);
-    const setupForm=`<div class="pset"><label>Relay address<input id="sh-url" placeholder="https://thule-shop.yourname.workers.dev" value="${esc(c.url||'')}" autocapitalize="off" autocorrect="off"></label>
+  const FOOTP=`<button class="btn" id="pdone">Done</button><button class="btn pri" id="pprintfile">Save print file</button>`,SUB=esc(t?label(t):p.target);
+  let view='print',curQ=null,placed=null;
+  const eta=()=>{const f=d=>new Date(Date.now()+d*864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'});return `${f(7)} – ${f(14)}`};
+  const toReview=()=>{view='review';placed=null;draw()};
+  const toPrint=()=>{view='print';$('#sht').innerHTML=`Print<small>${SUB}</small>`;$('#sfoot').innerHTML=FOOTP;wirePrintFoot();draw()};
+  const setupForm=(c,a,test)=>`<div class="pset"><label>Relay address<input id="sh-url" placeholder="https://thule-shop.yourname.workers.dev" value="${esc(c.url||'')}" autocapitalize="off" autocorrect="off"></label>
       <label>App password<input id="sh-tok" type="password" placeholder="the APP_TOKEN you set" value="${esc(c.token||'')}" autocomplete="off"></label>
       <label>Name<input id="sh-name" value="${esc(a.name||'')}" autocomplete="name"></label>
       <label>Street<input id="sh-l1" value="${esc(a.line1||'')}" autocomplete="address-line1"></label>
@@ -3031,32 +3040,48 @@ function openPrint(){
       <label>Email for tracking (optional)<input id="sh-em" type="email" value="${esc(a.email||'')}" autocomplete="email"></label>
       <label>Mode<select id="sh-mode"><option value="test"${test?' selected':''}>Test: nothing is printed or charged</option><option value="live"${test?'':' selected'}>Real orders</option></select></label>
       <button class="btn pri" id="sh-save">Save</button><small id="sh-msg" class="pmsg"></small></div>`;
+  const drawReview=()=>{
+    const B=best(),cur=B.find(x=>x.z.l===sel),sc=cur.sc,z=cur.z,c=SHOP.get(),a=c.addr||{},test=c.live!==true,ok=!!(c.url&&c.token&&a.line1&&a.city&&a.state&&a.zip&&a.name&&!setup);
+    const F=frSpec(frFind(frk),z.l),{wIn,hIn}=frFit(F,z.l,z.s,land),[ow,oh]=frOuter(F,wIn,hIn),fix=fixFor(sc,B),it=shopItem(F,z),orders=ORDERS.get().slice(0,3);
+    $('#sht').innerHTML=`${placed?'Order placed':'Review order'}<small>${SUB}</small>`;
     const ol=orders.length?`<div class="pord"><b>Your orders</b>${orders.map(o=>`<div class="po"><span>${new Date(o.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${esc(o.desc)} · ${usd(o.total)}${o.mode==='test'?' · test':''}</span><em>${esc(o.track||STAGE[o.stage]||o.stage||'Placed')}</em></div>`).join('')}<button class="btn sm" id="sh-ref">Check status</button></div>`:'';
-    const head=ok&&!setup?`<div id="pprice" class="pprice"><span class="pmute">Getting your price…</span></div><small>Ships to ${esc(a.name)}, ${esc(a.city)}, ${esc(a.state.toUpperCase())}${test?' · <b>test mode</b>: nothing is printed or charged':''} · <a href="#" id="sh-edit">Change</a></small>`
-      :setup?setupForm:`<div class="pmute" style="margin-bottom:10px">One tap prints, frames and ships it to you, with the full price shown first. Set up ordering once.</div><button class="btn" id="sh-edit">Set up ordering</button>`;
-    return `<div class="pbuy"><h3 class="ph3" style="margin:0 0 8px;padding:0">Buy it</h3>${head}${ol}</div>`};
-  const buyWire=(F,z)=>{
-    const sh=SHOP.get(),a=sh.addr||{},ed=$('#sh-edit');if(ed)ed.onclick=e=>{e.preventDefault();setup=true;draw()};
+    $('#sfoot').innerHTML=placed?`<button class="btn pri" id="rv-back">Done</button>`:`<button class="btn" id="rv-back">Back</button>${ok?`<button class="btn pri" id="sh-buy" disabled>Getting price…</button>`:''}`;
+    $('#sbody').innerHTML=`<div class="wall"><canvas id="pbig"></canvas></div><div class="rev">
+      ${placed?`<div class="rvok"><b>${test?'Test order placed':'Order placed'}</b><span>${test?'Nothing was printed or charged. This only checks the ordering works.':'Prodigi will email tracking when it ships.'} Reference ${esc(placed.id)}.</span></div>`:''}
+      <h3 class="ph3">What you’re getting</h3>
+      <div class="rvbox"><b>${esc(F.n)} · ${prSize(z.l,z.s)}</b><span>${F.d}</span><small>${Math.round(ow)}×${Math.round(oh)}″ (${Math.round(ow*2.54)}×${Math.round(oh*2.54)} cm) overall${z.cr>=.02?` · trims ${Math.round(z.cr*100)}% off the photo to fit`:''}</small></div>
+      <h3 class="ph3">Print quality</h3>
+      <div class="rvbox"><div class="pscore" style="padding:0"><b>${sc.total}</b><span>${printGrade(sc.total,sc.A[0].v)} at ${prSize(z.l,z.s)}<br>${sc.ppi} pixels per inch</span></div>${fix?`<small style="margin-top:8px"><em class="em">Worth knowing:</em> ${fix.t}</small>`:`<small style="margin-top:8px">Nothing stands out to fix at this size.</small>`}</div>
+      <h3 class="ph3">Price</h3>
+      <div class="rvbox">${ok?`<div id="pprice"><span class="pmute">Getting your price…</span></div>`:`<span class="pmute">${setup?'Set up ordering once: where to send it and how to reach the print shop.':'Set up ordering once to see your price.'}</span>`}</div>
+      ${ok?`<h3 class="ph3">When</h3><div class="rvbox"><b>About ${eta()}</b><span>Made to order, then shipped to ${esc(a.city)}, ${esc(a.state.toUpperCase())}. Prodigi doesn’t promise a date, so this is our estimate.</span></div>
+      <h3 class="ph3">Ship to</h3><div class="rvbox"><b>${esc(a.name)}</b><span>${esc(a.line1)}${a.line2?', '+esc(a.line2):''}, ${esc(a.city)}, ${esc(a.state.toUpperCase())} ${esc(a.zip)}</span><small>${test?'<em class="em">Test mode</em>: nothing is printed or charged. ':''}<a href="#" id="sh-edit">Change</a></small></div>`:setup||!ok?`<div class="rvbox" style="margin-top:12px">${setup?setupForm(c,a,test):`<button class="btn pri" id="sh-edit">Set up ordering</button>`}</div>`:''}
+      ${ol}</div>`;
+    drawBig($('#pbig'),F,art,wIn,hIn);redify($('#pbig'));
+    $('#rv-back').onclick=()=>placed?(view='print',placed=null,toPrint()):toPrint();
+    const ed=$('#sh-edit');if(ed)ed.onclick=e=>{e.preventDefault();setup=true;draw()};
     const sv=$('#sh-save');if(sv)sv.onclick=async()=>{const v=id=>$('#'+id).value.trim(),addr={name:v('sh-name'),line1:v('sh-l1'),line2:v('sh-l2'),city:v('sh-city'),state:v('sh-st').toUpperCase(),zip:v('sh-zip'),email:v('sh-em')},live=$('#sh-mode').value==='live';
       if(!v('sh-url')||!v('sh-tok')||!addr.name||!addr.line1||!addr.city||!/^[A-Z]{2}$/.test(addr.state)||!/^\d{5}/.test(addr.zip)){$('#sh-msg').textContent='Fill in the relay, password and your full address (state as 2 letters).';return}
       SHOP.set({url:v('sh-url'),token:v('sh-tok'),addr,live});sv.disabled=true;sv.textContent='Checking…';
-      try{const r=await shopCall('GET','/status');if(live&&!r.liveOrders)toast('Saved, but real orders are still switched off on the relay');setup=false}catch(e){$('#sh-msg').textContent='Couldn’t connect: '+(e.message==='Failed to fetch'?'the relay didn’t answer. Check the address, and that the site is opened from tylersmithucla-sketch.github.io':e.message);toast('Couldn’t connect');sv.disabled=false;sv.textContent='Save';return}
+      try{const r=await shopCall('GET','/status');if(live&&!r.liveOrders)toast('Saved, but real orders are still switched off on the relay');setup=false}catch(e){$('#sh-msg').textContent='Couldn’t connect: '+(e.message==='Failed to fetch'?'the relay didn’t answer. Check the address, and that the site is opened from tylersmithucla-sketch.github.io':e.message);sv.disabled=false;sv.textContent='Save';return}
       draw()};
     const rf=$('#sh-ref');if(rf)rf.onclick=async()=>{rf.disabled=true;rf.textContent='Checking…';const L=ORDERS.get();
       for(const o of L.slice(0,3)){try{const r=await shopCall('GET','/order/'+o.id+'?mode='+o.mode);o.stage=r.stage;const t=r.shipments&&r.shipments.find(x=>x.number);o.track=t?`Shipped ${t.carrier?t.carrier+' ':''}${t.number}`:r.issues&&r.issues.length?r.issues[0]:''}catch(e){}}
       ORDERS.set(L);draw()};
-    const box=$('#pprice');if(!box)return;const it=shopItem(F,z),my=++priceSeq,test=sh.live!==true,lab=q=>`${test?'Place test order':'Buy'} · ${usd(q.total)}`;
-    shopCall('POST','/quote',{...it,state:a.state}).then(q=>{if(my!==priceSeq||!$('#pprice'))return;
-      box.innerHTML=`<div class="pq"><span>${esc(F.n)} ${prSize(z.l,z.s)}</span><b>${usd(q.items)}</b></div><div class="pq"><span>Shipping to ${esc(a.state.toUpperCase())}</span><b>${usd(q.shipping)}</b></div><div class="pq"><span>Sales tax, estimated (${+q.taxRate.toFixed(2)}%)</span><b>${usd(q.tax)}</b></div><div class="pq tot"><span>Total</span><b>${usd(q.total)}</b></div><small>No other fees. The tax is our estimate; Prodigi works out the exact amount when it charges you.</small><button class="btn pri" id="sh-buy">${lab(q)}</button>`;
-      $('#sh-buy').onclick=async()=>{const b=$('#sh-buy'),k=await actionSheet([{t:`${test?'Test order':'Pay'} ${usd(q.total)} and ship to ${a.city}`,pri:true}]);if(k!==0)return;
-        b.disabled=true;try{b.textContent='Preparing the file…';await tick();
+    const box=$('#pprice');if(!box)return;const my=++priceSeq,lab=q=>`${test?'Place test order':'Buy'} · ${usd(q.total)}`;
+    shopCall('POST','/quote',{...it,state:a.state}).then(q=>{if(my!==priceSeq||!$('#pprice'))return;curQ=q;
+      box.innerHTML=`<div class="pq"><span>${esc(F.n)} ${prSize(z.l,z.s)}</span><b>${usd(q.items)}</b></div><div class="pq"><span>Shipping to ${esc(a.state.toUpperCase())}</span><b>${usd(q.shipping)}</b></div><div class="pq"><span>Sales tax, estimated (${+q.taxRate.toFixed(2)}%)</span><b>${usd(q.tax)}</b></div><div class="pq tot"><span>Total</span><b>${usd(q.total)}</b></div><small>No other fees. The tax is our estimate; Prodigi works out the exact amount when it charges you.</small>`;
+      const bb=$('#sh-buy');if(!bb)return;bb.disabled=false;bb.textContent=lab(q);
+      bb.onclick=async()=>{const k=await actionSheet([{t:`${test?'Test order':'Pay'} ${usd(q.total)} and ship to ${a.city}`,pri:true}]);if(k!==0)return;
+        bb.disabled=true;try{bb.textContent='Preparing the file…';await tick();
           const cv=ThuleImg.toCanvas(stRender(ST.o)),dpi=Math.max(cv.width,cv.height)/z.l;let blob=await printReady(await ThuleImg.toBlob(cv,.96),dpi);if(blob.size>23*1048576)blob=await printReady(await ThuleImg.toBlob(cv,.85),dpi);
-          b.textContent='Uploading…';const up=await shopCall('POST','/asset',null,blob);b.textContent='Ordering…';buyKey=buyKey||(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
+          bb.textContent='Uploading…';const up=await shopCall('POST','/asset',null,blob);bb.textContent='Ordering…';buyKey=buyKey||(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
           const r=await shopCall('POST','/order',{mode:test?'test':'live',...it,assetId:up.id,recipient:a,expectedTotal:q.total,key:buyKey});buyKey=null;
-          const L=ORDERS.get();L.unshift({id:r.id,mode:r.mode,at:Date.now(),desc:`${F.n} ${prSize(z.l,z.s)}`,total:q.total,stage:r.stage});ORDERS.set(L);toast(test?'Test order placed':'Order placed');draw()}
-        catch(e){if(e.status===409&&e.j&&e.j.price){toast('The price changed to '+usd(e.j.price.total)+'. Check it and tap again.');draw()}else{toast('Couldn’t order: '+e.message);b.disabled=false;b.textContent=lab(q)}}}
+          const L=ORDERS.get();L.unshift({id:r.id,mode:r.mode,at:Date.now(),desc:`${F.n} ${prSize(z.l,z.s)}`,total:q.total,stage:r.stage});ORDERS.set(L);placed={id:r.id};draw()}
+        catch(e){if(e.status===409&&e.j&&e.j.price){toast('The price changed to '+usd(e.j.price.total)+'. Check it and tap again.');draw()}else{toast('Couldn’t order: '+e.message);bb.disabled=false;bb.textContent=lab(q)}}}
     }).catch(e=>{if(my===priceSeq&&$('#pprice')){box.innerHTML=`<span class="pmute">Couldn’t get a price: ${esc(e.message)}</span> <button class="btn sm" id="sh-retry">Try again</button>`;$('#sh-retry').onclick=()=>draw()}})};
   const draw=()=>{
+    if(view==='review')return drawReview();
     const B=best(),cur=B.find(x=>x.z.l===sel),sc=cur.sc,z=cur.z,museum=B.filter(x=>x.sc.total>=85).pop();
     const F=frSpec(frFind(frk),z.l),{wIn,hIn}=frFit(F,z.l,z.s,land),[ow,oh]=frOuter(F,wIn,hIn),tk=ty=>ty==='metal'||ty==='paper'?ty:(ty==='frame'?'f-':'m-')+(F.col||'black');
     const fix=fixFor(sc,B),cp=PH.find(x=>x.id===ST.id),inColl=!!(cp&&cp.fin);
@@ -3067,22 +3092,23 @@ function openPrint(){
       ${F.col?`<div class="pcols hscroll">${FCOL.map(([id,n,c])=>`<button data-pf="${F.ty==='mat'?'m-':'f-'}${id}" aria-pressed="${F.col===id}" aria-label="${n}"><i style="background:${c}"></i><span>${n}</span></button>`).join('')}</div>`:''}
       <div class="psizes hscroll">${B.map(x=>`<button data-ps="${x.z.l}" aria-pressed="${x.z.l===sel}">${prSize(x.z.l,x.z.s)}</button>`).join('')}</div>
       <div class="pinfo"><b>${F.n} · ${prSize(z.l,z.s)}</b><span>${F.d}</span><small>${[F.mat?`${fin(F.mat)}″ mat`:'',F.fr?`${fin(F.fr)}″ frame`:'',F.gap?`${fin(F.gap)}″ gap`:''].filter(Boolean).join(', ')}${F.fr||F.mat?' · ':''}${Math.round(ow)}×${Math.round(oh)}″ (${Math.round(ow*2.54)}×${Math.round(oh*2.54)} cm) on the wall${z.cr>=.02?` · trims ${Math.round(z.cr*100)}% off the photo to fit`:''}</small>
-        ${AR_OK?`<button class="btn pri" id="par">${ico('cube')}See it on your wall</button>`:''}
+        ${AR_OK?`<button class="btn" id="par">${ico('cube')}See it on your wall</button>`:''}
         <button class="btn" id="pcoll">${inColl?'In your collection · update':'Add to collection'}</button>
+        <button class="btn pri" id="pbuy">Buy this print</button>
         <small>Over a sofa or bed, a print looks best at about two-thirds of the furniture’s width, with its bottom 8–10″ above it.</small></div>
-      ${buyHTML(F,z)}
       <div class="pscore"><b>${sc.total}</b><span>${printGrade(sc.total,sc.A[0].v)} at ${prSize(z.l,z.s)}${museum&&museum.z.l!==sel?`<br>Museum quality up to ${prSize(museum.z.l,museum.z.s)}`:''}</span></div>
       <div class="prows">${sc.A.map(a=>`<div class="prow"><span>${a.n}</span><i><s style="width:${a.v*10}%"></s></i><em>${Math.round(a.v)}</em></div>`).join('')}</div>
       <p class="pnote">${sc.ppi} pixels per inch at this size${sc.ppi<100?', so a lab will enlarge it and it will look soft up close':''}.</p>
       ${fix?`<div class="ptip"><b>Fix first:</b> ${fix.t}${fix.go?`<button class="btn sm" id="pfix">${fix.b||'Fix it'}</button>`:''}</div>`:`<div class="ptip"><b>Ready.</b> Nothing stands out to fix at this size.</div>`}
 `;
+    $('#pbuy').onclick=toReview;
     if(fix&&fix.go)$('#pfix').onclick=()=>{fix.go();draw()};
     $('#pcoll').onclick=async()=>{const b=$('#pcoll');b.disabled=true;b.textContent='Adding…';
       try{if(ST.dirty)await $('#stsave').onclick();const q=PH.find(x=>x.id===ST.id);
         await setFin(q,{fr:frk,l:sel,s:z.s,at:Date.now(),pl:q.fin&&q.fin.pl||await plaqueFor(q)});COLL_ID=q.id;closeSheet();
         const k=await actionSheet([{t:'See your collection',pri:true},{t:'Stay in the studio'}]);if(k===0)collOpen(q.id)}
       catch(e){toast('Couldn’t add it: '+((e&&e.message)||e));b.disabled=false}};
-    drawBig($('#pbig'),F,art,wIn,hIn);redify($('#pbig'));buyWire(F,z);
+    drawBig($('#pbig'),F,art,wIn,hIn);redify($('#pbig'));
     if(AR_OK)$('#par').onclick=async()=>{const b=$('#par'),key=[frk,sel,ST.id,JSON.stringify(ST.o)].join('|');
       if(arKey!==key){b.disabled=true;b.lastChild.textContent='Building…';try{arBlob=await printUSDZ(F,art,wIn,hIn);arKey=key}catch(e){toast('Couldn’t build the 3D print: '+((e&&e.message)||e))}b.disabled=false;b.lastChild.textContent='See it on your wall'}
       if(arBlob)openAR(arBlob,((t?t.id:p.target)+' '+z.s+'x'+z.l).replace(/[^\w .-]+/g,'')+'.usdz')};
@@ -3105,9 +3131,10 @@ function openPrint(){
     if(a.k==='subject')return {t:'there is almost nothing in the frame to print. Check it is the right photo, or shoot again with the target in view.'};
     if(a.k==='col')return {t:'the sky has a colour tint. Glow fix and a little less Color will neutralise it.',go:apply({grad:true,color:Math.max(0,+(o.color*.85).toFixed(2))})};
     return null};
-  openSheet({cls:'print',title:'Print',sub:esc(t?label(t):p.target),body:'',foot:`<button class="btn" id="pdone">Done</button><button class="btn pri" id="pprintfile">Save print file</button>`});
+  openSheet({cls:'print',title:'Print',sub:esc(t?label(t):p.target),body:'',foot:FOOTP});
   draw();
   $('#sbody').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){sel=+b.dataset.ps;draw();return}const f=e.target.closest('[data-pf]');if(f){useFrame(f.dataset.pf);draw()}});
+  const wirePrintFoot=()=>{
   $('#pdone').onclick=()=>closeSheet();
   $('#pprintfile').onclick=async()=>{const b=$('#pprintfile');b.disabled=true;b.textContent='Preparing…';await tick();
     try{const z=sizes.find(x=>x.l===sel),cv=ThuleImg.toCanvas(stRender(ST.o)),blob=await printReady(await ThuleImg.toBlob(cv,.96),Math.max(cv.width,cv.height)/z.l);
@@ -3116,6 +3143,7 @@ function openPrint(){
       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(!e||e.name!=='AbortError')download(file)}}else download(file)}
     catch(e){toast('Couldn’t make the file: '+((e&&e.message)||e))}
     b.disabled=false;b.textContent='Save print file'};
+  };wirePrintFoot();
 }
 
 /* ---------- collection: finished prints with a museum label, and a book of them ---------- */
