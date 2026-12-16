@@ -43,3 +43,5 @@ Prodigi charges your payment method when the order is accepted, and adds US sale
 - Real orders are refused unless `ALLOW_LIVE` is `1`.
 - The Worker re-prices every order itself and refuses it if the total differs from what you saw, or is over `MAX_ORDER_USD`.
 - Print files are kept for 60 days so Prodigi can download them, under a random 192-bit address.
+
+_Deployed from GitHub via Cloudflare Workers Builds._
