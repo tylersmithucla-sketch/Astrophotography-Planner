@@ -442,18 +442,18 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 :root.red .skyc .cs i.k0,:root.red .skyc .cs i.k1{background:#ff3b2f}:root.red .skyc .cs i.k2{background:#c2443a}:root.red .skyc .cs i.k3{background:#7d2a24}:root.red .skyc .cs i.k4{background:#3d1512}
 .skyc .cond{text-align:center;margin-top:4px;padding:2px 6px 8px;font-size:12px;font-weight:600;color:#f2c94c}:root.red .skyc .cond{color:var(--ink)}
 .skyc .amb{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.skyc .ws{position:absolute;left:-30%;height:1.5px;width:var(--w);border-radius:2px;background:linear-gradient(90deg,transparent,rgba(214,226,255,.6),transparent);opacity:0;animation:wsmove var(--d) linear infinite}
-@keyframes wsmove{0%{left:-30%;opacity:0}12%{opacity:.55}88%{opacity:.55}100%{left:108%;opacity:0}}
+.skyc .ws{position:absolute;left:-30%;height:2px;width:calc(var(--w) * 1.3);border-radius:2px;background:linear-gradient(90deg,transparent,rgba(224,234,255,.9),transparent);opacity:0;animation:wsmove var(--d) linear infinite}
+@keyframes wsmove{0%{left:-30%;opacity:0}12%{opacity:.8}88%{opacity:.8}100%{left:108%;opacity:0}}
 .skyc .mist{position:absolute;left:-8%;right:-8%;bottom:0;height:62%;background:radial-gradient(ellipse 58% 100% at 24% 100%,rgba(222,208,178,var(--o)),transparent 72%),radial-gradient(ellipse 52% 100% at 78% 100%,rgba(222,208,178,calc(var(--o) * .8)),transparent 72%);animation:mistdrift 16s ease-in-out infinite alternate}
 .skyc .mist.smoky{background:radial-gradient(ellipse 58% 100% at 24% 100%,rgba(236,176,110,var(--o)),transparent 72%),radial-gradient(ellipse 52% 100% at 78% 100%,rgba(236,176,110,calc(var(--o) * .8)),transparent 72%)}
 @keyframes mistdrift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
 .skyc .db{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95),rgba(178,212,255,.4) 55%,rgba(178,212,255,.1));box-shadow:0 1px 1px rgba(0,0,0,.35);opacity:.5;animation:dewglint 5s ease-in-out infinite}
 @keyframes dewglint{0%,100%{opacity:.35}50%{opacity:.85}}
-.skyc.unsteady .stars{animation:starshim .8s steps(2,end) infinite}.skyc.fairair .stars{animation:startwk 4s ease-in-out infinite}
+.skyc.steadyair .stars{animation:starcalm 7s ease-in-out infinite}.skyc.unsteady .stars{animation:starshim .8s steps(2,end) infinite}.skyc.fairair .stars{animation:startwk 4s ease-in-out infinite}
 @keyframes starshim{0%{opacity:1;transform:translate(0,0)}50%{opacity:.6;transform:translate(.8px,-.6px)}100%{opacity:.9;transform:translate(-.7px,.5px)}}
-@keyframes startwk{0%,100%{opacity:1}50%{opacity:.72}}
+@keyframes startwk{0%,100%{opacity:1}50%{opacity:.62}}@keyframes starcalm{0%,100%{opacity:1}50%{opacity:.78}}
 :root.red .skyc .ws{background:linear-gradient(90deg,transparent,rgba(255,110,95,.5),transparent)}:root.red .skyc .mist,:root.red .skyc .mist.smoky{background:radial-gradient(ellipse 58% 100% at 24% 100%,rgba(255,70,55,calc(var(--o) * .7)),transparent 72%),radial-gradient(ellipse 52% 100% at 78% 100%,rgba(255,70,55,calc(var(--o) * .6)),transparent 72%)}:root.red .skyc .db{background:radial-gradient(circle at 34% 30%,rgba(255,200,190,.9),rgba(255,90,75,.35) 55%,rgba(255,90,75,.1))}
-@media(prefers-reduced-motion:reduce){.skyc .ws{display:none}.skyc .mist,.skyc .db,.skyc.unsteady .stars,.skyc.fairair .stars{animation:none}}
+@media(prefers-reduced-motion:reduce){.skyc .ws{display:none}.skyc .mist,.skyc .db,.skyc.unsteady .stars,.skyc.fairair .stars,.skyc.steadyair .stars{animation:none}}
 .skyc .hrs{position:relative;height:15px;margin-top:3px}.skyc .hrs span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
 .skyc .now{z-index:-1;position:absolute;top:0;bottom:26px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 30%,rgba(255,255,255,.35))}
 /* one top row: night picker on the left, mode / red light / gear on the right */
@@ -1603,20 +1603,20 @@ function renderSky(N,V){
   // on the glass, and the stars shimmer when the air is unsteady. A short caption appears only when something is rough.
   let amb='',cond='',airCls='';
   if(live){const stw=steadyOf(N),hz2=hazeOf(N),wk=N.wind==null?0:N.wind,rough=[];
-    const ns=wk<8?0:wk<20?2:wk<35?4:6,dur=Math.max(2.6,9-wk/6);
+    const ns=wk<3?0:wk<8?1:wk<20?2:wk<35?4:6,dur=Math.max(2.6,9-wk/6);
     for(let i=0;i<ns;i++)amb+=`<i class="ws" style="top:${[16,42,66,30,78,54][i]}%;--w:${[70,110,60,90,120,80][i]}px;--d:${(dur*(1+i%3*.22)).toFixed(1)}s;animation-delay:-${(i*dur/ns*1.7).toFixed(1)}s"></i>`;
-    if(hz2||(N.aod!=null&&N.aod>=.12))amb+=`<i class="mist ${hz2==='smoky'?'smoky':''}" style="--o:${hz2==='smoky'?.34:hz2==='hazy'?.2:.08}"></i>`;
+    if(N.aod!=null)amb+=`<i class="mist ${hz2==='smoky'?'smoky':''}" style="--o:${hz2==='smoky'?.34:hz2==='hazy'?.22:Math.min(.16,Math.max(.09,N.aod*.9)).toFixed(2)}"></i>`;
     if(N.dew)for(let i=0;i<9;i++)amb+=`<i class="db" style="left:${[6,17,29,41,52,64,75,86,94][i]}%;bottom:${[9,3,12,5,10,2,13,6,11][i]}px;--s:${[4,3,5,3,4,5,3,4,3][i]}px;animation-delay:-${(i*.7).toFixed(1)}s"></i>`;
     if(wk>=30)rough.push(`Windy, ${Math.round(mph?wk/1.609:wk)} ${mph?'mph':'km/h'}`);
     if(N.dew)rough.push('Dew likely');
     if(hz2==='smoky')rough.push('Smoky air');
     if(stw==='unsteady')rough.push('Unsteady air');
-    airCls=stw==='unsteady'?'unsteady':stw==='fair'?'fairair':'';
+    airCls=stw==='unsteady'?'unsteady':stw==='fair'?'fairair':stw?'steadyair':'';
     if(rough.length)cond=`<div class="cond">${rough.join(' · ')}</div>`}
   amb=amb?`<div class="amb" aria-hidden="true">${amb}</div>`:'';
   const el=$('#skyc');
   el.setAttribute('aria-label',`${V.name}: ${V.why.replace(/\.$/,'')}. Moon ${Math.round(N.ill*100)}%, ${mcap.toLowerCase()}. Clouds ${cv==null?'unknown':Math.round(cv)+'%'}${hz?', '+hz:''}. Dark ${ncT(N.dusk)} to ${ncT(N.dawn)}.`);
-  el.classList.remove('unsteady','fairair');if(airCls)el.classList.add(airCls);
+  el.classList.remove('unsteady','fairair','steadyair');if(airCls)el.classList.add(airCls);
   el.innerHTML=`<div class="stars"></div>${amb}<svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
    <div class="srow"><div class="st l">${moonDisc(N.phase,48)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
    <div class="st r">${right}${cloudGlyph(38)}</div></div>
