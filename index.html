@@ -552,7 +552,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .stico button{all:unset;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;cursor:pointer;color:#fff}
 .stico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sthead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 2px;min-height:40px}
-.sthead b{display:block;font-size:18px;line-height:1.2}.sthead small{display:block;color:var(--mute);font-size:13px}
+.sthead b{display:block;font-size:18px;line-height:1.2}.stbtns{display:flex;gap:8px;flex:none}.sthead small{display:block;color:var(--mute);font-size:13px}
 .dials{display:flex;justify-content:space-between;padding:8px 0 2px}
 .dial{all:unset;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dial svg{width:48px;height:48px;overflow:visible}
@@ -747,8 +747,8 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
     <div id="studio" hidden>
       <button class="stback" id="stback"><span aria-hidden="true">‹</span> All photos</button>
       <div class="stage noswipe" id="ststage"><canvas id="stcv"></canvas><span class="stbadge" id="stbadge"></span>
-        <div class="stico"><button id="streset" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M5.5 15a7 7 0 1 0 1-7.5L4 10"/></svg></button><button id="stprint" aria-label="Print for the wall"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg></button></div><div class="busy" id="stbusy">Opening…</div></div>
-      <div class="sthead"><span><b id="stname"></b><small id="stsub"></small></span><button class="btn sm pri" id="stsave" hidden>Save</button></div>
+        <div class="stico"><button id="streset" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M5.5 15a7 7 0 1 0 1-7.5L4 10"/></svg></button></div><div class="busy" id="stbusy">Opening…</div></div>
+      <div class="sthead"><span><b id="stname"></b><small id="stsub"></small></span><span class="stbtns"><button class="btn sm" id="stsave" hidden>Save</button><button class="btn sm pri" id="stprint">Order print</button></span></div>
       <div class="dials noswipe" id="stdials"></div>
       <div class="ruler noswipe" id="struler"><i></i></div>
       <div class="looks hscroll" id="stlooks"></div>
@@ -3002,7 +3002,6 @@ async function printReady(blob,ppi){
   // keep the JFIF header first, then the profile
   const jf=rest[0]===0xFF&&rest[1]===0xE0?2+(rest[2]<<8|rest[3]):0;
   return new Blob([new Uint8Array([0xFF,0xD8]),rest.subarray(0,jf),app2,rest.subarray(jf)],{type:'image/jpeg'})}
-const LABS=[['Bay Photo','https://www.bayphoto.com'],['Mpix','https://www.mpix.com'],['Nations Photo Lab','https://www.nationsphotolab.com']];
 /* ---------- one-tap ordering: the app talks to a small relay (worker/worker.js) that holds the Prodigi keys ---------- */
 const SHOP={get:()=>LS.get('anp.shop')||{},set:v=>LS.set('anp.shop',v)},ORDERS={get:()=>LS.get('anp.orders')||[],set:v=>LS.set('anp.orders',v.slice(0,30))};
 const PSKU={metal:'MET',paper:'FAP',frame:'CFP',mat:'CFPM'};
@@ -3061,14 +3060,7 @@ function openPrint(){
     const B=best(),cur=B.find(x=>x.z.l===sel),sc=cur.sc,z=cur.z,museum=B.filter(x=>x.sc.total>=85).pop();
     const F=frSpec(frFind(frk),z.l),{wIn,hIn}=frFit(F,z.l,z.s,land),[ow,oh]=frOuter(F,wIn,hIn),tk=ty=>ty==='metal'||ty==='paper'?ty:(ty==='frame'?'f-':'m-')+(F.col||'black');
     const fix=fixFor(sc,B),cp=PH.find(x=>x.id===ST.id),inColl=!!(cp&&cp.fin);
-    const sqin=z.l*z.s,metal=Math.max(30,Math.round(sqin*.28/10)*10);
-    const paperFirst=F.media==='paper';
-    const media=[
-      {t:`Metal (ChromaLuxe gloss)`,d:`The deepest blacks, and stars that seem to glow under a light. Rough guide: about $${metal} unframed at ${prSize(z.l,z.s)}. Bay Photo and Mpix print on ChromaLuxe.`},
-      {t:'Acrylic face-mount',d:'The photo bonded behind clear acrylic, for a glass-like depth. The gallery favourite; expect about two to three times the price of metal.'},
-      {t:'Fine-art paper, framed',d:'What museums hang. Paper here is matte (200 gsm) behind an acrylic glaze, which lifts the blacks a little; metal gives the deepest night sky.'}];
-    if(paperFirst)media.unshift(media.pop());
-    const fin=v=>+v.toFixed(2)%1?String(+v.toFixed(2)).replace('.75','¾').replace('.5','½').replace('.25','¼').replace(/^0/,''):String(v);
+        const fin=v=>+v.toFixed(2)%1?String(+v.toFixed(2)).replace('.75','¾').replace('.5','½').replace('.25','¼').replace(/^0/,''):String(v);
     const sct=$('#sbody').scrollTop;
     $('#sbody').innerHTML=`<div class="wall"><canvas id="pbig"></canvas></div>
       <div class="pframes hscroll">${PTYPES.map(([ty,n])=>`<button data-pf="${tk(ty)}" aria-pressed="${F.ty===ty}"><canvas></canvas><span>${n}</span></button>`).join('')}</div>
@@ -3083,13 +3075,7 @@ function openPrint(){
       <div class="prows">${sc.A.map(a=>`<div class="prow"><span>${a.n}</span><i><s style="width:${a.v*10}%"></s></i><em>${Math.round(a.v)}</em></div>`).join('')}</div>
       <p class="pnote">${sc.ppi} pixels per inch at this size${sc.ppi<100?', so a lab will enlarge it and it will look soft up close':''}.</p>
       ${fix?`<div class="ptip"><b>Fix first:</b> ${fix.t}${fix.go?`<button class="btn sm" id="pfix">${fix.b||'Fix it'}</button>`:''}</div>`:`<div class="ptip"><b>Ready.</b> Nothing stands out to fix at this size.</div>`}
-      <h3 class="ph3">Where to print it</h3>${media.map((x,i)=>`<div class="pmed${i?'':' top'}"><b>${x.t}</b><span>${x.d}</span></div>`).join('')}
-      <h3 class="ph3">Order it</h3>
-      <div class="pmed"><b>1 · Save the print file</b><span>Tap Save print file below. It is a full-size sRGB JPEG tagged for ${Math.round(px/z.l)} pixels per inch at ${prSize(z.l,z.s)}${Math.round(px/z.l)<150?' (low for this size, so a lab will enlarge it; a smaller size will look sharper)':''}.</span></div>
-      <div class="pmed"><b>2 · Upload it to a lab and pick the same size</b><span>Choose ${prSize(z.l,z.s)}${paperFirst?', fine-art paper with a frame':', metal (ChromaLuxe) or acrylic'}. Turn off any auto-enhance or auto-crop, and pick the closest ratio so nothing is cut off. Add the frame or hanging kit there.</span>
-        <div class="plabs">${LABS.map(([n,u])=>`<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>
-      <div class="pmed"><b>3 · Ship it home</b><span>Enter your address at checkout. Labs usually take 3 to 7 working days and send it insured; check the box for damage before you sign.</span></div>
-      <p class="pnote">Skip canvas: its weave softens stars and greys the sky. Order a test print at a small size first; screens look brighter than prints.</p>`;
+`;
     if(fix&&fix.go)$('#pfix').onclick=()=>{fix.go();draw()};
     $('#pcoll').onclick=async()=>{const b=$('#pcoll');b.disabled=true;b.textContent='Adding…';
       try{if(ST.dirty)await $('#stsave').onclick();const q=PH.find(x=>x.id===ST.id);
