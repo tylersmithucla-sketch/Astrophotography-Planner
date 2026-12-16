@@ -249,7 +249,7 @@ tbody tr:hover td{background:var(--surf)}
 .nmoon span{position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}.nmoon small{font-size:10px;line-height:1}
 .nsel .btn{white-space:nowrap;flex-shrink:0}.nsel{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surf);border:1px solid var(--line)}
 .tag.good{color:var(--sup);border-color:color-mix(in srgb,var(--sup) 40%,transparent)}.tag.ok{color:#f2c94c;border-color:#f2c94c55}.tag.poor{color:var(--mute)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--solid);border:1px solid var(--line2);border-radius:999px;padding:8px 10px 8px 18px;z-index:60;display:none;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--solid);border:1px solid var(--line2);border-radius:999px;padding:8px 10px 8px 18px;z-index:95;display:none;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 footer{color:var(--mute);font-size:13px}
 [hidden]{display:none!important}
@@ -589,7 +589,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 #par{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 6px}#par svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pbuy{margin:14px 16px 4px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surf)}
 .pbuy .pmute,.pbuy small{color:var(--mute);font-size:13px;line-height:1.4}.pbuy small{display:block;margin-top:8px}.pbuy a{color:var(--sup)}
-.pq{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0;color:var(--mute)}.pq b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.pbuy small.pmsg{color:#ff8a7a}.pq{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0;color:var(--mute)}.pq b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
 .pq.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;color:var(--ink);font-size:16px}.pq.tot b{font-weight:600}
 .pbuy .btn.pri{display:flex;width:100%;margin-top:12px}.pset{display:grid;gap:8px}.pset label{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}.pset .prow2{display:grid;grid-template-columns:1fr 64px 92px;gap:8px}
 .pord{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.pord b{font-size:13px}.po{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);padding:5px 0}.po em{font-style:normal;color:var(--ink);text-align:right}.pord .btn{margin-top:6px}
@@ -3030,7 +3030,7 @@ function openPrint(){
       <div class="prow2"><label>City<input id="sh-city" value="${esc(a.city||'')}" autocomplete="address-level2"></label><label>State<input id="sh-st" maxlength="2" value="${esc(a.state||'')}" autocapitalize="characters" autocomplete="address-level1"></label><label>ZIP<input id="sh-zip" inputmode="numeric" value="${esc(a.zip||'')}" autocomplete="postal-code"></label></div>
       <label>Email for tracking (optional)<input id="sh-em" type="email" value="${esc(a.email||'')}" autocomplete="email"></label>
       <label>Mode<select id="sh-mode"><option value="test"${test?' selected':''}>Test: nothing is printed or charged</option><option value="live"${test?'':' selected'}>Real orders</option></select></label>
-      <button class="btn pri" id="sh-save">Save</button></div>`;
+      <button class="btn pri" id="sh-save">Save</button><small id="sh-msg" class="pmsg"></small></div>`;
     const ol=orders.length?`<div class="pord"><b>Your orders</b>${orders.map(o=>`<div class="po"><span>${new Date(o.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${esc(o.desc)} · ${usd(o.total)}${o.mode==='test'?' · test':''}</span><em>${esc(o.track||STAGE[o.stage]||o.stage||'Placed')}</em></div>`).join('')}<button class="btn sm" id="sh-ref">Check status</button></div>`:'';
     const head=ok&&!setup?`<div id="pprice" class="pprice"><span class="pmute">Getting your price…</span></div><small>Ships to ${esc(a.name)}, ${esc(a.city)}, ${esc(a.state.toUpperCase())}${test?' · <b>test mode</b>: nothing is printed or charged':''} · <a href="#" id="sh-edit">Change</a></small>`
       :setup?setupForm:`<div class="pmute" style="margin-bottom:10px">One tap prints, frames and ships it to you, with the full price shown first. Set up ordering once.</div><button class="btn" id="sh-edit">Set up ordering</button>`;
@@ -3038,9 +3038,9 @@ function openPrint(){
   const buyWire=(F,z)=>{
     const sh=SHOP.get(),a=sh.addr||{},ed=$('#sh-edit');if(ed)ed.onclick=e=>{e.preventDefault();setup=true;draw()};
     const sv=$('#sh-save');if(sv)sv.onclick=async()=>{const v=id=>$('#'+id).value.trim(),addr={name:v('sh-name'),line1:v('sh-l1'),line2:v('sh-l2'),city:v('sh-city'),state:v('sh-st').toUpperCase(),zip:v('sh-zip'),email:v('sh-em')},live=$('#sh-mode').value==='live';
-      if(!v('sh-url')||!v('sh-tok')||!addr.name||!addr.line1||!addr.city||!/^[A-Z]{2}$/.test(addr.state)||!/^\d{5}/.test(addr.zip))return toast('Fill in the relay, password and your full address (state as 2 letters)');
+      if(!v('sh-url')||!v('sh-tok')||!addr.name||!addr.line1||!addr.city||!/^[A-Z]{2}$/.test(addr.state)||!/^\d{5}/.test(addr.zip)){$('#sh-msg').textContent='Fill in the relay, password and your full address (state as 2 letters).';return}
       SHOP.set({url:v('sh-url'),token:v('sh-tok'),addr,live});sv.disabled=true;sv.textContent='Checking…';
-      try{const r=await shopCall('GET','/status');if(live&&!r.liveOrders)toast('Saved, but real orders are still switched off on the relay');setup=false}catch(e){toast('Couldn’t reach the relay: '+e.message);sv.disabled=false;sv.textContent='Save';return}
+      try{const r=await shopCall('GET','/status');if(live&&!r.liveOrders)toast('Saved, but real orders are still switched off on the relay');setup=false}catch(e){$('#sh-msg').textContent='Couldn’t connect: '+(e.message==='Failed to fetch'?'the relay didn’t answer. Check the address, and that the site is opened from tylersmithucla-sketch.github.io':e.message);toast('Couldn’t connect');sv.disabled=false;sv.textContent='Save';return}
       draw()};
     const rf=$('#sh-ref');if(rf)rf.onclick=async()=>{rf.disabled=true;rf.textContent='Checking…';const L=ORDERS.get();
       for(const o of L.slice(0,3)){try{const r=await shopCall('GET','/order/'+o.id+'?mode='+o.mode);o.stage=r.stage;const t=r.shipments&&r.shipments.find(x=>x.number);o.track=t?`Shipped ${t.carrier?t.carrier+' ':''}${t.number}`:r.issues&&r.issues.length?r.issues[0]:''}catch(e){}}
