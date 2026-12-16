@@ -1,0 +1,11 @@
+{
+  "name": "twilight-dew-3ce6",
+  "main": "worker.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "ART" }],
+  "vars": {
+    "ALLOW_ORIGIN": "https://tylersmithucla-sketch.github.io",
+    "MAX_ORDER_USD": "300"
+  }
+}
