@@ -587,6 +587,12 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .pframes button[aria-pressed=true]{color:var(--ink)}.pframes button[aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--ink)}
 .pinfo{padding:10px 20px 2px}.pinfo b{display:block;font-size:16px;line-height:1.3}.pinfo span{display:block;font-size:14px;color:var(--mute);margin-top:3px;line-height:1.4}.pinfo small{display:block;font-size:13px;color:var(--mute);margin-top:6px;line-height:1.45}
 #par{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 6px}#par svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pbuy{margin:14px 16px 4px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surf)}
+.pbuy .pmute,.pbuy small{color:var(--mute);font-size:13px;line-height:1.4}.pbuy small{display:block;margin-top:8px}.pbuy a{color:var(--sup)}
+.pq{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0;color:var(--mute)}.pq b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.pq.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;color:var(--ink);font-size:16px}.pq.tot b{font-weight:600}
+.pbuy .btn.pri{display:flex;width:100%;margin-top:12px}.pset{display:grid;gap:8px}.pset label{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}.pset .prow2{display:grid;grid-template-columns:1fr 64px 92px;gap:8px}
+.pord{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.pord b{font-size:13px}.po{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);padding:5px 0}.po em{font-style:normal;color:var(--ink);text-align:right}.pord .btn{margin-top:6px}
 .pcols{display:flex;gap:8px;padding:6px 16px 2px;margin:0}
 .pcols button{all:unset;flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);cursor:pointer;padding:3px 9px 3px 4px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
 .pcols i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:block}
@@ -2997,16 +3003,60 @@ async function printReady(blob,ppi){
   const jf=rest[0]===0xFF&&rest[1]===0xE0?2+(rest[2]<<8|rest[3]):0;
   return new Blob([new Uint8Array([0xFF,0xD8]),rest.subarray(0,jf),app2,rest.subarray(jf)],{type:'image/jpeg'})}
 const LABS=[['Bay Photo','https://www.bayphoto.com'],['Mpix','https://www.mpix.com'],['Nations Photo Lab','https://www.nationsphotolab.com']];
+/* ---------- one-tap ordering: the app talks to a small relay (worker/worker.js) that holds the Prodigi keys ---------- */
+const SHOP={get:()=>LS.get('anp.shop')||{},set:v=>LS.set('anp.shop',v)},ORDERS={get:()=>LS.get('anp.orders')||[],set:v=>LS.set('anp.orders',v.slice(0,30))};
+const PSKU={metal:'MET',paper:'FAP',frame:'CFP',mat:'CFPM'};
+const shopItem=(F,z)=>({sku:`GLOBAL-${PSKU[F.ty]}-${z.s}X${z.l}`,attrs:F.ty==='metal'?{finish:'high gloss'}:F.col?{color:F.col}:{}});
+const usd=v=>'$'+(+v).toFixed(2);
+async function shopCall(method,path,body,raw){const c=SHOP.get();if(!c.url||!c.token)throw new Error('Ordering isn’t set up yet');
+  const r=await fetch(c.url.trim().replace(/\/$/,'')+path,{method,headers:{authorization:'Bearer '+c.token.trim(),...(raw?{'content-type':'image/jpeg'}:body?{'content-type':'application/json'}:{})},body:raw||(body?JSON.stringify(body):undefined)});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||('Error '+r.status));e.status=r.status;e.j=j;throw e}return j}
+const STAGE={InProgress:'Being made',Complete:'Complete',Cancelled:'Cancelled'};
 function openPrint(){
   const p=PH.find(x=>x.id===ST.id),t=p&&findTarget(p.target),img=ST.prep.img,asp=Math.max(img.w,img.h)/Math.min(img.w,img.h),land=img.w>=img.h,px=Math.max(img.w,img.h);
   let frk=frFind(LS.get('anp.prframe')||'metal').k,sizes=sizesFor(frFind(frk).ty,asp),sel=0;
-  let m,art,arBlob=null,arKey='';
+  let m,art,arBlob=null,arKey='',setup=false,priceSeq=0,buyKey=null;
   const measure=()=>{const r=stRender(ST.o,900);m=ThuleImg.assess(r);art=ThuleImg.toCanvas(r)};
   measure();
   const best=()=>sizes.map(z=>({z,sc:printScores(m,z.l,z.s,px*Math.min(1,z.l/z.s/asp),ST.o.mono)}));
   const pickSel=()=>{const b=best(),g=b.filter(x=>x.sc.total>=70).pop()||b.filter(x=>x.sc.total>=55).pop();return (g||b[0]).z.l};
   const useFrame=k=>{const keep=sel;frk=k;LS.set('anp.prframe',k);sizes=sizesFor(frFind(k).ty,asp);sel=sizes.some(z=>z.l===keep)?keep:keep?sizes.reduce((a,z)=>Math.abs(z.l-keep)<Math.abs(a.l-keep)?z:a).l:pickSel()};
   sel=pickSel();
+  const buyHTML=(F,z)=>{const c=SHOP.get(),a=c.addr||{},ok=!!(c.url&&c.token&&a.line1&&a.city&&a.state&&a.zip&&a.name),test=c.live!==true,orders=ORDERS.get().slice(0,3);
+    const setupForm=`<div class="pset"><label>Relay address<input id="sh-url" placeholder="https://thule-shop.yourname.workers.dev" value="${esc(c.url||'')}" autocapitalize="off" autocorrect="off"></label>
+      <label>App password<input id="sh-tok" type="password" placeholder="the APP_TOKEN you set" value="${esc(c.token||'')}" autocomplete="off"></label>
+      <label>Name<input id="sh-name" value="${esc(a.name||'')}" autocomplete="name"></label>
+      <label>Street<input id="sh-l1" value="${esc(a.line1||'')}" autocomplete="address-line1"></label>
+      <label>Apt, suite (optional)<input id="sh-l2" value="${esc(a.line2||'')}" autocomplete="address-line2"></label>
+      <div class="prow2"><label>City<input id="sh-city" value="${esc(a.city||'')}" autocomplete="address-level2"></label><label>State<input id="sh-st" maxlength="2" value="${esc(a.state||'')}" autocapitalize="characters" autocomplete="address-level1"></label><label>ZIP<input id="sh-zip" inputmode="numeric" value="${esc(a.zip||'')}" autocomplete="postal-code"></label></div>
+      <label>Email for tracking (optional)<input id="sh-em" type="email" value="${esc(a.email||'')}" autocomplete="email"></label>
+      <label>Mode<select id="sh-mode"><option value="test"${test?' selected':''}>Test: nothing is printed or charged</option><option value="live"${test?'':' selected'}>Real orders</option></select></label>
+      <button class="btn pri" id="sh-save">Save</button></div>`;
+    const ol=orders.length?`<div class="pord"><b>Your orders</b>${orders.map(o=>`<div class="po"><span>${new Date(o.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${esc(o.desc)} · ${usd(o.total)}${o.mode==='test'?' · test':''}</span><em>${esc(o.track||STAGE[o.stage]||o.stage||'Placed')}</em></div>`).join('')}<button class="btn sm" id="sh-ref">Check status</button></div>`:'';
+    const head=ok&&!setup?`<div id="pprice" class="pprice"><span class="pmute">Getting your price…</span></div><small>Ships to ${esc(a.name)}, ${esc(a.city)}, ${esc(a.state.toUpperCase())}${test?' · <b>test mode</b>: nothing is printed or charged':''} · <a href="#" id="sh-edit">Change</a></small>`
+      :setup?setupForm:`<div class="pmute" style="margin-bottom:10px">One tap prints, frames and ships it to you, with the full price shown first. Set up ordering once.</div><button class="btn" id="sh-edit">Set up ordering</button>`;
+    return `<div class="pbuy"><h3 class="ph3" style="margin:0 0 8px;padding:0">Buy it</h3>${head}${ol}</div>`};
+  const buyWire=(F,z)=>{
+    const sh=SHOP.get(),a=sh.addr||{},ed=$('#sh-edit');if(ed)ed.onclick=e=>{e.preventDefault();setup=true;draw()};
+    const sv=$('#sh-save');if(sv)sv.onclick=async()=>{const v=id=>$('#'+id).value.trim(),addr={name:v('sh-name'),line1:v('sh-l1'),line2:v('sh-l2'),city:v('sh-city'),state:v('sh-st').toUpperCase(),zip:v('sh-zip'),email:v('sh-em')},live=$('#sh-mode').value==='live';
+      if(!v('sh-url')||!v('sh-tok')||!addr.name||!addr.line1||!addr.city||!/^[A-Z]{2}$/.test(addr.state)||!/^\d{5}/.test(addr.zip))return toast('Fill in the relay, password and your full address (state as 2 letters)');
+      SHOP.set({url:v('sh-url'),token:v('sh-tok'),addr,live});sv.disabled=true;sv.textContent='Checking…';
+      try{const r=await shopCall('GET','/status');if(live&&!r.liveOrders)toast('Saved, but real orders are still switched off on the relay');setup=false}catch(e){toast('Couldn’t reach the relay: '+e.message);sv.disabled=false;sv.textContent='Save';return}
+      draw()};
+    const rf=$('#sh-ref');if(rf)rf.onclick=async()=>{rf.disabled=true;rf.textContent='Checking…';const L=ORDERS.get();
+      for(const o of L.slice(0,3)){try{const r=await shopCall('GET','/order/'+o.id+'?mode='+o.mode);o.stage=r.stage;const t=r.shipments&&r.shipments.find(x=>x.number);o.track=t?`Shipped ${t.carrier?t.carrier+' ':''}${t.number}`:r.issues&&r.issues.length?r.issues[0]:''}catch(e){}}
+      ORDERS.set(L);draw()};
+    const box=$('#pprice');if(!box)return;const it=shopItem(F,z),my=++priceSeq,test=sh.live!==true,lab=q=>`${test?'Place test order':'Buy'} · ${usd(q.total)}`;
+    shopCall('POST','/quote',{...it,state:a.state}).then(q=>{if(my!==priceSeq||!$('#pprice'))return;
+      box.innerHTML=`<div class="pq"><span>${esc(F.n)} ${prSize(z.l,z.s)}</span><b>${usd(q.items)}</b></div><div class="pq"><span>Shipping to ${esc(a.state.toUpperCase())}</span><b>${usd(q.shipping)}</b></div><div class="pq"><span>Sales tax, estimated (${+q.taxRate.toFixed(2)}%)</span><b>${usd(q.tax)}</b></div><div class="pq tot"><span>Total</span><b>${usd(q.total)}</b></div><small>No other fees. The tax is our estimate; Prodigi works out the exact amount when it charges you.</small><button class="btn pri" id="sh-buy">${lab(q)}</button>`;
+      $('#sh-buy').onclick=async()=>{const b=$('#sh-buy'),k=await actionSheet([{t:`${test?'Test order':'Pay'} ${usd(q.total)} and ship to ${a.city}`,pri:true}]);if(k!==0)return;
+        b.disabled=true;try{b.textContent='Preparing the file…';await tick();
+          const cv=ThuleImg.toCanvas(stRender(ST.o)),dpi=Math.max(cv.width,cv.height)/z.l;let blob=await printReady(await ThuleImg.toBlob(cv,.96),dpi);if(blob.size>23*1048576)blob=await printReady(await ThuleImg.toBlob(cv,.85),dpi);
+          b.textContent='Uploading…';const up=await shopCall('POST','/asset',null,blob);b.textContent='Ordering…';buyKey=buyKey||(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
+          const r=await shopCall('POST','/order',{mode:test?'test':'live',...it,assetId:up.id,recipient:a,expectedTotal:q.total,key:buyKey});buyKey=null;
+          const L=ORDERS.get();L.unshift({id:r.id,mode:r.mode,at:Date.now(),desc:`${F.n} ${prSize(z.l,z.s)}`,total:q.total,stage:r.stage});ORDERS.set(L);toast(test?'Test order placed':'Order placed');draw()}
+        catch(e){if(e.status===409&&e.j&&e.j.price){toast('The price changed to '+usd(e.j.price.total)+'. Check it and tap again.');draw()}else{toast('Couldn’t order: '+e.message);b.disabled=false;b.textContent=lab(q)}}}
+    }).catch(e=>{if(my===priceSeq&&$('#pprice')){box.innerHTML=`<span class="pmute">Couldn’t get a price: ${esc(e.message)}</span> <button class="btn sm" id="sh-retry">Try again</button>`;$('#sh-retry').onclick=()=>draw()}})};
   const draw=()=>{
     const B=best(),cur=B.find(x=>x.z.l===sel),sc=cur.sc,z=cur.z,museum=B.filter(x=>x.sc.total>=85).pop();
     const F=frSpec(frFind(frk),z.l),{wIn,hIn}=frFit(F,z.l,z.s,land),[ow,oh]=frOuter(F,wIn,hIn),tk=ty=>ty==='metal'||ty==='paper'?ty:(ty==='frame'?'f-':'m-')+(F.col||'black');
@@ -3028,6 +3078,7 @@ function openPrint(){
         ${AR_OK?`<button class="btn pri" id="par">${ico('cube')}See it on your wall</button>`:''}
         <button class="btn" id="pcoll">${inColl?'In your collection · update':'Add to collection'}</button>
         <small>Over a sofa or bed, a print looks best at about two-thirds of the furniture’s width, with its bottom 8–10″ above it.</small></div>
+      ${buyHTML(F,z)}
       <div class="pscore"><b>${sc.total}</b><span>${printGrade(sc.total,sc.A[0].v)} at ${prSize(z.l,z.s)}${museum&&museum.z.l!==sel?`<br>Museum quality up to ${prSize(museum.z.l,museum.z.s)}`:''}</span></div>
       <div class="prows">${sc.A.map(a=>`<div class="prow"><span>${a.n}</span><i><s style="width:${a.v*10}%"></s></i><em>${Math.round(a.v)}</em></div>`).join('')}</div>
       <p class="pnote">${sc.ppi} pixels per inch at this size${sc.ppi<100?', so a lab will enlarge it and it will look soft up close':''}.</p>
@@ -3045,7 +3096,7 @@ function openPrint(){
         await setFin(q,{fr:frk,l:sel,s:z.s,at:Date.now(),pl:q.fin&&q.fin.pl||await plaqueFor(q)});COLL_ID=q.id;closeSheet();
         const k=await actionSheet([{t:'See your collection',pri:true},{t:'Stay in the studio'}]);if(k===0)collOpen(q.id)}
       catch(e){toast('Couldn’t add it: '+((e&&e.message)||e));b.disabled=false}};
-    drawBig($('#pbig'),F,art,wIn,hIn);redify($('#pbig'));
+    drawBig($('#pbig'),F,art,wIn,hIn);redify($('#pbig'));buyWire(F,z);
     if(AR_OK)$('#par').onclick=async()=>{const b=$('#par'),key=[frk,sel,ST.id,JSON.stringify(ST.o)].join('|');
       if(arKey!==key){b.disabled=true;b.lastChild.textContent='Building…';try{arBlob=await printUSDZ(F,art,wIn,hIn);arKey=key}catch(e){toast('Couldn’t build the 3D print: '+((e&&e.message)||e))}b.disabled=false;b.lastChild.textContent='See it on your wall'}
       if(arBlob)openAR(arBlob,((t?t.id:p.target)+' '+z.s+'x'+z.l).replace(/[^\w .-]+/g,'')+'.usdz')};
