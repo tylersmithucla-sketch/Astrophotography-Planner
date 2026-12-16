@@ -642,6 +642,15 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .tps b{display:block;font-weight:600}.tps span{display:block;color:var(--mute);font-size:13.5px;line-height:1.4}
 .tpg{margin-top:6px;border-radius:12px;background:var(--surf2);padding:8px 10px;font-size:13px;color:var(--mute)}.tpg em{font-style:normal;color:var(--ink);font-weight:600}
 .tpck{display:flex;flex-direction:column;gap:8px}.tpck label{display:flex;gap:10px;align-items:center;font-size:14px}.tpck input{width:18px;height:18px;flex:none;margin:0}.tpck input:checked+span{color:var(--mute);text-decoration:line-through}
+/* ---- one system. Sheets share the app's midnight base; tabs, selection rings and cards use one shape each. Put new styles above this block only if they do not touch these. ---- */
+.sheet{background:radial-gradient(1100px 520px at 50% -140px,var(--glow),transparent 72%) no-repeat,var(--bg)}
+.sheet.viewer{background:#000}
+.sfoot{background:color-mix(in srgb,var(--bg) 92%,transparent)}.sfoot .btn{font-size:16px;min-height:44px;padding:8px 18px}
+.subtabs button{border-radius:999px;font-size:15px}
+.subtabs button[aria-selected=true]{background:var(--surf2);box-shadow:inset 0 0 0 1px var(--line)}
+.tchip[aria-pressed=true] .ti,.look[aria-pressed=true] img,.pframes button[aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--ink)}
+.filters.hscroll{flex-wrap:wrap;overflow:visible;row-gap:6px}
+.pmed,.ptip,.rvbox,.pbuy,.rvok,.pord{border-radius:var(--r)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
