@@ -655,6 +655,13 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .filters.hscroll{flex-wrap:wrap;overflow:visible;row-gap:6px}
 .pmed,.ptip,.rvbox,.pbuy,.rvok,.pord{border-radius:var(--r)}
 #typeseg{display:flex;flex-wrap:nowrap;width:100%}#typeseg button{flex:1 1 0;min-width:0;padding:6px 4px}
+.seg.fw{display:flex;flex-wrap:nowrap;width:100%;margin-bottom:12px}.seg.fw button{flex:1 1 0;min-width:0}
+.ord{display:flex;gap:12px;align-items:center;padding:10px;margin-bottom:10px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
+.ord .oth{width:64px;height:64px;flex:none;border-radius:8px;background:#000 center/cover;display:grid;place-items:center;color:var(--mute)}
+.ord .ob{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ord .ob b{font-size:15px}.ord .ob span{font-size:13px;color:var(--mute)}
+.ord .os{font-size:12.5px;font-weight:600;color:var(--sup)}
+.ord .oth svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6}
+.bact{display:flex;gap:8px;margin-top:4px}.bact .btn{flex:1}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -757,7 +764,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
       <p><b>TIFF</b> also works and keeps more detail than a JPG.</p>
     </details>
   </div>
-  <div class="lpane" data-p="coll" hidden><div id="collbox"></div></div>
+  <div class="lpane" data-p="coll" hidden><div class="seg fw" id="collseg" role="group" aria-label="Collection"><button data-c="dig" aria-pressed="true">Digital</button><button data-c="buy" aria-pressed="false">Purchased</button></div><div id="collbox"></div><div id="buybox" hidden></div></div>
   <div class="lpane" data-p="studio" hidden>
     <div class="empty pempty" id="stempty" hidden><b>Your studio</b>Add a photo and it opens here to brighten, deepen and colour. The original is always kept.</div>
     <div id="stpick" hidden></div>
@@ -1863,7 +1870,7 @@ function renderTargets(){
 /* ---------- log ---------- */
 let editing=null,lastDel=null,fkind='photo',lPane='photos',editRet=null;
 function formBack(){const r=editRet;editRet=null;setLPane(r?'photos':'progress');window.scrollTo(0,0);if(r&&PH.some(x=>x.id===r))openViewer(r)}
-function setLPane(pn){lPane=pn;if(pn==='studio')setTimeout(studioShow,0);if(pn==='coll')setTimeout(renderColl,0);document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn)}
+function setLPane(pn){lPane=pn;if(pn==='coll'&&typeof setCollTab==='function'&&collTab==='buy')setTimeout(renderBuys,0);if(pn==='studio')setTimeout(studioShow,0);if(pn==='coll')setTimeout(renderColl,0);document.querySelectorAll('#lsub button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));document.querySelectorAll('#v-log .lpane').forEach(d=>d.hidden=d.dataset.p!==pn)}
 function setKind(k){fkind=k;document.querySelectorAll('#kindseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.querySelectorAll('#capform .ph').forEach(el=>el.hidden=k==='visual');document.querySelectorAll('#capform .vi').forEach(el=>el.hidden=k!=='visual');$('#f-sub').required=$('#f-count').required=k!=='visual';$('#f-save').textContent=k==='visual'?'Save observation':'Save capture';if(!editing)$('#formtitle').textContent=k==='visual'?'Add an observation':'Add a capture';$('#f-notes').placeholder=k==='visual'?'What you saw, averted vision, what to try next time':'Focus, guiding, gradients, what to change next time';updInt()}
 function renderLog(){
   if(!renderLog.done){renderLog.done=1;setKind(MODE()==='visual'?'visual':'photo')}
@@ -3093,7 +3100,7 @@ function openPrint(){
           const cv=ThuleImg.toCanvas(stRender(ST.o)),dpi=Math.max(cv.width,cv.height)/z.l;let blob=await printReady(await ThuleImg.toBlob(cv,.96),dpi);if(blob.size>23*1048576)blob=await printReady(await ThuleImg.toBlob(cv,.85),dpi);
           bb.textContent='Uploading…';const up=await shopCall('POST','/asset',null,blob);bb.textContent='Ordering…';buyKey=buyKey||(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
           const r=await shopCall('POST','/order',{mode:test?'test':'live',...it,assetId:up.id,recipient:a,expectedTotal:q.total,key:buyKey});buyKey=null;
-          const L=ORDERS.get();L.unshift({id:r.id,mode:r.mode,at:Date.now(),desc:`${F.n} ${prSize(z.l,z.s)}`,total:q.total,stage:r.stage});ORDERS.set(L);placed={id:r.id};draw()}
+          const L=ORDERS.get();const tc=document.createElement('canvas'),tk=160/Math.max(cv.width,cv.height);tc.width=Math.round(cv.width*tk);tc.height=Math.round(cv.height*tk);tc.getContext('2d').drawImage(cv,0,0,tc.width,tc.height);L.unshift({id:r.id,mode:r.mode,at:Date.now(),desc:`${F.n} ${prSize(z.l,z.s)}`,total:q.total,stage:r.stage,tgt:p.target,th:tc.toDataURL('image/jpeg',.7)});ORDERS.set(L);placed={id:r.id};draw()}
         catch(e){if(e.status===409&&e.j&&e.j.price){toast('The price changed to '+usd(e.j.price.total)+'. Check it and tap again.');draw()}else{toast('Couldn’t order: '+e.message);bb.disabled=false;bb.textContent=lab(q)}}}
     }).catch(e=>{if(my===priceSeq&&$('#pprice')){box.innerHTML=`<span class="pmute">Couldn’t get a price: ${esc(e.message)}</span> <button class="btn sm" id="sh-retry">Try again</button>`;$('#sh-retry').onclick=()=>draw()}})};
   const draw=()=>{
@@ -3190,13 +3197,25 @@ function drawLabel(x,pl,l,t,w,u,ink){ink=ink||['#1a1a1a','#555','#333'];x.textBa
 async function artOf(p,max){const bmp=await createImageBitmap(p.full),s=Math.min(1,(max||1600)/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();return c}
 const finFrame=p=>{const f=frFind(p.fin.fr),land=p.w>=p.h,s=p.fin.s||Math.round(p.fin.l/(Math.max(p.w,p.h)/Math.min(p.w,p.h))),F=frSpec(f,p.fin.l);return {F,...frFit(F,p.fin.l,s,land),s}};
 let COLL_ID=null,COLL_ART=new Map();
+let collTab='dig';
+function setCollTab(t){collTab=t;document.querySelectorAll('#collseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===t));$('#collbox').hidden=t!=='dig';$('#buybox').hidden=t!=='buy';t==='buy'?renderBuys():renderColl()}
+function renderBuys(){const bx=$('#buybox');if(!bx)return;const L=ORDERS.get(),c=SHOP.get(),ready=!!(c.url&&c.token);
+  const row=o=>`<div class="ord"><div class="oth"${o.th?` style="background-image:url(${o.th})"`:''}>${o.th?'':ico('cube')}</div><div class="ob"><b>${esc(o.tgt||o.desc)}</b><span>${o.tgt?esc(o.desc)+' · ':''}${usd(o.total)}${o.mode==='test'?' · test order':''}</span><span>${new Date(o.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><span class="os">${esc(o.track||STAGE[o.stage]||o.stage||'Placed')}</span></div></div>`;
+  bx.innerHTML=L.length?`${L.map(row).join('')}<div class="bact"><button class="btn" id="bref">Check status</button><button class="btn pri" id="bnew">Order a print</button></div>`
+   :`<div class="empty pempty"><b>Nothing ordered yet</b>Prints you buy show up here with their status. Pick a piece from your collection and tap Order print.<div class="bact"><button class="btn pri" id="bnew">Order a print</button></div></div>`}
+$('#collseg').onclick=e=>{const b=e.target.closest('button');if(b)setCollTab(b.dataset.c)};
+$('#buybox').onclick=async e=>{
+  if(e.target.closest('#bnew')){setCollTab('dig');if(!collList().length)toast('Add a print to your collection first, from the Studio');return}
+  const rf=e.target.closest('#bref');if(rf){rf.disabled=true;rf.textContent='Checking…';const L=ORDERS.get();
+    for(const o of L.slice(0,5)){try{const r=await shopCall('GET','/order/'+o.id+'?mode='+o.mode);o.stage=r.stage;const t=r.shipments&&r.shipments.find(x=>x.number);o.track=t?`Shipped ${t.carrier?t.carrier+' ':''}${t.number}`:r.issues&&r.issues.length?r.issues[0]:''}catch(x){}}
+    ORDERS.set(L);renderBuys()}};
 async function renderColl(){
   const box=$('#collbox');if(!box)return;const list=collList();
   if(!list.length){box.innerHTML=`<div class="empty pempty"><b>Your collection</b>Finished prints live here, each with a museum label. Open a photo in the Studio, tap the print button, and add it with its frame.</div>`;return}
   if(!list.some(p=>p.id===COLL_ID))COLL_ID=list[0].id;const p=list.find(x=>x.id===COLL_ID);
   box.innerHTML=`<div class="chead"><span>${list.length} print${list.length>1?'s':''}</span><button class="btn sm" id="cbook">Book ›</button></div>
     <div class="cwall"><canvas id="ccv"></canvas><button class="plq" id="cplq" aria-label="Edit the label">${plaqueHTML(p.fin.pl)}</button></div>
-    <div class="cacts"><button class="btn sm" id="cfile">Plaque file</button>${AR_OK?`<button class="btn sm" id="car">${ico('cube')}On your wall</button>`:''}<button class="btn sm" id="cstudio">Studio</button><button class="btn sm" id="crm" aria-label="Remove from the collection">${ico('del')}</button></div>
+    <div class="cacts"><button class="btn sm" id="cfile">Plaque file</button>${AR_OK?`<button class="btn sm" id="car">${ico('cube')}On your wall</button>`:''}<button class="btn sm pri" id="corder">Order print</button><button class="btn sm" id="cstudio">Studio</button><button class="btn sm" id="crm" aria-label="Remove from the collection">${ico('del')}</button></div>
     ${list.length>1?`<div class="cthumbs hscroll">${list.map(q=>`<button data-ci="${esc(q.id)}" aria-pressed="${q.id===p.id}"><img src="${purl(q)}" alt=""></button>`).join('')}</div>`:''}`;
   const key=p.id+'|'+p.at;let art=COLL_ART.get(key);if(!art){art=await artOf(p,1400);COLL_ART.clear();COLL_ART.set(key,art)}
   const cv=$('#ccv');if(!cv||COLL_ID!==p.id)return;const {F,wIn,hIn}=finFrame(p);
@@ -3211,6 +3230,7 @@ $('#v-log').addEventListener('click',async e=>{if(!e.target.closest('#collbox'))
   if(e.target.closest('#cplq'))return editPlaque(p);
   if(e.target.closest('#cfile'))return sharePlaque(p);
   if(e.target.closest('#cstudio'))return openStudio(p.id);
+  if(e.target.closest('#corder')){openStudio(p.id);for(let i=0;i<40&&!(ST.id===p.id&&ST.prep);i++)await new Promise(r=>setTimeout(r,200));if(ST.prep)openPrint();return}
   if(e.target.closest('#crm')){const k=await actionSheet([{t:'Remove from the collection'},{t:'Keep it'}]);if(k===0){await setFin(p,null);renderColl()}return}
   const ar=e.target.closest('#car');if(ar){ar.disabled=true;try{const {F,wIn,hIn,s}=finFrame(p),art=await artOf(p,2048);openAR(await printUSDZ(F,art,wIn,hIn),(p.target+' '+s+'x'+p.fin.l).replace(/[^\w .-]+/g,'')+'.usdz')}catch(x){toast('Couldn’t build the 3D print: '+((x&&x.message)||x))}ar.disabled=false}});
 function editPlaque(p){
