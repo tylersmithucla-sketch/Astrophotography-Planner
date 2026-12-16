@@ -4,7 +4,11 @@ A tiny Cloudflare Worker that lets the app order prints from Prodigi without eve
 
 You can set this up entirely from the Cloudflare website on a phone. It is free at this volume.
 
-## Set up (about 10 minutes)
+## Easiest on a phone: deploy from GitHub (no pasting)
+
+In the Worker's **Settings → Builds → Connect**, pick this repository, set the root directory to `worker`, and save. Cloudflare reads `wrangler.jsonc` here, creates the storage space (`ART`) and the two text settings itself. You then only add the three secrets (`APP_TOKEN`, `PRODIGI_LIVE_KEY`, `PRODIGI_SANDBOX_KEY`) under **Settings → Variables and Secrets**. The Worker name in `wrangler.jsonc` must match the Worker's name in Cloudflare.
+
+## Set up by hand (about 10 minutes)
 
 1. Sign up at **dash.cloudflare.com** (free).
 2. **Workers & Pages → Create → Start with Hello World**. Name it `thule-shop`, tap **Deploy**, then **Edit code**. Delete everything and paste in all of `worker.js` from this folder (raw link: `https://raw.githubusercontent.com/tylersmithucla-sketch/Astrophotography-Planner/main/worker/worker.js`). Tap **Deploy**.
