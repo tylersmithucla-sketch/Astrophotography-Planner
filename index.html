@@ -296,9 +296,12 @@ footer{color:var(--mute);font-size:13px}
 .uprow .dt{flex:none;width:46px;text-align:center;border-radius:12px;background:var(--surf2);padding:5px 0}.uprow .dt b{display:block;font:600 19px Inter,sans-serif;line-height:1.15}.uprow .dt small{display:block;font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 .uprow .t b{display:block;font-weight:600}.uprow .t>span{display:block;color:var(--mute);font-size:13px;line-height:1.4}.uprow .tag{vertical-align:2px}.uprow .t .x,.uprow.open .t .s{display:none}.uprow.open .t .x{display:block}
 :root.red .upsky{background:linear-gradient(180deg,rgba(255,40,30,.08),rgba(255,40,30,.02))}:root.red .upsky .stars{opacity:.3}:root.red .upsky .mt{background:linear-gradient(90deg,transparent,var(--ink))}
-.rdots{display:inline-flex;gap:3px;vertical-align:1px;flex:none}.rdots i{width:6px;height:6px;border-radius:50%;background:var(--line2)}.rdots i.on{background:var(--acc)}
-.uprow>.rdots{margin-left:auto;align-self:center}.uprow .t .x em{display:block;font-style:normal;color:var(--ink);margin-top:4px}
-.rline{position:relative;display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.rline b{color:var(--ink);font-weight:600}.rline .rdots i{width:7px;height:7px}
+.tier{display:inline-block;flex:none;font:500 12px Inter,sans-serif;line-height:1.5;padding:2px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap;vertical-align:1px}
+.tier.t2{color:#b9c7e8;border-color:rgba(185,199,232,.35)}.tier.t3{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.tier.t4{color:#a58bff;border-color:rgba(165,139,255,.6);background:rgba(165,139,255,.12)}.tier.t5{color:#f0c35a;border-color:rgba(240,195,90,.7);background:rgba(240,195,90,.14)}
+:root.red .tier{color:var(--mute);background:none;border-color:var(--line2)}:root.red .tier.t3,:root.red .tier.t4,:root.red .tier.t5{color:var(--ink);border-color:var(--acc)}
+.uprow>.tier{margin-left:auto;align-self:center}.uprow .t .x em{display:block;font-style:normal;color:var(--ink);margin-top:4px}
+.rline{position:relative;display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.rline b{color:var(--ink);font-weight:600}
 .homechip{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 0 12px;border-radius:14px;background:var(--surf);border:1px solid var(--line);font-size:14px}
 .homechip span{color:var(--mute)}.homechip b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.homechip i{font-style:normal;color:var(--acc)}
 .ptitle{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}.ptitle[hidden]{display:none}.ptitle h1{margin:0;font:600 26px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
@@ -1705,7 +1708,8 @@ function rarity(e){const L=(l,t)=>({l,t});
   if(e.cat==='Comet')return e.peak<=6?L(5,'A naked-eye comet: once a decade or so'):e.peak<=9?L(3,'A few a year in binoculars'):L(2,'Several a year, telescope only');
   return L(2,'')}
 const WORTH=['','Easy to catch another time','Nice if it’s clear','Worth it if it’s clear','Worth making time for','Don’t miss it'];
-const rDots=l=>`<span class="rdots" aria-label="Rarity ${l} of 5">${[1,2,3,4,5].map(i=>`<i${i<=l?' class="on"':''}></i>`).join('')}</span>`;
+const TIER=['','Common','Uncommon','Rare','Very rare','Once in a lifetime'];
+const rDots=l=>`<span class="tier t${l}">${TIER[l]}</span>`;
 function heroScore(e){const days=(e.d-Date.now())/864e5;let s=rarity(e).l*1.2;if(e.rare)s+=3;if(e.cat==='Eclipse'&&e.vis!==false)s+=3;if(e.cat==='Meteors'){const z=+e.big[0][0],il=parseFloat(e.big[1][0]);s+=z>=50?(il<50?3:1.5):-1}
   if(e.cat==='Planet'&&/opposition/.test(e.title))s+=2;if(e.cat==='Comet')s+=2;if(e.cat==='Conjunction')s+=parseFloat(e.big[0][0])<1?1.5:.5;return s-days/12}
 function renderSoon(){
@@ -1716,7 +1720,7 @@ function renderSoon(){
     const sn=hero.detail.match(/[^.]+(?:\.\d[^.]*)*\.(\s|$)/g)||[hero.detail],rest=sn.slice(1).join('').trim();
     $('#uphero').innerHTML=`<div class="upsky${hero.cat==='Meteors'?' met':''}"><div class="stars"></div><i class="mt" style="width:64px;left:74%;top:30px"></i><i class="mt" style="width:40px;left:86%;top:70px"></i><i class="mt" style="width:50px;left:78%;top:112px"></i>
       <div class="kick">${esc(/night$/i.test(w)?w+' · '+fmtD(hero.d):fmtD(hero.d))}</div><h3>${esc(hero.title.replace(/ peak$/,''))}</h3>
-      <div class="upbig">${big.map(([n,c])=>`<div><b>${esc(n)}</b><small>${esc(c)}</small></div>`).join('')}</div><p>${esc(rest||evShort(hero))}</p>${(()=>{const r=rarity(hero);return `<div class="rline">${rDots(r.l)}<span><b>${WORTH[r.l]}</b>${r.t?` · ${esc(r.t)}`:''}</span></div>`})()}</div>`}
+      <div class="upbig">${big.map(([n,c])=>`<div><b>${esc(n)}</b><small>${esc(c)}</small></div>`).join('')}</div><p>${esc(rest||evShort(hero))}</p>${(()=>{const r=rarity(hero);return `<div class="rline">${rDots(r.l)}<span>${esc(r.t||WORTH[r.l])}</span></div>`})()}</div>`}
   else $('#uphero').innerHTML='';
   const rows=soon.filter(e=>e!==hero).slice(0,8).map(e=>({d:e.d,t:e.title,s:evShort(e),x:e.detail,r:rarity(e)}));
   const N=nightOf(nightKey);if(!curEvals.length)curEvals=evalAll(N,rigNow());const st=N.dusk||N.start,min=+P.prefs.minAlt||30;
