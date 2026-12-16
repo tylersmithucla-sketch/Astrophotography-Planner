@@ -47,3 +47,14 @@ Follow them for new screens in this app, and use them as the starting point for 
 
 - Show two or three visual options as side-by-side phone mock-ups before building. Iterate on the favourite.
 - Test in iPhone emulation, including red night mode.
+
+## One system (shapes and states)
+
+A block at the end of the stylesheet in `index.html` ("one system") holds these rules. Follow them for anything new:
+
+- **Every full-screen sheet** (Print, Review order, Add photo) uses the same midnight base and glow as the pages. Only the photo viewer stays pure black.
+- **Buttons are pills.** One blue filled button per screen for the main action; everything else is the glass pill. Footer buttons are 44 pt tall at 16 px.
+- **Tabs and segments are pills.** The selected one gets the lighter glass fill and a thin ring, never the blue fill.
+- **Selected picture tiles** (types, looks, print types) get a 2 px white ring. Blue is for the one main action and for status.
+- **Cards** (panels, notes, order boxes) all use the same 16 px corner radius.
+- **Rows of filters wrap** on the phone instead of scrolling off the edge.
