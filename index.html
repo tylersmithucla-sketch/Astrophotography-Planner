@@ -1710,6 +1710,8 @@ function rarity(e){const L=(l,t)=>({l,t});
 const WORTH=['','Easy to catch another time','Nice if it’s clear','Worth it if it’s clear','Worth making time for','Don’t miss it'];
 const TIER=['','Common','Uncommon','Rare','Very rare','Once in a lifetime'];
 const rDots=l=>`<span class="tier t${l}">${TIER[l]}</span>`;
+const upChip=d=>`<span class="dt"><small>${d.toLocaleDateString([],{month:'short',timeZone:TZ()})}</small><b>${d.toLocaleDateString([],{day:'numeric',timeZone:TZ()})}</b></span>`;
+const upRow=e=>{const r=rarity(e);return `<button class="uprow">${upChip(e.d)}<span class="t"><b>${esc(e.title)}</b><span class="s">${esc(evShort(e))}</span><span class="x">${esc(e.detail)}<em>${WORTH[r.l]}${r.t?` · ${esc(r.t)}`:''}</em></span></span>${rDots(r.l)}</button>`};
 function heroScore(e){const days=(e.d-Date.now())/864e5;let s=rarity(e).l*1.2;if(e.rare)s+=3;if(e.cat==='Eclipse'&&e.vis!==false)s+=3;if(e.cat==='Meteors'){const z=+e.big[0][0],il=parseFloat(e.big[1][0]);s+=z>=50?(il<50?3:1.5):-1}
   if(e.cat==='Planet'&&/opposition/.test(e.title))s+=2;if(e.cat==='Comet')s+=2;if(e.cat==='Conjunction')s+=parseFloat(e.big[0][0])<1?1.5:.5;return s-days/12}
 function renderSoon(){
@@ -1830,8 +1832,8 @@ function openTripPlan(T){
   $('#tpgo').onclick=()=>{closeSheet();nightKey=T.bk;tripNow={bk:T.bk,b:Math.min(home,siteB),name:ts?ts.n.replace(/,.*/,''):'a dark site'};curEvals=[];typeF='gal';if(location.hash==='#tonight'){refresh();window.scrollTo(0,0)}else location.hash='tonight';setTimeout(()=>toast(`Planning the night of ${fmtD(fromKey(nightKey))}`),50)}}
 function renderEvents(){renderSoon();renderTrips();setUPane(uPane);
   if(!EV){$('#evlist').innerHTML='<p class="mute">Searching the next year…</p>';setTimeout(()=>{EV=computeEvents();renderEvents()},30);return}
-  let m='',h='';EV.filter(e=>e.cat!=='Moon'&&e.d.getTime()>Date.now()+45*864e5).forEach(e=>{const mk=e.d.toLocaleDateString([],{month:'long',year:'numeric',timeZone:TZ()});if(mk!==m){m=mk;h+=`<div class="month">${mk}</div>`}
-    h+=`<div class="ev"><div class="when">${e.d.toLocaleDateString([],{month:'short',day:'numeric',timeZone:TZ()})}<small>${e.d.toLocaleDateString([],{weekday:'long',timeZone:TZ()})}</small></div><div><b>${esc(e.title)}</b> ${rDots(rarity(e).l)}<span class="tag">${e.cat}</span><br><span class="mute">${esc(e.detail)}</span></div></div>`});
+  let m='',h='';EV.filter(e=>e.cat!=='Moon'&&e.d.getTime()>Date.now()+45*864e5).forEach(e=>{const mk=e.d.toLocaleDateString([],{month:'long',year:'numeric',timeZone:TZ()});if(mk!==m){m=mk;h+=`<h3 class="uph3">${mk}</h3>`}
+    h+=upRow(e)});
   $('#evlist').innerHTML=h;
 }
 
@@ -2100,6 +2102,7 @@ $('#modeseg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m=
 $('#hidecap').onchange=e=>{P.prefs.hideCap=e.target.checked;saveProfile();renderTonight()};
 const openFrom=e=>{const el=e.target.closest('[data-id]');if(el&&!e.target.closest('select'))openDetail(el.dataset.id)};
 ['#picks','#tbody','#mgrid'].forEach(s=>$(s).addEventListener('click',openFrom));
+$('#evlist').addEventListener('click',e=>{const r=e.target.closest('.uprow');if(r)r.classList.toggle('open')});
 $('#uplist').addEventListener('click',e=>{const r=e.target.closest('.uprow');if(!r)return;if(r.dataset.id)return openDetail(r.dataset.id);r.classList.toggle('open');});
 $('#picks').addEventListener('keydown',e=>{if(e.key==='Enter'){const el=e.target.closest('[data-id]');if(el)openDetail(el.dataset.id)}});
 $('#morepicks').onclick=()=>{showAll=!showAll;renderTonight()};
