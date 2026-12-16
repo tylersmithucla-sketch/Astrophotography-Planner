@@ -1,0 +1,21 @@
+# Credits, data sources and notes
+
+These used to be printed at the bottom of every page and in a few panes. They are kept here so the page stays clean. Keep them with the project, and restore them in the app (for example under Setup) if a licence ever needs visible attribution.
+
+## Data and licences
+- Positions of the Sun, Moon and planets: Astronomy Engine (MIT licence), `astronomy.browser.min.js`.
+- Deep-sky positions are J2000 and good to about a third of a degree.
+- Light-pollution zones: World Atlas 2025 by David Lorenz (`lp/` tiles; djlorenz.github.io/astronomy/lp). Bortle is an estimate from sky brightness.
+- Comet orbits and brightness: COBS (cobs.si), via `comets.json`.
+- Weather forecasts and place search: Open-Meteo. Place names: BigDataCloud, when the page can reach them.
+- Print and framing: Prodigi (see `worker/`).
+
+## Notes that used to appear on screen
+- Times are shown in the site's time zone, set in Setup.
+- Exposure and integration figures are starting points, not rules.
+- Tonight picks are scored on hours above the minimum altitude in darkness, moon, clouds, sky brightness and fit with the rig (visual mode: aperture, Bortle, eyepiece fit). In a trip view they are scored for the dark site, not home.
+- Planets look sharpest when they are highest and the air is steady (the sky card now shows the air-steadiness caption).
+- Targets: peak altitude is the highest the object ever gets from the saved location.
+- Trips: new-moon weekends when a drive to a dark site (about Bortle 2) pays off most; under each, the targets that gain most compared with home.
+- Dark sites: drive times are straight-line estimates. A light-pollution map link: lightpollutionmap.info.
+- Backup files and GitHub sync are in Setup.

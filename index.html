@@ -674,9 +674,8 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
     <select id="rigsel" style="width:auto" aria-label="Rig"></select>
     <label class="chk"><input type="checkbox" id="hidecap"><span id="hidecaplbl">Hide captured</span></label></div>
     <ol class="picks" id="picks"></ol>
-    <ul class="list" id="planets" hidden></ul><small id="plannote" class="note" hidden>Planets look sharpest when they’re highest and the air is steady.</small>
+    <ul class="list" id="planets" hidden></ul>
     <button class="btn sm more" id="morepicks" hidden></button>
-    <small id="picknote" class="note"></small>
   </div>
 </div></section>
 
@@ -684,7 +683,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
   <div class="subtabs" id="usub" role="tablist"><button data-p="near" aria-selected="true">Near you</button><button data-p="trip" aria-selected="false">Trips</button></div>
   <div class="upane" data-p="near"><div id="uphero"></div><h3 class="uph3">Next six weeks</h3><div id="uplist"><p class="mute">Looking ahead…</p></div>
     <details class="later"><summary>Later this year</summary><div id="evlist"></div></details></div>
-  <div class="upane" data-p="trip" hidden><div id="triphome"></div><small class="note" id="tripnote" style="margin:0 0 10px"></small><div id="tripsites"></div><div id="trips"><p class="mute">Looking ahead…</p></div></div>
+  <div class="upane" data-p="trip" hidden><div id="triphome"></div><div id="tripsites"></div><div id="trips"><p class="mute">Looking ahead…</p></div></div>
 </div></section>
 <section id="v-targets" class="band" hidden><div class="wrap">
   <input id="tq" type="search" placeholder="Search M31, Veil, Orion…" aria-label="Search targets" style="margin-top:10px">
@@ -692,7 +691,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
   <div><div class="filters hscroll" style="margin-top:10px">
   <select id="ttype" hidden aria-hidden="true" tabindex="-1"><option value="">All types</option></select>
   <select id="tsort" style="width:auto" aria-label="Sort"><option value="tonight">Sort: tonight</option><option value="id">Sort: catalogue</option><option value="mag">Sort: brightness</option><option value="size">Sort: size</option></select>
-  <label class="chk"><input type="checkbox" id="tunc">Not yet logged</label><label class="chk"><input type="checkbox" id="tvis">Reachable here</label></div><small id="catnote" class="note" style="margin:0 0 8px"></small></div>
+  <label class="chk"><input type="checkbox" id="tunc">Not yet logged</label><label class="chk"><input type="checkbox" id="tvis">Reachable here</label></div></div>
   <ul class="tlist" id="tbody"></ul><button class="btn sm more" id="tmore" hidden></button>
 </div></section>
 
@@ -705,7 +704,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
   <h3 style="margin-top:22px">Settings that worked</h3><small>Your best-rated camera settings for each rig, filter and kind of target.</small>
   <ul class="list" id="worked"></ul>
   <h3 style="margin-top:22px" id="nophh">Sessions without a photo</h3><input id="lq" type="hidden"><ul class="tlist" id="logbody" style="margin-top:8px"></ul>
-  <p class="mute" style="margin-top:20px">Backup files and GitHub sync are in <a href="#setup">Setup</a>.</p><div class="row" hidden><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div>
+<div class="row" hidden><button class="btn sm" id="copyjson">Copy backup</button><button class="btn sm" id="importbtn">Import backup</button></div>
   </div>
   <div class="lpane" data-p="add" hidden><div class="panel">
     <div class="row" style="justify-content:space-between"><h3 id="formtitle">Add a capture</h3><small id="formhint"></small></div>
@@ -823,7 +822,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
   </div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">Times are shown in the site's time zone, set in Setup. Positions from Astronomy Engine (MIT); deep-sky positions are J2000 and good to about a third of a degree. Light-pollution zones from the World Atlas 2025 by David Lorenz; comet orbits and brightness from COBS (cobs.si). Forecasts and place search from Open-Meteo, and place names from BigDataCloud when the page can reach them. Exposure and integration figures are starting points, not rules.</div></footer>
+
 
 <nav class="tabbar" id="tabbar" aria-label="Sections">
 <a href="#tonight"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Tonight</a>
@@ -1666,9 +1665,6 @@ function renderTonight(){
    document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF))}
   const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);
   $('#morepicks').hidden=top.length<=3;$('#morepicks').textContent=showAll?'Show fewer':`Show ${top.length-3} more`;
-  $('#picknote').textContent=tripNow?`Scored for the dark site (Bortle ${tripNow.b}), not home: these are the targets you can expect to capture on the trip. Tap one for its plan.`:MODE()==='visual'?`Scored on time above ${P.prefs.minAlt}° in darkness, how visible it is through ${r?r.ap+' mm of aperture':'your telescope'} from Bortle ${P.loc.bortle} with tonight’s moon and clouds, and how it fits your eyepieces.`:`Scored on hours above ${P.prefs.minAlt}° in darkness, moon, clouds, sky brightness and how well it fits ${r?r.name:'your rig'}.`;
-  {const st=steadyOf(N),air=st==='unsteady'?' The air looks unsteady tonight (fast jet stream), so expect soft detail.':st==='steady'?' The air looks steady tonight: a good night for detail.':'';
-  $('#plannote').textContent=(MODE()==='visual'?'At the eyepiece: they look sharpest when highest and the air is steady.':'Planets look sharpest when they’re highest and the air is steady.')+air}
   PICKS_HTML=f=>{if(f==='pla')return '';const tf=typeF;typeF=f;const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);typeF=tf;return !r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     const sub=`${TYPES[e.o.type]}${e.o.con?' in '+esc(e.o.con):''}${e.o.mag!=null?' · mag '+e.o.mag:''}`,how=e.visual?(e.eye.opt?`${esc(e.eye.opt.name)} · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:e.diff):`${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${e.pen>.3?' · moon':''}`;
     const g=pickGrade(e.score);
@@ -1683,7 +1679,7 @@ function renderTonight(){
   $('#picks').innerHTML=PICKS_HTML(typeF);
   // planets
   PLAN=planetsTonight(N);renderPlanets(r);
-  {const pl=typeF==='pla';$('#picks').hidden=pl;$('#planets').hidden=!pl;$('#plannote').hidden=!pl;$('#picknote').hidden=pl;if(pl)$('#morepicks').hidden=true;$('#hidecap').closest('label').hidden=pl}
+  {const pl=typeF==='pla';$('#picks').hidden=pl;$('#planets').hidden=!pl;if(pl)$('#morepicks').hidden=true;$('#hidecap').closest('label').hidden=pl}
 }
 const evShort=e=>e.detail.split(/(?<=[^0-9])[.;](\s|$)/)[0];
 const evWhen=d=>{const k=nkOf(d),t=todayKey(),n=Math.round((new Date(k+'T12:00:00Z')-new Date(t+'T12:00:00Z'))/864e5);return n<=0?'Tonight':n===1?'Tomorrow night':n<7?d.toLocaleDateString([],{weekday:'long',timeZone:TZ()}):`In ${n<14?n+' days':Math.round(n/7)+' weeks'}`};
@@ -1773,7 +1769,6 @@ function renderTrips(){const r=rigNow(),home=homeB(),v=MODE()==='visual';
   $('#triphome').innerHTML=homeHTML();if(!DS||dsKey!==[(+TO().lat).toFixed(2),(+TO().lon).toFixed(2)].join(',')){$('#tripsites').innerHTML=sitesHTML();darkSites().then(()=>{TRIPS=null;if(view==='events')renderTrips()});return}
   $('#tripsites').innerHTML=sitesHTML();
   const ts=tripSite(),sb=ts?zoneB(ts.z):2;
-  $('#tripnote').textContent=home<=sb?`${P.home?'Home':'Your site'} is already about as dark as anything within 3 hours (Bortle ${home}), so these are simply the best moonless weekends.`:`New-moon weekends when a drive to ${ts?ts.n.replace(/,.*/,'')+` (about Bortle ${sb})`:'a dark site (Bortle 2)'} pays off most. Under each: the targets that gain the most compared with home (Bortle ${home}).`;
   if(!r){$('#trips').innerHTML=`<p class="mute">Add ${v?'a viewing telescope':'a camera rig'} under the gear icon to plan trips.</p>`;return}
   const key=[MODE(),r.id,TO().lat,TO().lon,home,sb,todayKey(),WX.at||'',CAT.length].join('|');
   if(!TRIPS||tripKey!==key){$('#trips').innerHTML='<p class="mute">Looking ahead…</p>';setTimeout(()=>{TRIPS=computeTrips();tripKey=key;renderTrips()},20);return}
@@ -1839,7 +1834,6 @@ function renderTargets(){
   const so=$('#tsort').value;
   rows.sort(so==='tonight'?(a,b)=>ev.get(b.id).score-ev.get(a.id).score:so==='mag'?(a,b)=>(a.mag??99)-(b.mag??99):so==='size'?(a,b)=>b.a-a.a:()=>0);
   const k=P.loc.lat+','+P.loc.lon;if(bmCache.get('k')!==k){bmCache.clear();bmCache.set('k',k)}
-  $('#catnote').textContent=`${rows.length} of ${CAT.length} objects. Peak altitude is the highest it ever gets from ${P.loc.name}.`;
   const lim=tLimit;$('#tmore').hidden=rows.length<=lim;$('#tmore').textContent=`Show more (${rows.length-lim} left)`;
   $('#tbody').innerHTML=rows.length?rows.slice(0,lim).map(o=>{const e=ev.get(o.id),pk=90-Math.abs(lat-o.dec),got=intFor(o.id);if(!bmCache.has(o.id))bmCache.set(o.id,bestMonths(o));
     return `<li data-id="${esc(o.id)}"><span style="min-width:0"><b>${esc(label(o))}</b>${got?`<span class="tag got">${fmtInt(got)}</span>`:seenFor(o.id)?'<span class="tag got">Seen</span>':''}<small>${TYPES[o.type]} · ${o.mag!=null?'mag '+o.mag+' · ':''}${sizeTxt(o,true)} · best ${bmCache.get(o.id)}</small></span><span class="r"><b>${e.hours?fmtH(e.hours):pk<=0?'Never up':'—'}</b><small>${e.hours?'tonight':pk>0?`peaks ${Math.round(pk)}°`:''}</small></span></li>`}).join(''):'<li class="empty">No targets match.</li>';
@@ -2418,7 +2412,7 @@ function sitesHTML(){if(!DS)return '<p class="mute">Reading the light-pollution 
   if(DS.failed)return `<div class="panel sites"><b>Dark sites</b><p class="mute"><small>The light-pollution atlas couldn’t load (offline?). <a href="${map}" target="_blank" rel="noopener">Open the light-pollution map</a></small></p></div>`;
   return `<div class="panel sites"><div class="th"><b>Dark sites within ~3 hours</b>${DS.home!=null?`<small class="mute">Home: zone ${LPZ[DS.home]}, ≈ Bortle ${zoneB(DS.home)}</small>`:''}</div>
   ${DS.list.length?`<ul>${DS.list.map(s=>`<li><span><b>${esc(s.n)}</b><small>${lpTxt(s.z)}</small></span><a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}" target="_blank" rel="noopener">${s.h<1?'<1':'~'+(Math.round(s.h*2)/2)} h</a></li>`).join('')}</ul>`:`<p class="mute"><small>None of the known dark-sky sites is within about 3 hours and clearly darker than home. Look for dark country on the map instead.</small></p>`}
-  <small class="mute">Drive times are straight-line estimates; tap for directions. Darkness from the World Atlas 2025 by David Lorenz (Bortle is an estimate from sky brightness). <a href="${map}" target="_blank" rel="noopener">Light-pollution map</a></small></div>`}
+</div>`}
 const tripSite=()=>DS&&DS.list.length?DS.list[0]:null;
 async function autoBortle(){if(P.loc.bortleSrc==='manual')return false;const z=await lpZone(P.loc.lat,P.loc.lon);if(z==null)return false;const b=zoneB(z),ch=b!==+P.loc.bortle;P.loc.bortle=b;P.loc.bortleSrc='atlas';return ch}
 async function lpNote(){const el=$('#s-lpnote');if(!el)return;el.textContent='';const z=await lpZone(P.loc.lat,P.loc.lon);if(z==null){el.textContent='';return}const b=zoneB(z);
