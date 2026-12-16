@@ -662,6 +662,9 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .ord .os{font-size:12.5px;font-weight:600;color:var(--sup)}
 .ord .oth svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6}
 .bact{display:flex;gap:8px;margin-top:4px}.bact .btn{flex:1}
+.vcap{display:block;margin:6px 0 0;color:var(--mute);font-size:12.5px}
+.look.vnew .vplus{width:68px;height:68px;border-radius:14px;display:grid;place-items:center;border:1.5px dashed var(--line2,var(--line));font-size:26px;color:var(--mute)}
+.look.vraw img{filter:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -776,6 +779,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
       <div class="dials noswipe" id="stdials"></div>
       <div class="ruler noswipe" id="struler"><i></i></div>
       <div class="looks hscroll" id="stlooks"></div>
+      <small class="vcap">Raw and your saved versions</small><div class="looks hscroll" id="stvers"></div>
     </div>
   </div>
 </div></section>
@@ -2741,7 +2745,7 @@ async function studioOpen(id){
   const p=PH.find(x=>x.id===id);if(!p)return;const tok=++ST.tok;
   Object.assign(ST,{id,prep:null,dirty:false,looks:null});
   const t=findTarget(p.target);$('#stname').textContent=t?label(t):p.target;$('#stsub').textContent=nightLong(p.date);$('#stsave').hidden=true;
-  const cv=$('#stcv');cv.width=cv.width;$('#stbusy').textContent='Opening…';$('#stbusy').hidden=false;$('#stdials').innerHTML='';$('#stlooks').innerHTML='';$('#stbadge').textContent='';
+  const cv=$('#stcv');cv.width=cv.width;$('#stbusy').textContent='Opening…';$('#stbusy').hidden=false;$('#stdials').innerHTML='';$('#stlooks').innerHTML='';$('#stvers').innerHTML='';$('#stbadge').textContent='';
   // start from the photo as it came in: the kept copy of it, or the photo itself while it hasn't been edited
   let src=p.base,name='photo.jpg',type='image/jpeg',fromFull=false,copy=false;
   if(!src&&p.bsha&&ghCfg()){$('#stbusy').textContent='Fetching your photo from GitHub…';try{src=await ghFetchBase(p)}catch(e){}}
@@ -2755,7 +2759,7 @@ async function studioOpen(id){
   const D=mode==='photo'?{...PHOTO0}:{...ThuleImg.defaults(prep),mode:'astro'};
   const ed=p.edit&&!copy&&((p.edit.mode||'astro')===mode)?p.edit:{};
   Object.assign(ST,{prep,D,copy,mode,fromFull,o:{...D,...ed}});
-  $('#stbusy').hidden=true;studioDials();studioDraw();studioLooks();
+  $('#stbusy').hidden=true;studioDials();studioDraw();studioLooks();studioVers();
 }
 function studioBadge(){const p=PH.find(x=>x.id===ST.id);if(!p)return;$('#stbadge').textContent=ST.o.raw?'RAW':ST.copy?'EDITING THE SAVED COPY':(p.edit&&!p.edit.raw)||ST.dirty?'EDITED · RAW KEPT':'RAW'}
 const stPrev=()=>Math.min(1100,Math.round(($('#ststage').clientWidth||400)*(devicePixelRatio||1)));
@@ -2773,7 +2777,21 @@ function studioLooks(){
   if(!ST.looks)ST.looks=(ST.mode==='photo'?LOOKS_PHOTO:LOOKS_ASTRO).map(L=>{const o=L.f(D),cv=document.createElement('canvas');try{ThuleImg.toCanvas(stRender(o,150),cv)}catch(e){}return {k:L.k,n:L.n,o,src:cv.toDataURL('image/jpeg',.8)}});
   $('#stlooks').innerHTML=ST.looks.map(L=>`<button class="look" data-look="${L.k}" aria-pressed="${JSON.stringify(L.o)===cur}"><img src="${L.src}" alt=""><span>${L.n}</span></button>`).join('');
 }
-function studioSet(o){ST.o=o;ST.dirty=true;$('#stsave').hidden=false;studioDials();studioDraw();document.querySelectorAll('#stlooks .look').forEach((b,i)=>b.setAttribute('aria-pressed',JSON.stringify(ST.looks[i].o)===JSON.stringify(o)))}
+function studioVers(){const p=PH.find(x=>x.id===ST.id),bx=$('#stvers');if(!p||!ST.prep){bx.innerHTML='';return}
+  const cur=JSON.stringify(ST.o),V=p.vers||[];let rs='';try{const c=document.createElement('canvas');ThuleImg.toCanvas(ThuleImg.original(ST.prep,150),c);rs=c.toDataURL('image/jpeg',.8)}catch(e){}
+  bx.innerHTML=`<button class="look vraw" data-v="raw" aria-pressed="${!!ST.o.raw}"><img src="${rs}" alt=""><span>Raw</span></button>`+V.map(v=>`<button class="look" data-v="${esc(v.id)}" aria-pressed="${!ST.o.raw&&JSON.stringify(v.o)===cur}"><img src="${v.th}" alt=""><span>${esc(v.n)}</span></button>`).join('')+`<button class="look vnew" data-v="new"><span class="vplus">+</span><span>Save version</span></button>`}
+$('#stvers').onclick=async e=>{const b=e.target.closest('[data-v]');const p=PH.find(x=>x.id===ST.id);if(!b||!p||!ST.prep)return;const k=b.dataset.v,V=[...(p.vers||[])];
+  if(k==='raw'){if(ST.o.raw){const o={...(ST.stash||ST.o)};delete o.raw;ST.o=o}else{ST.stash=ST.o;ST.o={...ST.o,raw:true}}studioDials();studioDraw();studioVers();return}
+  if(k==='new'){let o={...ST.o};if(o.raw){o={...(ST.stash||ST.D)};delete o.raw}const c=document.createElement('canvas');ThuleImg.toCanvas(stRender(o,150),c);
+    const n=(V.reduce((m,v)=>Math.max(m,+(/^Version (\d+)$/.exec(v.n)||[])[1]||0),0)||0)+1;V.push({id:'v'+Date.now().toString(36),n:'Version '+n,o,th:c.toDataURL('image/jpeg',.8),at:Date.now()});
+    await savePhoto({...p,vers:V});ST.o=o;studioDials();studioDraw();studioVers();toast('Saved as Version '+n);return}
+  const v=V.find(x=>x.id===k);if(!v)return;
+  if(!ST.o.raw&&JSON.stringify(v.o)===JSON.stringify(ST.o)){const c=await actionSheet([{t:'Rename'},{t:'Update with the current look'},{t:'Delete this version'}]);
+    if(c===0){const n=(prompt('Name this version',v.n)||'').trim();if(n){v.n=n.slice(0,24);await savePhoto({...p,vers:V});studioVers()}}
+    else if(c===1){v.o={...ST.o};const cv=document.createElement('canvas');ThuleImg.toCanvas(stRender(v.o,150),cv);v.th=cv.toDataURL('image/jpeg',.8);await savePhoto({...p,vers:V});studioVers();toast('Updated')}
+    else if(c===2){await savePhoto({...p,vers:V.filter(x=>x.id!==k)});studioVers()}return}
+  ST.stash=null;studioSet({...v.o});studioVers()};
+function studioSet(o){ST.o=o;ST.dirty=true;$('#stsave').hidden=false;studioDials();studioDraw();document.querySelectorAll('#stlooks .look').forEach((b,i)=>b.setAttribute('aria-pressed',JSON.stringify(ST.looks[i].o)===JSON.stringify(o)));studioVers()}
 $('#stdials').onclick=e=>{const b=e.target.closest('[data-dial]');if(!b||!ST.prep)return;const d=DIALS.find(x=>x.k===b.dataset.dial);
   if(ST.o.raw){ST.dial=d.k;const o={...ST.o};delete o.raw;studioSet(o);return}
   if(d.tog){ST.dial=d.k;studioSet({...ST.o,grad:ST.o.grad===false});return}
