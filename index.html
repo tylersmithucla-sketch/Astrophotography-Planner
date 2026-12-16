@@ -684,8 +684,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
   </div>
   <div class="tpane" data-p="targets">
     <div class="filters hscroll"><div class="seg" id="typeseg"><button data-t="gal">Galaxies</button><button data-t="neb">Nebulae</button><button data-t="clu">Clusters</button><button data-t="dbl" id="dblbtn" hidden>Doubles</button><button data-t="pla">Planets</button></div>
-    <select id="rigsel" style="width:auto" aria-label="Rig"></select>
-    <label class="chk"><input type="checkbox" id="hidecap"><span id="hidecaplbl">Hide captured</span></label></div>
+    </div>
     <ol class="picks" id="picks"></ol>
     <ul class="list" id="planets" hidden></ul>
     <button class="btn sm more" id="morepicks" hidden></button>
@@ -775,6 +774,10 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 
 <section id="v-setup" class="band" hidden><div class="wrap">
   <div class="row" style="justify-content:space-between"><h2>Gear and location</h2><button class="btn sm" id="setupdone">Done</button></div><p class="mute">Your site and gear drive every pick, plan and framing preview. <span id="syncnote"></span></p><p style="margin:6px 0 0"><a href="widget/" style="color:var(--sup)">Add a home-screen widget (iPhone) →</a> · <a href="#" id="aboutthule" style="color:var(--sup)">About Thule</a></p>
+  <div class="panel" style="margin-top:16px"><h3>Tonight’s list</h3>
+    <div class="form" style="margin-top:10px"><label class="w2">Rig used for the picks<select id="rigsel" aria-label="Rig used for the picks"></select></label></div>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="hidecap"><span id="hidecaplbl">Hide captured</span></label>
+  </div>
   <div class="cols" style="margin-top:16px">
     <div class="panel"><h3>Observing site</h3>
       <div class="form" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
@@ -1693,7 +1696,7 @@ function renderTonight(){
   $('#picks').innerHTML=PICKS_HTML(typeF);
   // planets
   PLAN=planetsTonight(N);renderPlanets(r);
-  {const pl=typeF==='pla';$('#picks').hidden=pl;$('#planets').hidden=!pl;if(pl)$('#morepicks').hidden=true;$('#hidecap').closest('label').hidden=pl}
+  {const pl=typeF==='pla';$('#picks').hidden=pl;$('#planets').hidden=!pl;if(pl)$('#morepicks').hidden=true}
 }
 const evShort=e=>e.detail.split(/(?<=[^0-9])[.;](\s|$)/)[0];
 const evWhen=d=>{const k=nkOf(d),t=todayKey(),n=Math.round((new Date(k+'T12:00:00Z')-new Date(t+'T12:00:00Z'))/864e5);return n<=0?'Tonight':n===1?'Tomorrow night':n<7?d.toLocaleDateString([],{weekday:'long',timeZone:TZ()}):`In ${n<14?n+' days':Math.round(n/7)+' weeks'}`};
