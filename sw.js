@@ -1,6 +1,6 @@
 // Keeps the app working offline at a dark site. App files: network first, cache fallback.
 // Weather and place-name requests go straight to the network; the page keeps its own last forecast.
-const CACHE = 'anp-v31', IMG = 'anp-img';
+const CACHE = 'anp-v32', IMG = 'anp-img';
 const IMG_HOSTS = ['alasky.cds.unistra.fr', 'upload.wikimedia.org'];
 const SHELL = ['./', './index.html', './astronomy.browser.min.js', './img.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });

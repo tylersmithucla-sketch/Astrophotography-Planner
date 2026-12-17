@@ -3067,7 +3067,7 @@ function openPrint(){
   const pickSel=()=>{const b=best(),g=b.filter(x=>x.sc.total>=70).pop()||b.filter(x=>x.sc.total>=55).pop();return (g||b[0]).z.l};
   const useFrame=k=>{const keep=sel;frk=k;LS.set('anp.prframe',k);sizes=sizesFor(frFind(k).ty,asp);sel=sizes.some(z=>z.l===keep)?keep:keep?sizes.reduce((a,z)=>Math.abs(z.l-keep)<Math.abs(a.l-keep)?z:a).l:pickSel()};
   sel=pickSel();
-  const FOOTP=`<button class="btn" id="pdone">Done</button><button class="btn pri" id="pprintfile">Save print file</button>`,SUB=esc(t?label(t):p.target);
+  const FOOTP=`<button class="btn" id="pdone">Done</button><button class="btn pri" id="pprintfile">Save print file</button>`,vn=ST.o.raw?'Raw':((p.vers||[]).find(v=>JSON.stringify(v.o)===JSON.stringify(ST.o))||{}).n,SUB=esc(t?label(t):p.target)+(vn?' · '+esc(vn):'');
   let view='print',curQ=null,placed=null;
   const eta=()=>{const f=d=>new Date(Date.now()+d*864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'});return `${f(7)} – ${f(14)}`};
   const toReview=()=>{view='review';placed=null;draw()};
@@ -3172,7 +3172,7 @@ function openPrint(){
     if(a.k==='subject')return {t:'there is almost nothing in the frame to print. Check it is the right photo, or shoot again with the target in view.'};
     if(a.k==='col')return {t:'the sky has a colour tint. Glow fix and a little less Color will neutralise it.',go:apply({grad:true,color:Math.max(0,+(o.color*.85).toFixed(2))})};
     return null};
-  openSheet({cls:'print',title:'Print',sub:esc(t?label(t):p.target),body:'',foot:FOOTP});
+  openSheet({cls:'print',title:'Print',sub:SUB,body:'',foot:FOOTP});
   draw();
   $('#sbody').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){sel=+b.dataset.ps;draw();return}const f=e.target.closest('[data-pf]');if(f){useFrame(f.dataset.pf);draw()}});
   const wirePrintFoot=()=>{
