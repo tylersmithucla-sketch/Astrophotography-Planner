@@ -15,5 +15,5 @@ After finishing a change, ship it without asking:
 Use the GitHub REST API (`gh api repos/.../pulls`), since GraphQL isn't available from Claude Code sessions.
 
 ## Habits
-- Bump the cache name in `sw.js` (`anp-vN`) whenever app files change, so installed copies update.
+- Bump the cache name in `sw.js` (`anp-vN`) and `APPV` in `index.html` to the same value whenever app files change, so installed copies update.
 - Keep wording plain and times short (6:38p), as in `DESIGN.md`.
