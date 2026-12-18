@@ -438,7 +438,22 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .skyc .st select{margin-top:3px;min-height:28px;padding:0 22px 0 8px;font-size:13px;border-radius:8px;background-color:rgba(255,255,255,.08);background-position:right 6px center;color:var(--ink)}
 .skyc .vrow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:12px}
 .skyc .lab{font-size:11.5px;color:var(--skt);padding:1px 6px;border-radius:6px;background:rgba(4,6,12,.45);white-space:nowrap}
-.skyc .vd{display:inline-flex;align-items:center;gap:7px;font:600 16px/1.2 "Inter Tight",Inter,sans-serif;color:var(--ink);padding:3px 11px;border-radius:999px;background:rgba(4,6,12,.5);white-space:nowrap}.skyc .vd i{width:9px;height:9px;border-radius:50%;flex:none}
+.skyc .vd{display:inline-flex;align-items:center;gap:7px;font:600 16px/1.2 "Inter Tight",Inter,sans-serif;color:var(--ink);padding:3px 11px;border-radius:999px;background:rgba(4,6,12,.5);white-space:nowrap}.hzpano svg{display:block;width:100%;height:64px;border-radius:10px;background:linear-gradient(180deg,#0b1a44,#12285e)}.hzland{fill:#020814;stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke}.hzmin{stroke:var(--mute);stroke-dasharray:3 4;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.8}
+.hzax{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:3px;padding:0 1px}
+:root.red .hzpano svg{background:linear-gradient(180deg,#2a0604,#160302)}:root.red .hzland{fill:#000}
+.hzs{position:fixed;inset:0;z-index:300;background:#000;color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.hzs.nocam{background:radial-gradient(circle at 50% 40%,#0d1b44,var(--bg) 70%)}.hzs.nocam video{display:none}
+.hzs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}:root.red .hzs video{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+.hzshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 22%,transparent 52%,rgba(0,0,0,.72))}
+.hzh{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}.hzh .btn{width:auto;min-width:88px}
+.hzdeg{font:600 17px/1 "Inter Tight",Inter,sans-serif;text-shadow:0 1px 4px #000}
+.hzbar{position:absolute;left:0;right:0;top:42%;border-top:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 6px rgba(0,0,0,.7)}.hzbar i{position:absolute;left:50%;top:-9px;width:16px;height:16px;margin-left:-8px;border:1.5px solid #fff;border-radius:50%}
+:root.red .hzbar,:root.red .hzbar i{border-color:var(--ink)}
+.hzfoot{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);text-align:center}
+.hzring svg{width:112px;height:112px}.hzring line{stroke:rgba(255,255,255,.28);stroke-width:2.2;stroke-linecap:round}.hzring line.on{stroke:var(--acc)}.hzring path{fill:#fff}.hzring text{fill:#fff;font:600 13px Inter,sans-serif}
+:root.red .hzs{color:var(--ink)}:root.red .hzring path,:root.red .hzring text{fill:var(--ink)}:root.red .hzring line{stroke:rgba(255,60,50,.3)}:root.red .hzring line.on{stroke:var(--acc)}:root.red .hzbar{box-shadow:none}
+#hzmsg{margin:6px auto 12px;max-width:340px;font-size:15px;line-height:1.35;text-shadow:0 1px 4px #000;min-height:2.7em}
+.skyc .vd i{width:9px;height:9px;border-radius:50%;flex:none}.skyc .vd .conf{font:500 14px/1.2 Inter,sans-serif;font-style:normal;color:var(--mute);margin-left:-2px}.skyc .vd .conf.uncertain{color:#f2c94c}:root.red .skyc .vd .conf.uncertain{color:var(--ink)}
 .skyc .cs{display:flex;gap:2px;height:5px;margin-top:8px}.skyc .cs i{flex:1;border-radius:2px;opacity:.85;background:rgba(255,255,255,.14)}
 .skyc .cs i.k0{background:#30d158}.skyc .cs i.k1{background:#a3d94a}.skyc .cs i.k2{background:#f2c94c}.skyc .cs i.k3{background:#ff9f0a}.skyc .cs i.k4{background:#8a93a8}
 :root.red .skyc .vd i{background:var(--acc)!important;box-shadow:none!important}
@@ -804,6 +819,8 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
         <label class="chk w4"><input type="checkbox" id="s-follow">Follow my current location each time the app opens</label>
         <div class="w4 row"><button class="btn sm" type="button" id="s-geo">Locate me now</button><small id="s-geomsg"></small></div>
       </div>
+      <h3 style="margin-top:22px">Home horizon</h3>
+      <div id="hzbox"></div>
       <h3 style="margin-top:22px">Weather</h3>
       <p id="wxnote" class="mute" style="margin:6px 0 0"></p>
     </div>
@@ -1327,6 +1344,7 @@ const rigStats=r=>{const f=efl(r);return {efl:f,fr:f/r.ap,fw:3437.75*r.sw/f,fh:3
 
 /* ---------- weather ---------- */
 const WX={src:'none',hours:new Map(),at:null,err:''};
+const WXM=['ecmwf_ifs025','gfs_seamless','icon_seamless','gem_seamless'];
 const CLOUDOPTS=[['','Clouds?'],['5','Clear'],['25','Mostly clear'],['50','Partly cloudy'],['75','Mostly cloudy'],['95','Overcast']];
 async function loadWeather(){
   WX.hours.clear();WX.src='none';
@@ -1334,6 +1352,8 @@ async function loadWeather(){
   WX.stale=false;
   const get=async(u,ms)=>{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
   // haze and wildfire smoke (aerosol optical depth), from Open-Meteo's air-quality forecast; optional
+  // the same cloud forecast from four independent weather models: when they agree the night is likely to turn out as forecast
+  const mm=get(`https://api.open-meteo.com/v1/forecast?latitude=${P.loc.lat}&longitude=${P.loc.lon}&forecast_days=8&timeformat=unixtime&hourly=cloud_cover,cloud_cover_low&models=${WXM.join(',')}`,9000).catch(()=>null);
   const aq=get(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${P.loc.lat}&longitude=${P.loc.lon}&forecast_days=5&timeformat=unixtime&hourly=aerosol_optical_depth,dust`,7000).catch(()=>null);
   try{
     // cloud by layer (thin high cloud reads differently from low overcast) and the jet-stream wind at 250 hPa,
@@ -1341,6 +1361,8 @@ async function loadWeather(){
     let j;try{j=await get(base+',cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_250hPa',7000)}catch(e){if(/HTTP 4/.test(e.message))j=await get(base,7000);else throw e}
     const h=j.hourly,v=(k,i)=>h[k]&&h[k][i]!=null?h[k][i]:null;
     h.time.forEach((u,i)=>WX.hours.set(Math.floor(u/3600),{c:h.cloud_cover[i],rh:h.relative_humidity_2m[i],t:h.temperature_2m[i],dp:h.dew_point_2m[i],w:h.wind_speed_10m[i],lo:v('cloud_cover_low',i),mi:v('cloud_cover_mid',i),hi:v('cloud_cover_high',i),jet:v('wind_speed_250hPa',i),p:v('precipitation_probability',i),wc:v('weather_code',i),g:v('wind_gusts_10m',i)}));
+    const m=await mm;if(m&&m.hourly&&m.hourly.time){const col=k=>WXM.map(x=>m.hourly[k+'_'+x]||[]);const mc=col('cloud_cover'),ml=col('cloud_cover_low');
+      m.hourly.time.forEach((u,i)=>{const x=WX.hours.get(Math.floor(u/3600));if(x){x.mc=mc.map(v=>v[i]??null);x.ml=ml.map(v=>v[i]??null)}})}
     const a=await aq;if(a&&a.hourly&&a.hourly.time)a.hourly.time.forEach((u,i)=>{const x=WX.hours.get(Math.floor(u/3600));if(x){x.aod=a.hourly.aerosol_optical_depth?a.hourly.aerosol_optical_depth[i]:null;x.dust=a.hourly.dust?a.hourly.dust[i]:null}});
     WX.src='live';WX.at=new Date();
     LS.set('anp.wx',{lat:P.loc.lat,lon:P.loc.lon,at:WX.at.getTime(),h:[...WX.hours.entries()]});
@@ -1355,6 +1377,24 @@ function wxAt(d){if(WX.src!=='live')return null;return WX.hours.get(Math.floor(d
 const observer=()=>new A.Observer(+P.loc.lat,+P.loc.lon,+P.loc.elev||0);
 function hz(body,d,o){const e=A.Equator(body,d,o,true,true);const h=A.Horizon(d,o,e.ra,e.dec,'normal');return {alt:h.altitude,az:h.azimuth,ra:e.ra,dec:e.dec,dist:e.dist}}
 function altOf(ra,dec,lst,lat){const ha=(lst-ra)*15*R;return Math.asin(Math.sin(lat*R)*Math.sin(dec*R)+Math.cos(lat*R)*Math.cos(dec*R)*Math.cos(ha))/R}
+// azimuth (degrees from north through east) of a sky position
+function azOf(ra,dec,lst,lat){const ha=(lst-ra)*15*R;return (Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(lat*R)-Math.tan(dec*R)*Math.cos(lat*R))/R+540)%360}
+// the home horizon traced in Setup: 180 heights, one per 2° of azimuth from north. Used only near where it was traced, and not on trips.
+function hzMask(){const h=P.horizon;if(!h||!h.h||tripNow)return null;return distKm(+h.lat,+h.lon,+P.loc.lat,+P.loc.lon)<=1.5?h.h:null}
+const hzAt=(m,az)=>m[Math.floor((((az%360)+360)%360)/2)%180]||0;
+// magnetic declination (degrees, east +) from the World Magnetic Model 2025 (valid 2025–2030); the phone's compass reads magnetic north
+const WMM=[-29351.8,0,12,0,-1410.8,4545.4,9.7,-21.5,-2556.6,0,-11.6,0,2951.1,-3133.6,-5.2,-27.7,1649.3,-815.1,-8,-12.1,1361,0,-1.3,0,-2404.1,-56.6,-4.2,4,1243.8,237.5,0.4,-0.3,453.6,-549.5,-15.6,-4.1,895,0,-1.6,0,799.5,278.6,-2.4,-1.1,55.7,-133.9,-6,4.1,-281.1,212,5.6,1.6,12.1,-375.6,-7,-4.4,-233.2,0,0.6,0,368.9,45.4,1.4,-0.5,187.2,220.2,0,2.2,-138.7,-122.9,0.6,0.4,-142,43,2.2,1.7,20.9,106.1,0.9,1.9,64.4,0,-0.2,0,63.8,-18.4,-0.4,0.3,76.9,16.8,0.9,-1.6,-115.7,48.8,1.2,-0.4,-40.9,-59.8,-0.9,0.9,14.9,10.9,0.3,0.7,-60.7,72.7,0.9,0.9,79.5,0,-0,0,-77,-48.9,-0.1,0.6,-8.8,-14.4,-0.1,0.5,59.3,-1,0.5,-0.8,15.8,23.4,-0.1,0,2.5,-7.4,-0.8,-1,-11.1,-25.1,-0.8,0.6,14.2,-2.3,0.8,-0.2,23.2,0,-0.1,0,10.8,7.1,0.2,-0.2,-17.5,-12.6,0,0.5,2,11.4,0.5,-0.4,-21.7,-9.7,-0.1,0.4,16.9,12.7,0.3,-0.5,15,0.7,0.2,-0.6,-16.8,-5.2,-0,0.3,0.9,3.9,0.2,0.2,4.6,0,-0,0,7.8,-24.8,-0.1,-0.3,3,12.2,0.1,0.3,-0.2,8.3,0.3,-0.3,-2.5,-3.3,-0.3,0.3,-13.1,-5.2,0,0.2,2.4,7.2,0.3,-0.1,8.6,-0.6,-0.1,-0.2,-8.7,0.8,0.1,0.4,-12.9,10,-0.1,0.1,-1.3,0,0.1,0,-6.4,3.3,0,0,0.2,0,0.1,-0,2,2.4,0.1,-0.2,-1,5.3,-0,0.1,-0.6,-9.1,-0.3,-0.1,-0.9,0.4,0,0.1,1.5,-4.2,-0.1,0,0.9,-3.8,-0.1,-0.1,-2.7,0.9,-0,0.2,-3.9,-9.1,-0,-0,2.9,0,0,0,-1.5,0,-0,-0,-2.5,2.9,0,0.1,2.4,-0.6,0,-0,-0.6,0.2,0,0.1,-0.1,0.5,-0.1,-0,-0.6,-0.3,0,-0,-0.1,-1.2,-0,0.1,1.1,-1.7,-0.1,-0,-1,-2.9,-0.1,0,-0.2,-1.8,-0.1,0,2.6,-2.3,-0.1,0,-2,0,0,0,-0.2,-1.3,0,-0,0.3,0.7,-0,0,1.2,1,-0,-0.1,-1.3,-1.4,-0,0.1,0.6,-0,-0,-0,0.6,0.6,0.1,-0,0.5,-0.1,-0,-0,-0.1,0.8,0,0,-0.4,0.1,0,-0,-0.2,-1,-0.1,-0,-1.3,0.1,-0,0,-0.7,0.2,-0.1,-0.1];
+function magDecl(lat,lon,hkm,yr){
+  const a=6378.137,f=1/298.257223563,e2=f*(2-f),re=6371.2,dt=yr-2025,sl=Math.sin(lat*R),cl=Math.cos(lat*R),Rc=a/Math.sqrt(1-e2*sl*sl);
+  const p=(Rc+hkm)*cl,z=(Rc*(1-e2)+hkm)*sl,r=Math.hypot(p,z),lc=Math.asin(z/r),st=Math.sin(lc),ct=Math.cos(lc),N=12,Pn=[[1]],dP=[[0]];
+  for(let n=1;n<=N;n++){Pn[n]=[];dP[n]=[];for(let m=0;m<=n;m++){
+    if(n===m){const k=n===1?1:Math.sqrt((2*n-1)/(2*n));Pn[n][n]=k*ct*Pn[n-1][n-1];dP[n][n]=k*(ct*dP[n-1][n-1]-st*Pn[n-1][n-1])}
+    else{const k1=(2*n-1)/Math.sqrt(n*n-m*m),k2=m<n-1?Math.sqrt(((n-1)*(n-1)-m*m)/(n*n-m*m)):0;
+      Pn[n][m]=k1*st*Pn[n-1][m]-(m<n-1?k2*Pn[n-2][m]:0);dP[n][m]=k1*(st*dP[n-1][m]+ct*Pn[n-1][m])-(m<n-1?k2*dP[n-2][m]:0)}}}
+  let X=0,Y=0,i=0;
+  for(let n=1;n<=N;n++){const ar=Math.pow(re/r,n+2);for(let m=0;m<=n;m++,i+=4){const g=WMM[i]+dt*WMM[i+2],h=WMM[i+1]+dt*WMM[i+3],cm=Math.cos(m*lon*R),sm=Math.sin(m*lon*R);
+    X-=ar*(g*cm+h*sm)*dP[n][m];Y+=ar*m*(g*sm-h*cm)*Pn[n][m]/Math.max(Math.abs(ct),1e-9)}}
+  return Math.atan2(Y,X*Math.cos(lc-lat*R))/R}
 function sep(ra1,d1,ra2,d2){const c=Math.sin(d1*R)*Math.sin(d2*R)+Math.cos(d1*R)*Math.cos(d2*R)*Math.cos((ra1-ra2)*15*R);return Math.acos(clamp(c,-1,1))/R}
 const lstAt=d=>((A.SiderealTime(d)+P.loc.lon/15)%24+24)%24;
 const nightCache=new Map();
@@ -1381,8 +1421,21 @@ function nightOf(key){
     cloud:cl.length?cl.reduce((a,s)=>a+s.cloud,0)/cl.length:null,manual,
     dew:darkS.some(s=>s.w&&s.w.t-s.w.dp<2),wind:darkS.reduce((m,s)=>Math.max(m,s.w?s.w.w:0),0),
     hi:avgOf(darkS,'hi'),aod:avgOf(darkS,'aod'),jet:avgOf(darkS,'jet')};
+  N.low=lowCloudOf(darkS,N.cloud);N.conf=confOf(darkS,N.cloud,N.low);
   nightCache.set(key,N);return N;
 }
+// how sure the cloud forecast is: each model's average cloud through the dark hours, beside the main forecast.
+// Close together (within 30 points) reads "likely"; far apart, or a low-cloud risk on a mostly clear forecast, reads "uncertain".
+function confOf(S,main,low){const w=S.filter(s=>s.w&&s.w.mc);if(w.length<3||main==null)return null;
+  const means=[main];for(let j=0;j<WXM.length;j++){const v=w.map(s=>s.w.mc[j]).filter(x=>x!=null&&isFinite(x));if(v.length>=w.length*.6)means.push(v.reduce((a,b)=>a+b,0)/v.length)}
+  if(means.length<3)return null;const spread=Math.max(...means)-Math.min(...means);
+  return spread>30||low&&main<45?'uncertain':'likely'}
+// low cloud or fog creeping in (the coastal marine layer, valley fog): near-saturated air plus low cloud in the main forecast
+// or in another model, for at least two hours. Only worth saying while the forecast still looks mostly clear.
+function lowCloudOf(S,main){if(main!=null&&main>=70)return null;let run=0,first=null;
+  for(const s of S){const w=s.w;const hit=w&&w.rh!=null&&w.rh>=90&&((w.lo??0)>=20||(w.ml||[]).some(x=>x!=null&&x>=40));
+    if(hit){if(!run)first=s.d;run++;if(run>=12)return first}else run=0}
+  return null}
 // average of a forecast value over the dark samples, or null when the forecast doesn't have it
 function avgOf(S,k){const v=S.map(s=>s.w&&s.w[k]).filter(x=>x!=null&&isFinite(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 // how clear the air is between the clouds: aerosol optical depth (smoke, dust, haze) and, a little, humidity
@@ -1419,12 +1472,15 @@ function visEval(o,N,r,b){
   return {...b,pen,vis,diff:vis>=.8?'Easy':vis>=.55?'Moderate':vis>=.3?'Challenging':'Very hard',eye,fit:{txt:eye.txt,f:fitF},score,visual:true}}
 function evalT(o,N,r){
   if(o.comet){o={...o};cometSet(o,N.samples[N.samples.length>>1].d)}
-  const lat=+P.loc.lat,min=+P.prefs.minAlt||30;let maxAlt=-90,tMax=null,good=0,first=null,last=null,cs=0,cn=0,mUp=0,alts=[];
+  const lat=+P.loc.lat,min=+P.prefs.minAlt||30,mk=hzMask();let maxAlt=-90,tMax=null,good=0,first=null,last=null,cs=0,cn=0,mUp=0,alts=[],hid=0;
   for(const s of N.samples){const a=altOf(o.ra,o.dec,s.lst,lat);alts.push(a);
     if(s.dark&&a>maxAlt){maxAlt=a;tMax=s.d}
-    if(s.dark&&a>=min){good++;if(!first)first=s.d;last=s.d;if(s.cloud!=null){cs+=s.cloud;cn++}if(s.moon>0)mUp++}}
-  const hours=good/6,cloud=cn?cs/cn:null,ms=sep(o.ra,o.dec,N.mra,N.mdec);
-  if(isVis(r))return visEval(o,N,r,{o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,alts,good,mUp});
+    // time spent above the altitude limit but behind the home horizon (trees, roofs) doesn't count
+    const lim=mk&&s.dark&&a>=min?Math.max(min,hzAt(mk,azOf(o.ra,o.dec,s.lst,lat))):min;
+    if(s.dark&&a>=min&&a<lim)hid++;
+    if(s.dark&&a>=lim){good++;if(!first)first=s.d;last=s.d;if(s.cloud!=null){cs+=s.cloud;cn++}if(s.moon>0)mUp++}}
+  const hours=good/6,cloud=cn?cs/cn:null,ms=sep(o.ra,o.dec,N.mra,N.mdec),behind=hid/6;
+  if(isVis(r))return visEval(o,N,r,{o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,alts,good,mUp,behind});
   const sens=NB.has(o.type)?(hasNB(r)?.25:.8):(['OC','GC','AST'].includes(o.type)?.45:1);
   const pen=good?N.ill*sens*(ms<35?1:ms<70?.75:.5)*(mUp/good):0;
   const fit=fitOf(o,r);
@@ -1432,7 +1488,7 @@ function evalT(o,N,r){
   const sbF=NB.has(o.type)&&hasNB(r)?1:clamp(1-Math.max(0,sb-(15.5-(bort-4)*.45))*.3,.25,1);
   const cloudF=cloud==null?1:clamp(1-(cloud-15)/70,.05,1);
   const score=good?Math.round(100*clamp(hours/3.5,0,1)*(1-.75*pen)*fit.f*sbF*cloudF*hazeF(o,N)*(.6+.4*clamp((maxAlt-20)/50,0,1))):0;
-  return {o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,pen,fit,sbF,score,alts}
+  return {o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,pen,fit,sbF,score,alts,behind}
 }
 const capsFor=id=>CAPS.filter(c=>{const t=findTarget(c.target);return t&&t.id===id});
 const seenFor=id=>capsFor(id).some(c=>c.kind==='visual');
@@ -1574,8 +1630,8 @@ let PLAN=[];
 const DIR=a=>['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(((a%360)+360)%360/45)%8];
 const HIGH=a=>a<20?'low':a<45?'halfway up':a<70?'high':'nearly overhead';
 const qT=d=>{const t=new Date(Math.round(d.getTime()/9e5)*9e5);return fmtT(t).replace(':00','')};
-function planetsTonight(N){const o=observer(),dk=N.samples.filter(s=>s.sun<=-6);const out=[];
-  for(const b of Object.keys(PLANET)){const up=[];let best=null;for(const s of dk){const h=hz(b,s.d,o);if(h.alt>10){up.push(s.d);if(!best||h.alt>best.alt)best={...h,d:s.d}}}
+function planetsTonight(N){const o=observer(),dk=N.samples.filter(s=>s.sun<=-6),mk=hzMask();const out=[];
+  for(const b of Object.keys(PLANET)){const up=[];let best=null;for(const s of dk){const h=hz(b,s.d,o);if(h.alt>10&&(!mk||h.alt>hzAt(mk,h.az))){up.push(s.d);if(!best||h.alt>best.alt)best={...h,d:s.d}}}
     if(!best){out.push({b,up:false});continue}
     const first=up[0],last=up[up.length-1],fromStart=first.getTime()===dk[0].d.getTime(),toEnd=last.getTime()===dk[dk.length-1].d.getTime();
     const win=fromStart&&toEnd?'Up all night':fromStart?`Evening sky, until ${qT(last)}`:toEnd?`Rises ${qT(first)}, up until dawn`:`Up ${qT(first)} to ${qT(last)}`;
@@ -1654,6 +1710,7 @@ function renderSky(N,V){
     if(N.dew)rough.push('Dew likely');
     if(hz2==='smoky')rough.push('Smoky air');
     if(stw==='unsteady')rough.push('Unsteady air');
+    if(N.low)rough.unshift(`Low cloud may roll in ${ncT(N.low)}`);
     airCls=stw==='unsteady'?'unsteady':stw==='fair'?'fairair':stw?'steadyair':'';
     if(rough.length)cond=`<div class="cond">${rough.join(' · ')}</div>`}
   amb=amb?`<div class="amb" aria-hidden="true">${amb}</div>`:'';
@@ -1663,7 +1720,7 @@ function renderSky(N,V){
   el.innerHTML=`<div class="stars"></div>${amb}<svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
    <div class="srow"><div class="st l">${moonDisc(N.phase,48)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
    <div class="st r">${right}${cloudGlyph(38)}</div></div>
-   <div class="vrow"><span class="lab">${N.astro?'dusk':'dark'} ${ncT(N.dusk)}</span><span class="vd" id="verdict" title="${esc(V.why)}"><i style="background:${V.col};box-shadow:0 0 10px ${V.col}"></i>${V.name}</span><span class="lab">${N.astro?'dawn':'light'} ${ncT(N.dawn)}</span></div>
+   <div class="vrow"><span class="lab">${N.astro?'dusk':'dark'} ${ncT(N.dusk)}</span><span class="vd" id="verdict" title="${esc(V.why)}"><i style="background:${V.col};box-shadow:0 0 10px ${V.col}"></i>${V.name}${live&&N.conf?`<em class="conf ${N.conf}">· ${N.conf}</em>`:''}</span><span class="lab">${N.astro?'dawn':'light'} ${ncT(N.dawn)}</span></div>
    <div class="cs${rows2?' two':''}" aria-hidden="true">${wisps}${tagH}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>${cond}`}
 const WICON={th:'<svg viewBox="0 0 24 24"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg>',rain:'<svg viewBox="0 0 24 24"><path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/></svg>',fog:'<svg viewBox="0 0 24 24"><path d="M4 9h16M6 13h12M4 17h16"/></svg>',wind:'<svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/></svg>',cloud:'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10.5 3.8 3.8 0 0 0 7 18z"/></svg>'};
 function nightVerdict(N){const c=N.cloud,mh=N.moonlessH,dk=N.darkH||0;let lvl=mh>=5?3:mh>=3?2:mh>=1.5?1:0;const moonLvl=lvl;
@@ -1677,6 +1734,8 @@ function nightVerdict(N){const c=N.cloud,mh=N.moonlessH,dk=N.darkH||0;let lvl=mh
   let why=`${cl}${hz?`, ${hz==='smoky'?'smoke in the air':'hazy'}`:''}, ${moon}`;
   if(moonLvl<=1&&lvl===moonLvl&&(c==null||c<45))why+=MODE()==='visual'?'. Still great for the moon, planets, clusters and doubles.':'. Narrowband, clusters and the moon still work.';
   if(steadyOf(N)==='unsteady'&&(c==null||c<70))why+='. Unsteady air: planets and the moon will look soft.';
+  if(N.low)why+=`. Low cloud may roll in ${ncT(N.low)}.`;
+  if(N.conf)why+=N.conf==='likely'?'. The weather models agree.':'. The weather models disagree, so check again later.';
   return {lvl,name:['Poor night','Fair night','Good night','Great night'][lvl],col:['#8a93a8','#f2c94c','#46d9cf','#5ef0a0'][lvl],why}}
 function renderTonight(){
   const N=nightOf(nightKey),r=rigNow();
@@ -1909,7 +1968,7 @@ function resetForm(){editing=null;$('#capform').reset();setKind(MODE()==='visual
 function fillRigSelect(sel,val,kind){const l=kind?rigs().filter(r=>kindOf(r)===kind):rigs();sel.innerHTML=l.length?l.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join(''):`<option value="">${kind==='visual'?'No viewing telescope yet':'No camera rig yet'}</option>`;if(val&&l.some(r=>r.id===val))sel.value=val}
 let rigEdit=null;
 function renderSetup(){
-  renderBk();renderGh();const L=P.loc;$('#s-name').value=L.name;$('#s-lat').value=L.lat;$('#s-lon').value=L.lon;$('#s-elev').value=L.elev;$('#s-bortle').value=L.bortle;$('#s-minalt').value=P.prefs.minAlt;$('#s-seeing').value=P.prefs.seeing;$('#s-tz').value=TZ();$('#s-follow').checked=P.prefs.follow!==false;$('#s-geomsg').textContent=GEO.msg;lpNote();
+  renderBk();renderGh();renderHz();const L=P.loc;$('#s-name').value=L.name;$('#s-lat').value=L.lat;$('#s-lon').value=L.lon;$('#s-elev').value=L.elev;$('#s-bortle').value=L.bortle;$('#s-minalt').value=P.prefs.minAlt;$('#s-seeing').value=P.prefs.seeing;$('#s-tz').value=TZ();$('#s-follow').checked=P.prefs.follow!==false;$('#s-geomsg').textContent=GEO.msg;lpNote();
   $('#wxnote').innerHTML=WX.src==='live'?`Live cloud, humidity and wind from Open-Meteo for the next 7 nights (${WX.stale?'saved':'updated'} ${fmtT(WX.at)}). It refreshes every hour and whenever you come back to the app, and the last forecast is kept for when you’re offline.`:'This page can’t reach a weather service from where it is running, so set the expected clouds for each night on Tonight. Hosted on its own web address, the app fetches the forecast itself.';
   if(!rigEdit||!rigById(rigEdit))rigEdit=P.activeRig;fillRigSelect($('#r-pick'),rigEdit);
   const r=rigById(rigEdit);$('#r-filters').innerHTML=FILTERS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-f="${k}" ${r&&(r.filters||[]).includes(k)?'checked':''}>${t}</label>`).join('');
@@ -1984,7 +2043,7 @@ function openDetail(id){
   const mx=Math.max(...ups.map(u=>u.h),.1),best=[...ups].sort((a,b)=>b.h-a.h).slice(0,3);
   const dr=$('#drawer');
   if(dLast!==id){dTab='plan';dLast=id}
-  const verdict=e.hours?`${e.visual?e.diff+' · ':''}Up ${fmtT(e.first)}–${fmtT(e.last)} · peaks ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}`:`Not above ${P.prefs.minAlt}° in darkness this night`;
+  const verdict=e.hours?`${e.visual?e.diff+' · ':''}Up ${fmtT(e.first)}–${fmtT(e.last)} · peaks ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}`:e.behind?'Behind your trees and roofs all night':`Not above ${P.prefs.minAlt}° in darkness this night`;
   dr.innerHTML=`<div class="dcover"></div><div class="dhead"><div class="frame" id="dframe"><svg></svg></div><button class="x" id="dx" aria-label="Close">×</button></div>
   <div class="dtitle"><h2>${esc(label(o))}</h2><p>${TYPES[o.type]}${o.con?' in '+o.con:''} · ${verdict}</p></div>
   <div class="subtabs dtabs" id="dtabs" role="tablist"><button data-p="plan">Plan</button><button data-p="when">When</button><button data-p="about">About</button><button data-p="log">Log${caps.length||photosFor(o.id).length?` (${Math.max(caps.length,photosFor(o.id).length)})`:''}</button></div>
@@ -1992,7 +2051,7 @@ function openDetail(id){
   ${rigsHTML(o,N,r,e)}${e.visual?visPlanHTML(o,r,N,e):''}${p?`${planDL(o,r,p,e)}${p.notes.length?`<ul style="padding-left:18px;margin:10px 0 0">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
   <div style="margin-top:12px"><small>Progress toward goal: ${fmtInt(got)} of ${p.hrs} h</small><div class="meter acc" style="margin-top:4px"><i style="width:${clamp(got/3600/p.hrs*100,0,100)}%"></i></div></div>`:''}</div>
   <div class="dpane" data-p="when"><h3>This night</h3>
-  ${e.hours?`<p style="margin:0">Above ${P.prefs.minAlt}° in darkness from <b>${fmtT(e.first)}</b> to <b>${fmtT(e.last)}</b> (${fmtH(e.hours)}), highest ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}. Moon ${Math.round(N.ill*100)}% lit and ${Math.round(e.ms)}° away${e.cloud!=null?`; clouds about ${Math.round(e.cloud)}%`:''}.</p>`:`<p style="margin:0" class="mute">Doesn’t clear ${P.prefs.minAlt}° in darkness this night${e.maxAlt>0?` (best ${Math.round(e.maxAlt)}°)`:''}.</p>`}
+  ${e.hours?`<p style="margin:0">Above ${P.prefs.minAlt}°${e.behind>=.2?' and clear of your trees and roofs':''} in darkness from <b>${fmtT(e.first)}</b> to <b>${fmtT(e.last)}</b> (${fmtH(e.hours)}), highest ${Math.round(e.maxAlt)}° at ${fmtT(e.tMax)}. Moon ${Math.round(N.ill*100)}% lit and ${Math.round(e.ms)}° away${e.cloud!=null?`; clouds about ${Math.round(e.cloud)}%`:''}.</p>`:e.behind?`<p style="margin:0" class="mute">Behind your trees and roofs whenever it’s above ${P.prefs.minAlt}° in darkness this night (best ${Math.round(e.maxAlt)}°).</p>`:`<p style="margin:0" class="mute">Doesn’t clear ${P.prefs.minAlt}° in darkness this night${e.maxAlt>0?` (best ${Math.round(e.maxAlt)}°)`:''}.</p>`}
   <div class="fig" style="min-height:170px;margin-top:10px;background:var(--bg2);border-radius:10px"><svg id="dtl"></svg></div>
   <h3>Best nights for this target</h3><small>Each bar is one night over the next 30: time above ${P.prefs.minAlt}° in a fully dark sky, minus moonlight. Taller is better. Tap a night.</small>
   ${nightsHTML(ups,best,mx)}</div>
@@ -3330,6 +3389,81 @@ async function sharePhoto(p){
   else download(file);
 }
 function download(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* ---------- home horizon ---------- */
+// The silhouette of trees and roofs around the usual setup spot, traced once by panning the phone.
+// Picks then count only time a target is clear of it (see hzMask in evalT).
+function hzPano(h,min){const y=a=>60-clamp(a,0,60);let d='M0,60';h.forEach((v,i)=>{d+=`L${i*2},${y(v).toFixed(1)}L${i*2+2},${y(v).toFixed(1)}`});d+='L360,60Z';
+  return `<div class="hzpano"><svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true">${min!=null?`<line x1="0" x2="360" y1="${y(min)}" y2="${y(min)}" class="hzmin"/>`:''}<path d="${d}" class="hzland"/></svg><div class="hzax"><span>N</span><span>E</span><span>S</span><span>W</span><span>N</span></div></div>`}
+function renderHz(){const el=$('#hzbox');if(!el)return;const h=P.horizon;
+  if(!h||!h.h){el.innerHTML=`<p class="mute" style="margin:6px 0 10px">Trace the trees and roofs around where you set up, and picks will skip targets hidden behind them.</p><button class="btn sm" type="button" id="hzgo">Trace my horizon</button>`}
+  else{const away=distKm(+h.lat,+h.lon,+P.loc.lat,+P.loc.lon)>1.5;
+    el.innerHTML=`${hzPano(h.h,+P.prefs.minAlt||30)}<p class="mute" style="margin:8px 0 10px">${away?'Traced at another spot, so it isn’t used here.':`Traced ${esc(new Date(h.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))}. Picks skip targets behind it.`}</p><div class="row"><button class="btn sm" type="button" id="hzgo">Trace again</button><button class="btn sm" type="button" id="hzdel">Remove</button></div>`;
+    $('#hzdel').onclick=()=>{if(!confirm('Remove your traced horizon?'))return;delete P.horizon;saveProfile();hzChanged();toast('Horizon removed')}}
+  $('#hzgo').onclick=hzStart}
+function hzChanged(){nightCache.clear();EV=null;curEvals=[];bmCache.clear();TRIPS=null;renderHz()}
+let HZS=null;
+const hzDir=a=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((a%360)+360)%360/45)%8];
+async function hzStart(){
+  if(!('DeviceOrientationEvent' in window)){toast('This device has no compass to trace with.');return}
+  try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted'){toast('Thule needs motion access to trace your horizon.');return}}
+  catch(e){toast('Motion access isn’t available here.');return}
+  const yr=2025+(Date.now()-Date.UTC(2025,0,1))/31557600000;
+  HZS={bins:Array.from({length:180},()=>[]),ov:[0,0],offN:0,abs:false,decl:magDecl(+P.loc.lat,+P.loc.lon,(+P.loc.elev||0)/1000,yr),acc:null,head:null,el:null,prev:null,t0:Date.now(),raf:0,stream:null};
+  const ticks=Array.from({length:90},(_,i)=>{const a=i*4*R;return `<line x1="${(Math.sin(a)*40).toFixed(2)}" y1="${(-Math.cos(a)*40).toFixed(2)}" x2="${(Math.sin(a)*46).toFixed(2)}" y2="${(-Math.cos(a)*46).toFixed(2)}"/>`}).join('');
+  const d=document.createElement('div');d.className='hzs nocam';d.id='hzs';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Trace your horizon');
+  d.innerHTML=`<video playsinline muted autoplay></video><div class="hzshade"></div>
+    <header class="hzh"><button class="btn sm" type="button" id="hzx">Cancel</button><span class="hzdeg" id="hzdeg"></span><button class="btn sm pri" type="button" id="hzok">Done</button></header>
+    <div class="hzbar" aria-hidden="true"><i></i></div>
+    <div class="hzfoot"><div class="hzring"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="hzticks">${ticks}</g><g id="hzneedle"><path d="M0,-34 L4,-26 L-4,-26Z"/></g><text y="5" text-anchor="middle" id="hzpct"></text></svg></div>
+    <p id="hzmsg" aria-live="polite"></p><div id="hzlive"></div></div>`;
+  document.body.appendChild(d);document.body.classList.add('sheeton');
+  $('#hzx').onclick=()=>hzStop();$('#hzok').onclick=hzSave;
+  addEventListener('deviceorientation',hzOri);addEventListener('deviceorientationabsolute',hzAbs);
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(!HZS){st.getTracks().forEach(t=>t.stop());return}
+    HZS.stream=st;const v=d.querySelector('video');v.srcObject=st;await v.play().catch(()=>{});d.classList.remove('nocam')}catch(e){/* no camera: aim the top edge of the phone instead */}
+  hzDraw()}
+function hzStop(){if(!HZS)return;removeEventListener('deviceorientation',hzOri);removeEventListener('deviceorientationabsolute',hzAbs);cancelAnimationFrame(HZS.raf);
+  if(HZS.stream)HZS.stream.getTracks().forEach(t=>t.stop());HZS=null;const d=$('#hzs');if(d)d.remove();if($('#sheet').hidden)document.body.classList.remove('sheeton')}
+// Android gives a north-referenced reading directly
+function hzAbs(e){if(!HZS||e.alpha==null)return;HZS.abs=true;hzRead(e,0)}
+function hzOri(e){if(!HZS||HZS.abs||e.alpha==null)return;
+  // iPhone: alpha is from an arbitrary start; the compass heading of the phone's top, read while it is fairly flat, ties it to magnetic north
+  if(e.webkitCompassHeading!=null&&e.webkitCompassHeadingAccuracy>=0){HZS.acc=e.webkitCompassHeadingAccuracy;
+    if(Math.abs(e.beta)<55&&Math.abs(e.gamma)<35){const o=(e.webkitCompassHeading+e.alpha)*R,k=HZS.offN<10?.3:.08;HZS.ov=[HZS.ov[0]*(1-k)+Math.cos(o)*k,HZS.ov[1]*(1-k)+Math.sin(o)*k];HZS.offN++}}
+  else if(e.absolute)HZS.offN=99;
+  if(HZS.offN<10)return;hzRead(e,e.absolute?0:Math.atan2(HZS.ov[1],HZS.ov[0])/R)}
+function hzRead(e,off){
+  const a=e.alpha*R,b=e.beta*R,g=e.gamma*R,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+  // where the back camera points: the device's -z axis turned into the earth frame (W3C Z-X'-Y'' angles)
+  const vx=-(ca*sg+sa*sb*cg),vy=ca*sb*cg-sa*sg,vz=-cb*cg,el=Math.asin(clamp(vz,-1,1))/R;
+  const head=((Math.atan2(vx,vy)/R+off+HZS.decl)%360+360)%360;HZS.head=head;HZS.el=el;
+  if(el<-25||el>75){HZS.prev=null;return}
+  const put=(hd,v)=>{const q=HZS.bins[Math.floor(((hd%360)+360)%360/2)%180];q.push(clamp(v,0,80));if(q.length>25)q.shift()};
+  // a quick turn skips bins: fill the ones in between
+  const pv=HZS.prev;if(pv){let dh=((head-pv[0]+540)%360)-180;if(Math.abs(dh)>2&&Math.abs(dh)<24){const n=Math.floor(Math.abs(dh)/2);for(let i=1;i<n;i++)put(pv[0]+dh*i/n,pv[1]+(el-pv[1])*i/n)}}
+  put(head,el);HZS.prev=[head,el]}
+const hzCover=()=>HZS.bins.filter(q=>q.length).length/180;
+function hzDraw(){if(!HZS)return;HZS.raf=requestAnimationFrame(hzDraw);const now=Date.now();if(now-(HZS.dt||0)<120)return;HZS.dt=now;
+  const ready=HZS.offN>=10||HZS.abs,cov=hzCover(),msg=$('#hzmsg');
+  $('#hzdeg').textContent=ready&&HZS.head!=null?`${hzDir(HZS.head)} ${Math.round(HZS.head)}°`:'';
+  $('#hzneedle').setAttribute('transform',`rotate(${HZS.head||0})`);$('#hzneedle').style.opacity=ready&&HZS.head!=null?1:0;
+  $('#hzticks').querySelectorAll('line').forEach((l,i)=>l.classList.toggle('on',HZS.bins[i*2].length>0||HZS.bins[i*2+1].length>0));
+  $('#hzpct').textContent=cov?Math.round(cov*100)+'%':'';
+  msg.textContent=!ready?(now-HZS.t0>4000&&HZS.acc==null?'No compass reading. Try again outside, away from metal.':'Hold the phone flat for a moment')
+    :HZS.acc!=null&&HZS.acc>25?'The compass is unsure: wave the phone in a figure 8'
+    :HZS.el!=null&&HZS.el>75?'Lower the phone to the treetops'
+    :cov>=.97?'All the way round. Tap Done.':'Keep the line on the tops of trees and roofs, and turn slowly all the way round';
+  if(cov)$('#hzlive').innerHTML=hzPano(hzBuild(true),+P.prefs.minAlt||30)}
+// median height in each 2° bin; short gaps are bridged, long untraced stretches count as open sky
+function hzBuild(live){const med=HZS.bins.map(q=>{if(!q.length)return null;const s=[...q].sort((a,b)=>a-b);return s[s.length>>1]});
+  const out=med.map((v,i)=>{if(v!=null)return v;let l=1,r=1;while(l<180&&med[(i-l+180)%180]==null)l++;while(r<180&&med[(i+r)%180]==null)r++;
+    if(l>=180||l+r>(live?6:16))return 0;const a=med[(i-l+180)%180],b=med[(i+r)%180];return a+(b-a)*l/(l+r)});
+  return out.map((v,i)=>Math.round((out[(i+179)%180]+2*v+out[(i+1)%180])/4))}
+function hzSave(){if(!HZS)return;const cov=hzCover();
+  if(cov<.25&&!confirm('Only part of the circle is traced. Save it anyway? The rest counts as open sky.'))return;
+  if(!cov){hzStop();return}
+  P.horizon={lat:+P.loc.lat,lon:+P.loc.lon,at:Date.now(),h:hzBuild(false)};hzStop();saveProfile();hzChanged();toast('Horizon saved. Picks now skip what it hides.')}
 
 /* ---------- backup file ---------- */
 const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null,fin:p.fin||null});
