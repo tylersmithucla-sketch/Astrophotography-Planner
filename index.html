@@ -705,7 +705,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 <li>Installed on the home screen: Settings → Apps → Safari → Location → Ask or Allow.</li>
 <li>Android Chrome: tap the icon left of the address → Permissions → Location → Allow.</li>
 <li>Then tap “Use my location” again.</li></ol></details></div>
-<div class="sample" id="samplebar" hidden>Showing an example location, rigs and log. <button id="gosetup">Enter your location and gear</button> to make the picks yours.</div>
+<div class="sample" id="samplebar" hidden>Showing an example location, rigs and log. <button id="gosetup">Enter your location and gear</button> to make the picks yours<span id="gosync-w"> — or <button id="gosync">connect your synced data</button> to bring in the log, rigs and photos from your phone</span>.</div>
 
 <main>
 <section id="v-tonight" class="band"><div class="wrap">
@@ -2340,7 +2340,7 @@ setInterval(()=>{if(!document.hidden&&WX.src==='live')loadWeather()},60*60000);
 /* ---------- routing and wiring ---------- */
 const VIEWS=['tonight','events','targets','log','setup'];let view='tonight';
 function refresh(){
-  $('#samplebar').hidden=!P.sample;$('#hidecap').checked=!!P.prefs.hideCap;
+  $('#samplebar').hidden=!P.sample;{const w=$('#gosync-w');if(w)w.hidden=!!ghCfg()}$('#hidecap').checked=!!P.prefs.hideCap;
   syncMode();fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging');curEvals=[];
   if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
 }
@@ -2426,6 +2426,7 @@ setTimeout(()=>{const EX={G:[.712,41.27,3.2],GG:[11.33,13.3,1.1],EN:[5.588,-5.39
 $('#targetlist').innerHTML=CAT.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
 try{$('#tzlist').innerHTML=Intl.supportedValuesOf('timeZone').map(z=>`<option value="${z}">`).join('')}catch(e){}
 $('#gosetup').onclick=()=>{location.hash='setup'};
+$('#gosync').onclick=()=>{location.hash='setup';setTimeout(()=>{const b=$('#ghbox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},350)};
 // red light
 const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',on);try{localStorage.setItem('anp.red',on?'1':'')}catch(e){}};
 try{setRed(localStorage.getItem('anp.red')==='1')}catch(e){}
@@ -3977,7 +3978,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v47';
+const APPV='anp-v48';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
