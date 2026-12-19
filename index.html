@@ -743,6 +743,11 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .slides.idle .scap,.slides.idle .sx{opacity:0}
 .galmode [data-slide]{margin-right:auto}
 :root.red .slides img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.6)}
+/* calmer photo viewer */
+.sheet.viewer .shead{border-bottom:0;background:linear-gradient(#000,rgba(0,0,0,0))}
+.sheet.viewer .sfoot{border-top:0;background:linear-gradient(rgba(0,0,0,0),#000 40%)}
+#vdel,#vdel svg{color:var(--mute)}#vdel:hover,#vdel:hover svg{color:#ff6b6b}
+.vnav{letter-spacing:.06em;padding:10px 6px 4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -4083,7 +4088,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v58';
+const APPV='anp-v59';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
