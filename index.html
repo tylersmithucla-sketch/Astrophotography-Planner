@@ -2987,8 +2987,11 @@ function openViewer(id){
 /* ---------- object labels: astrometry.net, through the Thule Worker (worker/worker.js) ---------- */
 // "NGC 1976 / M 42" made short, and matched to the catalogue where it can be
 function labName(a){const ns=(a.names||[]).flatMap(n=>String(n).split(/\s*\/\s*/)).map(n=>n.replace(/^M\s+(\d+)$/,'M$1').trim()).filter(Boolean);if(!ns.length)return '';
-  for(const n of ns){const t=findTarget(n);if(t){const nm=t.name&&t.name!==t.id&&shortName(t).length<=22?shortName(t):'';return nm?(/^M\d/.test(t.id)?`${t.id} ${nm}`:nm):t.id}}
+  for(const n of ns){const t=findTarget(n);if(t){const nm=t.name&&t.name!==t.id&&shortName(t).length<=22?shortName(t):'';return nm||t.id}}
   return ns.find(n=>/^M\d/.test(n))||ns[0]}
+const labTxt=n=>String(n).replace(/^M\d+\s+(?=\S)/,'');
+// where a label's name goes: centred under its circle, slid sideways to stay inside the photo, above the circle if there's no room below
+const labPlace=(X,Y,r,tw,fs,W,H)=>{const m=fs*.4,cx=Math.min(Math.max(X,tw/2+m),W-tw/2-m),below=Y+r+fs*1.05<H-m;return {x:cx,y:below?Y+r+fs*.95:Y-r-fs*.3}};
 // positions kept as fractions of the photo, so they fit it at any size
 function labItems(ann,W,H){const out=[];for(const a of ann||[]){if(!['ngc','ic','bright'].includes(a.type))continue;const n=labName(a),x=a.pixelx/W,y=a.pixely/H;
     if(!n||!(x>=0&&x<=1&&y>=0&&y<=1)||out.some(o=>o.n===n))continue;out.push({n,x:+x.toFixed(4),y:+y.toFixed(4),r:+((+a.radius||0)/W).toFixed(4),k:a.type==='bright'?'s':'d'})}
@@ -2997,7 +3000,7 @@ const labFits=p=>{const L=p.labels;return !!(L&&L.items&&L.items.length)&&(!L.wh
 function labSvg(p){const L=p.labels;if(!labFits(p)||LS.get('anp.labhide'))return '';const W=p.w||1600,H=p.h||900,fs=W*.03,sw=W*.0018,ts=f=>`style="font-size:${f.toFixed(1)}px;stroke-width:${(f*.2).toFixed(1)}px"`;
   return `<svg class="vlab" viewBox="0 0 ${W} ${H}" aria-hidden="true">${L.items.map(o=>{const X=o.x*W,Y=o.y*H;
     if(o.k==='s'){const g=W*.008,l=W*.014;return `<path d="M${X-g-l},${Y}h${l}M${X+g},${Y}h${l}M${X},${Y-g-l}v${l}M${X},${Y+g}v${l}" stroke-width="${sw}"/><text x="${X+g+l*.6}" y="${Y-g-l*.4}" ${ts(fs*.8)} class="st">${esc(o.n)}</text>`}
-    const r=Math.max(o.r*W,W*.012),a=r*.72,tw=o.n.length*fs*.56,right=X+a+fs*.3+tw<W||X-a-fs*.3-tw<0&&X<W/2;return `<circle cx="${X}" cy="${Y}" r="${r}" stroke-width="${sw}"/><text x="${right?X+a+fs*.3:X-a-fs*.3}" y="${Y-a}" ${ts(fs)} text-anchor="${right?'start':'end'}">${esc(o.n)}</text>`}).join('')}</svg>`}
+    const r=Math.max(o.r*W,W*.012),n=labTxt(o.n),tw=n.length*fs*.56,q=labPlace(X,Y,r,tw,fs,W,H);return `<circle cx="${X}" cy="${Y}" r="${r}" stroke-width="${sw}"/><text x="${q.x}" y="${q.y}" ${ts(fs)} text-anchor="middle">${esc(n)}</text>`}).join('')}</svg>`}
 const LABJOB=new Map();
 // send a 1600 px copy with hints (the target's position, the scale from the rig), then ask every few seconds until it is solved
 async function solveLabels(p){const c=SHOP.get();
@@ -3657,8 +3660,8 @@ function labDraw(x,items,pos,PW,W,H){const fs=W*.03,sw=Math.max(1,W*.0018),F='-a
   const txt=(t,tx,ty,f,col,al)=>{x.font=`${col==='#e6ecff'?500:600} ${f}px ${F}`;x.textAlign=al;x.lineWidth=f*.2;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(t,tx,ty);x.fillStyle=col;x.fillText(t,tx,ty)};
   for(const o of items){const [X,Y]=pos(o.x,o.y);if(X<0||Y<0||X>W||Y>H)continue;x.strokeStyle='#ffd76a';x.lineWidth=sw;
     if(o.k==='s'){const g=W*.008,l=W*.014;x.beginPath();x.moveTo(X-g-l,Y);x.lineTo(X-g,Y);x.moveTo(X+g,Y);x.lineTo(X+g+l,Y);x.moveTo(X,Y-g-l);x.lineTo(X,Y-g);x.moveTo(X,Y+g);x.lineTo(X,Y+g+l);x.stroke();txt(o.n,X+g+l*.6,Y-g-l*.4,fs*.8,'#e6ecff','left');continue}
-    const r=Math.max(o.r*PW,W*.012),a=r*.72;x.font=`600 ${fs}px ${F}`;const tw=x.measureText(o.n).width,right=X+a+fs*.3+tw<W||X-a-fs*.3-tw<0&&X<W/2;
-    x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.stroke();txt(o.n,right?X+a+fs*.3:X-a-fs*.3,Y-a,fs,'#ffe7a3',right?'left':'right')}
+    const r=Math.max(o.r*PW,W*.012),n=labTxt(o.n);x.font=`600 ${fs}px ${F}`;const q=labPlace(X,Y,r,x.measureText(n).width,fs,W,H);
+    x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.stroke();txt(n,q.x,q.y,fs,'#ffe7a3','center')}
   x.restore()}
 async function shareFamily(p,withLabels){const t=findTarget(p.target);let blob;
   try{const bmp=await createImageBitmap(p.full),cr=cleanCrop(bmp),W=Math.min(2048,Math.round(cr.w)),s=W/cr.w,H=Math.round(cr.h*s),band=Math.round(W*.12),pad=Math.round(W*.045);
@@ -3966,7 +3969,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v43';
+const APPV='anp-v44';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
