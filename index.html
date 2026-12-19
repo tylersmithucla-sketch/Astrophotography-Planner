@@ -2493,7 +2493,7 @@ setTimeout(()=>{const EX={G:[.712,41.27,3.2],GG:[11.33,13.3,1.1],EN:[5.588,-5.39
  box.onclick=e=>{const b=e.target.closest('.tchip');if(!b)return;sel.value=b.dataset.t;box.querySelectorAll('.tchip').forEach(x=>x.setAttribute('aria-pressed',x===b));b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});sel.dispatchEvent(new Event('input'))}},0);
 $('#targetlist').innerHTML=CAT.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
 try{$('#tzlist').innerHTML=Intl.supportedValuesOf('timeZone').map(z=>`<option value="${z}">`).join('')}catch(e){}
-$('#gosetup').onclick=()=>{location.hash='setup'};
+$('#gosetup').onclick=()=>{location.hash='setup';setTimeout(()=>{const k=$('#ss-site');if(k)k.open=true},50)};
 $('#gosync').onclick=()=>{location.hash='setup';setTimeout(()=>{const k=$('#ss-bk');if(k)k.open=true;const b=$('#ghbox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},350)};
 // red light
 const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',on);try{localStorage.setItem('anp.red',on?'1':'')}catch(e){}};
@@ -4049,7 +4049,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v56';
+const APPV='anp-v57';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
