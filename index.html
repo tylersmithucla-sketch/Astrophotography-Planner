@@ -734,6 +734,15 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 /* calmer Tonight */
 #cloudsel{border-radius:999px;border:1px solid var(--line);background:rgba(120,160,255,.08);padding:6px 12px;font-size:13px;color:var(--ink)}
 .picks .pcard,.picks>*{box-shadow:0 6px 22px rgba(0,0,0,.28)}
+/* slideshow */
+.slides{position:fixed;inset:0;z-index:99999;background:#000;cursor:none;overflow:hidden}.slides:not(.idle){cursor:default}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease}.slides img.on{opacity:1}
+.slides .scap{position:absolute;left:0;right:0;bottom:0;padding:70px 5vw 4vh;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;transition:opacity .6s;pointer-events:none}
+.slides .scap b{display:block;font:600 clamp(20px,3vw,40px) -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Tight",sans-serif;letter-spacing:-.02em}.slides .scap small{font-size:clamp(13px,1.5vw,20px);color:rgba(255,255,255,.7)}
+.slides .sx{all:unset;position:absolute;top:18px;right:20px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff;background:rgba(255,255,255,.14);cursor:pointer;transition:opacity .6s}
+.slides.idle .scap,.slides.idle .sx{opacity:0}
+.galmode [data-slide]{margin-right:auto}
+:root.red .slides img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.6)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3006,7 +3015,7 @@ function albumsHTML(list){
   VLIST=null;
   return ALBK.map(([g,nm])=>{const as=all.filter(a=>a.kind===g);if(!as.length)return '';
     return `<section class="albsec"><div class="albhd"><h3>${nm}</h3><small>${as.length} object${as.length>1?'s':''}</small></div><div class="albs">${as.map(a=>`<button type="button" class="alb" data-alb="${esc(a.k)}" aria-label="${esc(albName(a))}, ${esc(albLine(a))}"><span class="albc"><img src="${purl(a.ph[0])}" alt="" loading="lazy">${a.ph.length>1?`<i>${a.ph.length}</i>`:''}</span><b>${esc(a.t?shortName(a.t)||a.t.id:albName(a))}</b><small>${esc(a.t&&a.t.id!==shortName(a.t)?a.t.id+' · ':'')}${esc(albLine(a))}</small></button>`).join('')}</div></section>`}).join('')}
-const galModeHTML=()=>`<div class="galmode" role="group" aria-label="View"><button type="button" data-gm="wall" aria-pressed="${LS.get('anp.galmode')!=='albums'}">Photos</button><button type="button" data-gm="albums" aria-pressed="${LS.get('anp.galmode')==='albums'}">Albums</button></div>`;
+const galModeHTML=()=>`<div class="galmode" role="group" aria-label="View"><button type="button" data-gm="wall" aria-pressed="${LS.get('anp.galmode')!=='albums'}">Photos</button><button type="button" data-gm="albums" aria-pressed="${LS.get('anp.galmode')==='albums'}">Albums</button><button type="button" data-slide="1" aria-label="Play slideshow">&#9654;&#xFE0E; Slideshow</button></div>`;
 const wallHTML=list=>galModeHTML()+`<div class="wall">${list.map(p=>{const t=findTarget(p.target),nm=t?shortName(t)||t.id:p.target;return `<button type="button" data-ph="${esc(p.id)}" aria-label="${esc(nm)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(nm)}</span></button>`}).join('')}</div>`;
 function photoTiles(list){return list.map(p=>{const t=findTarget(p.target);return `<button class="ptile" data-ph="${esc(p.id)}" aria-label="${esc(t?label(t):p.target)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(t?shortName(t):p.target)}</span></button>`}).join('')}
 // the year in the sky: a card at the top of the gallery from mid-December to mid-January
@@ -3042,6 +3051,31 @@ function viewerDetails(p,c,rg){
   const orig=p.edit&&!p.edit.raw?(p.base||p.bsha?'The photo as it came in is kept':fits?fits[0].toUpperCase()+fits.slice(1):'Only this copy is saved'):(fits?'As it came in · '+fits:'As it came in');
   return `<div class="vdet">${kv.length?`<div class="vkv">${kv.join('')}</div>`:''}${c&&c.notes?`<p class="vnotes">${esc(c.notes)}</p>`:''}
     <p class="vorig">${p.edit&&!p.edit.raw?'Edited in the studio · ':''}${orig}</p>${c?`<button class="btn sm" id="vedit">Edit details</button>`:''}</div>`}
+/* ---------- slideshow: your photos full screen, for a TV or a big monitor ---------- */
+let SLIDE=null;
+function startSlides(){
+  const list=sortedPhotos().slice();if(!list.length||SLIDE)return;
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  const el=document.createElement('div');el.className='slides';el.setAttribute('role','dialog');el.setAttribute('aria-label','Slideshow');
+  el.innerHTML='<img class="sa" alt=""><img class="sb" alt=""><div class="scap"><b></b><small></small></div><button type="button" class="sx" aria-label="Close slideshow">&times;</button>';
+  document.body.appendChild(el);
+  const imgs=[el.querySelector('.sa'),el.querySelector('.sb')];let i=-1,front=0,tm=null,idle=null,wl=null;
+  const show=n=>{i=(n+list.length)%list.length;const p=list[i],t=findTarget(p.target),nx=imgs[1-front],cur=imgs[front];
+    nx.onload=()=>{nx.classList.add('on');cur.classList.remove('on');front=1-front};nx.src=purl(p,'full');
+    el.querySelector('.scap b').textContent=t?label(t):p.target;el.querySelector('.scap small').textContent=nightLong(p.date)||'';
+    const pre=list[(i+1)%list.length];if(pre&&list.length>1)new Image().src=purl(pre,'full')};
+  const play=()=>{clearInterval(tm);tm=setInterval(()=>show(i+1),9000)};
+  const wake=async()=>{try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}};
+  const poke=()=>{el.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>el.classList.add('idle'),3000)};
+  const close=()=>{clearInterval(tm);clearTimeout(idle);document.removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',vis);
+    if(wl)try{wl.release()}catch(e){}if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}el.remove();SLIDE=null};
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();close()}else if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();show(i+1);play()}else if(e.key==='ArrowLeft'){show(i-1);play()}};
+  const vis=()=>{if(!document.hidden&&!wl)wake()};
+  document.addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
+  el.addEventListener('mousemove',poke);el.addEventListener('click',e=>{if(e.target.closest('.sx')){close();return}const r=el.getBoundingClientRect();show(i+(e.clientX<r.left+r.width/3?-1:1));play();poke()});
+  SLIDE={close};show(0);play();wake();poke();
+  try{if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}
+  document.addEventListener('fullscreenchange',function f(){if(!document.fullscreenElement){document.removeEventListener('fullscreenchange',f);if(SLIDE)close()}})}
 function openViewer(id){
   const list=VLIST&&VLIST.some(x=>x.id===id)?VLIST:sortedPhotos(),i=list.findIndex(p=>p.id===id),p=PH.find(x=>x.id===id)||list[i];if(!p)return;
   const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
@@ -4049,7 +4083,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v57';
+const APPV='anp-v58';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
@@ -4062,7 +4096,7 @@ loadPhotos().then(()=>{if(ghCfg())setTimeout(ghSync,1500)});
 $('#lphoto').onclick=()=>pickPhotos();
 $('#pempty').addEventListener('click',e=>{if(e.target.closest('#paddbig'))pickPhotos()});
 $('#recap').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)openViewer(b.dataset.ph)};
-$('#pgrid').onclick=e=>{const gm=e.target.closest('[data-gm]');if(gm){LS.set('anp.galmode',gm.dataset.gm);renderPhotos();return}const b=e.target.closest('[data-ph]');if(b){openViewer(b.dataset.ph);return}const a=e.target.closest('[data-alb]');if(a){ALBUM=a.dataset.alb;renderPhotos();$('#v-log').scrollIntoView({block:'start'});scrollTo(0,0);return}if(e.target.closest('[data-albback]')){ALBUM=null;renderPhotos();return}const t=e.target.closest('[data-albtgt]');if(t)openDetail(t.dataset.albtgt)};
+$('#pgrid').onclick=e=>{if(e.target.closest('[data-slide]')){startSlides();return}const gm=e.target.closest('[data-gm]');if(gm){LS.set('anp.galmode',gm.dataset.gm);renderPhotos();return}const b=e.target.closest('[data-ph]');if(b){openViewer(b.dataset.ph);return}const a=e.target.closest('[data-alb]');if(a){ALBUM=a.dataset.alb;renderPhotos();$('#v-log').scrollIntoView({block:'start'});scrollTo(0,0);return}if(e.target.closest('[data-albback]')){ALBUM=null;renderPhotos();return}const t=e.target.closest('[data-albtgt]');if(t)openDetail(t.dataset.albtgt)};
 
 /* ---------- welcome / dedication ---------- */
 const showWelcome=()=>{$('#welcome').hidden=false};
