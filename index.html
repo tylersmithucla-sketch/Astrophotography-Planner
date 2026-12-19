@@ -697,6 +697,27 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .vcap{display:block;margin:6px 0 0;color:var(--mute);font-size:12.5px}
 .look.vnew .vplus{width:68px;height:68px;border-radius:14px;display:grid;place-items:center;border:1.5px dashed var(--line2,var(--line));font-size:26px;color:var(--mute)}
 .look.vraw img{filter:none}
+/* refinement: calmer controls, header, gallery wall, target page */
+#tchips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:16px 0 8px;padding:2px 0 4px;scrollbar-width:none}#tchips::-webkit-scrollbar{display:none}
+#tchips .tchip{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:0;flex:none;width:auto;min-width:max-content;height:36px;min-height:36px;padding:0 16px;border-radius:999px;background:var(--surf);border:1px solid var(--line);color:var(--mute);font-size:14.5px;white-space:nowrap}
+#tchips .tchip .ti{display:none}#tchips .tchip span{color:inherit;font-weight:500;font-size:14.5px;max-width:none;white-space:nowrap}
+#tchips .tchip[aria-pressed=true]{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}#tchips .tchip[aria-pressed=true] span{color:var(--ink)}
+#v-targets .filters{margin-top:6px!important;gap:8px}#v-targets .filters select{min-height:36px;padding:0 30px 0 14px;border-radius:999px;font-size:14px;background-color:var(--surf);color:var(--mute)}
+#v-targets .filters .chk{position:relative;min-height:36px;padding:0 14px;border-radius:999px;background:var(--surf);border:1px solid var(--line);color:var(--mute);font-size:14px;cursor:pointer}
+#v-targets .filters .chk input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+#v-targets .filters .chk:has(input:checked){background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+@media(min-width:760px){#tchips{flex-wrap:wrap;overflow:visible}}
+@media(max-width:759px){#v-targets .filters{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}#v-targets .filters::-webkit-scrollbar{display:none}#v-targets .filters>*{flex:none}}
+@media(min-width:721px){.top .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 18px}.top .wrap>#topdate,.top .wrap>#ptitle{grid-column:1;grid-row:1;justify-self:start}.top .wrap>nav#nav{grid-column:2;grid-row:1;order:0}.top .wrap>.tools{grid-column:3;grid-row:1;justify-self:end;margin-left:0}.tools #redbtn .lbl,.tools #gearbtn .lbl{display:none}.tools #redbtn,.tools #gearbtn{width:38px;padding:0;justify-content:center}}
+.pgrid:has(.wall){display:block}
+.galmode{display:flex;gap:4px;justify-content:flex-end;margin:0 0 10px}.galmode button{border:0;background:none;color:var(--mute);font:500 14px Inter,sans-serif;padding:6px 14px;border-radius:999px;min-height:34px}.galmode button[aria-pressed=true]{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-radius:18px;overflow:hidden}
+.wall button{all:unset;position:relative;display:block;aspect-ratio:1;cursor:pointer;background:var(--surf);overflow:hidden}.wall img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s,filter .2s}.wall button:hover img{transform:scale(1.04)}.wall button:focus-visible{outline:2px solid var(--sup);outline-offset:-2px}
+.wall button span{position:absolute;inset:auto 0 0 0;padding:22px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font:500 12.5px Inter,sans-serif;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wall button:hover span,.wall button:focus-visible span{opacity:1}
+:root.red .wall img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+@media(min-width:760px){.wall{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(min-width:1100px){.wall{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(min-width:1500px){.wall{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.dhead .frame{height:310px}.dtitle{position:relative;z-index:1;margin:-66px -22px 0;padding:44px 22px 6px;background:linear-gradient(rgba(0,0,0,0),var(--solid) 78%)}.dtitle h2{font-size:30px;line-height:1.1}.dtitle p{font-size:14.5px;margin-top:6px}
+@media(max-width:600px){.dhead .frame{height:240px}.dtitle h2{font-size:26px}.dtitle{margin-top:-60px;padding-top:40px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2950,6 +2971,8 @@ function albumsHTML(list){
   VLIST=null;
   return ALBK.map(([g,nm])=>{const as=all.filter(a=>a.kind===g);if(!as.length)return '';
     return `<section class="albsec"><div class="albhd"><h3>${nm}</h3><small>${as.length} object${as.length>1?'s':''}</small></div><div class="albs">${as.map(a=>`<button type="button" class="alb" data-alb="${esc(a.k)}" aria-label="${esc(albName(a))}, ${esc(albLine(a))}"><span class="albc"><img src="${purl(a.ph[0])}" alt="" loading="lazy">${a.ph.length>1?`<i>${a.ph.length}</i>`:''}</span><b>${esc(a.t?shortName(a.t)||a.t.id:albName(a))}</b><small>${esc(a.t&&a.t.id!==shortName(a.t)?a.t.id+' · ':'')}${esc(albLine(a))}</small></button>`).join('')}</div></section>`}).join('')}
+const galModeHTML=()=>`<div class="galmode" role="group" aria-label="View"><button type="button" data-gm="wall" aria-pressed="${LS.get('anp.galmode')!=='albums'}">Photos</button><button type="button" data-gm="albums" aria-pressed="${LS.get('anp.galmode')==='albums'}">Albums</button></div>`;
+const wallHTML=list=>galModeHTML()+`<div class="wall">${list.map(p=>{const t=findTarget(p.target),nm=t?shortName(t)||t.id:p.target;return `<button type="button" data-ph="${esc(p.id)}" aria-label="${esc(nm)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(nm)}</span></button>`}).join('')}</div>`;
 function photoTiles(list){return list.map(p=>{const t=findTarget(p.target);return `<button class="ptile" data-ph="${esc(p.id)}" aria-label="${esc(t?label(t):p.target)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(t?shortName(t):p.target)}</span></button>`}).join('')}
 // the year in the sky: a card at the top of the gallery from mid-December to mid-January
 function recapHTML(){const now=new Date(),m=now.getMonth(),d=now.getDate();if(!(m===11&&d>=15||m===0&&d<=15)||capsSample)return '';
@@ -2964,7 +2987,8 @@ function recapHTML(){const now=new Date(),m=now.getMonth(),d=now.getDate();if(!(
 function renderPhotos(){
   if(typeof lPane!=='undefined'&&lPane==='coll'&&$('#sheet').hidden)setTimeout(renderColl,0);
   const g=$('#pgrid');if(!g)return;const list=sortedPhotos();
-  g.innerHTML=list.length?albumsHTML(list):'';$('#pempty').hidden=!!list.length;
+  const wall=LS.get('anp.galmode')!=='albums'&&!ALBUM;
+  g.innerHTML=list.length?(wall?(VLIST=null,wallHTML(list)):(ALBUM?'':galModeHTML())+albumsHTML(list)):'';$('#pempty').hidden=!!list.length;
   {const rc=$('#recap');if(rc){const h=recapHTML();rc.innerHTML=h;rc.hidden=!h}}
   const gh=ghCfg(),bk=+LS.get('anp.bkat')||0,unsaved=PH.filter(p=>(p.added||0)>bk).length;
   const n=$('#bknote');
@@ -3990,7 +4014,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v52';
+const APPV='anp-v53';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
@@ -4003,7 +4027,7 @@ loadPhotos().then(()=>{if(ghCfg())setTimeout(ghSync,1500)});
 $('#lphoto').onclick=()=>pickPhotos();
 $('#pempty').addEventListener('click',e=>{if(e.target.closest('#paddbig'))pickPhotos()});
 $('#recap').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)openViewer(b.dataset.ph)};
-$('#pgrid').onclick=e=>{const b=e.target.closest('[data-ph]');if(b){openViewer(b.dataset.ph);return}const a=e.target.closest('[data-alb]');if(a){ALBUM=a.dataset.alb;renderPhotos();$('#v-log').scrollIntoView({block:'start'});scrollTo(0,0);return}if(e.target.closest('[data-albback]')){ALBUM=null;renderPhotos();return}const t=e.target.closest('[data-albtgt]');if(t)openDetail(t.dataset.albtgt)};
+$('#pgrid').onclick=e=>{const gm=e.target.closest('[data-gm]');if(gm){LS.set('anp.galmode',gm.dataset.gm);renderPhotos();return}const b=e.target.closest('[data-ph]');if(b){openViewer(b.dataset.ph);return}const a=e.target.closest('[data-alb]');if(a){ALBUM=a.dataset.alb;renderPhotos();$('#v-log').scrollIntoView({block:'start'});scrollTo(0,0);return}if(e.target.closest('[data-albback]')){ALBUM=null;renderPhotos();return}const t=e.target.closest('[data-albtgt]');if(t)openDetail(t.dataset.albtgt)};
 
 /* ---------- welcome / dedication ---------- */
 const showWelcome=()=>{$('#welcome').hidden=false};
