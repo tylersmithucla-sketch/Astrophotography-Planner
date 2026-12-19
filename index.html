@@ -1150,6 +1150,14 @@ const GROUP={gal:['G','GG'],neb:['EN','SNR','PN','RN','MW'],clu:['OC','GC','AST'
 const sizeTxt=(o,short)=>o.type==='DS'?`${+(o.a*60).toFixed(1)}″ apart`:short||o.b===o.a?`${o.a}′`:`${o.a}′×${o.b}′`;
 const label=o=>o.type==='CO'?o.name:o.name&&o.name!==o.id?((o.id.includes(' ')&&/\d/.test(o.id))||/^M\d/.test(o.id)?`${o.id} ${o.name}`:o.name):o.id;
 const findTarget=q=>{q=String(q||'').trim().toLowerCase();if(!q)return null;if(BYID.has(q))return BYID.get(q);if(BYID.has(q.replace(/^m\s+/,'m')))return BYID.get(q.replace(/^m\s+/,'m'));return CAT.find(o=>o.name.toLowerCase()===q)||CAT.find(o=>label(o).toLowerCase()===q)||null};
+// how bright each nebula looks through a narrowband or dual-band filter, 1 (M42, the Veil) to 4 (the Spaghetti Nebula).
+// Catalogue magnitudes are visual and miss most Sharpless objects, so they say little about the hydrogen and oxygen glow these filters pass.
+const NBTIER=(()=>{const t={1:'M1 M8 M16 M17 M20 M27 M42 M43 M57 M76 M97|NGC 7000|IC 5070|Veil|NGC 6960|NGC 6992|NGC 6888|IC 1396|IC 1805|IC 1848|NGC 1499|NGC 7009|IC 405|IC 410|IC 434|NGC 2174|NGC 2392|NGC 2237|NGC 6543|NGC 6334|NGC 6357|NGC 3372|NGC 7380|NGC 281|Sadr|IC 1795|NGC 1931|NGC 2467|NGC 1514',
+  2:'IC 5146|NGC 7635|IC 63|NGC 2264|IC 2177|NGC 2359|IC 4628|Sh2-101|Sh2-112|NGC 7822|Sh2-157|NGC 1491|NGC 1579|IC 417|NGC 6559|IC 443|Sh2-119|Sh2-129|NGC 7293|NGC 246|NGC 6781|Sh2-276',
+  3:'Sh2-155|Sh2-132|Sh2-261|Sh2-188|Sh2-274|Sh2-308',4:'Sh2-240'},m={};
+  for(const [k,v] of Object.entries(t))for(const g of v.split('|'))for(const id of /^M\d/.test(g)?g.split(' '):[g])m[id]=+k;return m})();
+// a stand-in surface brightness for filtered imaging, on the same scale as sbOf
+const nbSb=o=>({1:13,2:15.3,3:16.5,4:17.8})[NBTIER[o.id]]??(o.mag!=null?Math.min(sbOf(o),16):14.5);
 const sbOf=o=>o.mag==null?({EN:14,SNR:15.5,RN:14.5,MW:12,PN:15.5,GG:16.5}[o.type]||14):o.mag+2.5*Math.log10(Math.PI/4*o.a*o.b);
 
 /* ---------- storage: Claude account (db) when available, this browser always ---------- */
@@ -1552,7 +1560,8 @@ function evalT(o,N,r){
   const pen=good?N.ill*sens*(ms<35?1:ms<70?.75:.5)*(mUp/good):0;
   const fit=fitOf(o,r);
   const bort=BORT(),sb=sbOf(o);
-  const sbF=NB.has(o.type)&&hasNB(r)?1:clamp(1-Math.max(0,sb-(15.5-(bort-4)*.45))*.3,.25,1);
+  // with a narrowband filter town glow matters far less, but the faintest nebulae still fade into it
+  const sbF=NB.has(o.type)&&hasNB(r)?clamp(1-Math.max(0,nbSb(o)-(16-(bort-4)*.45))*.3,.3,1):clamp(1-Math.max(0,sb-(15.5-(bort-4)*.45))*.3,.25,1);
   const cloudF=cloud==null?1:clamp(1-(cloud-15)/70,.05,1);
   const score=good?Math.round(100*clamp(hours/3.5,0,1)*(1-.75*pen)*fit.f*sbF*cloudF*hazeF(o,N)*(.6+.4*clamp((maxAlt-20)/50,0,1))):0;
   return {o,hours,maxAlt,tMax,first,last:last?new Date(last.getTime()+600000):null,cloud,ms,pen,fit,sbF,score,alts,behind}
@@ -1577,7 +1586,7 @@ function plan(o,r,N,ev){
   if(o.id==='M42'&&kind==='bb')sub=Math.min(sub,30);
   const notes0=[];
   if(o.type==='CO'&&sub>60){sub=60;notes0.push('Kept short because the comet drifts against the stars.')}
-  const sb=sbOf(o);
+  const sb=kind==='nb'?nbSb(o):sbOf(o);
   let hrs=['OC','GC','AST'].includes(o.type)?1.5:clamp((sb-11)*1.4,2,20);
   hrs*=kind==='nb'?1+(b-4)*.05:({1:.6,2:.65,3:.75,4:.85,5:1,6:1.25,7:1.5,8:1.8,9:2}[b]||1);
   if(kind==='nb'&&filter.startsWith('S'))hrs*=1.8;else if(kind==='nb'&&filter.startsWith('H'))hrs*=1.3;
@@ -3878,7 +3887,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v38';
+const APPV='anp-v39';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
