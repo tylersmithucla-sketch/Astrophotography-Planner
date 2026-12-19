@@ -1443,10 +1443,12 @@ async function loadKp(){if(KP&&Date.now()-KP.at<3*H)return;
 function kpMax(t0,t1){if(!KP||Date.now()-KP.at>36*H||Math.abs(+P.loc.lat)<20)return null;let best=null;
   for(const [ms,k] of KP.rows)if(ms<t1&&ms+3*H>t0&&(!best||k>best.k))best={k,t:new Date(Math.max(ms,t0))};
   return best&&best.k>=7?{...best,dir:+P.loc.lat>=0?'north':'south'}:null}
-const auroraFor=N=>N.start<new Date(Date.now()+3*864e5)?kpMax((N.dusk||N.start).getTime(),(N.dawn||N.end).getTime()):null;
-function auroraSoon(){const a=kpMax(Date.now(),Date.now()+3*864e5);if(!a)return null;const far=Math.abs(+P.loc.lat)<45;
+// only the dark hours still to come count: a storm at noon, or one already over, shows nothing
+const auroraFor=N=>{if(!N||!(N.start<new Date(Date.now()+3*864e5)))return null;const t1=(N.dawn||N.end).getTime();return t1>Date.now()?kpMax(Math.max(Date.now(),(N.dusk||N.start).getTime()),t1):null};
+function auroraSoon(){let a=null;for(let i=0;i<3;i++){let x=null;try{x=auroraFor(nightOf(dkey(new Date(fromKey(todayKey()).getTime()+i*24*H))))}catch(e){}if(x&&(!a||x.k>a.k))a=x}
+  if(!a)return null;const far=Math.abs(+P.loc.lat)<45,w=evWhen(a.t);
   return {d:a.t,cat:'Aurora',kp:a.k,rare:a.k>=8,big:[['Kp '+Math.round(a.k),a.k>=8?'severe storm':'strong storm']],title:'Aurora possible',
-    detail:`NOAA forecasts a ${a.k>=8?'severe':'strong'} geomagnetic storm around ${fmtT(a.t)}${evWhen(a.t)==='Tonight'?' tonight':' '+evWhen(a.t).toLowerCase()}. ${far?`From this far ${a.dir==='north'?'south':'north'} it is a long shot: a camera aimed low at the ${a.dir}ern horizon from a dark spot may catch a red or pink glow your eyes miss.`:`Look ${a.dir} after dark; a camera shows more colour than your eyes.`} Storm forecasts are often off by hours.`}}
+    detail:`NOAA forecasts a ${a.k>=8?'severe':'strong'} geomagnetic storm around ${fmtT(a.t)} ${w==='Tonight'?'tonight':w==='Tomorrow night'?'tomorrow night':w+' night'}. ${far?`From this far ${a.dir==='north'?'south':'north'} it is a long shot: a camera aimed low at the ${a.dir}ern horizon from a dark spot may catch a red or pink glow your eyes miss.`:`Look ${a.dir} after dark; a camera shows more colour than your eyes.`} Storm forecasts are often off by hours.`}}
 /* ---------- forecast learning: how the cloud forecast held up against what the Dwarf actually got ---------- */
 // Each hour keeps the cloud forecast made at least 3 hours ahead (the one you'd plan by), for the place it was made for, for 120 days.
 const fcLoc=()=>(+P.loc.lat).toFixed(1)+','+(+P.loc.lon).toFixed(1);
@@ -1454,7 +1456,7 @@ let FCL=null;
 function fcRecord(){if(WX.src!=='live'||WX.stale)return;const F=LS.get('anp.fch')||{},k=fcLoc(),now=Date.now(),old=Math.floor((now-120*864e5)/H);const m=F[k]||(F[k]={});
   for(const [h,x] of WX.hours)if(h*H-now>=3*H&&x&&x.c!=null)m[h]=Math.round(x.c);
   for(const h of Object.keys(m))if(+h<old)delete m[h];
-  const ks=Object.keys(F);if(ks.length>3)for(const x of ks)if(x!==k&&ks.length-->3)delete F[x];
+  delete F[k];F[k]=m;const ks=Object.keys(F);for(let i=0;i<ks.length-3;i++)delete F[ks[i]];
   LS.set('anp.fch',F);FCL=null}
 const localTime=str=>{const m=String(str||'').match(/(20\d\d)-(\d\d)-(\d\d)[T-](\d\d)[:-](\d\d)/);if(!m)return null;const g=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);const p=parts(new Date(g));return new Date(g-(Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute)-g))};
 // each Dwarf session: what share of its frames were good enough to stack (cloud makes it drop them), beside the forecast for those hours
@@ -1467,9 +1469,9 @@ function fcPairs(){const F=(LS.get('anp.fch')||{})[fcLoc()];if(!F||capsSample)re
     out.push({d:c.date,fc:hs.reduce((x,y)=>x+y,0)/hs.length,got:100*(1-count/taken)})}
   return out}
 // how much cloudier (or clearer) the forecast has run here than the sessions found: the median gap, trusted more as sessions add up
-function fcLearn(){if(FCL)return FCL;const pr=fcPairs(),n=pr.length;let adj=0,med=null;
+function fcLearn(){const fk=fcLoc()+'|'+!!capsSample;if(FCL&&FCL.k===fk)return FCL;const pr=fcPairs(),n=pr.length;let adj=0,med=null;
   if(n>=4){const d=pr.map(x=>x.fc-x.got).sort((a,b)=>a-b);med=n%2?d[n>>1]:(d[n/2-1]+d[n/2])/2;adj=clamp(med,-20,20)*n/(n+6);if(Math.abs(adj)<3)adj=0}
-  return FCL={n,med,adj:Math.round(adj)}}
+  return FCL={k:fk,n,med,adj:Math.round(adj)}}
 const cloudAdj=c=>c==null?null:clamp(c-fcLearn().adj,0,100);
 function fcNote(){const L=fcLearn();if(L.n<4)return `Thule quietly checks the cloud forecast against your Dwarf sessions (how many frames it could stack). ${L.n?`${L.n} session${L.n===1?'':'s'} so far; it`:'It'} starts adjusting the night verdict after 4.`;
   return L.adj?`From ${L.n} Dwarf sessions, the forecast here has run about ${Math.abs(Math.round(L.med))}% ${L.med>0?'cloudier':'clearer'} than the sky turned out, so night verdicts allow ${Math.abs(L.adj)}% for it.`:`From ${L.n} Dwarf sessions, the forecast here has been about right, so verdicts use it as is.`}
@@ -2054,7 +2056,7 @@ function computeEvents(){
 const STARP_SITES=[{n:'SDAA star party at Tierra del Sol',lat:32.61,lon:-116.33,url:'sdaa.org',e:'The San Diego Astronomy Association’s monthly dark-sky star party near Boulevard, usually around this new-moon weekend. Its 22-inch telescope is open to visitors on star party weekends. Check the date and directions at sdaa.org first.'}];
 const STARP_DATED=[]; // {n,lat,lon,d:'YYYY-MM-DD',e}
 function starParties(now,days){const out=[],lat=+P.loc.lat,lon=+P.loc.lon,near=x=>distKm(lat,lon,x.lat,x.lon)<160;
-  for(const x of STARP_SITES.filter(near)){let t=null;const dd=Math.min(days,75);try{t=A.SearchMoonPhase(0,now,40)}catch(e){}
+  for(const x of STARP_SITES.filter(near)){let t=null;const dd=Math.min(days,75);try{t=A.SearchMoonPhase(0,new Date(now.getTime()-4*864e5),40)}catch(e){}
     for(let i=0;i<13&&t;i++){const nm=t.date;let best=null;for(let k=-3;k<=3;k++){const d=new Date(nm.getTime()+k*864e5),key=dkey(d);if(new Date(key+'T12:00:00Z').getUTCDay()===6&&(!best||Math.abs(k)<Math.abs(best.k)))best={k,key}}
       if(best){const d=new Date(fromKey(best.key).getTime()+8*H);if(d>now&&d-now<dd*864e5)out.push({d,cat:'Star party',title:x.n,detail:x.e})}
       try{t=A.SearchMoonPhase(0,new Date(nm.getTime()+20*864e5),40)}catch(e){t=null}}}
@@ -2965,16 +2967,17 @@ function openViewer(id){
   const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
   const det=[nightLong(p.date),rg&&c&&rg.id===c.rig?rg.name:''].filter(Boolean).join(' · ');
   openSheet({cls:'viewer',title:esc(t?label(t):p.target),sub:esc(det),
-    body:`<div class="vimg" id="vbox"><span class="vwrap"><img src="${purl(p,'full')}" alt="${esc(t?label(t):p.target)}">${labSvg(p)}</span></div>${list.length>1?`<p class="vnav">${i+1} of ${list.length}</p>`:''}${viewerDetails(p,c,rg)}`,
-    foot:`<button class="tb" id="venh">${ico('enh')}Studio</button><button class="tb" id="vshare">${ico('share')}Share</button><button class="tb" id="vlab">${ico('lab')}${LABJOB.has(p.id)?'Finding…':p.labels&&!LS.get('anp.labhide')?'Hide labels':'Labels'}</button>${t?`<button class="tb" id="vtgt">${ico('tgt')}Target</button>`:''}<button class="tb del" id="vdel">${ico('del')}Delete</button>`});
+    body:`<div class="vimg" id="vbox" data-vid="${esc(p.id)}"><span class="vwrap"><img src="${purl(p,'full')}" alt="${esc(t?label(t):p.target)}">${labSvg(p)}</span></div>${list.length>1?`<p class="vnav">${i+1} of ${list.length}</p>`:''}${viewerDetails(p,c,rg)}`,
+    foot:`<button class="tb" id="venh">${ico('enh')}Studio</button><button class="tb" id="vshare">${ico('share')}Share</button><button class="tb" id="vlab">${ico('lab')}${LABJOB.has(p.id)?'Finding…':labFits(p)&&!LS.get('anp.labhide')?'Hide labels':'Labels'}</button>${t?`<button class="tb" id="vtgt">${ico('tgt')}Target</button>`:''}<button class="tb del" id="vdel">${ico('del')}Delete</button>`});
   $('#venh').onclick=()=>openStudio(p.id);
   const ve=$('#vedit');if(ve)ve.onclick=()=>{closeSheet(true);if(view!=='log')location.hash='log';setTimeout(()=>{editing=c.id;editRet=p.id;fillForm(c);$('#formtitle').textContent='Edit details';$('#f-cancel').hidden=false;$('#f-del').hidden=false;scrollTo(0,0)},30)};
   $('#vshare').onclick=()=>sharePhoto(p);
+  const shows=()=>{const v=$('#sheet'),x=$('#vbox');return !v.hidden&&v.classList.contains('viewer')&&!!$('#vlab')&&!!x&&x.dataset.vid===p.id};
   $('#vlab').onclick=async()=>{const b=$('#vlab');
-    if(p.labels){if(LS.get('anp.labhide'))localStorage.removeItem('anp.labhide');else LS.set('anp.labhide',1);openViewer(p.id);return}
+    if(labFits(p)){if(LS.get('anp.labhide'))localStorage.removeItem('anp.labhide');else LS.set('anp.labhide',1);openViewer(p.id);return}
     if(LABJOB.has(p.id))return;b.lastChild.textContent='Finding…';
-    try{const items=await solveLabels(p);if(items){if(!items.length)toast('Solved, but nothing named sits in this frame');localStorage.removeItem('anp.labhide');const v=$('#sheet');if(!v.hidden&&v.classList.contains('viewer')&&$('#vlab'))openViewer(p.id)}}
-    catch(e){toast((e&&e.message)||'Couldn’t label this photo');const x=$('#vlab');if(x)x.lastChild.textContent='Labels'}};
+    try{const items=await solveLabels(p);if(items){if(!items.length)toast('Solved, but nothing named sits in this frame');localStorage.removeItem('anp.labhide');if(shows())openViewer(p.id)}}
+    catch(e){toast((e&&e.message)||'Couldn’t label this photo');if(shows())$('#vlab').lastChild.textContent='Labels'}};
   if(t)$('#vtgt').onclick=()=>{closeSheet(true);openDetail(t.id)};
   $('#vdel').onclick=async()=>{if(!confirm('Delete this photo from Thule? Its log entry stays.'))return;await deletePhoto(p);closeSheet(true);renderLog();if(drawerId)openDetail(drawerId);toast('Photo deleted')};
   const box=$('#vbox');let x0=null;
@@ -2990,7 +2993,8 @@ function labName(a){const ns=(a.names||[]).flatMap(n=>String(n).split(/\s*\/\s*/
 function labItems(ann,W,H){const out=[];for(const a of ann||[]){if(!['ngc','ic','bright'].includes(a.type))continue;const n=labName(a),x=a.pixelx/W,y=a.pixely/H;
     if(!n||!(x>=0&&x<=1&&y>=0&&y<=1)||out.some(o=>o.n===n))continue;out.push({n,x:+x.toFixed(4),y:+y.toFixed(4),r:+((+a.radius||0)/W).toFixed(4),k:a.type==='bright'?'s':'d'})}
   return [...out.filter(o=>o.k==='d').slice(0,30),...out.filter(o=>o.k==='s').slice(0,10)]}
-function labSvg(p){const L=p.labels;if(!L||!L.items||!L.items.length||LS.get('anp.labhide'))return '';const W=p.w||1600,H=p.h||900,fs=W*.03,sw=W*.0018,ts=f=>`style="font-size:${f.toFixed(1)}px;stroke-width:${(f*.2).toFixed(1)}px"`;
+const labFits=p=>{const L=p.labels;return !!(L&&L.items&&L.items.length)&&(!L.wh||!p.w||!p.h||Math.abs(L.wh[0]/L.wh[1]-p.w/p.h)<.02)};
+function labSvg(p){const L=p.labels;if(!labFits(p)||LS.get('anp.labhide'))return '';const W=p.w||1600,H=p.h||900,fs=W*.03,sw=W*.0018,ts=f=>`style="font-size:${f.toFixed(1)}px;stroke-width:${(f*.2).toFixed(1)}px"`;
   return `<svg class="vlab" viewBox="0 0 ${W} ${H}" aria-hidden="true">${L.items.map(o=>{const X=o.x*W,Y=o.y*H;
     if(o.k==='s'){const g=W*.008,l=W*.014;return `<path d="M${X-g-l},${Y}h${l}M${X+g},${Y}h${l}M${X},${Y-g-l}v${l}M${X},${Y+g}v${l}" stroke-width="${sw}"/><text x="${X+g+l*.6}" y="${Y-g-l*.4}" ${ts(fs*.8)} class="st">${esc(o.n)}</text>`}
     const r=Math.max(o.r*W,W*.012),a=r*.72,tw=o.n.length*fs*.56,right=X+a+fs*.3+tw<W||X-a-fs*.3-tw<0&&X<W/2;return `<circle cx="${X}" cy="${Y}" r="${r}" stroke-width="${sw}"/><text x="${right?X+a+fs*.3:X-a-fs*.3}" y="${Y-a}" ${ts(fs)} text-anchor="${right?'start':'end'}">${esc(o.n)}</text>`}).join('')}</svg>`}
@@ -3008,8 +3012,8 @@ async function solveLabels(p){const c=SHOP.get();
     for(let i=0;i<90;i++){await new Promise(r=>setTimeout(r,i<3?4000:5000));const r=await shopCall('GET','/solve/'+id);
       if(r.state==='failed'&&hinted){hinted=false;({id}=await shopCall('POST','/solve',null,img));continue} // the hints may have been off: once more without them
       if(r.state==='failed')throw new Error('astrometry.net couldn’t match the stars in this photo. Photos with more stars, or less processing, solve more easily.');
-      if(r.state==='done'){const cal=r.calibration||{},items=labItems(r.annotations,W,H),cur=PH.find(x=>x.id===p.id)||p;
-        await savePhoto({...cur,labels:{at:Date.now(),items,cal:{ra:cal.ra,dec:cal.dec,scale:cal.pixscale?+(cal.pixscale*S).toFixed(3):null,rot:cal.orientation}},at:Date.now()});syncSoon();return items}}
+      if(r.state==='done'){const cal=r.calibration||{},items=labItems(r.annotations,W,H),cur=PH.find(x=>x.id===p.id);if(!cur)return null; // deleted while it was solving
+        await savePhoto({...cur,labels:{at:Date.now(),wh:[W,H],items,cal:{ra:cal.ra,dec:cal.dec,scale:cal.pixscale?+(cal.pixscale*S).toFixed(3):null,rot:cal.orientation}},at:Date.now()});syncSoon();return items}}
     throw new Error('astrometry.net is taking too long. Try again later.')})();
   LABJOB.set(p.id,job);try{return await job}finally{LABJOB.delete(p.id)}}
 async function deletePhoto(p){PH=PH.filter(x=>x.id!==p.id);dropUrls(p.id);try{await PDB.del(p.id)}catch(e){}tomb(p.id);
@@ -3659,7 +3663,7 @@ function labDraw(x,items,pos,PW,W,H){const fs=W*.03,sw=Math.max(1,W*.0018),F='-a
 async function shareFamily(p,withLabels){const t=findTarget(p.target);let blob;
   try{const bmp=await createImageBitmap(p.full),cr=cleanCrop(bmp),W=Math.min(2048,Math.round(cr.w)),s=W/cr.w,H=Math.round(cr.h*s),band=Math.round(W*.12),pad=Math.round(W*.045);
     const cv=document.createElement('canvas');cv.width=W;cv.height=H+band;const x=cv.getContext('2d');x.drawImage(bmp,cr.x,cr.y,cr.w,cr.h,0,0,W,H);
-    if(withLabels&&p.labels&&p.labels.items)labDraw(x,p.labels.items,(u,v)=>[(u*bmp.width-cr.x)*s,(v*bmp.height-cr.y)*s],bmp.width*s,W,H);
+    if(withLabels&&labFits(p))labDraw(x,p.labels.items,(u,v)=>[(u*bmp.width-cr.x)*s,(v*bmp.height-cr.y)*s],bmp.width*s,W,H);
     x.fillStyle='#000';x.fillRect(0,H,W,band);
     const F='-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif',nm=t?(t.name&&t.name!==t.id?shortName(t):label(t)):p.target;
     x.textBaseline='alphabetic';x.fillStyle='#f4f6fb';x.font=`600 ${Math.round(W*.042)}px ${F}`;x.fillText(nm,pad,H+band*.5,W-2*pad);
@@ -3668,7 +3672,7 @@ async function shareFamily(p,withLabels){const t=findTarget(p.target);let blob;
   const file=new File([blob],((t?shortName(t):p.target)+' '+p.date).replace(/[^\w .-]+/g,'').trim()+'.jpg',{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(!e||e.name!=='AbortError')download(file)}}else download(file)}
 async function sharePhoto(p){
-  const lab=!!(p.labels&&p.labels.items&&p.labels.items.length),opts=[{t:'For family and friends',pri:true},...(lab?[{t:'With labels'}]:[]),{t:'Photo with details'},{t:'Photo only'}];
+  const lab=labFits(p),opts=[{t:'For family and friends',pri:true},...(lab?[{t:'With labels'}]:[]),{t:'Photo with details'},{t:'Photo only'}];
   const k0=await actionSheet(opts);if(k0<0)return;if(k0===0)return shareFamily(p);if(lab&&k0===1)return shareFamily(p,true);const k=k0-(lab?2:1);
   const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
   let blob=p.full;
@@ -3857,7 +3861,7 @@ async function ghInbox(){
 async function dwarfJpg(m){if(!m.jpg)return null;try{const full=new Blob([await ghRaw(m.jpg)],{type:'image/jpeg'});const b=await createImageBitmap(full);const r={full,w:b.width,h:b.height};b.close&&b.close();return r}catch(e){return null}}
 const dropDwarfJpg=m=>{if(m.jpg){const rm=LS.get('anp.ghrm')||[];rm.push(m.jpg);LS.set('anp.ghrm',rm)}};
 async function dwarfLook(m,had){const j=await dwarfJpg(m);if(!j)return false;
-  await savePhoto({...had,w:j.w,h:j.h,edit:null,full:j.full,thumb:await thumbOf(j.full),fsha:null});dropDwarfJpg(m);return true}
+  await savePhoto({...had,labels:null,w:j.w,h:j.h,edit:null,full:j.full,thumb:await thumbOf(j.full),fsha:null});dropDwarfJpg(m);return true}
 async function importDwarf(m,id,had){
   // photos come in as DwarfLab made them; Thule's enhancement is only applied when you ask for it (Enhance),
   // or kept when a photo you enhanced gets a longer stack
@@ -3883,7 +3887,7 @@ async function importDwarf(m,id,had){
       putCap({...c,count:m.count||c.count,taken:m.taken||c.taken||'',start:c.start||m.start||'',notes:/^From the Dwarf/.test(c.notes||'')?(c.notes||'').replace(/^From the Dwarf[^\n]*/,['From the Dwarf',extra].filter(Boolean).join(' · ')):c.notes,edited:new Date().toISOString()})}
     dropDwarfJpg(m);
     if(had.bsha){const rm=LS.get('anp.ghrm')||[];rm.push(`photos/${had.id}-base.jpg`);LS.set('anp.ghrm',rm)}
-    await savePhoto({...had,base,bsha:null,w,h,edit:opts,at:had.at===had.added?now:had.at,added:had.at===had.added?now:had.added,full,thumb:await thumbOf(full),fsha:null,osha:m.fitsSha||'dwarf'});
+    await savePhoto({...had,labels:null,base,bsha:null,w,h,edit:opts,at:had.at===had.added?now:had.at,added:had.at===had.added?now:had.added,full,thumb:await thumbOf(full),fsha:null,osha:m.fitsSha||'dwarf'});
     return true}
   if(m.kind==='restack'){
     // a restack combines sessions that are logged already: attach the photo to the latest one, log no new time
@@ -3962,7 +3966,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v42';
+const APPV='anp-v43';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
