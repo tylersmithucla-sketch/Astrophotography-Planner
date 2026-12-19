@@ -724,6 +724,13 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .sset>summary::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .2s;margin-left:2px}.sset[open]>summary::after{transform:rotate(45deg)}
 .sset[open]>summary{border-bottom:1px solid var(--line)}.sset>.sbody2{padding:18px 20px 20px}.sset .ssub{display:block;margin:-4px 0 12px}
 #v-setup .cols{display:block}#v-setup>.wrap{max-width:820px}
+/* calm Upcoming: soft cards instead of hairlines */
+#uplist,#evlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#uplist .uprow,#evlist .uprow{padding:12px 14px;border:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(120,160,255,.07),rgba(120,160,255,.03));transition:transform .15s,background .15s}
+#uplist .uprow:hover,#evlist .uprow:hover{transform:translateY(-1px);background:rgba(120,160,255,.11)}
+#uplist .uprow .tier,#evlist .uprow .tier{border:0;background:none;color:var(--mute);padding:0;font-size:12.5px}
+.uph3{margin-top:22px}
+@media(min-width:1100px){#uplist,#evlist{display:grid;gap:12px;column-gap:16px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -4039,7 +4046,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v54';
+const APPV='anp-v55';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
