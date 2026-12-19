@@ -1082,6 +1082,53 @@ NGC 3372|Carina Nebula|EN|10 45.1|-59 52|1.0|120|Car
 NGC 104|47 Tucanae|GC|0 24.1|-72 05|4.1|31|Tuc
 LMC|Large Magellanic Cloud|G|5 23.6|-69 45|0.9|650x550|Dor
 SMC|Small Magellanic Cloud|G|0 52.7|-72 50|2.7|320x185|Tuc
+NGC 7380|Wizard Nebula|EN|22 47.3|+58 08|7.2|25x20|Cep
+Sh2-101|Tulip Nebula|EN|19 59.9|+35 17||20x15|Cyg
+Sh2-132|Lion Nebula|EN|22 19.2|+56 05||80x70|Cep
+Sh2-112||EN|20 34.0|+45 42||13|Cyg
+Sh2-119|Clamshell Nebula|EN|21 18.5|+43 56||150x60|Cyg
+NGC 7822|Cosmic Question Mark|EN|0 01.1|+67 25||80x60|Cep
+Sh2-157|Lobster Claw Nebula|EN|23 16.1|+60 02||60x50|Cas
+IC 1795|Fish Head Nebula|EN|2 25.7|+62 06||12|Cas
+NGC 1491|Fossil Footprint Nebula|EN|4 03.3|+51 19||9x6|Per
+NGC 1579|Northern Trifid|EN|4 30.2|+35 17|8.5|10.2|Per
+NGC 1931|The Fly|EN|5 31.4|+34 14|10.1|4.8|Aur
+IC 417|Spider Nebula|EN|5 28.1|+34 25||13x10|Aur
+Sh2-261|Lower's Nebula|EN|6 08.7|+15 41||42x30|Ori
+NGC 2467|Skull and Crossbones|EN|7 52.3|-26 26|7.1|8x7|Pup
+Sh2-308|Dolphin Head Nebula|EN|6 54.2|-23 56||40|CMa
+NGC 6559||EN|18 10.0|-24 00||15x10|Sgr
+Sh2-188||PN|1 30.6|+58 25||10x3|Cas
+Sh2-274|Medusa Nebula|PN|7 29.0|+13 15||10|Gem
+NGC 246|Skull Nebula|PN|0 47.1|-11 52|10.9|4.1|Cet
+NGC 1514|Crystal Ball Nebula|PN|4 09.3|+30 47|10.2|2.2|Tau
+NGC 6781||PN|19 18.5|+06 32|11.4|1.8|Aql
+NGC 2841||G|9 22.0|+50 59|9.2|6.9x3.3|UMa
+NGC 4490|Cocoon Galaxy|G|12 30.6|+41 39|9.8|6.7x1.6|CVn
+NGC 3115|Spindle Galaxy|G|10 05.2|-07 43|9.9|7.2x2.5|Sex
+NGC 2683|UFO Galaxy|G|8 52.7|+33 25|9.7|9.5x2.7|Lyn
+NGC 4244|Silver Needle Galaxy|G|12 17.5|+37 48|10|16.6x1.9|CVn
+NGC 247|Needle's Eye Galaxy|G|0 47.1|-20 46|9.1|21.4x6.9|Cet
+NGC 3521|Bubble Galaxy|G|11 05.8|-00 02|9|8.3x4.5|Leo
+NGC 7814|Little Sombrero|G|0 03.2|+16 09|11.6|5.5x2.3|Peg
+NGC 6822|Barnard's Galaxy|G|19 44.9|-14 48|8.1|17.4x16.8|Sgr
+NGC 4449|Box Galaxy|G|12 28.2|+44 06|9.4|6.2x4.4|CVn
+NGC 1300||G|3 19.7|-19 25|10.4|7.1x3.4|Eri
+NGC 457|Owl Cluster|OC|1 19.6|+58 17|6.4|20|Cas
+NGC 663||OC|1 46.1|+61 14|7.1|15|Cas
+NGC 7789|Caroline's Rose|OC|23 57.4|+56 42|6.7|30|Cas
+NGC 752||OC|1 57.7|+37 47|5.7|75|And
+Stock 2|Muscleman Cluster|OC|2 14.7|+59 29|4.4|60|Cas
+Cr 399|Coathanger|AST|19 25.4|+20 11|3.6|60|Vul
+NGC 6633||OC|18 27.5|+06 34|4.6|20|Oph
+IC 4665|Summer Beehive|OC|17 46.3|+05 43|4.2|70|Oph
+IC 4756|Graff's Cluster|OC|18 38.5|+05 29|4.6|45|Ser
+NGC 6940||OC|20 34.4|+28 17|6.3|20|Vul
+NGC 2362|Tau Canis Majoris Cluster|OC|7 18.7|-24 57|4.1|8|CMa
+NGC 2169|37 Cluster|OC|6 08.4|+13 59|5.9|7.2|Ori
+NGC 2360|Caroline's Cluster|OC|7 17.7|-15 39|7.2|14|CMa
+NGC 5907|Splinter Galaxy|G|15 15.9|+56 20|10.4|11.3x1.8|Dra
+HCG 44|Hickson 44|GG|10 18.1|+21 50||20x15|Leo
 Albireo|Albireo, gold and blue|DS|19 30.7|+27 58|3.1|0.573|Cyg
 Mizar|Mizar and Alcor|DS|13 23.9|+54 56|2.2|0.24|UMa
 EpsLyr|Double Double (ε Lyrae)|DS|18 44.3|+39 40|4.7|0.04|Lyr
@@ -1101,7 +1148,7 @@ const GROUP={gal:['G','GG'],neb:['EN','SNR','PN','RN','MW'],clu:['OC','GC','AST'
 const sizeTxt=(o,short)=>o.type==='DS'?`${+(o.a*60).toFixed(1)}″ apart`:short||o.b===o.a?`${o.a}′`:`${o.a}′×${o.b}′`;
 const label=o=>o.type==='CO'?o.name:o.name&&o.name!==o.id?((o.id.includes(' ')&&/\d/.test(o.id))||/^M\d/.test(o.id)?`${o.id} ${o.name}`:o.name):o.id;
 const findTarget=q=>{q=String(q||'').trim().toLowerCase();if(!q)return null;if(BYID.has(q))return BYID.get(q);if(BYID.has(q.replace(/^m\s+/,'m')))return BYID.get(q.replace(/^m\s+/,'m'));return CAT.find(o=>o.name.toLowerCase()===q)||CAT.find(o=>label(o).toLowerCase()===q)||null};
-const sbOf=o=>o.mag==null?({EN:14,SNR:15.5,RN:14.5,MW:12}[o.type]||14):o.mag+2.5*Math.log10(Math.PI/4*o.a*o.b);
+const sbOf=o=>o.mag==null?({EN:14,SNR:15.5,RN:14.5,MW:12,PN:15.5,GG:16.5}[o.type]||14):o.mag+2.5*Math.log10(Math.PI/4*o.a*o.b);
 
 /* ---------- storage: Claude account (db) when available, this browser always ---------- */
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -2006,7 +2053,7 @@ function visPlanHTML(o,r,N,e){const x=e.eye.opt;
   const tips={CO:'Start at low power: the coma is a soft glow, often with a brighter centre. Look for a faint tail pointing away from the sun, and note its place against nearby stars, then check again an hour later to see it move.',G:'Use averted vision: look slightly to one side and the faint glow appears. Gently tapping the tube helps too.',GG:'Several galaxies share the area; sweep slowly with averted vision.',EN:'Large and soft: low power and a nebula filter show the most.',SNR:'Faint filaments: an OIII filter makes the biggest difference.',PN:'Small and bright: push the power up, and blink a nebula filter in and out.',RN:'Needs dark skies and no moon; filters won’t help.',OC:'Use the lowest power that frames the whole cluster.',GC:'On a steady night, more power starts resolving individual stars at the edges.',DS:'Look for the colour contrast between the two stars.',MW:'Best with your eyes or binoculars; far too big for a telescope.',AST:'A star pattern: low to medium power.'};
   return `<h3>At the eyepiece</h3><dl class="planrow"><dt>Eyepiece</dt><dd>${x?esc(x.name):'Add eyepieces in Setup'}</dd>${x?`<dt>Magnification</dt><dd>${Math.round(x.m)}×</dd><dt>True field</dt><dd>${x.tf.toFixed(2)}° (the moon is about 0.5°)</dd><dt>Exit pupil</dt><dd>${x.xp.toFixed(1)} mm</dd>`:''}<dt>Visibility</dt><dd>${e.diff} tonight${e.pen>.3?'; moonlight hurts':''}${(+P.loc.bortle||5)>=6&&!['OC','GC','DS','AST'].includes(o.type)?'; town glow too':''}</dd><dt>Filter</dt><dd>${esc(filt)}</dd><dt>Tip</dt><dd>${tips[o.type]||''}</dd></dl>
   ${e.eye.all.length?`<div class="scroll" style="margin-top:12px"><table class="eptbl"><thead><tr><th>Eyepiece</th><th class="n">Power</th><th class="n">Field</th><th class="n">Pupil</th><th>Fit</th></tr></thead><tbody>${e.eye.all.map(y=>{const f=o.a/60/y.tf;const note=y.m>maxMag(r)?'More than the air allows':y.xp>7.5?'Wastes light':o.type==='DS'?(y.m>=Math.max(25,180/(o.a*60))?'Splits it':'Too low to split'):f>1.05?'Too big to fit':f<.06?'Very small':'Fits';return `<tr class="${y===x?'sel':''}"><td>${esc(y.name)}</td><td class="n">${Math.round(y.m)}×</td><td class="n">${y.tf.toFixed(2)}°</td><td class="n">${y.xp.toFixed(1)}</td><td>${note}</td></tr>`}).join('')}</tbody></table></div>`:''}`}
-const WIKI_T={Veil:['Veil Nebula'],Sadr:['IC 1318'],'Sh2-129':['Sh2-129','Flying Bat Nebula'],'Sh2-155':['Cave Nebula'],'Sh2-240':['Simeis 147'],'Sh2-276':["Barnard's Loop"],Stephan:["Stephan's Quintet"],'Leo Triplet':['Leo Triplet'],Markarian:["Markarian's Chain"],'MW Core':['Galactic Center'],LMC:['Large Magellanic Cloud'],SMC:['Small Magellanic Cloud'],'IC 4604':['Rho Ophiuchi cloud complex'],'IC 434':['Horsehead Nebula'],'NGC 7331':['NGC 7331'],Mizar:['Mizar and Alcor'],EpsLyr:['Epsilon Lyrae'],Almach:['Gamma Andromedae'],Castor:['Castor (star)'],CorCaroli:['Cor Caroli'],Izar:['Epsilon Boötis'],GamDel:['Gamma Delphini'],Achird:['Eta Cassiopeiae']};
+const WIKI_T={'Sh2-101':['Sh2-101','Tulip Nebula'],'Sh2-132':['Sh2-132','Lion Nebula'],'Sh2-112':['Sh2-112'],'Sh2-119':['Sh2-119','Clamshell Nebula'],'Sh2-157':['Sh2-157','Lobster Claw Nebula'],'Sh2-261':["Lower's Nebula",'Sh2-261'],'Sh2-308':['Sh2-308','Dolphin Head Nebula'],'Sh2-188':['Sh2-188'],'Sh2-274':['Medusa Nebula','Abell 21'],'Stock 2':['Stock 2'],'Cr 399':["Brocchi's Cluster"],'HCG 44':['Hickson Compact Group 44','NGC 3190'],Veil:['Veil Nebula'],Sadr:['IC 1318'],'Sh2-129':['Sh2-129','Flying Bat Nebula'],'Sh2-155':['Cave Nebula'],'Sh2-240':['Simeis 147'],'Sh2-276':["Barnard's Loop"],Stephan:["Stephan's Quintet"],'Leo Triplet':['Leo Triplet'],Markarian:["Markarian's Chain"],'MW Core':['Galactic Center'],LMC:['Large Magellanic Cloud'],SMC:['Small Magellanic Cloud'],'IC 4604':['Rho Ophiuchi cloud complex'],'IC 434':['Horsehead Nebula'],'NGC 7331':['NGC 7331'],Mizar:['Mizar and Alcor'],EpsLyr:['Epsilon Lyrae'],Almach:['Gamma Andromedae'],Castor:['Castor (star)'],CorCaroli:['Cor Caroli'],Izar:['Epsilon Boötis'],GamDel:['Gamma Delphini'],Achird:['Eta Cassiopeiae']};
 const wikiTitles=o=>o.type==='PL'?PLANET[o.id.slice(7)].wiki:o.type==='CO'?[]:[...new Set([...(WIKI_T[o.id]||[]),...(/^M\d+$/.test(o.id)?['Messier '+o.id.slice(1)]:/^(NGC|IC) \d+$/.test(o.id)?[o.id]:[]),...(o.name&&o.name!==o.id?[o.name]:[])])];
 let WIKI=(()=>{try{return JSON.parse(localStorage.getItem('anp.wiki'))||{}}catch(e){return {}}})();
 async function wikiFor(o){if(WIKI[o.id])return WIKI[o.id];const ts=wikiTitles(o);if(!ts.length)return null;
@@ -3660,7 +3707,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v35';
+const APPV='anp-v36';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
