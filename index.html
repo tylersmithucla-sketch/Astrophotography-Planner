@@ -515,7 +515,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .pimg{flex:none;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.08),rgba(0,0,0,.6));box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.45);overflow:hidden;display:grid;place-items:center}
 .pdisc,.pbig{display:block;width:100%;height:100%}.pdisc img,.pbig img{width:100%;height:100%;object-fit:cover;display:block}
 [data-pimg="Saturn"] img{object-fit:contain;transform:scale(1.35)}
-.ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptx b{font-size:17px}.ptx b small{font-weight:500;color:var(--mute);font-size:13px;margin-left:4px}.ptx span{font-size:14px;color:var(--ink)}.ptx>small{font-size:13px;color:var(--mute)}.ptx>small.jline{color:var(--ink)}.lesson{margin:18px 2px 4px;font-size:13px;line-height:1.45;color:var(--mute)}.lesson b{color:var(--ink);font-weight:600;margin-right:4px}.recap{display:grid;gap:4px;margin:0 0 14px}.recap>b{font-size:17px}.recap>span{font-size:14px}.recap>small{font-size:13px;color:var(--mute)}.rcstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.rcstrip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;display:block}.jlist{display:grid;gap:6px}.jlist small{color:var(--mute);font-size:13px}.pfacts div>small{font-size:13px}.pfacts div>small a{color:var(--acc,#8fb4ff)}
+.ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptx b{font-size:17px}.ptx b small{font-weight:500;color:var(--mute);font-size:13px;margin-left:4px}.ptx span{font-size:14px;color:var(--ink)}.ptx>small{font-size:13px;color:var(--mute)}.ptx>small.jline{color:var(--ink)}.vwrap{position:relative;display:inline-flex;max-width:100%;max-height:100%}.vlab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.vlab circle,.vlab path{fill:none;stroke:#ffd76a}.vlab text{fill:#ffe7a3;stroke:rgba(0,0,0,.75);paint-order:stroke;font-family:-apple-system,system-ui,sans-serif;font-weight:600}.vlab text.st{fill:#e6ecff;font-weight:500}:root.red .vlab circle,:root.red .vlab path{stroke:var(--ink)}:root.red .vlab text{fill:var(--ink)}.lesson{margin:18px 2px 4px;font-size:13px;line-height:1.45;color:var(--mute)}.lesson b{color:var(--ink);font-weight:600;margin-right:4px}.recap{display:grid;gap:4px;margin:0 0 14px}.recap>b{font-size:17px}.recap>span{font-size:14px}.recap>small{font-size:13px;color:var(--mute)}.rcstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.rcstrip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;display:block}.jlist{display:grid;gap:6px}.jlist small{color:var(--mute);font-size:13px}.pfacts div>small{font-size:13px}.pfacts div>small a{color:var(--acc,#8fb4ff)}
 .pchev{flex:none;color:var(--mute);font-size:22px}
 #planets .pdown{display:block;padding:12px 2px 0;border-bottom:0}#planets .pdown small{color:var(--mute)}
 .phero{width:220px;height:220px;margin:4px auto 16px;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 0 60px rgba(120,140,255,.12)}
@@ -2904,7 +2904,7 @@ function importOne(file,jm,i,n){return new Promise(async done=>{
 })}
 
 /* gallery, viewer */
-const IC={cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',enh:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="2.5"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',tgt:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const IC={lab:'<circle cx="9" cy="10" r="4"/><path d="M13 7h7M15 11h5M4 19h16"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',enh:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="2.5"/>',share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',tgt:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 /* Log photos: one album per object, grouped by kind; open an album to see every shot of it */
 let ALBUM=null,VLIST=null;
@@ -2961,21 +2961,57 @@ function viewerDetails(p,c,rg){
   return `<div class="vdet">${kv.length?`<div class="vkv">${kv.join('')}</div>`:''}${c&&c.notes?`<p class="vnotes">${esc(c.notes)}</p>`:''}
     <p class="vorig">${p.edit&&!p.edit.raw?'Edited in the studio · ':''}${orig}</p>${c?`<button class="btn sm" id="vedit">Edit details</button>`:''}</div>`}
 function openViewer(id){
-  const list=VLIST&&VLIST.some(x=>x.id===id)?VLIST:sortedPhotos(),i=list.findIndex(p=>p.id===id),p=list[i];if(!p)return;
+  const list=VLIST&&VLIST.some(x=>x.id===id)?VLIST:sortedPhotos(),i=list.findIndex(p=>p.id===id),p=PH.find(x=>x.id===id)||list[i];if(!p)return;
   const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
   const det=[nightLong(p.date),rg&&c&&rg.id===c.rig?rg.name:''].filter(Boolean).join(' · ');
   openSheet({cls:'viewer',title:esc(t?label(t):p.target),sub:esc(det),
-    body:`<div class="vimg" id="vbox"><img src="${purl(p,'full')}" alt="${esc(t?label(t):p.target)}"></div>${list.length>1?`<p class="vnav">${i+1} of ${list.length}</p>`:''}${viewerDetails(p,c,rg)}`,
-    foot:`<button class="tb" id="venh">${ico('enh')}Studio</button><button class="tb" id="vshare">${ico('share')}Share</button>${t?`<button class="tb" id="vtgt">${ico('tgt')}Target</button>`:''}<button class="tb del" id="vdel">${ico('del')}Delete</button>`});
+    body:`<div class="vimg" id="vbox"><span class="vwrap"><img src="${purl(p,'full')}" alt="${esc(t?label(t):p.target)}">${labSvg(p)}</span></div>${list.length>1?`<p class="vnav">${i+1} of ${list.length}</p>`:''}${viewerDetails(p,c,rg)}`,
+    foot:`<button class="tb" id="venh">${ico('enh')}Studio</button><button class="tb" id="vshare">${ico('share')}Share</button><button class="tb" id="vlab">${ico('lab')}${LABJOB.has(p.id)?'Finding…':p.labels&&!LS.get('anp.labhide')?'Hide labels':'Labels'}</button>${t?`<button class="tb" id="vtgt">${ico('tgt')}Target</button>`:''}<button class="tb del" id="vdel">${ico('del')}Delete</button>`});
   $('#venh').onclick=()=>openStudio(p.id);
   const ve=$('#vedit');if(ve)ve.onclick=()=>{closeSheet(true);if(view!=='log')location.hash='log';setTimeout(()=>{editing=c.id;editRet=p.id;fillForm(c);$('#formtitle').textContent='Edit details';$('#f-cancel').hidden=false;$('#f-del').hidden=false;scrollTo(0,0)},30)};
   $('#vshare').onclick=()=>sharePhoto(p);
+  $('#vlab').onclick=async()=>{const b=$('#vlab');
+    if(p.labels){if(LS.get('anp.labhide'))localStorage.removeItem('anp.labhide');else LS.set('anp.labhide',1);openViewer(p.id);return}
+    if(LABJOB.has(p.id))return;b.lastChild.textContent='Finding…';
+    try{const items=await solveLabels(p);if(items){if(!items.length)toast('Solved, but nothing named sits in this frame');localStorage.removeItem('anp.labhide');const v=$('#sheet');if(!v.hidden&&v.classList.contains('viewer')&&$('#vlab'))openViewer(p.id)}}
+    catch(e){toast((e&&e.message)||'Couldn’t label this photo');const x=$('#vlab');if(x)x.lastChild.textContent='Labels'}};
   if(t)$('#vtgt').onclick=()=>{closeSheet(true);openDetail(t.id)};
   $('#vdel').onclick=async()=>{if(!confirm('Delete this photo from Thule? Its log entry stays.'))return;await deletePhoto(p);closeSheet(true);renderLog();if(drawerId)openDetail(drawerId);toast('Photo deleted')};
   const box=$('#vbox');let x0=null;
   box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
   box.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60&&list.length>1){const j=(i+(dx<0?1:-1)+list.length)%list.length;openViewer(list[j].id)}});
 }
+/* ---------- object labels: astrometry.net, through the Thule Worker (worker/worker.js) ---------- */
+// "NGC 1976 / M 42" made short, and matched to the catalogue where it can be
+function labName(a){const ns=(a.names||[]).flatMap(n=>String(n).split(/\s*\/\s*/)).map(n=>n.replace(/^M\s+(\d+)$/,'M$1').trim()).filter(Boolean);if(!ns.length)return '';
+  for(const n of ns){const t=findTarget(n);if(t){const nm=t.name&&t.name!==t.id&&shortName(t).length<=22?shortName(t):'';return nm?(/^M\d/.test(t.id)?`${t.id} ${nm}`:nm):t.id}}
+  return ns.find(n=>/^M\d/.test(n))||ns[0]}
+// positions kept as fractions of the photo, so they fit it at any size
+function labItems(ann,W,H){const out=[];for(const a of ann||[]){if(!['ngc','ic','bright'].includes(a.type))continue;const n=labName(a),x=a.pixelx/W,y=a.pixely/H;
+    if(!n||!(x>=0&&x<=1&&y>=0&&y<=1)||out.some(o=>o.n===n))continue;out.push({n,x:+x.toFixed(4),y:+y.toFixed(4),r:+((+a.radius||0)/W).toFixed(4),k:a.type==='bright'?'s':'d'})}
+  return [...out.filter(o=>o.k==='d').slice(0,30),...out.filter(o=>o.k==='s').slice(0,10)]}
+function labSvg(p){const L=p.labels;if(!L||!L.items||!L.items.length||LS.get('anp.labhide'))return '';const W=p.w||1600,H=p.h||900,fs=W*.03,sw=W*.0018,ts=f=>`style="font-size:${f.toFixed(1)}px;stroke-width:${(f*.2).toFixed(1)}px"`;
+  return `<svg class="vlab" viewBox="0 0 ${W} ${H}" aria-hidden="true">${L.items.map(o=>{const X=o.x*W,Y=o.y*H;
+    if(o.k==='s'){const g=W*.008,l=W*.014;return `<path d="M${X-g-l},${Y}h${l}M${X+g},${Y}h${l}M${X},${Y-g-l}v${l}M${X},${Y+g}v${l}" stroke-width="${sw}"/><text x="${X+g+l*.6}" y="${Y-g-l*.4}" ${ts(fs*.8)} class="st">${esc(o.n)}</text>`}
+    const r=Math.max(o.r*W,W*.012),a=r*.72,tw=o.n.length*fs*.56,right=X+a+fs*.3+tw<W||X-a-fs*.3-tw<0&&X<W/2;return `<circle cx="${X}" cy="${Y}" r="${r}" stroke-width="${sw}"/><text x="${right?X+a+fs*.3:X-a-fs*.3}" y="${Y-a}" ${ts(fs)} text-anchor="${right?'start':'end'}">${esc(o.n)}</text>`}).join('')}</svg>`}
+const LABJOB=new Map();
+// send a 1600 px copy with hints (the target's position, the scale from the rig), then ask every few seconds until it is solved
+async function solveLabels(p){const c=SHOP.get();
+  if(!c.url||!c.token){openSheet({title:'Labels',body:`<p style="margin-top:0">Labels come from astrometry.net, which matches the stars in a photo to a map of the sky. They go through your Thule Worker, the one that orders prints, so your key stays off the phone.</p><p>Set the Worker up under Studio → Print → Buy it, then add a free astrometry.net key to it (the Worker’s setup notes, “Object labels”, show how).</p>`});return}
+  if(LABJOB.has(p.id))return LABJOB.get(p.id);
+  const job=(async()=>{const bmp=await createImageBitmap(p.full),S=Math.min(1,1600/Math.max(bmp.width,bmp.height)),W=Math.round(bmp.width*S),H=Math.round(bmp.height*S),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(bmp,0,0,W,H);
+    // hints only from what is known: the logged target, and the scale of the rig the session was logged with (a wrong scale stops a solve)
+    const t=findTarget(p.target),cap=CAPS.find(x=>x.id===p.cap),rg=cap&&cap.rig?rigById(cap.rig):null,q=new URLSearchParams();
+    if(t&&t.ra!=null&&t.dec!=null){q.set('ra',(t.ra*15).toFixed(4));q.set('dec',(+t.dec).toFixed(4))}
+    if(rg&&rg.id===cap.rig&&!isVis(rg)&&rg.px&&rg.sw&&rg.fl){const sens=Math.max(rg.sw,rg.sh||0)*1000/rg.px;q.set('scale',(rigStats(rg).scale*sens/Math.max(W,H)).toFixed(3))}
+    const img=await ThuleImg.toBlob(cv,.9);let hinted=[...q.keys()].length>0,{id}=await shopCall('POST','/solve?'+q,null,img);
+    for(let i=0;i<90;i++){await new Promise(r=>setTimeout(r,i<3?4000:5000));const r=await shopCall('GET','/solve/'+id);
+      if(r.state==='failed'&&hinted){hinted=false;({id}=await shopCall('POST','/solve',null,img));continue} // the hints may have been off: once more without them
+      if(r.state==='failed')throw new Error('astrometry.net couldn’t match the stars in this photo. Photos with more stars, or less processing, solve more easily.');
+      if(r.state==='done'){const cal=r.calibration||{},items=labItems(r.annotations,W,H),cur=PH.find(x=>x.id===p.id)||p;
+        await savePhoto({...cur,labels:{at:Date.now(),items,cal:{ra:cal.ra,dec:cal.dec,scale:cal.pixscale?+(cal.pixscale*S).toFixed(3):null,rot:cal.orientation}},at:Date.now()});syncSoon();return items}}
+    throw new Error('astrometry.net is taking too long. Try again later.')})();
+  LABJOB.set(p.id,job);try{return await job}finally{LABJOB.delete(p.id)}}
 async function deletePhoto(p){PH=PH.filter(x=>x.id!==p.id);dropUrls(p.id);try{await PDB.del(p.id)}catch(e){}tomb(p.id);
   if(p.fsha||p.osha||p.bsha){const rm=LS.get('anp.ghrm')||[];if(p.fsha)rm.push(`photos/${p.id}.jpg`);if(p.osha)rm.push(`photos/${p.id}-original.${p.oext||'bin'}`);if(p.bsha)rm.push(`photos/${p.id}-base.jpg`);LS.set('anp.ghrm',rm)}
   const c=CAPS.find(x=>x.photo===p.id);if(c){const d={...c,edited:new Date().toISOString()};delete d.photo;putCap(d)}else syncSoon()}
@@ -3721,7 +3757,7 @@ function hzSave(){if(!HZS)return;const cov=hzCover();
   P.horizon={lat:+P.loc.lat,lon:+P.loc.lon,at:Date.now(),h:hzBuild(false)};hzStop();saveProfile();hzChanged();toast('Horizon saved. Picks now skip what it hides.')}
 
 /* ---------- backup file ---------- */
-const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null,fin:p.fin||null});
+const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null,fin:p.fin||null,labels:p.labels||null});
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
 const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||''})};
 const stateOut=()=>({app:'thule',v:2,at:Date.now(),profile:P.sample||P.seed?null:{...P,sample:false},captures:capsSample?[]:CAPS,photos:PH.map(photoMeta),del:DEL});
@@ -3915,7 +3951,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v40';
+const APPV='anp-v41';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;

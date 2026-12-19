@@ -6,7 +6,8 @@
      Secret        PRODIGI_LIVE_KEY, PRODIGI_SANDBOX_KEY
      Variable      ALLOW_ORIGIN   e.g. https://tylersmithucla-sketch.github.io
      Variable      ALLOW_LIVE     "1" only when you are ready to be charged for real
-     Variable      MAX_ORDER_USD  optional spending cap per order (default 400) */
+     Variable      MAX_ORDER_USD  optional spending cap per order (default 400)
+     Secret        ASTROMETRY_KEY optional: an astrometry.net API key, for labelling objects on photos */
 
 const BASE = { live: 'https://api.prodigi.com/v4.0', test: 'https://api.sandbox.prodigi.com/v4.0' };
 
@@ -31,6 +32,22 @@ async function prodigi(env, mode, path, init) {
   const t = await r.text();
   let j; try { j = JSON.parse(t) } catch (e) { j = { raw: t.slice(0, 300) } }
   return { status: r.status, j };
+}
+
+/* Object labels: astrometry.net works out exactly where in the sky a photo points and names what is in it.
+   The app sends a small JPEG; this passes it on with your key (kept here, not on the phone) and relays the answer. */
+const NOVA = 'https://nova.astrometry.net/api';
+async function nova(path, form) {
+  const r = await fetch(NOVA + path, form ? { method: 'POST', body: form } : {});
+  const t = await r.text();
+  try { return JSON.parse(t) } catch (e) { throw new Error('astrometry.net replied: ' + t.slice(0, 120)) }
+}
+async function novaSession(env) {
+  if (!env.ASTROMETRY_KEY) throw new Error('The astrometry.net key is not set on the Worker (ASTROMETRY_KEY)');
+  const f = new FormData(); f.append('request-json', JSON.stringify({ apikey: env.ASTROMETRY_KEY }));
+  const j = await nova('/login', f);
+  if (j.status !== 'success' || !j.session) throw new Error('astrometry.net did not accept the key');
+  return j.session;
 }
 
 const itemOf = p => ({ sku: String(p.sku || ''), copies: 1, attributes: p.attrs && typeof p.attrs === 'object' ? p.attrs : {}, assets: [{ printArea: 'default' }] });
@@ -76,7 +93,33 @@ export default {
       const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
       if (!sameKey(tok, env.APP_TOKEN || '')) return json({ error: 'Wrong or missing app password' }, 401, h);
 
-      if (req.method === 'GET' && path === '/status') return json({ ok: true, live: !!env.PRODIGI_LIVE_KEY, sandbox: !!env.PRODIGI_SANDBOX_KEY, liveOrders: env.ALLOW_LIVE === '1' }, 200, h);
+      if (req.method === 'GET' && path === '/status') return json({ ok: true, live: !!env.PRODIGI_LIVE_KEY, sandbox: !!env.PRODIGI_SANDBOX_KEY, liveOrders: env.ALLOW_LIVE === '1', labels: !!env.ASTROMETRY_KEY }, 200, h);
+
+      if (req.method === 'POST' && path === '/solve') {
+        const b = await req.arrayBuffer();
+        if (!b.byteLength || b.byteLength > 8 * 1048576) return json({ error: 'The photo for labelling must be under 8 MB' }, 413, h);
+        const q = url.searchParams, num = k => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? v : null };
+        const rj = { session: await novaSession(env), publicly_visible: 'n', allow_commercial_use: 'n', allow_modifications: 'n' };
+        // hints from the app (where the scope pointed, how many arcseconds a pixel covers) make solving much quicker
+        const ra = num('ra'), dec = num('dec'), sc = num('scale');
+        if (ra != null && dec != null) Object.assign(rj, { center_ra: ra, center_dec: dec, radius: 5 });
+        if (sc != null && sc > 0) Object.assign(rj, { scale_units: 'arcsecperpix', scale_type: 'ev', scale_est: sc, scale_err: 50 });
+        const f = new FormData(); f.append('request-json', JSON.stringify(rj)); f.append('file', new Blob([b], { type: 'image/jpeg' }), 'photo.jpg');
+        const j = await nova('/upload', f);
+        if (j.status !== 'success' || !j.subid) return json({ error: 'astrometry.net did not take the photo: ' + (j.errormessage || j.status || 'no reason given') }, 502, h);
+        return json({ id: j.subid }, 200, h);
+      }
+
+      if (req.method === 'GET' && (m = path.match(/^\/solve\/(\d{1,12})$/))) {
+        const sub = await nova('/submissions/' + m[1]);
+        const job = (sub.jobs || []).filter(Boolean)[0];
+        if (!job) return json({ state: 'queued' }, 200, h);
+        const js = await nova('/jobs/' + job);
+        if (js.status === 'failure') return json({ state: 'failed' }, 200, h);
+        if (js.status !== 'success') return json({ state: 'solving' }, 200, h);
+        const [an, cal] = await Promise.all([nova('/jobs/' + job + '/annotations/'), nova('/jobs/' + job + '/calibration/')]);
+        return json({ state: 'done', annotations: an.annotations || [], calibration: cal }, 200, h);
+      }
 
       if (req.method === 'POST' && path === '/asset') {
         const b = await req.arrayBuffer();

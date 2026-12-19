@@ -37,6 +37,16 @@ Test orders go to Prodigi's sandbox: nothing is printed, shipped or charged. Whe
 
 Prodigi charges your payment method when the order is accepted, and adds US sales tax at that point. The app shows an estimate (state plus average local rate); compare it with the first invoice and tell me if it is off.
 
+## Object labels (optional)
+
+The same Worker can label the galaxies, nebulae and bright stars on your photos. It sends a small copy of the photo to astrometry.net, which works out exactly where in the sky it points.
+
+1. Sign in at **nova.astrometry.net** (free; a Google account works), open **Dashboard → My Profile**, and copy your **API key**.
+2. Worker → **Settings → Variables and Secrets → Add**: name **`ASTROMETRY_KEY`**, type **Secret**, paste the key.
+3. In the app, open a photo and tap **Labels**. The first solve takes about a minute; after that the labels are saved with the photo.
+
+Photos sent for labelling are marked private on astrometry.net (not shown publicly, no commercial use).
+
 ## Safety
 
 - Everything except downloading a print file needs `APP_TOKEN`.
