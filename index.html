@@ -155,6 +155,7 @@ nav#nav a[aria-current]{color:var(--ink);background:var(--surf2);box-shadow:inse
 .hrow span:last-child{color:var(--mute)}
 :root.red .himg img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 @media(min-width:760px){.picks{grid-template-columns:repeat(3,minmax(0,1fr))}.picks>.pick:not(.hpick),.picks>.empty{grid-column:1/-1}}
+@media(min-width:1500px){.wrap{max-width:1560px}.picks{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .rk{font:600 20px "Inter Tight",sans-serif;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;position:relative;width:56px;height:56px;display:grid;place-items:center}
 .rk i{font-style:normal}
 .rk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--solid)}
@@ -1854,6 +1855,9 @@ const LESSONS=[
 function lessonFor(N,key){let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;if(h%3)return null;const m=MODE(),ok=LESSONS.filter(l=>(!l.m||l.m===m)&&(!l.w||l.w(N))),pool=ok;
   return pool.length?pool[(h>>>2)%pool.length].t:null}
 let showAll=false,dTab='plan',dLast=null;
+// picks fill the screen: one column on a phone (3 shown), three on a laptop, four on a wide monitor (two rows shown, up to four)
+const pickCols=()=>innerWidth>=1500?4:innerWidth>=760?3:1,pickBase=()=>pickCols()>1?pickCols()*2:3,pickMax=()=>pickCols()>1?pickCols()*4:12;
+let PCOLS=pickCols();addEventListener('resize',()=>{const c=pickCols();if(c===PCOLS)return;PCOLS=c;if(view==='tonight')renderTonight()});
 function moonEvent(N){const inN=t=>t&&t>N.start&&t<N.end;const up0=N.samples.length&&N.samples[0].moon>0;
   if(up0&&inN(N.moonset))return {k:'set',t:N.moonset};if(!up0&&inN(N.moonrise))return {k:'rise',t:N.moonrise};
   return {k:null,up:N.samples.some(s=>s.moon>0)}}
@@ -1949,9 +1953,9 @@ function renderTonight(){
   curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);
   {const ok=['gal','neb','clu'].concat(MODE()==='visual'?['dbl']:[]);if(typeF!=='pla'&&!ok.includes(typeF)){typeF='gal';if(!curEvals.some(e=>e.score>0&&keepE(e)&&GROUP.gal.includes(e.o.type))){const b=curEvals.find(e=>e.score>0&&keepE(e)&&ok.some(g=>GROUP[g].includes(e.o.type)));typeF=b?ok.find(g=>GROUP[g].includes(b.o.type)):'gal'}}
    document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF))}
-  const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);
-  $('#morepicks').hidden=top.length<=3;$('#morepicks').textContent=showAll?'Show fewer':`Show ${top.length-3} more`;
-  PICKS_HTML=f=>{if(f==='pla')return '';const tf=typeF;typeF=f;const list=filtered(curEvals),top=list.slice(0,12),shown=showAll?top:top.slice(0,3);typeF=tf;return !r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
+  const list=filtered(curEvals),top=list.slice(0,pickMax()),shown=showAll?top:top.slice(0,pickBase());
+  $('#morepicks').hidden=top.length<=pickBase();$('#morepicks').textContent=showAll?'Show fewer':`Show ${top.length-pickBase()} more`;
+  PICKS_HTML=f=>{if(f==='pla')return '';const tf=typeF;typeF=f;const list=filtered(curEvals),top=list.slice(0,pickMax()),shown=showAll?top:top.slice(0,pickBase());typeF=tf;return !r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     const sub=`${TYPES[e.o.type]}${e.o.con?' in '+esc(e.o.con):''}${e.o.mag!=null?' · mag '+e.o.mag:''}`,how=e.visual?(e.eye.opt?`${esc(e.eye.opt.name)} · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:e.diff):`${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${e.pen>.3?' · moon':''}`;
     const g=pickGrade(e.score);
     return `<li class="pick hpick" data-id="${esc(e.o.id)}" data-score="${e.score}" tabindex="0" aria-label="${i+1}. ${esc(label(e.o))}, ${g[0]}. ${sub}. ${fmtT(e.first)} to ${fmtT(e.last)}, peaks ${Math.round(e.maxAlt)}°. ${how}"><div class="himg"><img src="${heroUrl(e.o)}" alt="" loading="${i?'lazy':'eager'}" onerror="this.remove()"></div>
@@ -3969,7 +3973,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v44';
+const APPV='anp-v45';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
