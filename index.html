@@ -515,7 +515,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .pimg{flex:none;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.08),rgba(0,0,0,.6));box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.45);overflow:hidden;display:grid;place-items:center}
 .pdisc,.pbig{display:block;width:100%;height:100%}.pdisc img,.pbig img{width:100%;height:100%;object-fit:cover;display:block}
 [data-pimg="Saturn"] img{object-fit:contain;transform:scale(1.35)}
-.ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptx b{font-size:17px}.ptx b small{font-weight:500;color:var(--mute);font-size:13px;margin-left:4px}.ptx span{font-size:14px;color:var(--ink)}.ptx>small{font-size:13px;color:var(--mute)}
+.ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptx b{font-size:17px}.ptx b small{font-weight:500;color:var(--mute);font-size:13px;margin-left:4px}.ptx span{font-size:14px;color:var(--ink)}.ptx>small{font-size:13px;color:var(--mute)}.ptx>small.jline{color:var(--ink)}.jlist{display:grid;gap:6px}.jlist small{color:var(--mute);font-size:13px}.pfacts div>small{font-size:13px}.pfacts div>small a{color:var(--acc,#8fb4ff)}
 .pchev{flex:none;color:var(--mute);font-size:22px}
 #planets .pdown{display:block;padding:12px 2px 0;border-bottom:0}#planets .pdown small{color:var(--mute)}
 .phero{width:220px;height:220px;margin:4px auto 16px;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 0 60px rgba(120,140,255,.12)}
@@ -1684,10 +1684,74 @@ function planetsTonight(N){const o=observer(),dk=N.samples.filter(s=>s.sun<=-6),
     const win=fromStart&&toEnd?'Up all night':fromStart?`Evening sky, until ${qT(last)}`:toEnd?`Rises ${qT(first)}, up until dawn`:`Up ${qT(first)} to ${qT(last)}`;
     const ill=A.Illumination(b,best.d);out.push({b,up:true,win,best,first,last,where:`Best around ${qT(best.d)}, ${HIGH(best.alt)} in the ${DIR(best.az)}`,mag:ill.mag,phase:ill.phase_fraction})}
   return out}
+/* ---------- Jupiter: moon shadows on the disk and Red Spot crossings ---------- */
+const JRE=71492/149597870.7,JFL=71492/66854,JPOLE=(()=>{const a=268.0566*R,d=64.4953*R;return [Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)]})();
+const JMOONS=[['io','Io'],['europa','Europa'],['ganymede','Ganymede'],['callisto','Callisto']];
+const jDot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],jSq=v=>{const k=jDot(v,JPOLE)*(JFL-1);return [v[0]+k*JPOLE[0],v[1]+k*JPOLE[1],v[2]+k*JPOLE[2]]},jUn=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
+// which moons are crossing the disk (tr) and which shadows are on it (sh), as seen from Earth at time t; the planet is stretched to a sphere along its pole
+function jAt(t){const g=A.GeoVector('Jupiter',t,true),gv=[g.x,g.y,g.z],tj=new Date(t.getTime()-Math.hypot(...gv)/A.C_AUDAY*864e5),h=A.HelioVector('Jupiter',tj),m=A.JupiterMoons(tj);
+  const u=jUn(jSq(gv)),s=jUn(jSq([h.x,h.y,h.z])),out={};
+  for(const [k] of JMOONS){const v=m[k],p=jSq([v.x,v.y,v.z]),pu=jDot(p,u),ps=jDot(p,s),q=[p[0]-ps*s[0],p[1]-ps*s[1],p[2]-ps*s[2]],qs=Math.hypot(...q);let sh=false;
+    if(ps<0&&qs<JRE){const z=Math.sqrt(JRE*JRE-qs*qs);sh=jDot([q[0]-z*s[0],q[1]-z*s[1],q[2]-z*s[2]],u)<0}
+    out[k]={tr:pu<0&&Math.hypot(p[0]-pu*u[0],p[1]-pu*u[1],p[2]-pu*u[2])<JRE,sh}}
+  return out}
+// shadow and moon crossings between t0 and t1, edges found to the minute; a0/b0 mark ones already under way at t0 or still going at t1
+function jEvents(t0,t1){const st=5*6e4,ev=[],open={};let prev=null,pt=null;
+  const edge=(a,b,k,f,want)=>{for(let i=0;i<9;i++){const m=new Date((a.getTime()+b.getTime())/2);if(jAt(m)[k][f]===want)b=m;else a=m}return new Date(Math.round(b.getTime()/6e4)*6e4)};
+  for(let t=t0.getTime();;t=Math.min(t+st,t1.getTime())){const d=new Date(t),s=jAt(d);
+    for(const [k,n] of JMOONS)for(const f of ['sh','tr']){const key=k+f;
+      if(s[k][f]&&!open[key]&&(!prev||!prev[k][f]))open[key]={k:f,m:n,a:prev?edge(pt,d,k,f,true):d,a0:!prev};
+      else if(!s[k][f]&&open[key]){open[key].b=edge(pt,d,k,f,false);ev.push(open[key]);delete open[key]}}
+    prev=s;pt=d;if(t>=t1.getTime())break}
+  for(const e of Object.values(open)){e.b=t1;e.b0=true;ev.push(e)}
+  return ev.sort((a,b)=>a.a-b.a)}
+// System II central meridian (Meeus, low accuracy)
+function jCM2(t){const d=t.getTime()/864e5+2440587.5-2451545,s=Math.sin,c=Math.cos;const V=(172.74+.00111588*d)*R,M=(357.529+.9856003*d)*R,N=(20.020+.0830853*d+.329*s(V))*R,J=(66.115+.9025179*d-.329*s(V))*R;
+  const B=5.555*s(N)+.168*s(2*N),K=J+(1.915*s(M)+.020*s(2*M)-B)*R,Rs=1.00014-.01671*c(M)-.00014*c(2*M),r=5.20872-.25208*c(N)-.00611*c(2*N),D=Math.sqrt(r*r+Rs*Rs-2*r*Rs*c(K));
+  return ((187.23+870.1869088*(d-D/173)+Math.asin(Rs/D*s(K))/R-B)%360+360)%360}
+// the Red Spot drifts; Sky & Telescope put it at longitude 91° on 1 June 2026, moving about 1.75° a month (JUPOS trend). An entered value replaces that.
+function grsLon(t){const g=P.prefs.grs,at=g?new Date(g.d+'T12:00:00Z'):new Date(Date.UTC(2026,5,1)),L0=g?+g.lon:91;return (L0+(t-at)/864e5*.0575+360)%360}
+function grsTransits(t0,t1){const out=[];let t=t0.getTime();const rate=870.27/864e5;
+  let dl=((grsLon(t0)-jCM2(t0))%360+360)%360;t+=dl/rate;for(let i=0;i<2;i++){const d=new Date(t),x=((grsLon(d)-jCM2(d)+540)%360)-180;t+=x/rate}
+  for(;t<=t1.getTime()+50*6e4;t+=360/rate){if(t>=t0.getTime()-50*6e4)out.push(new Date(t))}
+  return out}
+const JNOTE={sh:'a small black dot, easy at medium power',tr:'hard to see against the clouds'};
+let JUPC={k:''};
+function jupNight(p){if(!p||!p.up)return null;const k=p.first.getTime()+'|'+p.last.getTime()+'|'+JSON.stringify(P.prefs.grs||'');if(JUPC.k===k)return JUPC.v;
+  let ev=[];try{ev=jEvents(p.first,p.last).filter(e=>e.b-e.a>=20*6e4)}catch(e){}
+  const grs=grsTransits(p.first,p.last).map(t=>({t,a:new Date(t-50*6e4),b:new Date(t.getTime()+50*6e4)})).filter(g=>Math.min(g.b,p.last)-Math.max(g.a,p.first)>=20*6e4);
+  const sh=ev.filter(e=>e.k==='sh');let both=null;for(let i=0;i<sh.length;i++)for(let j=i+1;j<sh.length;j++){const a=Math.max(sh[i].a,sh[j].a),b=Math.min(sh[i].b,sh[j].b);if(b-a>=5*6e4&&!both)both={a:new Date(a),b:new Date(b),m:[sh[i].m,sh[j].m]}}
+  const v={ev,grs,both};JUPC={k,v};return v}
+const jR=(a,b)=>{const x=fmtT(a),y=fmtT(b),m=x.match(/\s?\S*[AaPp]\.?[Mm]\.?$/),n=y.match(/\s?\S*[AaPp]\.?[Mm]\.?$/);return (m&&n&&m[0]===n[0]?x.slice(0,-m[0].length):x)+'–'+y};
+const jSpan=e=>e.a0&&e.b0?'the whole time it’s up':e.a0?`until ${fmtT(e.b)}`:e.b0?`from ${fmtT(e.a)}`:jR(e.a,e.b);
+// one short line for the planet row
+function jupLine(p){const j=jupNight(p);if(!j)return '';const bits=[];
+  if(j.both)bits.push(`Two moon shadows ${jR(j.both.a,j.both.b)}`);else{const s=j.ev.find(e=>e.k==='sh');if(s)bits.push(`${s.m}’s shadow ${jSpan(s)}`)}
+  if(j.grs.length)bits.push(`Red Spot faces you ~${fmtT(j.grs[0].t)}`);
+  return bits.join(' · ')}
+// the fuller list for Jupiter's page
+function jupFacts(p){const j=jupNight(p);if(!j)return '';const rows=[];
+  j.ev.forEach(e=>rows.push({t:e.a,h:`${e.k==='sh'?`${e.m}’s shadow on the disk`:`${e.m} crosses in front`} ${jSpan(e)}<small> · ${JNOTE[e.k]}</small>`}));
+  j.grs.forEach(g=>rows.push({t:g.a,h:`Red Spot in the middle around ${fmtT(g.t)}<small> · on show ${jR(g.a<p.first?p.first:g.a,g.b>p.last?p.last:g.b)}, a pale salmon oval in the southern belt</small>`}));
+  rows.sort((a,b)=>a.t-b.t);
+  return `<div><b>Tonight on Jupiter</b><span class="jlist">${rows.length?rows.map(r=>`<span>${r.h}</span>`).join(''):'No shadows or Red Spot while it’s up tonight.'}</span>${j.grs.length||rows.length?`<small class="mute">Red Spot times assume longitude ${Math.round(grsLon(p.best.d))}°${P.prefs.grs?' (yours)':''}; they shift 2 minutes per degree. <a href="#" id="grsset">Change</a></small>`:''}</div>`}
+function grsAsk(){const v=prompt('Red Spot longitude (System II), from Sky & Telescope or ALPO. Leave empty to use the built-in estimate.',P.prefs.grs?P.prefs.grs.lon:'');if(v===null)return false;
+  const n=parseFloat(v);if(v.trim()===''){delete P.prefs.grs}else if(isFinite(n)&&n>=0&&n<360)P.prefs.grs={lon:Math.round(n*10)/10,d:todayKey()};else return false;
+  JUPC={k:''};saveProfile();return true}
+// nights with two shadows on Jupiter at once, while it's well up in a dark sky here
+function doubleShadows(now,days){const o=observer(),out=[],st=20*6e4;let last=0;
+  for(let t=now.getTime();t<now.getTime()+days*864e5;t+=st){const d=new Date(t);if(t<last)continue;if(hz('Sun',d,o).alt>-6)continue;const j=hz('Jupiter',d,o);if(j.alt<15)continue;
+    const s=jAt(d);if(JMOONS.filter(([k])=>s[k].sh).length<2)continue;
+    let a=d,b=d;while(true){const x=new Date(a-5*6e4),y=jAt(x);if(JMOONS.filter(([k])=>y[k].sh).length<2||hz('Sun',x,o).alt>-6||hz('Jupiter',x,o).alt<15)break;a=x}
+    while(true){const x=new Date(b.getTime()+5*6e4),y=jAt(x);if(JMOONS.filter(([k])=>y[k].sh).length<2||hz('Sun',x,o).alt>-6||hz('Jupiter',x,o).alt<15)break;b=x}
+    if(b-a<30*6e4){last=b.getTime()+st;continue}
+    const ms=JMOONS.filter(([k])=>s[k].sh).map(x=>x[1]),mid=new Date((a.getTime()+b.getTime())/2),jm=hz('Jupiter',mid,o),mins=Math.round((b-a)/6e4);
+    out.push({d:mid,cat:'Jupiter',title:'Two moon shadows on Jupiter',big:[[mins+' min','together'],[Math.round(jm.alt)+'°','Jupiter up']],detail:`${ms.join(' and ')} both cast shadows on Jupiter from about ${jR(a,b)}, with the planet ${HIGH(jm.alt)} in the ${DIR(jm.az)}. Two black dots on the clouds at medium power in a telescope.`});last=b.getTime()+st}
+  return out}
 const PWIKI=b=>wikiFor({id:'planet:'+b,type:'PL',name:'planet:'+b}).catch(()=>null);
 function planetImg(b,cls){const w=WIKI['planet:'+b];return `<span class="${cls}" data-pimg="${b}">${w&&w.img?`<img src="${esc(w.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`}
-function renderPlanets(r){const el=$('#planets');if(!el)return;const up=PLAN.filter(p=>p.up),down=PLAN.filter(p=>!p.up&&p.b!=='Moon');
-  el.innerHTML=(up.length?up.map(p=>`<li class="planet" data-planet="${p.b}" tabindex="0" role="button"><span class="pimg">${planetImg(p.b,'pdisc')}</span><span class="ptx"><b>${p.b}${p.b==='Moon'?` <small>${Math.round(p.phase*100)}% lit</small>`:''}</b><span>${esc(p.win)}</span><small>${esc(p.where)}</small></span><span class="pchev">›</span></li>`).join(''):'<li class="empty">No planets are up in darkness tonight.</li>')
+function renderPlanets(r){const el=$('#planets');if(!el)return;let jl='';const up=PLAN.filter(p=>p.up),down=PLAN.filter(p=>!p.up&&p.b!=='Moon');
+  el.innerHTML=(up.length?up.map(p=>`<li class="planet" data-planet="${p.b}" tabindex="0" role="button"><span class="pimg">${planetImg(p.b,'pdisc')}</span><span class="ptx"><b>${p.b}${p.b==='Moon'?` <small>${Math.round(p.phase*100)}% lit</small>`:''}</b><span>${esc(p.win)}</span><small>${esc(p.where)}</small>${p.b==='Jupiter'&&(jl=jupLine(p))?`<small class="jline">${esc(jl)}</small>`:''}</span><span class="pchev">›</span></li>`).join(''):'<li class="empty">No planets are up in darkness tonight.</li>')
    +(down.length?`<li class="pdown"><small>Not up tonight: ${down.map(p=>p.b).join(', ')}</small></li>`:'');
   up.forEach(p=>{if(!WIKI['planet:'+p.b])PWIKI(p.b).then(w=>{if(w&&w.img)document.querySelectorAll(`[data-pimg="${p.b}"]`).forEach(x=>{if(!x.querySelector('img'))x.innerHTML=`<img src="${esc(w.img)}" alt="" onerror="this.remove()">`})})})}
 async function openPlanet(b){const p=PLAN.find(x=>x.b===b);if(!p)return;const P0=PLANET[b],vis=MODE()==='visual';
@@ -1695,8 +1759,9 @@ async function openPlanet(b){const p=PLAN.find(x=>x.b===b);if(!p)return;const P0
   const far=b==='Moon'?`About ${(Math.round(dkm/1000)*1000).toLocaleString()} km away; its light takes about a second to reach you`:`${dkm>1e9?(dkm/1e9).toFixed(2)+' billion':Math.round(dkm/1e6)+' million'} km away; its light left ${lt<90?Math.round(lt)+' minutes':(lt/60).toFixed(1)+' hours'} ago`;
   const big=b==='Moon'?'About a quarter the width of Earth':size>=1.5?`${size.toFixed(0)} times as wide as Earth`:size>=.9?'About the size of Earth':`About ${size<.45?'a third':'half'} the width of Earth`;
   openSheet({cls:'planetv',title:b,body:`<div class="phero">${planetImg(b,'pbig')}</div>
-   <div class="pfacts"><div><b>When</b><span>${esc(p.win)}</span></div><div><b>Where</b><span>${esc(p.where)}</span></div>${b==='Moon'||b==='Venus'||b==='Mercury'?`<div><b>Phase</b><span>${Math.round(p.phase*100)}% lit</span></div>`:''}<div><b>What you’ll see</b><span>${esc(P0.see)}</span></div><div><b>${vis?'At the eyepiece':'Photographing it'}</b><span>${esc(vis?P0.eye:P0.shoot)}</span></div><div><b>Distance</b><span>${esc(far)}</span></div><div><b>Size</b><span>${esc(big)}</span></div></div>
+   <div class="pfacts"><div><b>When</b><span>${esc(p.win)}</span></div><div><b>Where</b><span>${esc(p.where)}</span></div>${b==='Moon'||b==='Venus'||b==='Mercury'?`<div><b>Phase</b><span>${Math.round(p.phase*100)}% lit</span></div>`:''}<div><b>What you’ll see</b><span>${esc(P0.see)}</span></div>${b==='Jupiter'?jupFacts(p):''}<div><b>${vis?'At the eyepiece':'Photographing it'}</b><span>${esc(vis?P0.eye:P0.shoot)}</span></div><div><b>Distance</b><span>${esc(far)}</span></div><div><b>Size</b><span>${esc(big)}</span></div></div>
    <div id="pabout" class="pabout"><p class="mute"><small>Loading…</small></p></div>`});
+  {const g=$('#grsset');if(g)g.onclick=ev=>{ev.preventDefault();if(grsAsk()){renderPlanets(rigNow());openPlanet(b)}}}
   const w=await PWIKI(b);const el=$('#pabout');if(!el)return;
   if(w){el.innerHTML=`<p>${esc(w.x)}</p><small><a href="${esc(w.url)}" target="_blank" rel="noopener">Read more on Wikipedia</a> · photo from Wikipedia, taken by spacecraft or large telescopes</small>`;const pi=document.querySelector('.phero [data-pimg]');if(pi&&!pi.querySelector('img')&&w.img)pi.innerHTML=`<img src="${esc(w.img)}" alt="">`}
   else el.innerHTML='<p class="mute"><small>Description unavailable offline.</small></p>'}
@@ -1826,6 +1891,7 @@ function rarity(e){const L=(l,t)=>({l,t});
   if(e.cat==='Planet'){const b=e.body;if(/opposition/.test(e.title))return b==='Mars'?L(4,'Every 2 years (26 months)'):L(2,'Every year');return b==='Venus'?L(3,'Every 19 months'):L(1,'Several times a year')}
   if(e.cat==='Conjunction'){const sp=parseFloat(e.big[0][0]),moon=e.pair[0]==='Moon';if(moon)return sp<.5?L(2,'A few times a year this close'):L(1,'Most months');return sp<.3?L(4,'Every few years this close'):sp<1?L(3,'About once a year'):L(2,'A few times a year')}
   if(e.cat==='Eclipse'){if(e.solar)return e.kind==='partial'?L(4,'Every few years from here'):L(5,'Once in a lifetime from here');return e.kind==='total'?L(4,'Every 2–3 years from here'):e.kind==='partial'?L(3,'About once a year'):L(1,'Several a year, and subtle')}
+  if(e.cat==='Jupiter')return L(2,'Several a year, in runs; fewer at a good hour');
   if(e.cat==='Comet')return e.peak<=6?L(5,'A naked-eye comet: once a decade or so'):e.peak<=9?L(3,'A few a year in binoculars'):L(2,'Several a year, telescope only');
   return L(2,'')}
 const WORTH=['','Easy to catch another time','Nice if it’s clear','Worth it if it’s clear','Worth making time for','Don’t miss it'];
@@ -1835,9 +1901,15 @@ const upChip=d=>`<span class="dt"><small>${d.toLocaleDateString([],{month:'short
 const upRow=e=>{const r=rarity(e);return `<button class="uprow">${upChip(e.d)}<span class="t"><b>${esc(e.title)}</b><span class="s">${esc(evShort(e))}</span><span class="x">${esc(e.detail)}<em>${WORTH[r.l]}${r.t?` · ${esc(r.t)}`:''}</em></span></span>${rDots(r.l)}</button>`};
 function heroScore(e){const days=(e.d-Date.now())/864e5;let s=rarity(e).l*1.2;if(e.rare)s+=3;if(e.cat==='Eclipse'&&e.vis!==false)s+=3;if(e.cat==='Meteors'){const z=+e.big[0][0],il=parseFloat(e.big[1][0]);s+=z>=50?(il<50?3:1.5):-1}
   if(e.cat==='Planet'&&/opposition/.test(e.title))s+=2;if(e.cat==='Comet')s+=2;if(e.cat==='Conjunction')s+=parseFloat(e.big[0][0])<1?1.5:.5;return s-days/12}
+// the next night this week with a moon's shadow on Jupiter while it's up in the dark (for telescope nights)
+let JNEXT={k:''};
+function nextJupShadow(){const k=todayKey()+'|'+P.loc.lat+','+P.loc.lon+'|'+JSON.stringify(P.prefs.grs||'');if(JNEXT.k===k)return JNEXT.v;let v=null;
+  try{for(let i=0;i<7&&!v;i++){const nk=dkey(new Date(fromKey(todayKey()).getTime()+i*24*H)),p=planetsTonight(nightOf(nk)).find(x=>x.b==='Jupiter');const j=jupNight(p);if(!j)continue;
+    if(j.both)continue;const s=j.ev.find(e=>e.k==='sh'&&e.b-e.a>=30*6e4);if(s){const g=j.grs.find(g=>g.t>s.a&&g.t<s.b);v={d:s.a,nk,s,g}}}}catch(e){}
+  JNEXT={k,v};return v}
 function renderSoon(){
   if(!EV){setTimeout(()=>{if(!EV){EV=computeEvents();if(view==='events')renderEvents()}},30);return}
-  const now=Date.now(),lim=now+45*864e5,soon=EV.filter(e=>e.d.getTime()>now-864e5&&e.d.getTime()<lim&&e.title!=='Full moon');
+  const now=Date.now(),lim=now+45*864e5,soon=EV.filter(e=>e.d.getTime()>now-864e5&&e.d.getTime()<lim&&e.title!=='Full moon'&&(e.cat!=='Jupiter'||MODE()==='visual'));
   const cand=soon.filter(e=>e.cat!=='Moon'&&e.vis!==false),hero=cand.length?cand.reduce((a,b)=>heroScore(b)>heroScore(a)?b:a):null;
   if(hero){const big=[...(hero.big||[]).slice(0,2)];const w=evWhen(hero.d);if(big.length<2)big.push(w==='Tonight'?['Tonight',fmtD(hero.d)]:/^In /.test(w)?[w.replace(/^In (\d+).*/,'$1'),w.replace(/^In \d+ /,'')+' away']:[w.split(' ')[0],fmtD(hero.d)]);
     const sn=hero.detail.match(/[^.]+(?:\.\d[^.]*)*\.(\s|$)/g)||[hero.detail],rest=sn.slice(1).join('').trim();
@@ -1853,6 +1925,8 @@ function renderSoon(){
   $('#uplist').innerHTML=rows.map(r=>`<button class="uprow">${chip(r.d)}<span class="t"><b>${esc(r.t)}</b><span class="s">${esc(r.s)}</span><span class="x">${esc(r.x)}<em>${WORTH[r.r.l]}${r.r.t?` · ${esc(r.r.t)}`:''}</em></span></span>${rDots(r.r.l)}</button>`).join('')
     +leaving.map(e=>`<button class="uprow" data-id="${esc(e.o.id)}"><span class="dt"><small>Soon</small><b>→</b></span><span class="t"><b>Last weeks for ${esc(label(e.o))}</b><span>Above ${min}° only until ${fmtT(e.last)} after dark, and earlier each night. Back next year.</span></span>${rDots(2)}</button>`).join('')
     +(rare?`<button class="uprow" data-id="${esc(rare.o.id)}"><span class="dt"><small>Rare</small><b>↓</b></span><span class="t"><b>${esc(label(rare.o))} is at its best</b><span>Never higher than ${Math.round(rare.peak)}° here; ${Math.round(rare.best)}° at ${fmtT(rare.at)} tonight. Needs a clear south horizon.</span></span>${rDots(3)}</button>`:'')
+    +(()=>{if(MODE()!=='visual')return '';const j=nextJupShadow();if(!j)return '';const w=evWhen(j.d);
+      return `<button class="uprow" data-planet="Jupiter" data-nk="${j.nk}">${chip(j.d)}<span class="t"><b>${esc(j.s.m+'’s shadow on Jupiter')}</b><span>${esc(w)}, ${esc(jSpan(j.s))}${j.g?`, with the Red Spot facing you around ${fmtT(j.g.t)}`:''}. A black dot on the clouds at medium power.</span></span>${rDots(1)}</button>`})()
     ||'<p class="mute">Nothing unusual in the next six weeks.</p>';
 }
 
@@ -1882,6 +1956,7 @@ function computeEvents(){
     ev.push({d,cat:'Meteors',zhr,il,title:`${n} meteor shower peak`,big:[[zhr,'meteors an hour at best'],[Math.round(il*100)+'%','moon lit']],detail:`Up to about ${zhr} meteors an hour under dark skies; moon ${Math.round(il*100)}% lit${il<.35?', a good year for it':il>.7?', which drowns the fainter ones':''}. Best after midnight on a wide lens.`,rare:zhr>=100&&il<.35})});
   // Messier marathon
   try{let t=A.SearchMoonPhase(0,now,400);if(t){for(let i=0;i<14&&t;i++){const d=t.date;if(d.getMonth()===2||(d.getMonth()===3&&d.getDate()<8)){if(P.loc.lat>-5&&P.loc.lat<50)ev.push({d,cat:'Season',title:'Messier marathon weekend',detail:'New moon near the March equinox: all 110 Messier objects can be seen in one night from your latitude.',rare:true});break}t=A.SearchMoonPhase(0,new Date(d.getTime()+20*day),40)}}}catch(x){}
+  try{ev.push(...doubleShadows(now,90))}catch(x){}
   ev.push(...cometEvents(now));
   return ev.filter(e=>e.d>=new Date(now.getTime()-day)).sort((a,b)=>a.d-b.d);
 }
@@ -1953,7 +2028,7 @@ function openTripPlan(T){
   $('#tpgo').onclick=()=>{closeSheet();nightKey=T.bk;tripNow={bk:T.bk,b:Math.min(home,siteB),name:ts?ts.n.replace(/,.*/,''):'a dark site'};curEvals=[];typeF='gal';if(location.hash==='#tonight'){refresh();window.scrollTo(0,0)}else location.hash='tonight';setTimeout(()=>toast(`Planning the night of ${fmtD(fromKey(nightKey))}`),50)}}
 function renderEvents(){renderSoon();renderTrips();setUPane(uPane);
   if(!EV){$('#evlist').innerHTML='<p class="mute">Searching the next year…</p>';setTimeout(()=>{EV=computeEvents();renderEvents()},30);return}
-  let m='',h='';EV.filter(e=>e.cat!=='Moon'&&e.d.getTime()>Date.now()+45*864e5).forEach(e=>{const mk=e.d.toLocaleDateString([],{month:'long',year:'numeric',timeZone:TZ()});if(mk!==m){m=mk;h+=`<h3 class="uph3">${mk}</h3>`}
+  let m='',h='';EV.filter(e=>e.cat!=='Moon'&&(e.cat!=='Jupiter'||MODE()==='visual')&&e.d.getTime()>Date.now()+45*864e5).forEach(e=>{const mk=e.d.toLocaleDateString([],{month:'long',year:'numeric',timeZone:TZ()});if(mk!==m){m=mk;h+=`<h3 class="uph3">${mk}</h3>`}
     h+=upRow(e)});
   $('#evlist').innerHTML=h;
 }
@@ -3707,7 +3782,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v36';
+const APPV='anp-v37';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
