@@ -718,6 +718,12 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 @media(min-width:760px){.wall{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(min-width:1100px){.wall{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(min-width:1500px){.wall{grid-template-columns:repeat(9,minmax(0,1fr))}}
 .dhead .frame{height:310px}.dtitle{position:relative;z-index:1;margin:-66px -22px 0;padding:44px 22px 6px;background:linear-gradient(rgba(0,0,0,0),var(--solid) 78%)}.dtitle h2{font-size:30px;line-height:1.1}.dtitle p{font-size:14.5px;margin-top:6px}
 @media(max-width:600px){.dhead .frame{height:240px}.dtitle h2{font-size:26px}.dtitle{margin-top:-60px;padding-top:40px}}
+
+.sset{padding:0!important;overflow:hidden;margin-top:12px!important}.sset>summary{display:flex;align-items:center;gap:14px;list-style:none;cursor:pointer;padding:18px 20px;min-height:64px}.sset>summary::-webkit-details-marker{display:none}
+.sset>summary h3{margin:0!important;font-size:18px;flex:none}.sset>summary .sline{flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.sset>summary::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .2s;margin-left:2px}.sset[open]>summary::after{transform:rotate(45deg)}
+.sset[open]>summary{border-bottom:1px solid var(--line)}.sset>.sbody2{padding:18px 20px 20px}.sset .ssub{display:block;margin:-4px 0 12px}
+#v-setup .cols{display:block}#v-setup>.wrap{max-width:820px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2232,8 +2238,27 @@ function resetForm(){editing=null;$('#capform').reset();setKind(MODE()==='visual
 /* ---------- setup ---------- */
 function fillRigSelect(sel,val,kind){const l=kind?rigs().filter(r=>kindOf(r)===kind):rigs();sel.innerHTML=l.length?l.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join(''):`<option value="">${kind==='visual'?'No viewing telescope yet':'No camera rig yet'}</option>`;if(val&&l.some(r=>r.id===val))sel.value=val}
 let rigEdit=null;
+
+/* ---------- setup: quiet, collapsible sections with a one-line summary ---------- */
+const SETSEC={"Tonight’s list":'list',"Observing site":'site',"Rigs":'rigs',"Eyepieces and viewing accessories":'eyes',"Backup and sync":'bk'};
+function foldSetup(){document.querySelectorAll('#v-setup .panel').forEach(pn=>{const h=pn.querySelector('h3'),id=h&&SETSEC[h.textContent.trim()];if(!id||pn.closest('details'))return;
+  const d=document.createElement('details');d.className='panel sset';d.id='ss-'+id;
+  const sm=document.createElement('summary');sm.innerHTML=`<h3>${esc(h.textContent.trim())}</h3><small class="mute sline"></small>`;
+  const sub=h.nextElementSibling&&h.parentElement.children.length===2&&h.parentElement.tagName==='DIV'&&h.parentElement!==pn&&h.nextElementSibling.tagName==='SMALL'?h.nextElementSibling:null;
+  h.remove();if(sub)sub.classList.add('ssub');
+  const body=document.createElement('div');body.className='sbody2';while(pn.firstChild)body.appendChild(pn.firstChild);
+  d.append(sm,body);pn.replaceWith(d);d.addEventListener('toggle',()=>{if(d.open)try{localStorage.setItem('anp.setopen',id)}catch(e){}})});
+  const o=localStorage.getItem('anp.setopen')||(P.sample?'site':'');const d=o&&$('#ss-'+o);if(d)d.open=true}
+function sumSetup(){const set=(id,t)=>{const e=$('#ss-'+id+' .sline');if(e)e.textContent=t};
+  const rg=rigById(P.activeRig);
+  set('list',rg?rg.name:'');
+  set('site',[$('#s-name').value||'Not set',P.loc&&P.loc.bortle?'Bortle '+P.loc.bortle:''].filter(Boolean).join(' · '));
+  set('rigs',rigs().map(r=>r.name).join(', ')||'None yet');
+  const n=document.querySelectorAll('#eplist li').length;set('eyes',n?`${n} eyepiece${n>1?'s':''}`:'None yet');
+  set('bk',ghCfg()?`Synced with ${ghCfg().owner}/${ghCfg().repo}`:'Not synced')}
+foldSetup();
 function renderSetup(){
-  renderBk();renderGh();renderHz();{const f=$('#fcnote');if(f)f.textContent=fcNote()}const L=P.loc;$('#s-name').value=L.name;$('#s-lat').value=L.lat;$('#s-lon').value=L.lon;$('#s-elev').value=L.elev;$('#s-bortle').value=L.bortle;$('#s-minalt').value=P.prefs.minAlt;$('#s-seeing').value=P.prefs.seeing;$('#s-tz').value=TZ();$('#s-follow').checked=P.prefs.follow!==false;$('#s-geomsg').textContent=GEO.msg;lpNote();
+  renderBk();renderGh();renderHz();{const f=$('#fcnote');if(f)f.textContent=fcNote()}const L=P.loc;$('#s-name').value=L.name;$('#s-lat').value=L.lat;$('#s-lon').value=L.lon;$('#s-elev').value=L.elev;$('#s-bortle').value=L.bortle;$('#s-minalt').value=P.prefs.minAlt;$('#s-seeing').value=P.prefs.seeing;$('#s-tz').value=TZ();$('#s-follow').checked=P.prefs.follow!==false;$('#s-geomsg').textContent=GEO.msg;lpNote();sumSetup();
   $('#wxnote').innerHTML=WX.src==='live'?`Live cloud, humidity and wind from Open-Meteo for the next 7 nights (${WX.stale?'saved':'updated'} ${fmtT(WX.at)}). It refreshes every hour and whenever you come back to the app, and the last forecast is kept for when you’re offline.`:'This page can’t reach a weather service from where it is running, so set the expected clouds for each night on Tonight. Hosted on its own web address, the app fetches the forecast itself.';
   if(!rigEdit||!rigById(rigEdit))rigEdit=P.activeRig;fillRigSelect($('#r-pick'),rigEdit);
   const r=rigById(rigEdit);$('#r-filters').innerHTML=FILTERS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-f="${k}" ${r&&(r.filters||[]).includes(k)?'checked':''}>${t}</label>`).join('');
@@ -2459,7 +2484,7 @@ setTimeout(()=>{const EX={G:[.712,41.27,3.2],GG:[11.33,13.3,1.1],EN:[5.588,-5.39
 $('#targetlist').innerHTML=CAT.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
 try{$('#tzlist').innerHTML=Intl.supportedValuesOf('timeZone').map(z=>`<option value="${z}">`).join('')}catch(e){}
 $('#gosetup').onclick=()=>{location.hash='setup'};
-$('#gosync').onclick=()=>{location.hash='setup';setTimeout(()=>{const b=$('#ghbox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},350)};
+$('#gosync').onclick=()=>{location.hash='setup';setTimeout(()=>{const k=$('#ss-bk');if(k)k.open=true;const b=$('#ghbox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},350)};
 // red light
 const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',on);try{localStorage.setItem('anp.red',on?'1':'')}catch(e){}};
 try{setRed(localStorage.getItem('anp.red')==='1')}catch(e){}
@@ -4014,7 +4039,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v53';
+const APPV='anp-v54';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
