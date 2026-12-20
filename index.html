@@ -761,6 +761,11 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .skyc .bw{position:absolute;bottom:-5px;height:7px;border:1.5px solid var(--sup);border-top:0;border-radius:0 0 5px 5px;opacity:.85;pointer-events:none}
 .skyc .bw em{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);font-style:normal;font-size:10.5px;letter-spacing:.04em;color:var(--sup);background:transparent;padding:0 6px;white-space:nowrap;line-height:1}
 .skyc .cs{margin-bottom:8px}
+/* cloud layers */
+.skyc .lyr{position:absolute;left:12px;right:12px;pointer-events:none;z-index:0}.skyc .lyr.hi{top:0;height:26%;filter:blur(8px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.skyc .lyr.lo{bottom:0;height:34%;filter:blur(9px);-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+.skyc .cs .spk{position:absolute;top:2px;bottom:2px;width:24px;transform:translateX(-50%);background:radial-gradient(1.2px 1.2px at 30% 30%,var(--skt),transparent),radial-gradient(1px 1px at 70% 60%,var(--skt),transparent),radial-gradient(1px 1px at 45% 85%,var(--skt),transparent);opacity:.7;pointer-events:none}
+:root.red .skyc .lyr{filter:blur(9px) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.5)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1978,6 +1983,19 @@ function renderSky(N,V){
     const w=c.map(s=>s.w).filter(Boolean),mx=k=>w.reduce((m,x)=>Math.max(m,x[k]==null?-1:+x[k]),-1);
     hz0.push({a,b,v:cc.length?cc.reduce((m,s)=>m+s.cloud,0)/cc.length:null,p:mx('p'),g:mx('g'),th:w.some(x=>x.wc>=95),fog:w.some(x=>x.wc===45||x.wc===48)})}
   const wisps=hz0.map(h=>h.v!=null&&h.v>=25?`<span class="wisp" style="left:${X((h.a+h.b)/2).toFixed(1)}%;--c:${(h.v/100).toFixed(2)}"></span>`:'').join('');
+  // cloud by layer: high cloud as a thin veil across the top, low cloud as fog along the bottom; speckle where the weather models split
+  let layerHTML='',splitH='',modelMsg='';
+  {const avg=(a,k)=>{const v=a.map(s=>s.w&&s.w[k]).filter(x=>x!=null);return v.length?v.reduce((m,x)=>m+x,0)/v.length:null};
+    const hv=[],lv=[];hz0.forEach(h=>{const c=S.filter(s=>s.d>=h.a&&s.d<h.b),x=((X((h.a+h.b)/2))).toFixed(1);hv.push([x,avg(c,'hi')]);lv.push([x,avg(c,'lo')]);
+      const mcs=c.map(s=>s.w&&s.w.mc).filter(Boolean);if(mcs.length){const per=mcs[0].map((_,m)=>mcs.reduce((t,a)=>t+(a[m]||0),0)/mcs.length).filter(v=>v!=null);if(per.length>=3&&Math.max(...per)-Math.min(...per)>=35)splitH+=`<span class="spk" style="left:${X((h.a+h.b)/2).toFixed(1)}%"></span>`}});
+    const grad=(arr,mx)=>arr.some(([,v])=>v!=null&&v>=25)?`linear-gradient(90deg,${arr.map(([x,v])=>`rgba(215,225,250,${v==null?0:(Math.min(v,100)/100*mx).toFixed(2)}) ${x}%`).join(',')})`:'';
+    const gh=grad(hv,.32),gl2=grad(lv,.45);
+    if(gh)layerHTML+=`<i class="lyr hi" style="background:${gh}"></i>`;if(gl2)layerHTML+=`<i class="lyr lo" style="background:${gl2}"></i>`;
+    // "3 of 4 models keep it clear": each model's own forecast through the dark hours
+    const ds=S.filter(s=>s.dark&&s.w&&s.w.mc);if(ds.length>=6){const nm=ds[0].w.mc.length,until=[];
+      for(let m=0;m<nm;m++){const bad=ds.find(s=>s.w.mc[m]!=null&&s.w.mc[m]>=35);until.push(bad?bad.d.getTime():Infinity)}
+      const all=until.filter(u=>u===Infinity).length,early=until.filter(u=>u<Infinity).sort((a,b)=>a-b);
+      modelMsg=all===nm?`All ${nm} weather models keep it clear all night.`:all===0?`${nm===early.length?'All':early.length} of ${nm} weather models cloud over, the first by ${ncT(new Date(early[0]))}.`:`${all} of ${nm} weather models keep it clear all night; ${nm-all===1?'one clouds':'the rest cloud'} over from ${ncT(new Date(early[0]))}.`}}
   const mph=/^America\//.test(TZ()),gl=40; // gusts (km/h) that shake a small scope
   const kinds=[['th','storm',h=>h.th],['rain','rain',h=>h.p>=40],['fog','fog',h=>h.fog],['wind','gusts',h=>h.g>=gl],['cloud','clouds',h=>h.v!=null&&h.v>=50]];
   const tags=[];for(const [ic,word,f] of kinds){let st=null;hz0.forEach((h,i)=>{const on=f(h);if(on&&st==null)st=i;if((!on||i===n-1)&&st!=null){const en=on?i:i-1;
@@ -2009,6 +2027,7 @@ function renderSky(N,V){
     const ns=wk<3?0:wk<8?1:wk<20?2:wk<35?4:6,dur=Math.max(2.6,9-wk/6);
     for(let i=0;i<ns;i++)amb+=`<i class="ws" style="top:${[16,42,66,30,78,54][i]}%;--w:${[70,110,60,90,120,80][i]}px;--d:${(dur*(1+i%3*.22)).toFixed(1)}s;animation-delay:-${(i*dur/ns*1.7).toFixed(1)}s"></i>`;
     if(N.aod!=null)amb+=`<i class="mist ${hz2==='smoky'?'smoky':''}" style="--o:${hz2==='smoky'?.34:hz2==='hazy'?.22:Math.min(.16,Math.max(.09,N.aod*.9)).toFixed(2)}"></i>`;
+    amb+=layerHTML;
     if(N.dew)for(let i=0;i<9;i++)amb+=`<i class="db" style="left:${[6,17,29,41,52,64,75,86,94][i]}%;bottom:${[9,3,12,5,10,2,13,6,11][i]}px;--s:${[4,3,5,3,4,5,3,4,3][i]}px;animation-delay:-${(i*.7).toFixed(1)}s"></i>`;
     if(wk>=30)rough.push(`Windy, ${Math.round(mph?wk/1.609:wk)} ${mph?'mph':'km/h'}`);
     if(N.dew)rough.push('Dew likely');
@@ -2025,8 +2044,8 @@ function renderSky(N,V){
   el.innerHTML=`<div class="stars"></div>${amb}<svg class="mp" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${path}</svg>${dot}${showNow?`<i class="now" style="left:${X(now)}%"></i>`:''}
    <div class="srow"><div class="st l">${moonDisc(N.phase,48)}<div><span class="num">${Math.round(N.ill*100)}%</span><span class="cap">${mcap}</span></div></div>
    <div class="st r">${right}${cloudGlyph(38)}</div></div>
-   <div class="vrow"><span class="lab">${N.astro?'dusk':'dark'} ${ncT(N.dusk)}</span><span class="vd" id="verdict" title="${esc(V.why)}"><i style="background:${V.col};box-shadow:0 0 10px ${V.col}"></i>${V.name}${live&&N.conf?`<em class="conf ${N.conf}">· ${N.conf}</em>`:''}</span><span class="lab">${N.astro?'dawn':'light'} ${ncT(N.dawn)}</span></div>
-   <div class="cs${rows2?' two':''}" aria-hidden="true">${wisps}${tagH}${bw}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>${cond}`}
+   <div class="vrow"><span class="lab">${N.astro?'dusk':'dark'} ${ncT(N.dusk)}</span><span class="vd" id="verdict" title="${esc(V.why)}" data-models="${esc(modelMsg)}"><i style="background:${V.col};box-shadow:0 0 10px ${V.col}"></i>${V.name}${live&&N.conf?`<em class="conf ${N.conf}">· ${N.conf}</em>`:''}</span><span class="lab">${N.astro?'dawn':'light'} ${ncT(N.dawn)}</span></div>
+   <div class="cs${rows2?' two':''}" aria-hidden="true">${wisps}${splitH}${tagH}${bw}</div><div class="hrs" aria-hidden="true">${hrs.join('')}</div>${cond}`}
 const WICON={th:'<svg viewBox="0 0 24 24"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg>',rain:'<svg viewBox="0 0 24 24"><path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/></svg>',fog:'<svg viewBox="0 0 24 24"><path d="M4 9h16M6 13h12M4 17h16"/></svg>',wind:'<svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/></svg>',cloud:'<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10.5 3.8 3.8 0 0 0 7 18z"/></svg>'};
 function nightVerdict(N){const c=cloudAdj(N.cloud),mh=N.moonlessH,dk=N.darkH||0;let lvl=mh>=5?3:mh>=3?2:mh>=1.5?1:0;const moonLvl=lvl;
   if(c!=null){if(c>=70)lvl=0;else if(c>=45)lvl=Math.min(lvl,1);else if(c>=25)lvl=Math.min(lvl,2)}
@@ -2551,6 +2570,7 @@ $('#targetlist').innerHTML=CAT.map(o=>`<option value="${esc(o.id)}">${esc(o.name
 try{$('#tzlist').innerHTML=Intl.supportedValuesOf('timeZone').map(z=>`<option value="${z}">`).join('')}catch(e){}
 $('#gosetup').onclick=()=>{location.hash='setup';setTimeout(()=>{const k=$('#ss-site');if(k)k.open=true},50)};
 $('#pbringb').onclick=()=>{location.hash='setup';setTimeout(()=>{const k=$('#ss-bk');if(k)k.open=true;const b=$('#ghbox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},350)};
+document.addEventListener('click',e=>{const v=e.target.closest('#verdict');if(v&&v.dataset.models)toast(v.dataset.models)});
 $('#gosync').onclick=()=>{location.hash='setup';setTimeout(()=>{const k=$('#ss-bk');if(k)k.open=true;const b=$('#ghbox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},350)};
 // red light
 const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',on);try{localStorage.setItem('anp.red',on?'1':'')}catch(e){}};
@@ -4152,7 +4172,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v67';
+const APPV='anp-v68';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
