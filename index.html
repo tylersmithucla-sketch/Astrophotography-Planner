@@ -1770,6 +1770,14 @@ const SKY=[['Sirius',6.752,-16.716,-1.46],['Canopus',6.399,-52.696,-.74],['Arctu
 const SKYI=Object.fromEntries(SKY.map((s,i)=>[s[0],i]));
 const FIGS=[['Orion','Betelgeuse-Bellatrix Bellatrix-Mintaka Mintaka-Alnilam Alnilam-Alnitak Alnitak-Betelgeuse Alnitak-Saiph Saiph-Rigel Rigel-Mintaka'],['Big Dipper','Dubhe-Merak Merak-Phecda Phecda-Megrez Megrez-Dubhe Megrez-Alioth Alioth-Mizar Mizar-Alkaid'],['Cassiopeia','Caph-Schedar Schedar-GammaCas GammaCas-Ruchbah Ruchbah-Segin'],['Cygnus','Deneb-Sadr Sadr-Albireo Gienah-Sadr Sadr-DeltaCyg'],['Pegasus','Alpheratz-Scheat Scheat-Markab Markab-Algenib Algenib-Alpheratz'],['Andromeda','Alpheratz-Mirach Mirach-Almach'],['Leo','Regulus-Algieba Algieba-Zosma Zosma-Denebola Denebola-Regulus'],['Gemini','Castor-Pollux Pollux-Alhena'],['Scorpius','Dschubba-Antares Antares-Sargas Sargas-Shaula'],['Taurus','Aldebaran-Elnath'],['Perseus','Mirfak-Algol Mirfak-Almach'],['Canis Major','Sirius-Mirzam Sirius-Adhara Adhara-Wezen'],['Sagittarius','KausA-Nunki']];
 const skyUrl=(ra,dec,fov,px)=>`https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=${px}&height=${px}&fov=${(+clamp(fov,.02,25).toPrecision(3))}&projection=TAN&coordsys=icrs&ra=${(ra*15).toFixed(4)}&dec=${dec.toFixed(4)}&format=jpg`;
+// the owner's best photo of an object (top-rated, then newest), if there is one
+function bestPhoto(id){const l=PH.filter(p=>p.target===id&&p.thumb);if(!l.length)return null;
+  const rate=p=>{const c=CAPS.find(x=>x.id===p.cap);return c&&+c.rating||0};
+  return l.sort((a,b)=>rate(b)-rate(a)||(b.date||'').localeCompare(a.date||''))[0]}
+// where an object sits in a photo (0–100%), from its plate-solved labels, so a square crop stays on it
+function focusPos(p){const L=p.labels,t=findTarget(p.target);if(!L||!L.items||!t||!labFits(p))return '';
+  const names=[t.id,shortName(t),t.name].filter(Boolean).map(x=>String(x).toLowerCase()),it=L.items.find(o=>names.includes(String(o.n).toLowerCase()));
+  return it?`${Math.round(it.x*100)}% ${Math.round(it.y*100)}%`:''}
 const heroUrl=o=>o.type==='CO'?COMET_ICON:`https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=720&height=450&fov=${(+clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25).toPrecision(3))}&projection=TAN&coordsys=icrs&ra=${(o.ra*15).toFixed(4)}&dec=${o.dec.toFixed(4)}&format=jpg`;
 const thumbUrl=o=>o.type==='CO'?COMET_ICON:skyUrl(o.ra,o.dec,o.type==='DS'?.3:Math.max(o.a,o.b,1.5)*1.5/60,128);
 function skyWire(box,cap,okTxt,failTxt){const im=box.querySelector('image.sky');if(!im)return;const set=t=>{if(cap)cap.textContent=t};
@@ -2231,7 +2239,7 @@ function renderTargets(){
   const k=P.loc.lat+','+P.loc.lon;if(bmCache.get('k')!==k){bmCache.clear();bmCache.set('k',k)}
   const lim=tLimit;$('#tmore').hidden=rows.length<=lim;$('#tmore').textContent=`Show more (${rows.length-lim} left)`;
   $('#tbody').innerHTML=rows.length?rows.slice(0,lim).map(o=>{const e=ev.get(o.id),pk=90-Math.abs(lat-o.dec),got=intFor(o.id);if(!bmCache.has(o.id))bmCache.set(o.id,bestMonths(o));
-    return `<li class="tcard" data-id="${esc(o.id)}"><img src="${heroUrl(o)}" alt="" loading="lazy" onerror="this.remove()">${got?`<span class="tag got">${fmtInt(got)}</span>`:seenFor(o.id)?'<span class="tag got">Seen</span>':''}${e.hours?`<span class="tpill">${fmtH(e.hours)} tonight</span>`:pk<=0?'<span class="tpill">Never up</span>':`<span class="tpill">peaks ${Math.round(pk)}°</span>`}<div class="tcap"><b>${esc(label(o))}</b><small>${TYPES[o.type]}</small></div></li>`}).join(''):'<li class="empty">No targets match.</li>';
+    return `<li class="tcard" data-id="${esc(o.id)}">${(()=>{const bp=bestPhoto(o.id);return bp?`<img src="${purl(bp)}" alt="" style="object-position:${focusPos(bp)||'50% 50%'}">`:`<img src="${heroUrl(o)}" alt="" loading="lazy" onerror="this.remove()">`})()}${got?`<span class="tag got">${fmtInt(got)}</span>`:seenFor(o.id)?'<span class="tag got">Seen</span>':''}${e.hours?`<span class="tpill">${fmtH(e.hours)} tonight</span>`:pk<=0?'<span class="tpill">Never up</span>':`<span class="tpill">peaks ${Math.round(pk)}°</span>`}<div class="tcap"><b>${esc(label(o))}</b><small>${TYPES[o.type]}</small></div></li>`}).join(''):'<li class="empty">No targets match.</li>';
 }
 
 /* ---------- log ---------- */
@@ -3036,7 +3044,7 @@ function albumsHTML(list){
   return ALBK.map(([g,nm])=>{const as=all.filter(a=>a.kind===g);if(!as.length)return '';
     return `<section class="albsec"><div class="albhd"><h3>${nm}</h3><small>${as.length} object${as.length>1?'s':''}</small></div><div class="albs">${as.map(a=>`<button type="button" class="alb" data-alb="${esc(a.k)}" aria-label="${esc(albName(a))}, ${esc(albLine(a))}"><span class="albc"><img src="${purl(a.ph[0])}" alt="" loading="lazy">${a.ph.length>1?`<i>${a.ph.length}</i>`:''}</span><b>${esc(a.t?shortName(a.t)||a.t.id:albName(a))}</b><small>${esc(a.t&&a.t.id!==shortName(a.t)?a.t.id+' · ':'')}${esc(albLine(a))}</small></button>`).join('')}</div></section>`}).join('')}
 const galModeHTML=()=>`<div class="galmode" role="group" aria-label="View"><button type="button" data-gm="wall" aria-pressed="${LS.get('anp.galmode')!=='albums'}">Photos</button><button type="button" data-gm="albums" aria-pressed="${LS.get('anp.galmode')==='albums'}">Albums</button><button type="button" data-slide="1" aria-label="Play slideshow">&#9654;&#xFE0E; Slideshow</button></div>`;
-const wallHTML=list=>galModeHTML()+`<div class="wall">${list.map(p=>{const t=findTarget(p.target),nm=t?shortName(t)||t.id:p.target;return `<button type="button" data-ph="${esc(p.id)}" aria-label="${esc(nm)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(nm)}</span></button>`}).join('')}</div>`;
+const wallHTML=list=>galModeHTML()+`<div class="wall">${list.map(p=>{const t=findTarget(p.target),nm=t?shortName(t)||t.id:p.target;return `<button type="button" data-ph="${esc(p.id)}" aria-label="${esc(nm)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"${focusPos(p)?` style="object-position:${focusPos(p)}"`:''}><span>${esc(nm)}</span></button>`}).join('')}</div>`;
 function photoTiles(list){return list.map(p=>{const t=findTarget(p.target);return `<button class="ptile" data-ph="${esc(p.id)}" aria-label="${esc(t?label(t):p.target)}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(t?shortName(t):p.target)}</span></button>`}).join('')}
 // the year in the sky: a card at the top of the gallery from mid-December to mid-January
 function recapHTML(){const now=new Date(),m=now.getMonth(),d=now.getDate();if(!(m===11&&d>=15||m===0&&d<=15)||capsSample)return '';
@@ -4109,7 +4117,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v63';
+const APPV='anp-v64';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
