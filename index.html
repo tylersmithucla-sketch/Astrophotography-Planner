@@ -20,7 +20,7 @@
    TYPE Inter Tight display + Inter text, tabular figures
    LAYOUT laptop: pill nav, figures beside the timeline, week strip, ranked picks; phone: chart first, bottom tab bar */
 :root{color-scheme:dark;--twi:#4f63b0;--bg:#06102a;--glow:rgba(60,110,255,.30);--surf:rgba(120,160,255,.06);--surf2:rgba(120,160,255,.11);--field:rgba(120,160,255,.08);--line:rgba(140,175,255,.13);--line2:rgba(140,175,255,.22);--ink:#eef2fb;--mute:#8fa3cc;--acc:#4f8cff;--sup:#46d9cf;--moon:#dfe5f1;--c1:#4f8cff;--c2:#46d9cf;--c3:#9fb3ff;--c4:#f4a3d6;--c5:#d2ea7a;--solid:#0a1736;--r:16px}
-:root.red{--twi:#6a1410;--bg:#000;--glow:rgba(120,0,0,.18);--surf:rgba(255,40,30,.05);--surf2:rgba(255,40,30,.10);--field:rgba(255,40,30,.06);--line:rgba(255,60,50,.16);--line2:rgba(255,60,50,.28);--ink:#ff6b5c;--mute:#b0443b;--acc:#ff3b2f;--sup:#e0503f;--moon:#c9493f;--c1:#ff3b2f;--c2:#e06a3c;--c3:#c2443a;--c4:#ff7d6e;--c5:#9e2f28;--solid:#0a0000}
+:root.red{--twi:#500000;--bg:#000;--glow:rgba(110,0,0,.16);--surf:rgba(255,0,0,.05);--surf2:rgba(255,0,0,.10);--field:rgba(255,0,0,.06);--line:rgba(255,0,0,.16);--line2:rgba(255,0,0,.28);--ink:#e00000;--mute:#900000;--acc:#f00000;--sup:#c00000;--moon:#a00000;--c1:#f00000;--c2:#c80000;--c3:#a00000;--c4:#e00000;--c5:#780000;--solid:#050000}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;background:radial-gradient(1100px 520px at 50% -140px,var(--glow),transparent 72%) no-repeat,var(--bg);-webkit-font-smoothing:antialiased}
@@ -740,7 +740,9 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .slides .scap{position:absolute;left:0;right:0;bottom:0;padding:70px 5vw 4vh;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;transition:opacity .6s;pointer-events:none}
 .slides .scap b{display:block;font:600 clamp(20px,3vw,40px) -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Tight",sans-serif;letter-spacing:-.02em}.slides .scap small{font-size:clamp(13px,1.5vw,20px);color:rgba(255,255,255,.7)}
 .slides .sx{all:unset;position:absolute;top:18px;right:20px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff;background:rgba(255,255,255,.14);cursor:pointer;transition:opacity .6s}
-.slides.idle .scap,.slides.idle .sx{opacity:0}
+.slides.idle .sx{opacity:0}
+.slides .scap{opacity:0}.slides .scap.in{opacity:1}
+.slides img.on{animation:sdrift 12s ease-out forwards}@keyframes sdrift{from{transform:scale(1)}to{transform:scale(1.045)}}
 .galmode [data-slide]{margin-right:auto}
 :root.red .slides img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.6)}
 /* calmer photo viewer */
@@ -748,6 +750,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .sheet.viewer .sfoot{border-top:0;background:linear-gradient(rgba(0,0,0,0),#000 40%)}
 #vdel,#vdel svg{color:var(--mute)}#vdel:hover,#vdel:hover svg{color:#ff6b6b}
 .vnav{letter-spacing:.06em;padding:10px 6px 4px}
+:root.red *,:root.red *::before,:root.red *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3066,14 +3069,19 @@ function viewerDetails(p,c,rg){
 let SLIDE=null;
 function startSlides(){
   const list=sortedPhotos().slice();if(!list.length||SLIDE)return;
+  const rate=p=>{const c=CAPS.find(x=>x.id===p.cap);return c&&+c.rating||0};
   for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  { // best-rated photos lead (4 stars and up, one per object), then everyone else shuffled
+    const seen=new Set(),top=[],rest=[];list.sort((a,b)=>rate(b)-rate(a));
+    for(const p of list){const k=p.target;if(rate(p)>=4&&!seen.has(k)){seen.add(k);top.push(p)}else rest.push(p)}
+    list.length=0;list.push(...top,...rest)}
   const el=document.createElement('div');el.className='slides';el.setAttribute('role','dialog');el.setAttribute('aria-label','Slideshow');
   el.innerHTML='<img class="sa" alt=""><img class="sb" alt=""><div class="scap"><b></b><small></small></div><button type="button" class="sx" aria-label="Close slideshow">&times;</button>';
   document.body.appendChild(el);
   const imgs=[el.querySelector('.sa'),el.querySelector('.sb')];let i=-1,front=0,tm=null,idle=null,wl=null;
   const show=n=>{i=(n+list.length)%list.length;const p=list[i],t=findTarget(p.target),nx=imgs[1-front],cur=imgs[front];
     nx.onload=()=>{nx.classList.add('on');cur.classList.remove('on');front=1-front};nx.src=purl(p,'full');
-    el.querySelector('.scap b').textContent=t?label(t):p.target;el.querySelector('.scap small').textContent=nightLong(p.date)||'';
+    el.querySelector('.scap b').textContent=t?label(t):p.target;el.querySelector('.scap small').textContent=nightLong(p.date)||'';const cp=el.querySelector('.scap');cp.classList.remove('in');clearTimeout(show.ct);show.ct=setTimeout(()=>{cp.classList.add('in');show.ht=setTimeout(()=>cp.classList.remove('in'),4200)},900);clearTimeout(show.ht);
     const pre=list[(i+1)%list.length];if(pre&&list.length>1)new Image().src=purl(pre,'full')};
   const play=()=>{clearInterval(tm);tm=setInterval(()=>show(i+1),9000)};
   const wake=async()=>{try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}};
@@ -4094,7 +4102,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v61';
+const APPV='anp-v62';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
