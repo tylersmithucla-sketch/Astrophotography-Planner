@@ -766,6 +766,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .skyc .lyr.lo{bottom:0;height:34%;filter:blur(9px);-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
 .skyc .cs .spk{position:absolute;top:2px;bottom:2px;width:24px;transform:translateX(-50%);background:radial-gradient(1.2px 1.2px at 30% 30%,var(--skt),transparent),radial-gradient(1px 1px at 70% 60%,var(--skt),transparent),radial-gradient(1px 1px at 45% 85%,var(--skt),transparent);opacity:.7;pointer-events:none}
 :root.red .skyc .lyr{filter:blur(9px) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.5)}
+.skyc .cs .wtag.ico{padding:4px;gap:0;background:rgba(0,0,0,.3)}.skyc .cs .wtag.ico svg{width:15px;height:15px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1971,7 +1972,7 @@ function moonDisc(phase,size){const r=size/2-1,lit=(1-Math.cos(phase*R))/2,rx=Ma
 const cloudGlyph=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="var(--skt)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>`;
 function localMin(d){return +new Intl.DateTimeFormat('en-US',{minute:'numeric',timeZone:TZ()}).format(d)}
 function renderSky(N,V){
-  const t0=N.start.getTime(),t1=N.end.getTime(),X=t=>clamp((t-t0)/(t1-t0)*100,0,100),S=N.samples;
+  const d0=(N.dusk||N.start).getTime(),d1=(N.dawn||N.end).getTime(),ok2=d1-d0>3*H,t0=ok2?d0:N.start.getTime(),t1=ok2?d1:N.end.getTime(),X=t=>clamp((t-t0)/(t1-t0)*100,0,100),S=N.samples.filter(s=>s.d.getTime()>=t0-5*6e4&&s.d.getTime()<=t1+5*6e4);
   // the moon's path: dashed where it is above the horizon
   const segs=[];let cur=null;S.forEach(s=>{if(s.moon>0){cur=cur||[];cur.push([X(s.d.getTime())*10,72-s.moon/90*62])}else if(cur){segs.push(cur);cur=null}});if(cur)segs.push(cur);
   const path=segs.map(g=>`<path d="M${g.map(([a,b])=>a.toFixed(1)+','+b.toFixed(1)).join('L')}" fill="none" stroke="rgba(233,236,244,.5)" stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`).join('');
@@ -1997,11 +1998,11 @@ function renderSky(N,V){
       const all=until.filter(u=>u===Infinity).length,early=until.filter(u=>u<Infinity).sort((a,b)=>a-b);
       modelMsg=all===nm?`All ${nm} weather models keep it clear all night.`:all===0?`${nm===early.length?'All':early.length} of ${nm} weather models cloud over, the first by ${ncT(new Date(early[0]))}.`:`${all} of ${nm} weather models keep it clear all night; ${nm-all===1?'one clouds':'the rest cloud'} over from ${ncT(new Date(early[0]))}.`}}
   const mph=/^America\//.test(TZ()),gl=40; // gusts (km/h) that shake a small scope
-  const kinds=[['th','storm',h=>h.th],['rain','rain',h=>h.p>=40],['fog','fog',h=>h.fog],['wind','gusts',h=>h.g>=gl],['cloud','clouds',h=>h.v!=null&&h.v>=50]];
+  const kinds=[['th','storm',h=>h.th],['rain','rain',h=>h.p>=40],['fog','fog',h=>h.fog],['wind','gusts',h=>h.g>=gl]];
   const tags=[];for(const [ic,word,f] of kinds){let st=null;hz0.forEach((h,i)=>{const on=f(h);if(on&&st==null)st=i;if((!on||i===n-1)&&st!=null){const en=on?i:i-1;
       const g=Math.max(...hz0.slice(st,en+1).map(x=>x.g));tags.push({ic,a:hz0[st].a,b:hz0[en].b,txt:ic==='wind'?`gusts ${Math.round(mph?g/1.609:g)} ${mph?'mph':'km/h'}`:word});st=null}})}
   const st0=tags.filter(t=>t.ic==='th');const tags2=tags.filter(t=>t.ic!=='rain'||!st0.some(u=>t.a<u.b+H&&t.b>u.a-H));
-  const CW=($('#skyc')&&$('#skyc').clientWidth-32)||370,wOf=t=>(t.txt.length+11)*6.6+30;
+  const CW=($('#skyc')&&$('#skyc').clientWidth-32)||370,wOf=t=>34;
   const shown=[];for(const t of tags2){const w=wOf(t),half=w/2/CW*100,x=clamp(X((t.a+t.b)/2),half,100-half);const row=[0,1].find(r=>!shown.some(u=>u.row===r&&Math.abs(u.x-x)*CW/100<(u.w+w)/2+6));if(row==null||shown.length>=4)continue;shown.push({...t,x,row,w})}
   // the best window: the longest dark, clear, moon-down (or faint-moon) stretch, bracketed on the strip
   let bw='';{const ok=x=>x.dark&&(x.cloud==null||x.cloud<35)&&(x.moon<=0||N.ill<.2);let best=null,run=null;
@@ -2009,7 +2010,7 @@ function renderSky(N,V){
     if(best&&best.b-best.a>=90*60000&&best.b-best.a<(t1-t0)*.92){const bhr=d=>ncT(new Date(d));
       bw=`<span class="bw" style="left:${X(best.a).toFixed(1)}%;width:${(X(best.b)-X(best.a)).toFixed(1)}%"><em>Best ${bhr(best.a)}–${bhr(best.b)}</em></span>`}}
   const hr=d=>ncT(new Date(Math.round(d/H)*H));
-  const tagH=shown.map(t=>`<span class="wtag" style="left:${t.x.toFixed(1)}%;top:${t.row?36:12}px">${WICON[t.ic]}${t.txt} ${hr(t.a)}–${hr(t.b)}</span>`).join('');const rows2=shown.some(t=>t.row);
+  const tagH=shown.map(t=>`<span class="wtag ico" role="img" aria-label="${t.txt} ${hr(t.a)}–${hr(t.b)}" style="left:${t.x.toFixed(1)}%;top:${t.row?36:12}px">${WICON[t.ic]}</span>`).join('');const rows2=shown.some(t=>t.row);
   // hour marks every 2 h on the location's clock
   let h=Math.ceil(t0/9e5)*9e5;for(let k=0;k<8&&localMin(new Date(h))!==0;k++)h+=9e5;
   const hl=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',timeZone:TZ()}).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase());
@@ -4172,7 +4173,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v69';
+const APPV='anp-v70';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
