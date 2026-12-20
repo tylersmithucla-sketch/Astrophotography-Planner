@@ -1740,10 +1740,10 @@ function drawTL(svg,N,list,compact){
   let g=`<defs><linearGradient id="${gid}" x1="0" x2="1">${S.map(s=>`<stop offset="${((x(s.d.getTime())-ml)/cw).toFixed(4)}" stop-color="var(--twi)" stop-opacity="${tw(s).toFixed(3)}"/>`).join('')}</linearGradient></defs>`;
   g+=`<rect x="${ml}" y="${mt}" width="${cw}" height="${ch}" rx="8" fill="url(#${gid})"/>`;
   const min=+P.prefs.minAlt||30;
-  g+=`<rect x="${ml}" y="${y(min)}" width="${cw}" height="${y(0)-y(min)}" fill="var(--ink)" opacity=".035"/>`;
+  if(!compact){g+=`<rect x="${ml}" y="${y(min)}" width="${cw}" height="${y(0)-y(min)}" fill="var(--ink)" opacity=".035"/>`;
   [30,60,90].filter(a=>a!==min).forEach(a=>{g+=`<line x1="${ml}" x2="${ml+cw}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/>`});
   g+=`<line x1="${ml}" x2="${ml+cw}" y1="${y(min)}" y2="${y(min)}" stroke="var(--mute)" stroke-opacity=".55" stroke-dasharray="3 5"/>`;
-  [0,30,60,90].forEach(a=>{g+=`<text x="${ml-8}" y="${y(a)+4}" text-anchor="end">${a}°</text>`});
+  [0,30,60,90].forEach(a=>{g+=`<text x="${ml-8}" y="${y(a)+4}" text-anchor="end">${a}°</text>`})}
   if(hasCl){const cy=mt-22,sw=cw/(S.length-1);g+=`<rect x="${ml}" y="${cy}" width="${cw}" height="9" rx="4.5" fill="var(--surf2)"/><g clip-path="inset(0 round 4.5px)">`;
     S.forEach(s=>{if(s.cloud!=null&&s.cloud>2)g+=`<rect x="${Math.max(ml,x(s.d.getTime())-sw/2)}" y="${cy}" width="${sw+.6}" height="9" fill="var(--ink)" opacity="${(.12+s.cloud/100*.75).toFixed(2)}"/>`});
     g+=`</g><text x="${ml-8}" y="${cy+8}" text-anchor="end" style="font-size:11px">Cloud</text>`}
@@ -1753,7 +1753,18 @@ function drawTL(svg,N,list,compact){
   const mv=S.map(s=>s.moon);if(mv.some(a=>a>0)){g+=`<path d="${path(mv)}" fill="none" stroke="var(--moon)" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" opacity=".8"/>`;
     if(!compact){const k=mv.indexOf(Math.max(...mv));g+=`<text x="${clamp(x(S[k].d.getTime()),ml+20,ml+cw-20)}" y="${y(mv[k])-9}" text-anchor="middle" style="fill:var(--moon);font-size:11px">Moon</text>`}}
   const foc=list.some(e=>e.o.id===tlFocus)?tlFocus:null,order=list.map((e,i)=>[e,i]).sort((a,b)=>(a[0].o.id===foc)-(b[0].o.id===foc));
-  order.forEach(([e,i])=>{const d=path(e.alts),f=e.o.id===foc,dim=foc&&!f;
+  if(compact&&list.length===1){ // a small sky scene: your skyline as the floor, the arc bright only while it is usable, a tick at its highest point
+    const e=list[0],o=e.o,lat=+P.loc.lat,mk=hzMask(),lim=S.map((s,i)=>{const a=e.alts[i];return mk&&a>0?Math.max(min,hzAt(mk,azOf(o.ra,o.dec,s.lst,lat))):min});
+    const ptsA=e.alts.map((a,i)=>a>0?[x(S[i].d.getTime()),y(a)]:null);
+    g+=`<path d="${path(e.alts)}" fill="none" stroke="var(--ink)" stroke-opacity=".28" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/>`;
+    let seg='';ptsA.forEach((q,i)=>{const on=q&&S[i].dark&&e.alts[i]>=lim[i];if(on)seg+=(seg&&ptsA[i-1]&&S[i-1].dark&&e.alts[i-1]>=lim[i-1]?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)});
+    if(seg)g+=`<path d="${seg}" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const mk2=e.maxAlt>0&&e.tMax?e.alts.reduce((b,a,i)=>S[i].dark&&a>e.alts[b]?i:b,0):-1;
+    if(mk2>=0&&ptsA[mk2]){const q=ptsA[mk2];g+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="var(--ink)" stroke="var(--solid)" stroke-width="2"/><text x="${clamp(q[0],ml+14,ml+cw-14)}" y="${q[1]-11}" text-anchor="middle" style="fill:var(--ink);font-weight:600;font-size:12px">${Math.round(e.alts[mk2])}°</text>`}
+    // the skyline: what your trees and roofs hide, as a dark floor
+    const fl=S.map((s,i)=>{const a=e.alts[i];return [x(s.d.getTime()),y(mk&&a>0?hzAt(mk,azOf(o.ra,o.dec,s.lst,lat)):0)]});
+    g+=`<path d="M${ml},${y(0)}L${fl.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')}L${ml+cw},${y(0)}Z" fill="var(--solid)" opacity=".9"/>`}
+  else order.forEach(([e,i])=>{const d=path(e.alts),f=e.o.id===foc,dim=foc&&!f;
     g+=`<path d="${d}" fill="none" stroke="${COLS[i%5]}" stroke-width="${compact?3:f?4:2.5}" stroke-linejoin="round" stroke-linecap="round" opacity="${dim?.18:1}"/>`;
     if(!compact)g+=`<path d="${d}" fill="none" stroke="transparent" stroke-width="16" data-f="${esc(e.o.id)}" style="cursor:pointer;pointer-events:stroke"/>`});
   const now=Date.now(),nx=x(now),nIn=now>t0&&now<t1,nLeft=nx>ml+cw-40,npx=nLeft?nx-38:nx+4,npy=mt+ch-26;
@@ -4126,7 +4137,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v65';
+const APPV='anp-v66';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
