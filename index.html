@@ -3165,10 +3165,19 @@ function labItems(ann,W,H){const out=[];for(const a of ann||[]){if(!['ngc','ic',
     if(!n||!(x>=0&&x<=1&&y>=0&&y<=1)||out.some(o=>o.n===n))continue;out.push({n,x:+x.toFixed(4),y:+y.toFixed(4),r:+((+a.radius||0)/W).toFixed(4),k:a.type==='bright'?'s':'d'})}
   return [...out.filter(o=>o.k==='d').slice(0,30),...out.filter(o=>o.k==='s').slice(0,10)]}
 const labFits=p=>{const L=p.labels;return !!(L&&L.items&&L.items.length)&&(!L.wh||!p.w||!p.h||Math.abs(L.wh[0]/L.wh[1]-p.w/p.h)<.02)};
+// a scale bar, a "full Moon" for size and a north arrow, from the plate-solve (scale and rotation)
+function labKey(p,W,H,fs,sw,ts){const L=p.labels,c=L&&L.cal;if(!c||!(c.scale>0)||!L.wh)return '';
+  const asU=c.scale*L.wh[0]/W,fieldDeg=asU*W/3600,m=W*.035;let o='';
+  const opts=[[3600,'1°'],[1800,'30′'],[1200,'20′'],[600,'10′'],[300,'5′'],[120,'2′'],[60,'1′']],pick=opts.find(x=>x[0]/asU<=W*.28);
+  if(pick){const len=pick[0]/asU,y=H-m,x0=m;o+=`<path d="M${x0},${y-fs*.3}v${fs*.3}h${len}v${-fs*.3}" stroke="#e6ecff" stroke-width="${sw*1.6}"/><text x="${x0+len/2}" y="${y-fs*.45}" ${ts(fs*.8)} text-anchor="middle" class="st">${pick[1]}</text>`}
+  const moon=1860/asU;if(fieldDeg>=.9&&moon<W*.3)o+=`<circle cx="${W-m-moon/2}" cy="${H-m-moon/2}" r="${moon/2}" stroke="#e6ecff" stroke-width="${sw*1.2}" stroke-dasharray="${sw*4} ${sw*4}"/><text x="${W-m-moon/2}" y="${H-m-moon-fs*.25}" ${ts(fs*.8)} text-anchor="middle" class="st">Full Moon</text>`;
+  if(c.rot!=null&&!isNaN(+c.rot)){const cx=W-m-fs*1.2,cy=m+fs*1.6,r=fs*1.2,a=(+c.rot)*R,nx=cx+Math.sin(a)*r,ny=cy-Math.cos(a)*r,ex=cx+Math.sin(a-Math.PI/2)*r*.7,ey=cy-Math.cos(a-Math.PI/2)*r*.7;
+    o+=`<path d="M${cx},${cy}L${nx},${ny}M${cx},${cy}L${ex},${ey}" stroke="#e6ecff" stroke-width="${sw*1.4}" stroke-linecap="round"/><text x="${cx+(nx-cx)*1.35}" y="${cy+(ny-cy)*1.35+fs*.3}" ${ts(fs*.8)} text-anchor="middle" class="st">N</text><text x="${cx+(ex-cx)*1.45}" y="${cy+(ey-cy)*1.45+fs*.3}" ${ts(fs*.8)} text-anchor="middle" class="st">E</text>`}
+  return o}
 function labSvg(p){const L=p.labels;if(!labFits(p)||LS.get('anp.labhide'))return '';const W=p.w||1600,H=p.h||900,fs=W*.03,sw=W*.0018,ts=f=>`style="font-size:${f.toFixed(1)}px;stroke-width:${(f*.2).toFixed(1)}px"`;
   return `<svg class="vlab" viewBox="0 0 ${W} ${H}" aria-hidden="true">${L.items.map(o=>{const X=o.x*W,Y=o.y*H;
     if(o.k==='s'){const g=W*.008,l=W*.014;return `<path d="M${X-g-l},${Y}h${l}M${X+g},${Y}h${l}M${X},${Y-g-l}v${l}M${X},${Y+g}v${l}" stroke-width="${sw}"/><text x="${X+g+l*.6}" y="${Y-g-l*.4}" ${ts(fs*.8)} class="st">${esc(o.n)}</text>`}
-    const r=Math.max(o.r*W,W*.012),n=labTxt(o.n),tw=n.length*fs*.56,q=labPlace(X,Y,r,tw,fs,W,H);return `<circle cx="${X}" cy="${Y}" r="${r}" stroke-width="${sw}"/><text x="${q.x}" y="${q.y}" ${ts(fs)} text-anchor="middle">${esc(n)}</text>`}).join('')}</svg>`}
+    const r=Math.max(o.r*W,W*.012),n=labTxt(o.n),tw=n.length*fs*.56,q=labPlace(X,Y,r,tw,fs,W,H);return `<circle cx="${X}" cy="${Y}" r="${r}" stroke-width="${sw}"/><text x="${q.x}" y="${q.y}" ${ts(fs)} text-anchor="middle">${esc(n)}</text>`}).join('')}${labKey(p,W,H,fs,sw,ts)}</svg>`}
 const LABJOB=new Map();
 // send a 1600 px copy with hints (the target's position, the scale from the rig), then ask every few seconds until it is solved
 async function solveLabels(p){const c=SHOP.get();
@@ -3698,6 +3707,12 @@ function openPrint(){
 const CON_N=(s=>Object.fromEntries(s.split(',').map(x=>x.split(':'))))('And:Andromeda,Ant:Antlia,Aps:Apus,Aqr:Aquarius,Aql:Aquila,Ara:Ara,Ari:Aries,Aur:Auriga,Boo:Boötes,Cae:Caelum,Cam:Camelopardalis,Cnc:Cancer,CVn:Canes Venatici,CMa:Canis Major,CMi:Canis Minor,Cap:Capricornus,Car:Carina,Cas:Cassiopeia,Cen:Centaurus,Cep:Cepheus,Cet:Cetus,Cha:Chamaeleon,Cir:Circinus,Col:Columba,Com:Coma Berenices,CrA:Corona Australis,CrB:Corona Borealis,Crv:Corvus,Crt:Crater,Cru:Crux,Cyg:Cygnus,Del:Delphinus,Dor:Dorado,Dra:Draco,Equ:Equuleus,Eri:Eridanus,For:Fornax,Gem:Gemini,Gru:Grus,Her:Hercules,Hor:Horologium,Hya:Hydra,Hyi:Hydrus,Ind:Indus,Lac:Lacerta,Leo:Leo,LMi:Leo Minor,Lep:Lepus,Lib:Libra,Lup:Lupus,Lyn:Lynx,Lyr:Lyra,Men:Mensa,Mic:Microscopium,Mon:Monoceros,Mus:Musca,Nor:Norma,Oct:Octans,Oph:Ophiuchus,Ori:Orion,Pav:Pavo,Peg:Pegasus,Per:Perseus,Phe:Phoenix,Pic:Pictor,Psc:Pisces,PsA:Piscis Austrinus,Pup:Puppis,Pyx:Pyxis,Ret:Reticulum,Sge:Sagitta,Sgr:Sagittarius,Sco:Scorpius,Scl:Sculptor,Sct:Scutum,Ser:Serpens,Sex:Sextans,Tau:Taurus,Tel:Telescopium,Tri:Triangulum,TrA:Triangulum Australe,Tuc:Tucana,UMa:Ursa Major,UMi:Ursa Minor,Vel:Vela,Vir:Virgo,Vol:Volans,Vul:Vulpecula');
 const PL_KEYS=['t','sub','where','date','by','gear','desc'];
 const hm=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} h${m%60?` ${m%60} min`:''}`:`${m} min`};
+// rough distances in light-years (round figures), for the story under a photo
+const DIST_LY={M1:6500,M2:37500,M3:33900,M4:7200,M5:24500,M6:1600,M7:980,M8:4100,M10:14300,M11:6200,M12:16000,M13:22200,M15:33600,M16:7000,M17:5500,M20:5200,M22:10400,M27:1360,M31:2500000,M33:2700000,M35:2800,M36:4100,M37:4500,M38:4200,M41:2300,M42:1340,M43:1340,M44:610,M45:444,M46:5400,M47:1600,M48:2500,M50:3200,M51:31000000,M52:5200,M57:2300,M63:29000000,M64:24000000,M65:35000000,M66:35000000,M67:2700,M76:2500,M78:1600,M81:12000000,M82:12000000,M87:53000000,M92:26700,M94:16000000,M97:2030,M101:21000000,M103:8500,M104:29000000,M106:23500000};
+function farLine(t){if(!t)return '';const ly=DIST_LY[t.id];if(!ly)return '';
+  const n=ly>=1e6?`${+(ly/1e6).toFixed(ly>=1e7?0:1)} million`:ly>=1000?ly.toLocaleString('en-US'):String(ly),yr=new Date().getFullYear()-ly;
+  const pair=ly<1900?` — around ${yr}`:ly<12000?'':ly<300000?'':' — before our species existed';
+  return `About ${n} light-years away. The light in this photo left about ${n} years ago${pair}`}
 async function plaqueFor(p){
   const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigs().find(r=>r.id===c.rig);
   const pl=t&&t.type==='PL'?t.id.slice(7):!t&&PLANET[p.target]?p.target:null,title=t?(t.type==='CO'?t.name:shortName(t)||t.id):p.target;
@@ -3706,11 +3721,11 @@ async function plaqueFor(p){
   let desc='';try{const w=(t||pl)&&await Promise.race([t?wikiFor(t):PWIKI(pl),new Promise(r=>setTimeout(()=>r(null),6000))]);
     if(w&&w.x){const ss=w.x.match(/[^.!?]+[.!?]+(\s|$)/g)||[w.x];desc='';for(const s of ss){if((desc+s).length>240&&desc)break;desc+=s}desc=desc.trim()}}catch(e){}
   return {t:title,sub,where:P.plwhere||(P.loc&&P.loc.name)||'',date:nightLong(c&&c.date||p.date),by:P.name||'',
-    gear:[rg?rg.name:'',c&&c.sub&&c.count?hm(c.sub*c.count):''].filter(Boolean).join(' · '),desc}}
+    gear:[rg?rg.name:'',c&&c.sub&&c.count?hm(c.sub*c.count):''].filter(Boolean).join(' · '),desc,far:farLine(t)}}
 const collList=()=>PH.filter(p=>p.fin).sort((a,b)=>(b.fin.at||0)-(a.fin.at||0));
 async function setFin(p,fin){const q={...PH.find(x=>x.id===p.id)||p,fin,at:Date.now()};await savePhoto(q);syncSoon();return q}
 const plLines=pl=>[[pl.where,pl.date].filter(Boolean).join(' · '),[pl.by,pl.gear].filter(Boolean).join(' · ')].filter(Boolean);
-const plaqueHTML=pl=>`<b>${esc(pl.t)}</b>${pl.sub?`<span>${esc(pl.sub)}</span>`:''}${plLines(pl).map(l=>`<span>${esc(l)}</span>`).join('')}${pl.desc?`<i>${esc(pl.desc)}</i>`:''}`;
+const plaqueHTML=pl=>`<b>${esc(pl.t)}</b>${pl.sub?`<span>${esc(pl.sub)}</span>`:''}${pl.far?`<span>${esc(pl.far)}</span>`:''}${plLines(pl).map(l=>`<span>${esc(l)}</span>`).join('')}${pl.desc?`<i>${esc(pl.desc)}</i>`:''}`;
 // the label drawn to a canvas, for the plaque file and the book (x: context, l,t,w: box in px, u: 1 unit = body text size)
 const SANS='-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif',SERIF='Georgia,"Times New Roman",serif';
 function wrapText(x,s,w){const out=[];let line='';for(const word of String(s).split(/\s+/)){const tr=line?line+' '+word:word;if(x.measureText(tr).width>w&&line){out.push(line);line=word}else line=tr}if(line)out.push(line);return out}
@@ -4137,7 +4152,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v66';
+const APPV='anp-v67';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
