@@ -767,6 +767,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .skyc .cs .spk{position:absolute;top:2px;bottom:2px;width:24px;transform:translateX(-50%);background:radial-gradient(1.2px 1.2px at 30% 30%,var(--skt),transparent),radial-gradient(1px 1px at 70% 60%,var(--skt),transparent),radial-gradient(1px 1px at 45% 85%,var(--skt),transparent);opacity:.7;pointer-events:none}
 :root.red .skyc .lyr{filter:blur(9px) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.5)}
 .skyc .cs .wtag.ico{padding:4px;gap:0;background:rgba(0,0,0,.3)}.skyc .cs .wtag.ico svg{width:15px;height:15px}
+.albgh{margin:20px 0 8px;font:600 13px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3069,16 +3070,21 @@ const SOLAR=/^(moon|sun|mercury|venus|mars|jupiter|saturn|uranus|neptune)\b/i;
 const albKey=p=>{const t=findTarget(p.target);return t?t.id:String(p.target||'Unknown').trim()};
 const albKind=(t,key)=>{if(t){for(const [g,ts] of Object.entries(GROUP))if(ts.includes(t.type))return g;return 'other'}return SOLAR.test(key)?'sol':'other'};
 const ALBK=[['neb','Nebulae'],['gal','Galaxies'],['clu','Clusters'],['sol','Moon, Sun & planets'],['com','Comets'],['dbl','Double stars'],['other','Other']];
-function albums(list){const m=new Map();for(const p of list){const k=albKey(p);if(!m.has(k)){const t=findTarget(p.target);m.set(k,{k,t,ph:[],kind:albKind(t,k)})}m.get(k).ph.push(p)}return [...m.values()]}
+function albums(list){const m=new Map();for(const p of list){const k=albKey(p);if(!m.has(k)){const t=findTarget(p.target);m.set(k,{k,t,ph:[],kind:albKind(t,k)})}m.get(k).ph.push(p)}
+  const rate=p=>{const c=CAPS.find(x=>x.id===p.cap);return c&&+c.rating||0},lead=P.leads||{};
+  // each album: the lead photo first (your pin, else the top-rated, else the newest), then how it grew, oldest to newest
+  return [...m.values()].map(a=>{const chrono=a.ph.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')||(x.at||0)-(y.at||0));
+    const pin=chrono.find(q=>q.id===lead[a.k]),best=pin||chrono.slice().sort((x,y)=>rate(y)-rate(x)||(y.date||'').localeCompare(x.date||''))[0];
+    a.lead=best;a.pinned=!!pin;a.ph=[best,...chrono.filter(q=>q!==best)];a.last=chrono[chrono.length-1];return a})}
 const dShort=k=>fromKey(k).toLocaleDateString([],{month:'short',day:'numeric',timeZone:TZ()});
 const albName=a=>a.t?label(a.t):a.k.replace(/^./,c=>c.toUpperCase());
-const albLine=a=>{const n=a.ph.length,h=a.t?intFor(a.t.id):0;return [`${n} photo${n>1?'s':''}`,h>=600?fmtInt(h):'',dShort(a.ph[0].date)].filter(Boolean).join(' · ')};
+const albLine=a=>{const n=a.ph.length,h=a.t?intFor(a.t.id):0;return [`${n} photo${n>1?'s':''}`,h>=600?fmtInt(h):'',dShort(a.last.date)].filter(Boolean).join(' · ')};
 function albumsHTML(list){
   const all=albums(list);
   if(ALBUM){const a=all.find(x=>x.k===ALBUM);if(a){VLIST=a.ph;const [h,...rest]=a.ph;
     return `<div class="albv"><button type="button" class="albback" data-albback>‹ All photos</button>
     <button type="button" class="albhero" data-ph="${esc(h.id)}"><img src="${purl(h)}" alt=""><span><b>${esc(albName(a))}</b><small>${esc(albLine(a))}</small></span></button>
-    ${rest.length?`<div class="albgrid">${rest.map(p=>`<button type="button" class="albph" data-ph="${esc(p.id)}" aria-label="${esc(albName(a))}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(dShort(p.date))}</span></button>`).join('')}</div>`:''}
+    ${rest.length?`<h3 class="albgh">How it grew</h3><div class="albgrid">${rest.map(p=>`<button type="button" class="albph" data-ph="${esc(p.id)}" aria-label="${esc(albName(a))}, ${esc(p.date)}"><img src="${purl(p)}" alt="" loading="lazy"><span>${esc(dShort(p.date))}</span></button>`).join('')}</div>`:''}
     ${a.t?`<button type="button" class="linkb albtgt" data-albtgt="${esc(a.t.id)}">About ${esc(shortName(a.t)||a.t.id)} ›</button>`:''}</div>`}
     ALBUM=null}
   VLIST=null;
@@ -3094,7 +3100,7 @@ function recapHTML(){const now=new Date(),m=now.getMonth(),d=now.getDate();if(!(
   const ph=caps.filter(c=>c.kind!=='visual'),ids=new Set([...caps,...photos].map(c=>findTarget(c.target)?.id).filter(Boolean)),before=new Set(CAPS.filter(c=>(c.date||'')<yr).map(c=>findTarget(c.target)?.id).filter(Boolean));
   const nights=new Set([...caps,...photos].map(c=>c.date)).size,hrs=ph.reduce((a,c)=>a+(+c.sub||0)*(+c.count||0),0)/3600,fresh=[...ids].filter(i=>!before.has(i));
   const rate=p=>{const c=CAPS.find(x=>x.id===p.cap);return c?+c.rating||0:0},best=[...photos].sort((a,b)=>rate(b)-rate(a)||(b.date||'').localeCompare(a.date||'')),seen=new Set(),pick=[];
-  for(const p of best){const k=findTarget(p.target)?.id||p.target;if(seen.has(k))continue;seen.add(k);pick.push(p);if(pick.length>=6)break}
+  for(const p of best.sort((a,b)=>(P.leads&&P.leads[albKey(b)]===b.id)-(P.leads&&P.leads[albKey(a)]===a.id))){const k=findTarget(p.target)?.id||p.target;if(seen.has(k))continue;seen.add(k);pick.push(p);if(pick.length>=6)break}
   const bits=[`${nights} night${nights===1?'':'s'} out`,`${ids.size} object${ids.size===1?'':'s'}`];if(hrs>=.1)bits.push(`${hrs<10?hrs.toFixed(1):Math.round(hrs)} h of light collected`);
   return `<div class="recap panel"><b>Your ${yr} under the stars</b><span>${bits.join(' · ')}</span>${fresh.length&&before.size?`<small>New this year: ${fresh.slice(0,6).map(i=>esc(label(findTarget(i)))).join(', ')}${fresh.length>6?` and ${fresh.length-6} more`:''}</small>`:''}${pick.length?`<div class="rcstrip">${pick.map(p=>`<img src="${purl(p)}" alt="" data-ph="${esc(p.id)}">`).join('')}</div>`:''}</div>`}
 function renderPhotos(){
@@ -3118,7 +3124,7 @@ function viewerDetails(p,c,rg){
   if(c&&c.rating)add('★'.repeat(+c.rating),'Result');
   const fits=p.orig?`original ${(p.oext||'file').toUpperCase()} kept on this phone`:p.osha?'original kept in your GitHub sync':'';
   const orig=p.edit&&!p.edit.raw?(p.base||p.bsha?'The photo as it came in is kept':fits?fits[0].toUpperCase()+fits.slice(1):'Only this copy is saved'):(fits?'As it came in · '+fits:'As it came in');
-  return `<div class="vlabel" id="vlabel" aria-live="polite"></div><details class="vtech"><summary>Capture details</summary><div class="vdet">${kv.length?`<div class="vkv">${kv.join('')}</div>`:''}${c&&c.notes?`<p class="vnotes">${esc(c.notes)}</p>`:''}
+  return `<div class="vlabel" id="vlabel" aria-live="polite"></div><div style="text-align:center"><button type="button" class="linkb" id="vlead" hidden></button></div><details class="vtech"><summary>Capture details</summary><div class="vdet">${kv.length?`<div class="vkv">${kv.join('')}</div>`:''}${c&&c.notes?`<p class="vnotes">${esc(c.notes)}</p>`:''}
     <p class="vorig">${p.edit&&!p.edit.raw?'Edited in the studio · ':''}${orig}</p>${c?`<button class="btn sm" id="vedit">Edit details</button>`:''}</div></details>`}
 /* ---------- slideshow: your photos full screen, for a TV or a big monitor ---------- */
 let SLIDE=null;
@@ -3158,6 +3164,8 @@ function openViewer(id){
     body:`<div class="vimg" id="vbox" data-vid="${esc(p.id)}"><span class="vwrap"><img src="${purl(p,'full')}" alt="${esc(t?label(t):p.target)}">${labSvg(p)}</span></div>${list.length>1?`<p class="vnav">${i+1} of ${list.length}</p>`:''}${viewerDetails(p,c,rg)}`,
     foot:`<button class="tb" id="venh">${ico('enh')}Studio</button><button class="tb" id="vshare">${ico('share')}Share</button><button class="tb" id="vlab">${ico('lab')}${LABJOB.has(p.id)?'Finding…':labFits(p)&&!LS.get('anp.labhide')?'Hide labels':'Labels'}</button>${t?`<button class="tb" id="vtgt">${ico('tgt')}Target</button>`:''}<button class="tb del" id="vdel">${ico('del')}Delete</button>`});
   $('#venh').onclick=()=>openStudio(p.id);
+  {const k=albKey(p),box=$('#vlead');if(box){const a=albums(sortedPhotos()).find(x=>x.k===k);if(a&&a.ph.length>1){box.hidden=false;const is=a.lead&&a.lead.id===p.id;box.textContent=is?(a.pinned?'Lead photo ✓':'Lead photo (top rated)'):'Make this the lead photo';
+      box.onclick=()=>{P.leads=P.leads||{};if(is&&a.pinned)delete P.leads[k];else P.leads[k]=p.id;saveProfile();syncSoon();renderPhotos();toast(is&&a.pinned?'Lead photo reset':'Lead photo set');openViewer(p.id)}}}}
   plaqueFor(p).then(pl=>{const e=$('#vlabel'),x=$('#vbox');if(e&&x&&x.dataset.vid===p.id)e.innerHTML=plaqueHTML(pl)}).catch(()=>{});
   const ve=$('#vedit');if(ve)ve.onclick=()=>{closeSheet(true);if(view!=='log')location.hash='log';setTimeout(()=>{editing=c.id;editRet=p.id;fillForm(c);$('#formtitle').textContent='Edit details';$('#f-cancel').hidden=false;$('#f-del').hidden=false;scrollTo(0,0)},30)};
   $('#vshare').onclick=()=>sharePhoto(p);
@@ -4173,7 +4181,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v70';
+const APPV='anp-v71';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
