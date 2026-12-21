@@ -1766,7 +1766,7 @@ function drawTL(svg,N,list,compact){
     g+=`<path d="${path(e.alts)}" fill="none" stroke="var(--ink)" stroke-opacity=".28" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/>`;
     let seg='';ptsA.forEach((q,i)=>{const on=q&&S[i].dark&&e.alts[i]>=lim[i];if(on)seg+=(seg&&ptsA[i-1]&&S[i-1].dark&&e.alts[i-1]>=lim[i-1]?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)});
     if(seg)g+=`<path d="${seg}" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const mk2=e.maxAlt>0&&e.tMax?e.alts.reduce((b,a,i)=>S[i].dark&&a>e.alts[b]?i:b,0):-1;
+    const d0i=S.findIndex(x=>x.dark),mk2=e.maxAlt>0&&e.tMax&&d0i>=0?e.alts.reduce((b,a,i)=>S[i].dark&&a>e.alts[b]?i:b,d0i):-1;
     if(mk2>=0&&ptsA[mk2]){const q=ptsA[mk2];g+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="var(--ink)" stroke="var(--solid)" stroke-width="2"/><text x="${clamp(q[0],ml+14,ml+cw-14)}" y="${q[1]-11}" text-anchor="middle" style="fill:var(--ink);font-weight:600;font-size:12px">${Math.round(e.alts[mk2])}°</text>`}
     // the skyline: what your trees and roofs hide, as a dark floor
     const fl=S.map((s,i)=>{const a=e.alts[i];return [x(s.d.getTime()),y(mk&&a>0?hzAt(mk,azOf(o.ra,o.dec,s.lst,lat)):0)]});
@@ -1995,9 +1995,9 @@ function renderSky(N,V){
     if(gh)layerHTML+=`<i class="lyr hi" style="background:${gh}"></i>`;if(gl2)layerHTML+=`<i class="lyr lo" style="background:${gl2}"></i>`;
     // "3 of 4 models keep it clear": each model's own forecast through the dark hours
     const ds=S.filter(s=>s.dark&&s.w&&s.w.mc);if(ds.length>=6){const nm=ds[0].w.mc.length,until=[];
-      for(let m=0;m<nm;m++){const bad=ds.find(s=>s.w.mc[m]!=null&&s.w.mc[m]>=35);until.push(bad?bad.d.getTime():Infinity)}
-      const all=until.filter(u=>u===Infinity).length,early=until.filter(u=>u<Infinity).sort((a,b)=>a-b);
-      modelMsg=all===nm?`All ${nm} weather models keep it clear all night.`:all===0?`${nm===early.length?'All':early.length} of ${nm} weather models cloud over, the first by ${ncT(new Date(early[0]))}.`:`${all} of ${nm} weather models keep it clear all night; ${nm-all===1?'one clouds':'the rest cloud'} over from ${ncT(new Date(early[0]))}.`}}
+      for(let m=0;m<nm;m++){const have=ds.filter(s=>s.w.mc[m]!=null);if(have.length<ds.length*.6)continue;const bad=have.find(s=>s.w.mc[m]>=35);until.push(bad?bad.d.getTime():Infinity)}
+      const nm2=until.length,all=until.filter(u=>u===Infinity).length,early=until.filter(u=>u<Infinity).sort((a,b)=>a-b);
+      if(nm2>=2)modelMsg=all===nm2?`All ${nm2} weather models keep it clear all night.`:all===0?`${early.length===nm2?'All '+nm2:early.length+' of '+nm2} weather models cloud over, the first by ${ncT(new Date(early[0]))}.`:`${all} of ${nm2} weather models keep it clear all night; ${nm2-all===1?'one clouds':'the rest cloud'} over from ${ncT(new Date(early[0]))}.`}}
   const mph=/^America\//.test(TZ()),gl=40; // gusts (km/h) that shake a small scope
   const kinds=[['th','storm',h=>h.th],['rain','rain',h=>h.p>=40],['fog','fog',h=>h.fog],['wind','gusts',h=>h.g>=gl]];
   const tags=[];for(const [ic,word,f] of kinds){let st=null;hz0.forEach((h,i)=>{const on=f(h);if(on&&st==null)st=i;if((!on||i===n-1)&&st!=null){const en=on?i:i-1;
@@ -2006,8 +2006,8 @@ function renderSky(N,V){
   const CW=($('#skyc')&&$('#skyc').clientWidth-32)||370,wOf=t=>34;
   const shown=[];for(const t of tags2){const w=wOf(t),half=w/2/CW*100,x=clamp(X((t.a+t.b)/2),half,100-half);const row=[0,1].find(r=>!shown.some(u=>u.row===r&&Math.abs(u.x-x)*CW/100<(u.w+w)/2+6));if(row==null||shown.length>=4)continue;shown.push({...t,x,row,w})}
   // the best window: the longest dark, clear, moon-down (or faint-moon) stretch, bracketed on the strip
-  let bw='';{const ok=x=>x.dark&&(x.cloud==null||x.cloud<35)&&(x.moon<=0||N.ill<.2);let best=null,run=null;
-    S.forEach((x,i)=>{if(ok(x)){run=run||{a:x.d.getTime(),b:x.d.getTime()};run.b=x.d.getTime()+10*60000;if(!best||run.b-run.a>best.b-best.a)best=run}else run=null});
+  let bw='';{const ok=x=>x.dark&&(x.cloud==null||x.cloud<35)&&(x.moon<=0||N.ill<.2);let best=null,run=null;const stp=S.length>1?S[1].d-S[0].d:10*60000;
+    S.forEach((x,i)=>{if(ok(x)){run=run||{a:x.d.getTime(),b:x.d.getTime()};run.b=x.d.getTime()+stp;if(!best||run.b-run.a>best.b-best.a)best=run}else run=null});
     if(best&&best.b-best.a>=90*60000&&best.b-best.a<(t1-t0)*.92){const bhr=d=>ncT(new Date(d));
       bw=`<span class="bw" style="left:${X(best.a).toFixed(1)}%;width:${(X(best.b)-X(best.a)).toFixed(1)}%"><em>Best ${bhr(best.a)}–${bhr(best.b)}</em></span>`}}
   const hr=d=>ncT(new Date(Math.round(d/H)*H));
@@ -2489,7 +2489,9 @@ function route(){if(document.body.classList.contains('open'))closeDetail();let h
   if(/^t=/.test(h)){history.replaceState(null,'','#tonight');h='tonight'}view=VIEWS.includes(h)?h:'tonight';$('#topdate').hidden=view!=='tonight';{const T={events:'Upcoming',targets:'Targets',log:'Gallery'}[view];$('#ptitle').hidden=!T;if(T)$('#ptitle h1').textContent=T;$('#lphoto').hidden=view!=='log'}VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
 /* a "connect another device" link: #sync=... sets up GitHub sync and then goes on to the log */
 function takeSyncLink(){const m=/^#sync=([A-Za-z0-9+\/=_-]+)$/.exec(location.hash);if(!m)return false;
-  try{const v=JSON.parse(atob(m[1]));if(v&&v.t&&v.o&&v.r){LS.set('anp.gh',{token:v.t,owner:v.o,repo:v.r});history.replaceState(null,'',location.pathname+'#log');setTimeout(()=>{toast('Connected. Bringing in your photos and log…');ghSync()},600);return true}}catch(e){}
+  try{const v=JSON.parse(atob(m[1]));if(v&&v.t&&v.o&&v.r){history.replaceState(null,'',location.pathname+'#log');const old=LS.get('anp.gh');
+    if(!confirm(`Connect this device to sync with ${String(v.o).slice(0,60)}/${String(v.r).slice(0,60)}?${old&&old.token?'\n\nThis replaces the sync set up on this device.':''}\n\nOnly continue if you made this link yourself.`))return false;
+    LS.set('anp.gh',{token:v.t,owner:v.o,repo:v.r});setTimeout(()=>{toast('Connected. Bringing in your photos and log…');ghSync()},600);return true}}catch(e){}
   history.replaceState(null,'',location.pathname+'#log');return false}
 takeSyncLink();
 window.addEventListener('hashchange',route);
@@ -3135,6 +3137,7 @@ function startSlides(){
   { // best-rated photos lead (4 stars and up, one per object), then everyone else shuffled
     const seen=new Set(),top=[],rest=[];list.sort((a,b)=>rate(b)-rate(a));
     for(const p of list){const k=p.target;if(rate(p)>=4&&!seen.has(k)){seen.add(k);top.push(p)}else rest.push(p)}
+    for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
     list.length=0;list.push(...top,...rest)}
   const el=document.createElement('div');el.className='slides';el.setAttribute('role','dialog');el.setAttribute('aria-label','Slideshow');
   el.innerHTML='<img class="sa" alt=""><img class="sb" alt=""><div class="scap"><b></b><small></small></div><button type="button" class="sx" aria-label="Close slideshow">&times;</button>';
@@ -4181,7 +4184,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v71';
+const APPV='anp-v72';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
