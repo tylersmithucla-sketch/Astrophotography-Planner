@@ -3151,10 +3151,11 @@ function openSkyView(){
   el.innerHTML='<canvas></canvas><button type="button" class="svx" aria-label="Close">&times;</button><div class="svtop"><button type="button" id="svgyro">Use motion</button><button type="button" id="svstyle">Pictures</button><button type="button" id="svvr" aria-pressed="false">Split screen</button></div><div class="svinfo" hidden></div><div class="svbar"><div class="svseg" role="group" aria-label="Object size"><button type="button" data-b="1" aria-pressed="true">True size</button><button type="button" data-b="3" aria-pressed="false">×3</button><button type="button" data-b="10" aria-pressed="false">×10</button></div><label class="svt"><span id="svtl">Now</span><input type="range" id="svtime" min="-720" max="720" step="10" value="0" aria-label="Time"></label></div>';
   document.body.appendChild(el);document.body.classList.add('svopen');
   const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),info=el.querySelector('.svinfo');
-  const st={style:LS.get('anp.svstyle')||'pic',yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
+  const st={ty:180,tp:25,style:LS.get('anp.svstyle')||'pic',yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
   const lat=+P.loc.lat,obs=observer(),decl=(()=>{try{return magDecl(lat,+P.loc.lon,0,new Date().getFullYear()+new Date().getMonth()/12)}catch(e){return 0}})();
   let W=0,H=0,dpr=1,items=[],stars=[],figs=[],moon=null,planets=[];
   const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.src=heroUrl(o);IMG.set(o.id,i)}return i};
+  const SPR=new Map(),spriteFor=(o,im)=>{if(!(im.complete&&im.naturalWidth))return null;let c=SPR.get(o.id);if(c)return c;c=document.createElement('canvas');c.width=160;c.height=100;const x=c.getContext('2d');x.drawImage(im,0,0,160,100);x.globalCompositeOperation='destination-in';const m=x.createRadialGradient(80,50,8,80,50,50);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.7,'rgba(0,0,0,.85)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(0,0,160,100);SPR.set(o.id,c);return c};
   const heroFov=o=>clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25);
   const recompute=()=>{const d=new Date(Date.now()+st.off*60000),lst=lstAt(d);
     const aa=(ra,dec)=>({alt:altOf(ra,dec,lst,lat),az:azOf(ra,dec,lst,lat)});
@@ -3166,7 +3167,7 @@ function openSkyView(){
     el.querySelector('#svtl').textContent=st.off?`${st.off>0?'+':''}${(st.off/60).toFixed(st.off%60?1:0)} h`:'Now';
     st.dirty=true};
   const vec=(alt,az)=>{const a=alt*R,z=az*R;return [Math.cos(a)*Math.sin(z),Math.cos(a)*Math.cos(z),Math.sin(a)]};
-  const resize=()=>{dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';st.dirty=true};
+  const resize=()=>{dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';st.dirty=true};
   let hits=[];
   const drawView=(x0,w)=>{
     const cx=x0+w/2,cy=H/2,fp=(w/2)/Math.tan(st.fov/2*R),fwd=vec(st.pitch,st.yaw),rt=[Math.cos(st.yaw*R),-Math.sin(st.yaw*R),0],up=[-Math.sin(st.pitch*R)*Math.sin(st.yaw*R),-Math.sin(st.pitch*R)*Math.cos(st.yaw*R),Math.cos(st.pitch*R)];
@@ -3191,12 +3192,12 @@ function openSkyView(){
     // three ways to draw an object: its survey picture glowing on the sky, a planetarium chart symbol, or a soft coloured glow
     const TC={G:[255,214,150],GG:[255,214,150],EN:[255,110,120],SNR:[150,200,255],PN:[120,235,220],RN:[130,170,255],OC:[255,240,190],GC:[255,226,170],MW:[200,210,255],AST:[255,240,190],DS:[255,255,255]};
     let loaded=0;const near=v=>Math.hypot(v.p.x-cx,v.p.y-cy);
-    vis.sort((a,b)=>b.rx*b.ry-a.rx*a.ry);const order=st.style==='pic'?vis.slice().sort((a,b)=>near(a)-near(b)):vis,picOK=new Set(st.style==='pic'?order.slice(0,45).map(v=>v.it.o.id):[]);
+    vis.sort((a,b)=>b.rx*b.ry-a.rx*a.ry);const order=st.style==='pic'?vis.slice().sort((a,b)=>near(a)-near(b)):vis,picOK=new Set(st.style==='pic'?order.slice(0,28).map(v=>v.it.o.id):[]);
     vis.forEach(v=>{const {it,p:p1,rx,ry}=v,o=it.o,below=it.alt<0,col=TC[o.type]||[255,230,170],rgb=`${col[0]},${col[1]},${col[2]}`,rmax=Math.max(rx,ry);
       if(st.style==='pic'&&picOK.has(o.id)){
         // its own picture, at true size where that is big enough to see, never smaller than a small thumbnail so it still reads as an object
         const im=imgFor(o);const minPx=54,fwTrue=heroFov(o)*st.boost*pxPerDeg;let fw=fwTrue;const objPx=Math.max(rx,ry)*2;if(objPx<minPx)fw=fwTrue*(minPx/objPx);fw=Math.min(fw,Math.min(w,H)*1.6);const fh=fw*450/720;
-        if(im.complete&&im.naturalWidth){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=below?.25:.95;const m=ctx.createRadialGradient(p1.x,p1.y,0,p1.x,p1.y,Math.min(fw,fh*1.6)/2);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,1)');ctx.beginPath();ctx.ellipse(p1.x,p1.y,Math.min(fw,fh*1.6)/2,fh/2,0,0,7);ctx.clip();ctx.drawImage(im,p1.x-fw/2,p1.y-fh/2,fw,fh);ctx.restore();loaded++}
+        const sp=spriteFor(o,im);if(sp){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=below?.25:.95;ctx.drawImage(sp,p1.x-fw/2,p1.y-fh/2,fw,fh);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';loaded++}
         else{const g2=ctx.createRadialGradient(p1.x,p1.y,0,p1.x,p1.y,minPx/2);g2.addColorStop(0,`rgba(${rgb},.55)`);g2.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g2;ctx.beginPath();ctx.arc(p1.x,p1.y,minPx/2,0,7);ctx.fill()}}
       else if(st.style==='sym'||st.style==='pic'){
         ctx.strokeStyle=`rgba(${rgb},${below?.3:.9})`;ctx.fillStyle=`rgba(${rgb},${below?.3:.9})`;ctx.lineWidth=1.3;const r=Math.max(rmax,5),rr=Math.max(ry,4),rxx=Math.max(rx,4);
@@ -3217,7 +3218,9 @@ function openSkyView(){
     // the crosshair
     ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);ctx.stroke();
     ctx.restore()};
-  const frame=()=>{if(!SKYV)return;if(st.dirty){st.dirty=false;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);hits=[];
+  const frame=()=>{if(!SKYV)return;
+    {const dy=((st.ty-st.yaw+540)%360)-180,dp=st.tp-st.pitch;if(Math.abs(dy)>.03||Math.abs(dp)>.03){st.yaw=((st.yaw+dy*.2)%360+360)%360;st.pitch+=dp*.2;st.dirty=true}else if(dy||dp){st.yaw=st.ty;st.pitch=st.tp;st.dirty=true}}
+    if(st.dirty){st.dirty=false;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);hits=[];
       if(st.vr){drawView(0,W/2);drawView(W/2,W/2);ctx.fillStyle='#000';ctx.fillRect(W/2-1,0,2,H)}else drawView(0,W)}
     requestAnimationFrame(frame)};
   // looking around: drag, pinch or wheel to zoom, or the phone's motion
@@ -3225,12 +3228,12 @@ function openSkyView(){
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(pt.size===2){const [a,b]=[...pt.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}else pd=0});
   cv.addEventListener('pointermove',e=>{const q=pt.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;
     if(pt.size===2){const [a,b]=[...pt.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)st.fov=clamp(st.fov*pd/d,3,110);pd=d;moved+=9;st.dirty=true;return}
-    moved+=Math.abs(dx)+Math.abs(dy);if(st.gyro)return;const k=st.fov/(st.vr?W/2:W);st.yaw=((st.yaw-dx*k)%360+360)%360;st.pitch=clamp(st.pitch+dy*k,-89,89);st.dirty=true});
+    moved+=Math.abs(dx)+Math.abs(dy);if(st.gyro)return;const k=st.fov/(st.vr?W/2:W);st.yaw=((st.yaw-dx*k)%360+360)%360;st.pitch=clamp(st.pitch+dy*k,-89,89);st.ty=st.yaw;st.tp=st.pitch;st.dirty=true});
   cv.addEventListener('pointerup',e=>{pt.delete(e.pointerId);pd=0;if(moved<8){const x=e.clientX,y=e.clientY;let best=null,bd=1e9;hits.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y);if(d<h.r+18&&d<bd){bd=d;best=h}});
       if(best){const o=findTarget(best.id);st.sel=best.id;info.hidden=false;info.innerHTML=`<b>${esc(label(o))}</b><span>${esc(TYPES[o.type]||'')} · ${sizeTxt(o,true)} across${o.mag!=null?' · mag '+o.mag:''}</span><button type="button" class="svopen">Open</button>`;info.querySelector('.svopen').onclick=()=>{const id=best.id;close();openDetail(id)}}else{st.sel=null;info.hidden=true}st.dirty=true}});
   cv.addEventListener('pointercancel',e=>{pt.delete(e.pointerId);pd=0});
   cv.addEventListener('wheel',e=>{e.preventDefault();st.fov=clamp(st.fov*(e.deltaY>0?1.1:.9),3,110);st.dirty=true},{passive:false});
-  const onOri=e=>{const hd=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(hd==null||e.beta==null)return;st.yaw=((hd+decl)%360+360)%360;st.pitch=clamp(e.beta-90,-89,89);st.dirty=true};
+  const onOri=e=>{const hd=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(hd==null||e.beta==null)return;const ny=((hd+decl)%360+360)%360,np=clamp(e.beta-90,-89,89);if(Math.abs(((ny-st.ty+540)%360)-180)>.06||Math.abs(np-st.tp)>.06){st.ty=ny;st.tp=np}};
   el.querySelector('#svgyro').onclick=async()=>{const b=el.querySelector('#svgyro');
     try{if(st.gyro){removeEventListener('deviceorientation',onOri,true);removeEventListener('deviceorientationabsolute',onOri,true);st.gyro=false;b.textContent='Use motion';return}
       if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){toast('Motion access was declined');return}}
@@ -3244,7 +3247,7 @@ function openSkyView(){
   el.querySelector('.svx').onclick=close;document.addEventListener('keydown',key,true);addEventListener('resize',resize);
   SKYV={close};resize();recompute();frame();
   // start with something worth seeing: the best pick on screen, or the south
-  try{const top=(typeof curEvals!=='undefined'&&curEvals&&curEvals[0]&&curEvals[0].o)||null;if(top){const it=items.find(x=>x.o.id===top.id);if(it&&it.alt>0){st.yaw=it.az;st.pitch=clamp(it.alt,5,70)}}}catch(e){}}
+  try{const top=(typeof curEvals!=='undefined'&&curEvals&&curEvals[0]&&curEvals[0].o)||null;if(top){const it=items.find(x=>x.o.id===top.id);if(it&&it.alt>0){st.yaw=st.ty=it.az;st.pitch=st.tp=clamp(it.alt,5,70)}}}catch(e){}}
 /* ---------- slideshow: your photos full screen, for a TV or a big monitor ---------- */
 let SLIDE=null;
 function startSlides(){
@@ -4301,7 +4304,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v74';
+const APPV='anp-v75';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
