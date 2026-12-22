@@ -780,7 +780,7 @@ body.svopen{overflow:hidden}
 .skyvr .svseg{display:flex;gap:6px}.skyvr .svt{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.8);font-size:13px;width:min(420px,100%)}.skyvr .svt input{flex:1}.skyvr .svt span{min-width:44px;text-align:right}
 .skyvr .svinfo{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);display:flex;align-items:center;gap:12px;color:#fff;background:rgba(10,16,40,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;z-index:2;max-width:520px;margin:0 auto}
 .skyvr .svinfo[hidden]{display:none}.skyvr .svinfo b{font-size:16px}.skyvr .svinfo span{flex:1;color:rgba(255,255,255,.7);font-size:13px}
-.skyvr.vr .svbar,.skyvr.vr .svinfo,.skyvr.vr .svtop #svgyro{display:none}
+.skyvr.vr .svbar,.skyvr.vr .svinfo,.skyvr.vr .svtop #svgyro,.skyvr.vr .svtop #svguide{display:none}
 .skyvr .svtop{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 70px)}
 :root.red .skyvr canvas{filter:grayscale(1) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.7)}
 .skyvr .svtour{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);max-width:560px;margin:0 auto;color:#fff;z-index:3;padding:18px 18px 14px;border-radius:20px;background:linear-gradient(rgba(6,10,28,.0),rgba(6,10,28,.72) 28%);opacity:0;transform:translateY(14px);transition:opacity .8s .5s,transform .8s .5s;text-align:center}
@@ -789,6 +789,9 @@ body.svopen{overflow:hidden}
 .skyvr .svtour p{margin:8px 0 12px;min-height:3.2em;font-size:15px;line-height:1.5;color:rgba(255,255,255,.85);transition:opacity .35s}.skyvr .svtour p.out{opacity:0}
 .skyvr .svtr{display:flex;gap:8px;justify-content:center}.skyvr .svtr button{all:unset;cursor:pointer;color:#fff;font:500 14px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.16)}
 .skyvr.touring .svbar,.skyvr.touring .svtop{opacity:0;pointer-events:none}.skyvr.touring .svx{opacity:0;pointer-events:none}
+.skyvr .svlog{display:block;margin-bottom:6px;font:600 11px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#f0c24f;min-height:13px}
+.skyvr.bridge::after{content:"";position:absolute;inset:calc(env(safe-area-inset-top,0px) + 6px) 8px 8px;border-radius:28px;border:5px solid #262a34;box-shadow:inset 0 0 0 2px #596070,inset 0 0 46px rgba(0,0,0,.75),0 0 0 100vmax #05060a;pointer-events:none;z-index:2}
+.skyvr.bridge .svtour{bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:30px;right:30px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3154,21 +3157,25 @@ function viewerDetails(p,c,rg){
 let SKYV=null;
 function openSkyView(){
   if(SKYV)return;const el=document.createElement('div');el.className='skyvr';el.setAttribute('role','dialog');el.setAttribute('aria-label','Sky view');
-  el.innerHTML='<canvas></canvas><button type="button" class="svx" aria-label="Close">&times;</button><div class="svtop"><button type="button" id="svgyro">Use motion</button><button type="button" id="svvr" aria-pressed="false">Split screen</button></div><div class="svinfo" hidden></div><div class="svtour" hidden><b></b><p></p><div class="svtr"><button type="button" class="svback">Back to the sky</button><button type="button" class="svdet">Details</button></div></div><div class="svbar"><div class="svseg" role="group" aria-label="Object size"><button type="button" data-b="1" aria-pressed="true">True size</button><button type="button" data-b="3" aria-pressed="false">×3</button><button type="button" data-b="10" aria-pressed="false">×10</button></div><label class="svt"><span id="svtl">Now</span><input type="range" id="svtime" min="-720" max="720" step="10" value="0" aria-label="Time"></label></div>';
+  el.innerHTML='<canvas></canvas><button type="button" class="svx" aria-label="Close">&times;</button><div class="svtop"><button type="button" id="svguide">Tour</button><button type="button" id="svgyro">Use motion</button><button type="button" id="svvr" aria-pressed="false">Split screen</button></div><div class="svinfo" hidden></div><div class="svtour" hidden><small class="svlog"></small><b></b><p></p><div class="svtr"><button type="button" class="svback">Back to the sky</button><button type="button" class="svdet">Details</button><button type="button" class="svsnd" hidden>Sound on</button></div></div><div class="svbar"><div class="svseg" role="group" aria-label="Object size"><button type="button" data-b="1" aria-pressed="true">True size</button><button type="button" data-b="3" aria-pressed="false">×3</button><button type="button" data-b="10" aria-pressed="false">×10</button></div><label class="svt"><span id="svtl">Now</span><input type="range" id="svtime" min="-720" max="720" step="10" value="0" aria-label="Time"></label></div>';
   document.body.appendChild(el);document.body.classList.add('svopen');
   const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),info=el.querySelector('.svinfo');
-  const st={tour:null,roll:0,dwell:null,gaze:null,ty:180,tp:25,style:LS.get('anp.svstyle')||'pic',yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
+  const st={guide:null,snd:LS.get('anp.svsnd')!=='0',tour:null,roll:0,dwell:null,gaze:null,ty:180,tp:25,style:LS.get('anp.svstyle')||'pic',yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
   const lat=+P.loc.lat,obs=observer(),decl=(()=>{try{return magDecl(lat,+P.loc.lon,0,new Date().getFullYear()+new Date().getMonth()/12)}catch(e){return 0}})();
   let W=0,H=0,dpr=1,items=[],stars=[],figs=[],moon=null,planets=[];
   const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.src=heroUrl(o);IMG.set(o.id,i)}return i};
   const BIMG=new Map(),bodyImg=b=>{let e=BIMG.get(b);if(e)return e.im.complete&&e.im.naturalWidth?e.im:null;e={im:new Image()};BIMG.set(b,e);const go=w=>{if(w&&w.img){e.im.crossOrigin='anonymous';e.im.src=w.img}};if(WIKI['planet:'+b])go(WIKI['planet:'+b]);else PWIKI(b).then(go);return null};
-  const SPR=new Map(),spriteFor=(o,im,big)=>{if(!(im.complete&&im.naturalWidth))return null;const ck=o.id+(big?'#':'');let c=SPR.get(ck);if(c)return c;const SW=big?720:160,SH=big?450:100;c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d');x.drawImage(im,0,0,SW,SH);x.globalCompositeOperation='destination-in';const m=x.createRadialGradient(SW/2,SH/2,SH*.08,SW/2,SH/2,SH*.5);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.7,'rgba(0,0,0,.85)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(0,0,SW,SH);SPR.set(ck,c);return c};
+  const SPR=new Map(),spriteFor=(o,im,big)=>{if(!(im.complete&&im.naturalWidth))return null;const ck=o.id+(big?'#':'');let c=SPR.get(ck);if(c)return c;const SW=big?720:160,SH=big?450:100;c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d');x.drawImage(im,0,0,SW,SH);
+    // survey pictures are dim: stretch the levels so the object stands out from the sky, keeping the colour
+    try{const id=x.getImageData(0,0,SW,SH),d=id.data,hist=new Uint32Array(256);for(let k=0;k<d.length;k+=4)hist[Math.max(d[k],d[k+1],d[k+2])]++;const n=SW*SH;let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=n*.4){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=n*.004){hi=v;break}}hi=Math.max(hi,lo+24);
+      const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=255*Math.pow(clamp((v-lo)/(hi-lo),0,1),.75);for(let k=0;k<d.length;k+=4){const m=Math.max(d[k],d[k+1],d[k+2]),t=m?lut[m]/m:0;d[k]*=t;d[k+1]*=t;d[k+2]*=t}x.putImageData(id,0,0)}catch(e){}
+    x.globalCompositeOperation='destination-in';x.save();x.translate(SW/2,SH/2);x.scale(1,SH/SW);const m=x.createRadialGradient(0,0,SW*.14,0,0,SW*.5);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.75,'rgba(0,0,0,.8)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(-SW/2,-SW/2,SW,SW);x.restore();SPR.set(ck,c);return c};
   const heroFov=o=>clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25);
+  const poolOf=()=>{const ev=(typeof curEvals!=='undefined'&&curEvals||[]).map(e=>e.o).filter(o=>o&&o.ra!=null&&o.type!=='CO');return ev.length?ev:CAT.filter(o=>o.ra!=null&&o.mag!=null&&['G','EN','RN','PN','SNR'].includes(o.type)).sort((a,b)=>a.mag-b.mag)};
   let lstNow=0;const recompute=()=>{const d=new Date(Date.now()+st.off*60000),lst=lstAt(d);lstNow=lst;
     const aa=(ra,dec)=>({alt:altOf(ra,dec,lst,lat),az:azOf(ra,dec,lst,lat)});
     // only what Tonight recommends: the first few galaxies and nebulae, plus the planets
-    const ev=(typeof curEvals!=='undefined'&&curEvals||[]).map(e=>e.o).filter(o=>o&&o.ra!=null&&o.type!=='CO');
-    const pool=ev.length?ev:CAT.filter(o=>o.ra!=null&&o.mag!=null&&['G','EN','RN','PN','SNR'].includes(o.type)).sort((a,b)=>a.mag-b.mag);
+    const pool=poolOf();
     const GAL=['G','GG'],NEB=['EN','RN','SNR','PN'],pick=(ts,n)=>pool.filter(o=>ts.includes(o.type)).map(o=>({o,...aa(o.ra,o.dec)})).filter(x=>x.alt>-3).slice(0,n);
     items=[...pick(GAL,3),...pick(NEB,3)];
     stars=SKY.map(q=>({n:q[0],m:q[3],...aa(q[1],q[2])}));
@@ -3184,8 +3191,9 @@ function openSkyView(){
     const cx=x0+w/2,cy=H/2,fp=(w/2)/Math.tan(st.fov/2*R),fwd=vec(st.pitch,st.yaw),rt=[Math.cos(st.yaw*R),-Math.sin(st.yaw*R),0],up=[-Math.sin(st.pitch*R)*Math.sin(st.yaw*R),-Math.sin(st.pitch*R)*Math.cos(st.yaw*R),Math.cos(st.pitch*R)];
     const proj=(alt,az)=>{const d=vec(alt,az),z=d[0]*fwd[0]+d[1]*fwd[1]+d[2]*fwd[2];if(z<=.02)return null;return {x:cx+(d[0]*rt[0]+d[1]*rt[1]+d[2]*rt[2])/z*fp,y:cy-(d[0]*up[0]+d[1]*up[1]+d[2]*up[2])/z*fp,z}};
     const pxPerDeg=fp*R,red=document.documentElement.classList.contains('red');
-    ctx.save();ctx.beginPath();ctx.rect(x0,0,w,H);ctx.clip();if(st.roll){ctx.translate(cx,cy);ctx.rotate(st.roll*R);ctx.translate(-cx,-cy)}
+    ctx.save();ctx.beginPath();ctx.rect(x0,0,w,H);ctx.clip();
     const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02040c');g.addColorStop(1,'#0a1433');ctx.fillStyle=g;ctx.fillRect(x0,0,w,H);
+    if(st.roll){ctx.translate(cx,cy);ctx.rotate(st.roll*R);ctx.translate(-cx,-cy)}
     if(!st.tour){
     // the ground: a horizon line all the way round, dark below it
     const hz=[];for(let a=0;a<=360;a+=3){const q=proj(0,a);if(q)hz.push(q)}
@@ -3206,7 +3214,7 @@ function openSkyView(){
     if(x0===0)st.gaze=null;
     items.forEach(it=>{const o=it.o,p1=proj(it.alt,it.az);if(!p1||p1.x<x0-200||p1.x>x0+w+200||p1.y<-200||p1.y>H+200)return;const tourMe=st.tour&&st.tour.it===it;if(st.tour&&!tourMe&&st.tour.phase==='orbit')return;
       const trueW=heroFov(o)*st.boost*pxPerDeg,nq0=proj(Math.min(89.9,altOf(o.ra,o.dec+.3,lstNow,lat)),azOf(o.ra,o.dec+.3,lstNow,lat)),rot0=nq0?Math.atan2(nq0.x-p1.x,-(nq0.y-p1.y)):0;
-      if(tourMe&&st.tour.phase==='orbit'){const bs=spriteFor(o,imgFor(o),true);if(bs){ctx.save();ctx.translate(p1.x,p1.y);ctx.rotate(rot0);ctx.globalCompositeOperation='lighter';ctx.drawImage(bs,-trueW/2,-trueW*450/720/2,trueW,trueW*450/720);ctx.restore()}return}
+      if(tourMe&&st.tour.phase==='orbit'){const bs=spriteFor(o,imgFor(o),true),Dh=Math.max(H*.6,w*.62)*(st.tour.base/st.fov),Dw=Dh*1.6;ctx.save();ctx.translate(cx,cy);ctx.rotate(rot0);if(bs){ctx.globalCompositeOperation='lighter';ctx.drawImage(bs,-Dw/2,-Dh/2,Dw,Dh)}else{const gl=ctx.createRadialGradient(0,0,0,0,0,Dh/2);gl.addColorStop(0,'rgba(255,225,170,.45)');gl.addColorStop(1,'rgba(255,225,170,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,Dh/2,0,7);ctx.fill()}ctx.restore();return}
       const objPx=Math.max((o.a||1),(o.b||o.a||1))/60*st.boost*pxPerDeg;let fw=trueW;const minObj=Math.min(w,H)*.2;if(objPx<minObj)fw=trueW*(minObj/objPx);fw=Math.min(fw,Math.min(w,H)*2.2);const fh=fw*450/720;
       const nq=proj(Math.min(89.9,altOf(o.ra,o.dec+.3,lstNow,lat)),azOf(o.ra,o.dec+.3,lstNow,lat)),rot=nq?Math.atan2(nq.x-p1.x,-(nq.y-p1.y)):0;
       const sp=spriteFor(o,imgFor(o));ctx.save();ctx.translate(p1.x,p1.y);ctx.rotate(rot);
@@ -3248,18 +3256,38 @@ function openSkyView(){
     if(P0){const r=P0.km/12742;f.push(n==='Moon'?'About a quarter the width of Earth.':r>=1.5?`About ${r<10?r.toFixed(1):Math.round(r)}× the width of Earth.`:`About ${r.toFixed(2)}× the width of Earth.`);f.push(P0.see+'.')}
     return f};
   const startTour=it=>{if(st.tour||!it)return;const o=it.o,fv=clamp(heroFov(o)*st.boost*1.3,.5,60);
-    st.tour={it,phase:'warp',t0:performance.now(),dur:1500,from:{yaw:st.yaw,pitch:st.pitch,fov:st.fov},to:{yaw:it.az,pitch:clamp(it.alt,-80,85),fov:fv},saved:{yaw:st.yaw,pitch:st.pitch,fov:st.fov},streak:0,facts:it.body?bodyFacts(o.name):factsFor(o),fi:0,ft:0};
+    st.tour={it,phase:'warp',t0:performance.now(),dur:st.guide?2300:1500,from:{yaw:st.yaw,pitch:st.pitch,fov:st.fov,roll:st.roll},to:{yaw:it.az,pitch:clamp(it.alt,-80,85),fov:fv},saved:st.guide?st.guide.saved:{yaw:st.yaw,pitch:st.pitch,fov:st.fov},streak:0,every:st.guide?5200:7000,facts:it.body?bodyFacts(o.name):factsFor(o),fi:0,ft:0};
     if(it.body){const n=o.name;st.tour.to.fov=n==='Moon'?6:2.2;if(n==='Moon'){try{const ph=A.MoonPhase(new Date(Date.now()+st.off*60000));st.tour.wax=ph<180;st.tour.shade=(1-Math.cos(ph*R))/2;st.tour.facts.splice(1,0,`${Math.round(st.tour.shade*100)}% lit, ${st.tour.wax?'growing':'shrinking'}.`)}catch(e){}}}
+    {const g=st.guide,lg=tour.querySelector('.svlog');lg.textContent=g?`Stardate ${sdate()} · Warp ${3+Math.floor(Math.random()*5)} · ${g.i+1} of ${g.list.length}`:'';tour.querySelector('.svback').textContent=g?'End tour':'Back to the sky';tour.querySelector('.svdet').textContent=g?'Next':'Details';tour.querySelector('.svsnd').hidden=!g;if(g){if(g.i===0)humOn();whoosh()}}
     el.classList.add('touring');tour.querySelector('b').textContent=it.body?o.name:label(o);tour.querySelector('p').textContent=st.tour.facts[0]||'';tour.hidden=false;tour.classList.add('in');info.hidden=true;st.dwell=null;
     wikiFor(o).then(w=>{if(w&&w.x&&st.tour&&st.tour.it===it){const ss=w.x.match(/[^.!?]+[.!?]+(\s|$)/g)||[w.x];st.tour.facts.push(ss.slice(0,2).join('').trim())}}).catch(()=>{})};
   const endTour=()=>{if(!st.tour||st.tour.phase==='return')return;const t=st.tour;t.phase='return';t.t0=performance.now();t.dur=1100;t.from={yaw:st.yaw,pitch:st.pitch,fov:st.fov,roll:st.roll};t.to={...t.saved,roll:0};tour.classList.remove('in')};
   const tickTour=now=>{const t=st.tour;if(!t)return false;const k=clamp((now-t.t0)/t.dur,0,1),e=ease(k);
-    if(t.phase==='warp'||t.phase==='return'){const a=t.from,b=t.to;st.yaw=((a.yaw+shortest(a.yaw,b.yaw)*e)%360+360)%360;st.pitch=a.pitch+(b.pitch-a.pitch)*e;st.fov=Math.exp(Math.log(a.fov)+(Math.log(b.fov)-Math.log(a.fov))*e);t.streak=Math.sin(Math.PI*k)*(t.phase==='warp'?1:.6);if(t.phase==='return')st.roll=(a.roll||0)*(1-e);
+    if(t.phase==='warp'||t.phase==='return'){const a=t.from,b=t.to;st.yaw=((a.yaw+shortest(a.yaw,b.yaw)*e)%360+360)%360;st.pitch=a.pitch+(b.pitch-a.pitch)*e;st.fov=Math.exp(Math.log(a.fov)+(Math.log(b.fov)-Math.log(a.fov))*e);t.streak=Math.sin(Math.PI*k)*(t.phase==='warp'?(st.guide?1.3:1):.6);if(a.roll!=null&&t.phase!=='orbit')st.roll=a.roll*(1-e);
       if(k>=1){t.streak=0;if(t.phase==='warp'){t.phase='orbit';t.t0=now;t.ot=now;t.base=st.fov}else{st.tour=null;st.roll=0;st.ty=st.yaw;st.tp=st.pitch;el.classList.remove('touring');tour.hidden=true}}}
     else{const dt=(now-t.ot)/1000;t.ot=now;st.roll=(st.roll+dt*4)%360;st.fov=t.base*(1+.035*Math.sin((now-t.t0)/4200));
-      if(now-t.ft>7000){t.ft=now;const tx=t.facts[t.fi%t.facts.length],p=tour.querySelector('p');p.classList.add('out');setTimeout(()=>{p.textContent=tx;p.classList.remove('out')},350);t.fi++}}
+      if(st.guide&&now-t.t0>15500){nextGuide();return true}
+      if(now-t.ft>t.every){t.ft=now;const tx=t.facts[t.fi%t.facts.length],p=tour.querySelector('p');p.classList.add('out');setTimeout(()=>{p.textContent=tx;p.classList.remove('out')},350);t.fi++}}
     st.ty=st.yaw;st.tp=st.pitch;st.dirty=true;return true};
-  tour.querySelector('.svback').onclick=endTour;tour.querySelector('.svdet').onclick=()=>{const t=st.tour,id=t&&t.it.o.id;if(!id)return;close();if(t.it.body)openPlanet(id.slice(7));else openDetail(id)};
+  // the guided tour: pick the moment tonight when most of the best targets are up, then visit them one by one from the bridge
+  const sdate=()=>{const d=new Date(Date.now()+st.off*60000),y=d.getFullYear(),doy=Math.floor((d-new Date(y,0,0))/864e5);return `${(y%100)*100+Math.floor(doy/3.7)}.${d.getHours()}`};
+  let au=null,hum=null;const AC=window.AudioContext||window.webkitAudioContext;
+  const humOn=()=>{if(hum||!st.snd||!AC)return;try{au=au||new AC();au.resume&&au.resume();const g=au.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.045,au.currentTime+2);g.connect(au.destination);const os=[55,82.4,110.5].map((f,i)=>{const o=au.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=f;const l=au.createOscillator(),lg=au.createGain();l.frequency.value=.3+i*.17;lg.gain.value=1.2+i;l.connect(lg);lg.connect(o.frequency);l.start();o.connect(g);o.start();return [o,l]});hum={g,os}}catch(e){}};
+  const humOff=()=>{if(!hum)return;const h=hum;hum=null;try{h.g.gain.linearRampToValueAtTime(0,au.currentTime+.8);setTimeout(()=>h.os.forEach(([o,l])=>{try{o.stop();l.stop()}catch(e){}}),900)}catch(e){}};
+  const whoosh=()=>{if(!au||!st.snd)return;try{const n=au.sampleRate*2,b=au.createBuffer(1,n,au.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const sr=au.createBufferSource();sr.buffer=b;const f=au.createBiquadFilter();f.type='bandpass';f.Q.value=.8;const T=au.currentTime;f.frequency.setValueAtTime(250,T);f.frequency.exponentialRampToValueAtTime(3000,T+1.1);f.frequency.exponentialRampToValueAtTime(350,T+2.1);const g=au.createGain();g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.1,T+.9);g.gain.linearRampToValueAtTime(0,T+2.1);sr.connect(f);f.connect(g);g.connect(au.destination);sr.start()}catch(e){}};
+  const startGuide=()=>{if(st.tour)return;const obs=observer(),pool=poolOf().filter(o=>['G','GG','EN','RN','SNR','PN'].includes(o.type)).slice(0,10);
+    const score=off=>{const d=new Date(Date.now()+off*60000),lst=lstAt(d);let sc=0;pool.forEach((o,i)=>{const a=altOf(o.ra,o.dec,lst,lat);if(a>20)sc+=Math.min(a,65)/65/(1+i*.25)});return sc};
+    let best=0,bs=-1;for(let off=0;off<=720;off+=20){const d=new Date(Date.now()+off*60000);if(hz('Sun',d,obs).alt>-12)continue;const sc=score(off);if(sc>bs+1e-6){bs=sc;best=off}}
+    if(bs>=0){const now=hz('Sun',new Date(),obs).alt<=-12?score(0):-1;if(now<bs*.85&&best!==st.off){st.off=best;const sl=el.querySelector('#svtime');sl.value=best;sl.dispatchEvent(new Event('input'))}}
+    recompute();const order=new Map(poolOf().map((o,i)=>[o.id,i])),list=items.filter(x=>x.alt>12).sort((a,b)=>(order.get(a.o.id)??99)-(order.get(b.o.id)??99)).slice(0,5);
+    [...planets].filter(q=>q.alt>15).slice(0,2).forEach(q=>{const bi=bodyItem('planet:'+q.n);if(bi)list.push(bi)});
+    if(!list.length){toast('Nothing worth touring is up right now');return}
+    st.guide={list,i:0,saved:{yaw:st.yaw,pitch:st.pitch,fov:st.fov}};el.classList.add('bridge');startTour(list[0])};
+  const nextGuide=()=>{const g=st.guide;if(!g)return;g.i++;if(g.i>=g.list.length){endGuide();return}st.tour=null;startTour(g.list[g.i])};
+  const endGuide=()=>{if(!st.guide)return;humOff();endTour();st.guide=null;el.classList.remove('bridge')};
+  el.querySelector('#svguide').onclick=startGuide;
+  tour.querySelector('.svsnd').onclick=e=>{st.snd=!st.snd;LS.set('anp.svsnd',st.snd?'1':'0');e.target.textContent=st.snd?'Sound on':'Sound off';if(st.snd)humOn();else humOff()};
+  tour.querySelector('.svback').onclick=()=>{if(st.guide)endGuide();else endTour()};tour.querySelector('.svdet').onclick=()=>{if(st.guide){nextGuide();return}const t=st.tour,id=t&&t.it.o.id;if(!id)return;close();if(t.it.body)openPlanet(id.slice(7));else openDetail(id)};
   const frame=()=>{if(!SKYV)return;const now=performance.now();
     if(st.tour)tickTour(now);else{
       // gaze: hold the crosshair on an object to fly there
@@ -3293,8 +3321,8 @@ function openSkyView(){
   el.querySelector('#svvr').onclick=()=>{st.vr=!st.vr;el.querySelector('#svvr').setAttribute('aria-pressed',st.vr);el.classList.toggle('vr',st.vr);st.dirty=true;if(st.vr&&el.requestFullscreen)try{el.requestFullscreen().catch(()=>{})}catch(e){}};
   el.querySelector('.svseg').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;st.boost=+b.dataset.b;el.querySelectorAll('.svseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));st.dirty=true};
   el.querySelector('#svtime').oninput=e=>{st.off=+e.target.value;recompute()};
-  const key=e=>{if(e.key==='Escape'){e.stopPropagation();if(st.tour)endTour();else close()}};
-  const close=()=>{removeEventListener('resize',resize);removeEventListener('deviceorientation',onOri,true);removeEventListener('deviceorientationabsolute',onOri,true);document.removeEventListener('keydown',key,true);if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}el.remove();document.body.classList.remove('svopen');SKYV=null};
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();if(st.guide)endGuide();else if(st.tour)endTour();else close()}};
+  const close=()=>{humOff();removeEventListener('resize',resize);removeEventListener('deviceorientation',onOri,true);removeEventListener('deviceorientationabsolute',onOri,true);document.removeEventListener('keydown',key,true);if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}el.remove();document.body.classList.remove('svopen');SKYV=null};
   el.querySelector('.svx').onclick=close;document.addEventListener('keydown',key,true);addEventListener('resize',resize);
   SKYV={close,st,items:()=>items,bodies:()=>[moon,...planets].filter(Boolean)};window.__sky=SKYV;resize();recompute();frame();
   // start with something worth seeing: the first pick that is above the horizon
@@ -4355,7 +4383,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v79';
+const APPV='anp-v80';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
