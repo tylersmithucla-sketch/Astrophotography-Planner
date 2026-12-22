@@ -233,7 +233,7 @@ tbody tr:hover td{background:var(--surf)}
 .eptbl tbody tr{cursor:default}
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:40;display:none}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--solid);border-left:1px solid var(--line);border-radius:20px 0 0 20px;z-index:41;overflow-y:auto;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(40px + env(safe-area-inset-bottom,0px))}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--solid);border-left:1px solid var(--line);border-radius:20px 0 0 20px;z-index:41;overflow-y:auto;overflow-x:hidden;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(40px + env(safe-area-inset-bottom,0px))}
 .open .drawer{transform:none}
 .open .scrim{display:block}
 .drawer .x{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surf2);font-size:20px;line-height:1;z-index:2}
@@ -498,7 +498,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .top .tools{justify-content:flex-end}
 .backn{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}.tripbadge{font-size:12.5px;color:var(--ink);background:rgba(79,140,255,.16);border:1px solid rgba(79,140,255,.35);border-radius:99px;padding:3px 11px}.backn:not(:has(:not([hidden]))){display:none}
 .ghver{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--surf);font-size:14px}.ghver small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.ghver:focus-visible{outline:2px solid var(--acc)}
-#v-tonight .tpane[data-p=targets],#v-events .wrap,#v-log .wrap{position:relative}#v-tonight,#v-events,#v-log{overflow-x:clip}
+#v-tonight .tpane[data-p=targets],#v-events .wrap,#v-log .wrap{position:relative}#v-tonight,#v-events,#v-log{overflow-x:clip}main{position:relative}#v-events,#v-log,#v-targets,#v-tonight{min-height:calc(100dvh - var(--toph,56px))}#v-log .lpane[data-p=coll]{min-height:calc(100dvh - var(--toph,56px) - 170px)}.dpane{display:flow-root}.dpane[hidden]{display:none}
 .tchips{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:10px;margin:12px 0 2px;padding:2px 2px 4px}
 .tchip{all:unset;flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tchip .ti{width:60px;height:60px;border-radius:16px;overflow:hidden;background:var(--surf2) radial-gradient(1px 1px at 30% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),radial-gradient(1.4px 1.4px at 45% 75%,#fff,transparent),radial-gradient(1px 1px at 80% 20%,#fff,transparent);box-shadow:0 0 0 1px var(--line);transition:box-shadow .15s,transform .15s}
@@ -2448,6 +2448,10 @@ function openShoot(id){const o=findTarget(id);if(!o)return;const r=photoRig(),N=
     <p class="w4">A web page can’t steer the telescope itself, so Thule packs the coordinates and settings. In your telescope’s app, use Go to (or search by coordinates), enter these, and set the exposure and gain shown.</p>`});
   $('#shcopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Copied')}catch(e){toast('Couldn’t copy; select and copy the numbers above')}};
   $('#shplan').onclick=()=>{closeSheet&&closeSheet();openDetail(id)}}
+// show one of a target's tabs; if the tabs are pinned at the top, the new page starts right under them
+function dSel(pn){const dr=$('#drawer'),t=$('#dtabs'),was=[...dr.querySelectorAll('.dpane')].find(d=>!d.hidden&&dr.querySelectorAll('.dpane:not([hidden])').length===1),pin=was?was.offsetTop-t.offsetHeight-(parseFloat(getComputedStyle(dr).paddingTop)-18):0,stuck=pin>0&&dr.scrollTop>pin;dTab=pn;
+  t.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));dr.querySelectorAll('.dpane').forEach(d=>{d.hidden=d.dataset.p!==pn;d.style.minHeight=stuck?dr.clientHeight-t.offsetHeight+'px':''});
+  if(stuck)dr.scrollTop=pin;if(pn==='when'){const x=$('#dtl');requestAnimationFrame(()=>x._draw&&x._draw())}}
 function openDetail(id){
   const o=CAT.find(x=>x.id===id);if(!o)return;if(o.comet){const S=nightOf(nightKey).samples;cometSet(o,S[S.length>>1].d)}drawerId=id;drawerRig=drawerRig&&rigs().some(x=>x.id===drawerRig)?drawerRig:($('#rigsel').value||curRigId()||P.activeRig);
   const r=rigById(drawerRig),N=nightOf(nightKey),e=evalT(o,N,r),p=e.visual?null:plan(o,r,N,e),caps=capsFor(o.id),got=intFor(o.id);
@@ -2472,8 +2476,7 @@ function openDetail(id){
   <div class="dpane" data-p="about"><div class="about" id="dabout"><div class="skel" style="width:92%"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div></div>${factsHTML(o)}<p class="mute" style="margin:12px 0 0;font-size:13px">RA ${Math.floor(o.ra)}h ${pad((o.ra%1*60).toFixed(1).padStart(4,'0'))}m · Dec ${fmtDec(o.dec)} · ${o.mag!=null?'mag '+o.mag+' · ':''}${sizeTxt(o)}</p></div>
   <div class="dpane" data-p="log">${e.visual?'':`<h3>Your photos</h3><div class="pstrip">${photoTiles(photosFor(o.id))}<button class="padd" id="dphoto">+ Add photo</button></div>`}<h3>Your sessions</h3>${caps.length?`<ul class="list">${caps.sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<li><span><b>${esc(c.date)}</b> · ${c.kind==='visual'?`Visual · ${esc(c.eye||'')}${c.vsee?`, seeing ${esc(c.vsee)}/5`:''}`:`${esc(c.filter||'no filter')} · ${esc(c.count)} × ${esc(c.sub)}s, gain ${esc(c.gain||'—')}`}${c.notes?`<br><small>${esc(c.notes)}</small>`:''}</span><span class="r">${esc(c.rating)}/5</span></li>`).join('')}</ul>`:'<p class="mute">Not logged yet.</p>'}</div>
   <div class="dfoot"><button class="btn pri" id="dlog">${e.visual?'Log an observation':'Log a capture'}</button></div>`;
-  const dsel=pn=>{dTab=pn;dr.querySelectorAll('#dtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===pn));dr.querySelectorAll('.dpane').forEach(d=>d.hidden=d.dataset.p!==pn);if(pn==='when'){const t=$('#dtl');requestAnimationFrame(()=>t._draw&&t._draw())}};
-  dsel(dTab);$('#dtabs').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b){dsel(b.dataset.p);const t=$('#dtabs');if(dr.scrollTop>t.offsetTop)dr.scrollTop=t.offsetTop-0}};
+  dSel(dTab);$('#dtabs').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b)dSel(b.dataset.p)};
   fillRigSelect($('#drig'),drawerRig);
   $('#drig').onchange=ev=>{drawerRig=ev.target.value;openDetail(id)};
   dr.querySelectorAll('[data-rig]').forEach(b=>b.onclick=()=>{drawerRig=b.dataset.rig;const y=dr.scrollTop;openDetail(id);dr.scrollTop=y});
@@ -2520,11 +2523,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(D
 setInterval(()=>{if(!document.hidden&&WX.src==='live')loadWeather()},60*60000);
 
 /* ---------- routing and wiring ---------- */
-const VIEWS=['tonight','events','targets','log','setup'];let view='tonight';
+const DREW=new Set();const VIEWS=['tonight','events','targets','log','setup'];let view='tonight';
 function refresh(){
   $('#samplebar').hidden=!P.sample;{const w=$('#gosync-w');if(w)w.hidden=!!ghCfg()}$('#hidecap').checked=!!P.prefs.hideCap;
   syncMode();fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging');curEvals=[];
-  if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
+  DREW.add(view);if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
 }
 function route(){if(document.body.classList.contains('open'))closeDetail();let h=location.hash.slice(1);
   // #t=<id>: older widget links; open the main Tonight page
@@ -2549,22 +2552,26 @@ $('#nightdate').onchange=e=>{if(e.target.value){tripNow=null;nightKey=e.target.v
 /* pager(): drag between neighbouring pages (type filters, sub-tabs) like turning pages. The neighbour sits just
    off-screen and moves 1:1 with the finger; a release past a third of the width or a flick carries on and settles,
    otherwise both ease back; the ends rubber-band. o: keys(), cur(), el() current page, peek(k) neighbour element,
-   unpeek(k,el), go(k), ok() whether swiping is allowed now. */
+   unpeek(k,el), go(k), ok() whether swiping is allowed now. outer: at its ends, hand the swipe to the pager around it;
+   top(el): where the neighbour starts, if not level with el; now: settle at once instead of after two frames. */
+// a touch that starts on something that scrolls or drags sideways, or at the very edge (the phone's own back swipe), is not ours
+const swipeable=(e,area)=>{if(e.touches.length!==1||(window.visualViewport&&visualViewport.scale>1.05))return false;const x=e.touches[0].clientX;if(x<16||x>innerWidth-16)return false;
+ for(let n=e.target;n&&n!==area&&n.nodeType===1;n=n.parentElement){if(n.matches('.hscroll,input:not(.swipeok),textarea,.noswipe'))return false;const s=getComputedStyle(n);if(s.touchAction==='none'||(n.scrollWidth>n.clientWidth+4&&/auto|scroll/.test(s.overflowX)))return false}return true};
 function pager(area,o){area.style.touchAction='pan-y';const GAP=24,ease='cubic-bezier(.22,.75,.3,1)';
  let sx=null,sy=0,lock=null,dx=0,lt=0,lx=0,v=0,busy=false,nb={},el=null;
  const nk=d=>{const ks=o.keys(),i=ks.indexOf(o.cur()),j=i+d;return j>=0&&j<ks.length?ks[j]:null};
  const W=()=>el.offsetWidth+GAP;
  const peek=d=>{const k=nk(d);if(!k)return null;const g=o.peek(k);if(!g)return null;
-   Object.assign(g.style,{position:'absolute',top:el.offsetTop+'px',left:el.offsetLeft+'px',width:el.offsetWidth+'px',margin:'0',pointerEvents:'none',willChange:'transform'});return {k,g}};
+   Object.assign(g.style,{position:'absolute',top:(o.top?o.top(el):el.offsetTop)+'px',left:el.offsetLeft+'px',width:el.offsetWidth+'px',margin:'0',pointerEvents:'none',willChange:'transform'});return {k,g}};
  const place=(x,tr)=>{el.style.transition=tr||'none';el.style.transform=x?`translate3d(${x}px,0,0)`:'';for(const d of [1,-1])if(nb[d]){nb[d].g.style.transition=tr||'none';nb[d].g.style.transform=`translate3d(${x+d*W()}px,0,0)`}};
  const reset=g=>{for(const p of ['position','top','left','width','margin','pointerEvents','willChange','transform','transition'])g.style[p]=''};
  const drop=d=>{const n=nb[d];if(!n)return;delete nb[d];reset(n.g);o.unpeek(n.k,n.g)};
  const done=()=>{drop(1);drop(-1);reset(el);busy=false};
- area.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||(o.ok&&!o.ok())||e.target.closest('.hscroll,input,select,textarea,.noswipe')){sx=null;return}
+ area.addEventListener('touchstart',e=>{if(busy||(o.ok&&!o.ok())||!swipeable(e,area)){sx=null;return}
    const t=e.touches[0];sx=lx=t.clientX;sy=t.clientY;lt=e.timeStamp;lock=null;dx=0;v=0},{passive:true});
- area.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
+ area.addEventListener('touchmove',e=>{if(sx==null)return;if(!lock&&e.swiped){sx=null;return}const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
    if(!lock){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lock=Math.abs(mx)>Math.abs(my)*1.2?'x':'y';
-     if(lock==='x'){el=o.el();if(!el){lock='y';return}el.style.willChange='transform';nb={};const a=peek(1),b=peek(-1);if(a)nb[1]=a;if(b)nb[-1]=b;sx+=Math.sign(mx)*8}}
+     if(lock==='x'){el=o.el();if(!el||(o.outer&&!nk(mx<0?1:-1))){lock='y';return}e.swiped=true;el.style.willChange='transform';nb={};const a=peek(1),b=peek(-1);if(a)nb[1]=a;if(b)nb[-1]=b;sx+=Math.sign(mx)*8}}
    if(lock!=='x')return;const m=t.clientX-sx,dt=e.timeStamp-lt;if(dt>0)v=.6*((t.clientX-lx)/dt)+.4*v;lx=t.clientX;lt=e.timeStamp;
    dx=nb[m<0?1:-1]?m:m/(1+Math.abs(m)/90)*.55;place(dx)},{passive:true});
  const end=()=>{if(sx==null)return;sx=null;if(lock!=='x'){lock=null;return}lock=null;
@@ -2572,24 +2579,55 @@ function pager(area,o){area.style.touchAction='pan-y';const GAP=24,ease='cubic-b
    if(!go){const ms=Math.round(Math.min(380,Math.max(240,Math.abs(dx)*1.6)));place(0,`transform ${ms}ms ${ease}`);setTimeout(done,ms+20);return}
    const ms=Math.round(Math.min(420,Math.max(200,(w-Math.abs(dx))/Math.max(.9,Math.abs(v))*1.7)));place(-d*w,`transform ${ms}ms ${ease}`);
    setTimeout(()=>{const y=scrollY;drop(-d);const keep=nb[d];delete nb[d];reset(el);el.style.transition='none';
-     if(keep){keep.g.style.transition='none'}o.go(n.k);scrollTo(0,y);
+     if(keep){keep.g.style.transition='none'}if(o.now){if(keep)reset(keep.g);reset(el);o.go(n.k);busy=false;return}o.go(n.k);scrollTo(0,y);
      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(keep){reset(keep.g);o.unpeek(keep.k,keep.g)}reset(el);busy=false}))},ms)};
  area.addEventListener('touchend',end,{passive:true});area.addEventListener('touchcancel',()=>{if(sx==null)return;dx=0;v=0;end()},{passive:true})}
 /* sub-tab pages that already exist in the page (hidden until chosen) */
-function tabPager(area,tabs,panes,go,ok){pager(area,{ok,
+function tabPager(area,tabs,panes,go,ok,more){pager(area,{ok,
   keys:()=>[...document.querySelectorAll(tabs+' button')].filter(b=>!b.hidden).map(b=>b.dataset.p),
   cur:()=>{const b=document.querySelector(tabs+' button[aria-selected=true]');return b&&b.dataset.p},
   el:()=>[...document.querySelectorAll(panes)].find(p=>!p.hidden),
   peek:k=>{const p=document.querySelector(`${panes}[data-p="${k}"]`);if(p)p.hidden=false;return p},
   unpeek:(k,p)=>{const b=document.querySelector(`${tabs} button[data-p="${k}"]`);p.hidden=!(b&&b.getAttribute('aria-selected')==='true')},
-  go:k=>{go(k);const b=document.querySelector(`${tabs} button[data-p="${k}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}})}
+  go:k=>{go(k);const b=document.querySelector(`${tabs} button[data-p="${k}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})},...more})}
 {const pane=document.querySelector('#v-tonight .tpane[data-p=targets]'),pk=$('#picks');const btns=()=>[...document.querySelectorAll('#typeseg button')].filter(b=>!b.hidden);
- pager(pane,{keys:()=>btns().map(b=>b.dataset.t),cur:()=>typeF,el:()=>typeF==='pla'?$('#planets'):pk,
+ pager(pane,{outer:true,keys:()=>btns().map(b=>b.dataset.t),cur:()=>typeF,el:()=>typeF==='pla'?$('#planets'):pk,
   peek:k=>{if(!PICKS_HTML)return null;const pl=k==='pla',g=document.createElement(pl?'ul':'ol');g.className=pl?'list':pk.className;if(pl)g.id='planets';g.setAttribute('aria-hidden','true');g.innerHTML=pl?$('#planets').innerHTML:PICKS_HTML(k).replace(/loading="lazy"/g,'loading="eager"');pane.appendChild(g);return g},
   unpeek:(k,g)=>g.remove(),
   go:k=>{const b=btns().find(x=>x.dataset.t===k);b.click();b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}})}
-tabPager(document.querySelector('#v-events .wrap'),'#usub','#v-events .upane',k=>setUPane(k));
-tabPager(document.querySelector('#v-log .wrap'),'#lsub','#v-log .lpane',k=>setLPane(k),()=>lPane!=='add');
+tabPager($('#v-events'),'#usub','#v-events .upane',k=>setUPane(k),null,{outer:true});
+tabPager($('#v-log'),'#lsub','#v-log .lpane',k=>setLPane(k),()=>lPane!=='add'&&!inAlbum(),{outer:true});
+const inAlbum=()=>lPane==='photos'&&!!document.querySelector('#pgrid .albv');
+// Collection: Digital and Purchased
+pager(document.querySelector('#v-log .lpane[data-p=coll]'),{outer:true,now:true,keys:()=>['dig','buy'],cur:()=>collTab,el:()=>$(collTab==='buy'?'#buybox':'#collbox'),
+ peek:k=>{const g=$(k==='buy'?'#buybox':'#collbox');g.hidden=false;if(!g.innerHTML)k==='buy'?renderBuys():renderColl();return g},unpeek:(k,g)=>{g.hidden=k!==collTab},go:k=>setCollTab(k)});
+// the four main tabs: swiping past the last of a screen's own tabs carries on to the next one
+{const DRAW={tonight:()=>renderTonight(),events:()=>renderEvents(),targets:()=>renderTargets(),log:()=>renderLog()},sec=k=>$('#v-'+k);
+ pager(document.querySelector('main'),{now:true,ok:()=>!!DRAW[view]&&!document.body.classList.contains('open')&&!(view==='log'&&(lPane==='add'||inAlbum())),keys:()=>Object.keys(DRAW),cur:()=>view,el:()=>sec(view),
+  top:el=>el.offsetTop+scrollY,peek:k=>{const g=sec(k);g.hidden=false;if(!DREW.has(k)){DREW.add(k);DRAW[k]()}return g},unpeek:(k,g)=>{g.hidden=k!==view},go:k=>{history.pushState(null,'','#'+k);route()}});
+ // draw the neighbours once, while nothing else is happening, so the first swipe shows them right away
+ const idle=()=>{const k=Object.keys(DRAW).find(k=>!DREW.has(k));if(!k||document.hidden)return;DREW.add(k);try{DRAW[k]()}catch(e){}setTimeout(idle,900)};if(matchMedia('(pointer:coarse)').matches)setTimeout(idle,4000)}
+// a target's Plan, When, About and Log
+tabPager($('#drawer'),'#dtabs','#drawer .dpane',k=>dSel(k),null,{now:true,top:el=>Math.max(el.offsetTop,$('#drawer').scrollTop+$('#dtabs').getBoundingClientRect().bottom)});
+/* flick(): one thing at a time, drawn afresh on each step (a photo, a planet, a night). It follows the finger, slides away, and the next slides in. o: ok(), el(), can(d), go(d) */
+function flick(area,o){area.style.touchAction='pan-y pinch-zoom';let sx=null,sy=0,lock=null,dx=0,t0=0,busy=false;
+ const put=(e,x,op,tr)=>{e.style.transition=tr?`transform ${tr}ms cubic-bezier(.22,.75,.3,1),opacity ${tr}ms`:'none';e.style.transform=x?`translate3d(${x}px,0,0)`:'';e.style.opacity=op===1?'':op},clear=e=>{for(const p of ['transition','transform','opacity'])e.style[p]=''};
+ area.addEventListener('touchstart',e=>{sx=null;if(busy||!o.ok()||!swipeable(e,area))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;t0=e.timeStamp;lock=null;dx=0},{passive:true});
+ area.addEventListener('touchmove',e=>{if(sx==null)return;if(e.touches.length>1){const x=lock==='x'&&o.el();sx=null;if(x)clear(x);return}const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
+   if(!lock){if(Math.abs(mx)<8&&Math.abs(my)<8)return;lock=Math.abs(mx)>Math.abs(my)*1.2?'x':'y'}if(lock!=='x')return;e.swiped=true;dx=o.can(mx<0?1:-1)?mx:mx/(1+Math.abs(mx)/90)*.55;const x=o.el();if(x)put(x,dx,1)},{passive:true});
+ const end=e=>{if(sx==null)return;sx=null;if(lock!=='x')return;const x=o.el(),d=dx<0?1:-1,w=area.offsetWidth,fast=Math.abs(dx)/Math.max(1,e.timeStamp-t0)>.35;if(!x)return;busy=true;
+   if(e.type==='touchcancel'||!o.can(d)||!(Math.abs(dx)>w*.25||(fast&&Math.abs(dx)>24))){put(x,0,1,240);setTimeout(()=>{clear(x);busy=false},260);return}
+   put(x,-d*w*.7,0,150);setTimeout(()=>{clear(x);o.go(d);const n=o.el();if(!n){busy=false;return}put(n,d*w*.35,0);n.getBoundingClientRect();put(n,0,1,240);setTimeout(()=>{clear(n);busy=false},260)},150)};
+ area.addEventListener('touchend',end,{passive:true});area.addEventListener('touchcancel',end,{passive:true})}
+{const nb=(l,c,d)=>{const i=l.indexOf(c);return i<0?null:l[i+d]};
+ // nights, on the date at the top of Tonight
+ flick($('#topdate'),{ok:()=>true,el:()=>$('#topdate .ndate'),can:()=>true,go:d=>shift(d)});$('#nightdate').classList.add('swipeok');
+ // planets that are up, and the photos in the viewer
+ const pl=d=>nb(PLAN.filter(p=>p.up).map(p=>p.b),$('#sht').textContent,d),is=c=>$('#sheet').classList.contains(c);
+ flick($('#sbody'),{ok:()=>is('planetv')||is('viewer'),el:()=>is('viewer')?$('#vbox .vwrap')||$('#vbox'):$('#sbody').firstElementChild&&$('#sbody'),can:d=>is('viewer')?viewerStep(0)>1:!!pl(d),go:d=>is('viewer')?viewerStep(d):openPlanet(pl(d))});
+ // from one album to the next
+ const al=d=>{const all=albums(sortedPhotos());return nb(ALBK.flatMap(([g])=>all.filter(a=>a.kind===g).map(a=>a.k)),ALBUM,d)};
+ flick($('#pgrid'),{ok:()=>inAlbum(),el:()=>$('#pgrid .albv'),can:d=>!!al(d),go:d=>{ALBUM=al(d);renderPhotos();scrollTo(0,0)}})}
 $('#planets').addEventListener('click',e=>{const li=e.target.closest('[data-planet]');if(li)openPlanet(li.dataset.planet)});$('#planets').addEventListener('keydown',e=>{const li=e.target.closest('[data-planet]');if(li&&e.key==='Enter')openPlanet(li.dataset.planet)});
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
 $('#rigsel').onchange=e=>{if(!e.target.value)return;if(MODE()==='visual')P.activeVisual=e.target.value;else P.activeRig=e.target.value;saveProfile();refresh()};
@@ -3399,9 +3437,11 @@ function startSlides(){
   const vis=()=>{if(!document.hidden&&!wl)wake()};
   document.addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
   el.addEventListener('mousemove',poke);el.addEventListener('click',e=>{if(e.target.closest('.sx')){close();return}const r=el.getBoundingClientRect();show(i+(e.clientX<r.left+r.width/3?-1:1));play();poke()});
+  let tx=null;el.addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null},{passive:true});el.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>40){show(i+(d<0?1:-1));play();poke()}},{passive:true});
   SLIDE={close};show(0);play();wake();poke();
   try{if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}
   document.addEventListener('fullscreenchange',function f(){if(!document.fullscreenElement){document.removeEventListener('fullscreenchange',f);if(SLIDE)close()}})}
+let viewerStep=()=>0;
 function openViewer(id){
   const list=VLIST&&VLIST.some(x=>x.id===id)?VLIST:sortedPhotos(),i=list.findIndex(p=>p.id===id),p=PH.find(x=>x.id===id)||list[i];if(!p)return;
   const t=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),rg=c&&rigById(c.rig);
@@ -3423,9 +3463,7 @@ function openViewer(id){
     catch(e){toast((e&&e.message)||'Couldn’t label this photo');if(shows())$('#vlab').lastChild.textContent='Labels'}};
   if(t)$('#vtgt').onclick=()=>{closeSheet(true);openDetail(t.id)};
   $('#vdel').onclick=async()=>{if(!confirm('Delete this photo from Thule? Its log entry stays.'))return;await deletePhoto(p);closeSheet(true);renderLog();if(drawerId)openDetail(drawerId);toast('Photo deleted')};
-  const box=$('#vbox');let x0=null;
-  box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
-  box.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60&&list.length>1){const j=(i+(dx<0?1:-1)+list.length)%list.length;openViewer(list[j].id)}});
+  viewerStep=d=>{if(d&&list.length>1)openViewer(list[(i+d+list.length)%list.length].id);return list.length};
 }
 /* ---------- object labels: astrometry.net, through the Thule Worker (worker/worker.js) ---------- */
 // "NGC 1976 / M 42" made short, and matched to the catalogue where it can be
@@ -4430,7 +4468,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v89';
+const APPV='anp-v90';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
