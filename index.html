@@ -3234,7 +3234,11 @@ function openSkyView(){
     if(x0===0)st.gaze=null;
     items.forEach(it=>{const o=it.o,p1=proj(it.alt,it.az);if(!p1||p1.x<x0-200||p1.x>x0+w+200||p1.y<-200||p1.y>H+200)return;const tourMe=st.tour&&st.tour.it===it;if(st.tour&&!tourMe&&st.tour.phase==='orbit')return;
       const trueW=heroFov(o)*st.boost*pxPerDeg,nq0=proj(Math.min(89.9,altOf(o.ra,o.dec+.3,lstNow,lat)),azOf(o.ra,o.dec+.3,lstNow,lat)),rot0=nq0?Math.atan2(nq0.x-p1.x,-(nq0.y-p1.y)):0;
-      if(tourMe&&st.tour.phase==='orbit'){const bs=spriteFor(o,imgBig(o),true)||spriteFor(o,imgFor(o)),Dh=Math.max(H*.6,w*.62)*(st.tour.base/st.fov),Dw=Dh*1.6;ctx.save();ctx.translate(cx,cy);ctx.rotate(rot0);if(bs){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=st.tour.arr??1;ctx.drawImage(bs,-Dw/2,-Dh/2,Dw,Dh);ctx.globalAlpha=1}else{const gl=ctx.createRadialGradient(0,0,0,0,0,Dh/2);gl.addColorStop(0,'rgba(255,225,170,.45)');gl.addColorStop(1,'rgba(255,225,170,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,Dh/2,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='13px -apple-system,sans-serif';ctx.textAlign='center';ctx.fillText(imgBig(o).failed?'No picture available':'Loading picture…',0,Dh/2+26)}ctx.restore();return}
+      if(tourMe&&st.tour.phase!=='return'){const T=st.tour,bs=spriteFor(o,imgBig(o),true),orb=T.phase==='orbit',Dh=orb?Math.max(H*.6,w*.62)*(T.base/st.fov):trueW*.625,Dw=orb?Dh*1.6:trueW;
+        ctx.save();ctx.translate(p1.x,p1.y);ctx.rotate(rot0);
+        if(bs){if(!T.bigAt)T.bigAt=performance.now();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=clamp((performance.now()-T.bigAt)/900,0,1);ctx.drawImage(bs,-Dw/2,-Dh/2,Dw,Dh);ctx.globalAlpha=1}
+        else{const gl=ctx.createRadialGradient(0,0,0,0,0,Dh/2);gl.addColorStop(0,'rgba(255,225,170,.35)');gl.addColorStop(1,'rgba(255,225,170,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,Dh/2,0,7);ctx.fill();if(orb){ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='13px -apple-system,sans-serif';ctx.textAlign='center';ctx.fillText(imgBig(o).failed?'No picture available':'Loading picture…',0,Dh/2+26)}}
+        ctx.restore();return}
       const objPx=Math.max((o.a||1),(o.b||o.a||1))/60*st.boost*pxPerDeg;let fw=trueW;const minObj=Math.min(w,H)*.2;if(objPx<minObj)fw=trueW*(minObj/objPx);fw=Math.min(fw,Math.min(w,H)*2.2);const fh=fw*450/720;
       const nq=proj(Math.min(89.9,altOf(o.ra,o.dec+.3,lstNow,lat)),azOf(o.ra,o.dec+.3,lstNow,lat)),rot=nq?Math.atan2(nq.x-p1.x,-(nq.y-p1.y)):0;
       const sp=spriteFor(o,imgFor(o));ctx.save();ctx.translate(p1.x,p1.y);ctx.rotate(rot);
@@ -3281,7 +3285,7 @@ function openSkyView(){
     let dist='';if(km){const lm=km/299792.458/60;dist=n==='Moon'?`${Math.round(km).toLocaleString()} km away`:`${km>1e9?(km/1e9).toFixed(2)+' billion':Math.round(km/1e6)+' million'} km away`;f.push(n==='Moon'?`Its light takes about ${(km/299792.458).toFixed(1)} seconds to reach you.`:`Its light takes ${lm<90?Math.round(lm)+' minutes':(lm/60).toFixed(1)+' hours'} to reach you.`)}
     if(P0){const r=P0.km/12742;f.push(n==='Moon'?'About a quarter the width of Earth.':r>=1.5?`About ${r<10?r.toFixed(1):Math.round(r)}× the width of Earth.`:`About ${r.toFixed(2)}× the width of Earth.`);f.push(P0.see+'.')}
     return {sub:[n==='Moon'?'Earth’s Moon':'Planet',dist].filter(Boolean).join(' · '),list:f}};
-  const startTour=it=>{if(st.tour||!it)return;const o=it.o,fv=clamp(heroFov(o)*st.boost*1.3,.5,60);
+  const startTour=it=>{if(st.tour||!it)return;const o=it.o,ww=st.vr?W/2:W,fv=clamp(heroFov(o)*st.boost*ww/(1.6*Math.max(H*.6,ww*.62)),.05,60);imgBig(o);
     st.tour={it,phase:'warp',t0:performance.now(),dur:st.guide?2300:1500,from:{yaw:st.yaw,pitch:st.pitch,fov:st.fov,roll:st.roll},to:{yaw:it.az,pitch:clamp(it.alt,-80,85),fov:fv},saved:st.guide?st.guide.saved:{yaw:st.yaw,pitch:st.pitch,fov:st.fov},streak:0,every:st.guide?5200:7000,facts:[],fi:0,ft:0};{const ff=it.body?bodyFacts(o.name):factsFor(o);st.tour.facts=ff.list;st.tour.sub=ff.sub}
     if(it.body){const n=o.name;st.tour.to.fov=n==='Moon'?6:2.2;if(n==='Moon'){try{const ph=A.MoonPhase(new Date(Date.now()+st.off*60000));st.tour.wax=ph<180;st.tour.shade=(1-Math.cos(ph*R))/2;st.tour.facts.unshift(`${Math.round(st.tour.shade*100)}% lit and ${st.tour.wax?'growing':'shrinking'}.`)}catch(e){}}}
     {const g=st.guide,lg=tour.querySelector('.svlog');lg.textContent=g?`Stardate ${sdate()} · Warp ${3+Math.floor(Math.random()*5)} · ${g.i+1} of ${g.list.length}`:'';tour.querySelector('.svback').textContent=g?'End tour':'Back to the sky';tour.querySelector('.svdet').textContent=g?'Next':'Details';tour.querySelector('.svsnd').hidden=!g;tour.querySelector('.svshoot').hidden=!!it.body;if(g){if(g.i===0)humOn();whoosh()}}
@@ -4416,7 +4420,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v84';
+const APPV='anp-v85';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
