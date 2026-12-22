@@ -37,16 +37,19 @@ function prep(img,W,H,tone){
   const fade=(X,y,w=W,h=H)=>{const u=(X+.5)/w*2-1,v=(y+.5)/h*2-1,r=Math.sqrt(u*u+v*v);return 1-ss(.42,.98,r)};
   for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=y*W+X,m=lum[i],t=m/hi,g=t>0?Math.pow(t,1.12)/(1+.5*t)*1.36:0,s=m>0?g/m*fade(X,y):0;for(let k=0;k<3;k++)d[i*4+k]=clamp(f[i*3+k]*s*235,0,255);d[i*4+3]=255}
   x.putImageData(id,0,0);
-  // the glow: stars removed (a small opening), then softened
-  const gw=96,gh=60,g=document.createElement('canvas');g.width=gw;g.height=gh;const gx=g.getContext('2d',{willReadFrequently:true});gx.imageSmoothingQuality='high';
-  {const mid=document.createElement('canvas');mid.width=gw*3;mid.height=gh*3;const mx=mid.getContext('2d');mx.imageSmoothingQuality='high';mx.drawImage(c,0,0,mid.width,mid.height);gx.drawImage(mid,0,0,gw,gh)}
-  const gi=gx.getImageData(0,0,gw,gh),gd=gi.data;let A=new Float32Array(gw*gh*3);for(let i=0;i<gw*gh;i++)for(let k=0;k<3;k++)A[i*3+k]=gd[i*4+k];
-  const pass=(src,fn,init,r)=>{const o=new Float32Array(src.length);for(let y=0;y<gh;y++)for(let X=0;X<gw;X++)for(let k=0;k<3;k++){let v=init;for(let j=-r;j<=r;j++)for(let h=-r;h<=r;h++){if(j*j+h*h>r*r+1)continue;v=fn(v,src[(clamp(y+j,0,gh-1)*gw+clamp(X+h,0,gw-1))*3+k])}o[(y*gw+X)*3+k]=v}return o};
-  const blur=(src,r)=>{const o=new Float32Array(src.length);for(let y=0;y<gh;y++)for(let X=0;X<gw;X++)for(let k=0;k<3;k++){let v=0,w=0;for(let j=-r;j<=r;j++)for(let h=-r;h<=r;h++){const q=Math.exp(-(j*j+h*h)/(r*r*.6));v+=q*src[(clamp(y+j,0,gh-1)*gw+clamp(X+h,0,gw-1))*3+k];w+=q}o[(y*gw+X)*3+k]=v/w}return o};
-  // a cluster is its stars, so it keeps them, softened to a haze
-  A=tone==='oc'||tone==='gc'?blur(A,tone==='oc'?4:2):blur(pass(pass(A,Math.min,1e9,2),Math.max,0,2),3);
-  let pk=1;for(let i=0;i<A.length;i++)pk=Math.max(pk,A[i]);const gain=Math.min(4,118/pk); // every target's glow is lifted to a visible level
-  for(let y=0;y<gh;y++)for(let X=0;X<gw;X++){const i=y*gw+X,q=fade(X,y,gw,gh)*gain;for(let k=0;k<3;k++)gd[i*4+k]=A[i*3+k]*q;gd[i*4+3]=255}
+  // the glow: stars removed (a small opening), a brighter heart, and a wide halo that thins out to nothing. It covers twice the picture's width, so it never meets an edge
+  const gw=128,gh=80,iw=gw/2,ih=gh/2,g=document.createElement('canvas');g.width=gw;g.height=gh;const gx=g.getContext('2d',{willReadFrequently:true});gx.imageSmoothingQuality='high';gx.fillStyle='#000';gx.fillRect(0,0,gw,gh);
+  {const mid=document.createElement('canvas');mid.width=iw*4;mid.height=ih*4;const mx=mid.getContext('2d');mx.imageSmoothingQuality='high';mx.drawImage(c,0,0,mid.width,mid.height);gx.drawImage(mid,iw/2,ih/2,iw,ih)}
+  const gi=gx.getImageData(0,0,gw,gh),gd=gi.data,clu=tone==='oc'||tone==='gc';let A=new Float32Array(gw*gh*3);for(let i=0;i<gw*gh;i++)for(let k=0;k<3;k++)A[i*3+k]=gd[i*4+k];
+  const pass=(src,fn,init)=>{const o=new Float32Array(src.length);for(let y=0;y<gh;y++)for(let X=0;X<gw;X++)for(let k=0;k<3;k++){let v=init;for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)v=fn(v,src[(clamp(y+j,0,gh-1)*gw+clamp(X+h,0,gw-1))*3+k]);o[(y*gw+X)*3+k]=v}return o};
+  const blur=(src,s)=>{const r=Math.ceil(s*2.6),K=[];let sum=0;for(let j=-r;j<=r;j++){const v=Math.exp(-j*j/(2*s*s));K.push(v);sum+=v}
+    const go=(a,dx,dy)=>{const o=new Float32Array(a.length);for(let y=0;y<gh;y++)for(let X=0;X<gw;X++){const t=(y*gw+X)*3;for(let j=-r;j<=r;j++){const xx=X+j*dx,yy=y+j*dy;if(xx<0||yy<0||xx>=gw||yy>=gh)continue;const w=K[j+r]/sum,f=(yy*gw+xx)*3;o[t]+=a[f]*w;o[t+1]+=a[f+1]*w;o[t+2]+=a[f+2]*w}}return o};return go(go(src,1,0),0,1)};
+  if(!clu)A=pass(pass(A,Math.min,1e9),Math.max,0);
+  const core=blur(A,1.3),mid=blur(A,3.4),far=blur(A,8);let pk=1;for(let i=0;i<A.length;i++)pk=Math.max(pk,core[i]);
+  const neb=tone==='ha'||tone==='ori',gain=Math.min(4,(neb?112:150)/pk),[c0,c1,cm,cf]=neb?[.08,.34,.42,.95]:[.2,.6,.38,.42];
+  for(let y=0;y<gh;y++)for(let X=0;X<gw;X++){const i=y*gw+X,u=(X+.5)/gw*2-1,v=(y+.5)/gh*2-1,q=gain*(1-ss(.55,1,Math.sqrt(u*u+v*v)));
+    const m=Math.max(core[i*3],core[i*3+1],core[i*3+2])/pk,h=c0+c1*m; // the heart keeps its detail, the rest leans on the soft layers
+    for(let k=0;k<3;k++)gd[i*4+k]=clamp((core[i*3+k]*h+mid[i*3+k]*cm+far[i*3+k]*cf)*q,0,255);gd[i*4+3]=255}
   gx.putImageData(gi,0,0);return {pic:c,glow:g}}
 
 const VQ='attribute vec2 p;varying vec2 n;void main(){n=p;gl_Position=vec4(p,0.,1.);}';
@@ -67,8 +70,17 @@ void main(){float z=dot(p,fw),s=dot(p,rU);gl_Position=vec4(dot(p,rt)/tn.x,dot(p,
  gl_PointSize=sz*dpr;if(a<=0.||s<-.03)gl_Position=vec4(2.,2.,2.,1.);}`;
 const FST=`precision highp float;varying vec3 col;varying float a,big;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;
  float k=mix(2.2,26.,big),core=exp(-r*r*k),halo=big*.42*pow(1.-r,3.);vec3 c=mix(col,vec3(1.),core*.55)*core+col*halo;gl_FragColor=vec4(c*a,1.);}`;
-const VPI=HEAD+'attribute vec3 p;attribute vec2 t;varying vec2 uv;varying float s;void main(){uv=t;s=dot(normalize(p),rU);gl_Position=vec4(dot(p,rt)/tn.x,dot(p,up)/tn.y,0.,dot(p,fw));}';
-const FPI='precision highp float;varying vec2 uv;varying float s;uniform sampler2D im;uniform float al;void main(){gl_FragColor=vec4(texture2D(im,uv).rgb*al*smoothstep(-.02,.2,s),1.);}';
+const VPI=HEAD+'attribute vec3 p;attribute vec2 t;varying vec2 uv;varying vec3 dir;varying float s;void main(){uv=t;dir=p;s=dot(normalize(p),rU);gl_Position=vec4(dot(p,rt)/tn.x,dot(p,up)/tn.y,0.,dot(p,fw));}';
+// soft: how much of a glow this is. A glow sits in the Milky Way: dimmed where dust crosses it, and (wisp) its thin outer parts broken up like cloud
+const FPI=`precision highp float;varying vec2 uv;varying vec3 dir;varying float s;uniform sampler2D im,mw;uniform float al,soft,wisp,mwOn;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+void main(){vec3 c=texture2D(im,uv).rgb*al*smoothstep(-.02,.2,s);
+ if(soft>0.){vec3 d=normalize(dir);vec2 q=vec2(fract(.5-atan(d.y,d.x)/6.2831853),.5-asin(clamp(d.z,-1.,1.))/3.14159265);
+  float m=dot(texture2D(mw,q).rgb,vec3(.33)),k=mix(1.,.72+1.5*m,mwOn);c*=min(k,1.15);
+  vec2 w=uv*vec2(16.,10.);float n=vn(w)*.55+vn(w*2.1+7.)*.3+vn(w*4.3+3.)*.15,b=max(c.r,max(c.g,c.b));
+  c*=mix(1.,smoothstep(.2,.75,n)*1.1+.4,wisp*(1.-smoothstep(.08,.5,b)));}
+ gl_FragColor=vec4(c,1.);}`;
 const FGR=HEAD+`varying vec2 n;uniform sampler2D hz;uniform float px;float H(float x){vec2 q=texture2D(hz,vec2(x,.5)).rg*255.;return (q.x*256.+q.y)/65535.*90.;}void main(){vec3 d=normalize(fw+rt*n.x*tn.x+up*n.y*tn.y);float al=asin(clamp(dot(d,rU),-1.,1.))*57.29578;
  float az=atan(dot(d,rE),dot(d,rN))/6.2831853;float X=fract(az)*1024.-.5,F=fract(X),I=floor(X);float t=mix(H((I+.5)/1024.),H((I+1.5)/1024.),F);
  float k=1.-smoothstep(t-px,t+px,al);vec3 c=mix(vec3(.012,.015,.026),vec3(.004,.005,.009),smoothstep(0.,14.,t-al));gl_FragColor=vec4(c*k,k);}`;
@@ -94,12 +106,12 @@ window.ThuleSky={load,prep,create(cv,opt){
     draw(v,vp,pics,showGround){gl.viewport(...vp);gl.disable(gl.BLEND);
       common(bg,v);bind(bg,mwT,'mw');gl.uniform1f(bg.u('mwOn'),mwOn*(v.mw==null?1:v.mw));full(bg);
       gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-      if(pics.length){common(pip,v);const ap=pip.a('p'),at=pip.a('t');for(const q of pics){let t=tx.get(q.key);if(!t){t=tex(q.canvas);tx.set(q.key,t)}
+      if(pics.length){common(pip,v);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mwT);gl.uniform1i(pip.u('mw'),1);gl.uniform1f(pip.u('mwOn'),mwOn);const ap=pip.a('p'),at=pip.a('t');for(const q of pics){let t=tx.get(q.key);if(!t){t=tex(q.canvas);tx.set(q.key,t)}
         const ra=q.ra*15*R,de=q.dec*R,c=[Math.cos(de)*Math.cos(ra),Math.cos(de)*Math.sin(ra),Math.sin(de)],E=[-Math.sin(ra),Math.cos(ra),0],Nn=[-Math.sin(de)*Math.cos(ra),-Math.sin(de)*Math.sin(ra),Math.cos(de)],hw=Math.tan(q.w/2*R),hh=Math.tan(q.h/2*R),b=[];
         for(const [i,j] of [[0,1],[1,1],[0,0],[1,0]]){const e=(1-2*i)*hw,n=(1-2*j)*hh;b.push(...c.map((x,k)=>x+E[k]*e+Nn[k]*n),i,j)} // east is left, north is up
         gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.STREAM_DRAW);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,20,12);
-        bind(pip,t,'im');gl.uniform1f(pip.u('al'),q.al);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-        gl.disableVertexAttribArray(at)}
+        bind(pip,t,'im');gl.uniform1f(pip.u('al'),q.al);gl.uniform1f(pip.u('soft'),q.soft?1:0);gl.uniform1f(pip.u('wisp'),q.wisp||0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+        gl.disableVertexAttribArray(at);gl.blendFunc(gl.ONE,gl.ONE)}
       if(sb){common(stp,v);gl.uniform1f(stp.u('lim'),v.lim);gl.uniform1f(stp.u('dpr'),v.dpr);gl.bindBuffer(gl.ARRAY_BUFFER,sb);const L=[['p',3,0],['m',1,12],['c',3,16]];for(const [n,s,o] of L){const a=stp.a(n);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,s,gl.FLOAT,false,28,o)}
         gl.drawArrays(gl.POINTS,0,sn);for(const [n] of L)gl.disableVertexAttribArray(stp.a(n))}
       if(showGround){gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);common(grp,v);bind(grp,hzTex,'hz');gl.uniform1f(grp.u('px'),v.degPx*.8);full(grp)}},
