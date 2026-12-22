@@ -2431,6 +2431,22 @@ function nightSel(o,ups,mx,i){const u=ups[i];if(!u)return;document.querySelector
   const q=u.h>=mx*.75&&u.h>=1?['Great night','good']:u.h>=mx*.4&&u.h>=.5?['Decent night','ok']:u.h>0?['Poor night','poor']:['Not worth it','poor'];
   const why=u.raw<.1?`It doesn’t get above ${P.prefs.minAlt}° in darkness.`:u.h<u.raw*.6?`Up for ${fmtH(u.raw)}, but a ${Math.round(u.ill*100)}%-lit moon spoils much of it.`:`Up for ${fmtH(u.raw)} in darkness; moon ${Math.round(u.ill*100)}% lit${u.ill<.3?', so barely a factor':''}.`;
   $('#dnsel').innerHTML=`<div><b>${fmtD(u.d)}${u.k===todayKey()?' (tonight)':''}</b> <span class="tag ${q[1]}">${q[0]}</span><br><small>${fmtH(u.h)} of good dark time. ${why}${u.cloud!=null?` Forecast cloud about ${Math.round(u.cloud)}%.`:''}</small></div>${u.k!==nightKey?`<button class="btn sm" data-goto="${u.k}">Plan this night</button>`:''}`}
+// everything needed to start shooting a target in the telescope's own app: where to point and what to set
+function openShoot(id){const o=findTarget(id);if(!o)return;const r=photoRig(),N=nightOf(nightKey);
+  const ra=o.ra,rh=Math.floor(ra),rm=Math.floor((ra-rh)*60),rs=Math.round(((ra-rh)*60-rm)*60),dd=Math.abs(o.dec),dg=Math.floor(dd),dm=Math.floor((dd-dg)*60),ds=Math.round(((dd-dg)*60-dm)*60);
+  const raT=`${rh}h ${pad(rm)}m ${pad(rs)}s`,decT=`${o.dec<0?'−':'+'}${dg}° ${pad(dm)}′ ${pad(ds)}″`;
+  let rows=[['Right ascension',raT],['Declination',decT]],txt=`${label(o)}\nRA ${raT}\nDec ${decT}`,note='';
+  if(r){const e=evalT(o,N,r),p=e.visual?null:plan(o,r,N,e);
+    if(p){rows.push(['Mode',p.mount?(p.mount.eq?'EQ mode (polar align first)':'Alt-az'):'Alt-az'],['Filter',p.filter],['Exposure per frame',`${p.sub} s`],['Gain',p.gain],['Frames',`${p.goal} (about ${p.hrs} h in all)`],['Dither',p.dither]);
+      if(p.tonight)rows.push(['Tonight',`${p.tonight} frames fit before it sets`]);
+      txt+=`\nMode: ${p.mount&&p.mount.eq?'EQ':'Alt-az'}\nFilter: ${p.filter}\nExposure: ${p.sub} s\nGain: ${p.gain}\nFrames: ${p.goal} (about ${p.hrs} h)\nDither: ${p.dither}`}
+    else note='Your active rig is a visual one. Switch to your camera rig in Setup to see photo settings.'}
+  else note='Add your telescope in Setup to get exposure and gain settings for it.';
+  openSheet({title:esc(label(o)),sub:'Ready to shoot',body:`<div class="panel"><dl class="planrow">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${note?`<p class="w4">${esc(note)}</p>`:''}</div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="btn" id="shcopy">Copy for the telescope app</button><button type="button" class="btn ghost" id="shplan">Full plan</button></div>
+    <p class="w4">A web page can’t steer the telescope itself, so Thule packs the coordinates and settings. In your telescope’s app, use Go to (or search by coordinates), enter these, and set the exposure and gain shown.</p>`});
+  $('#shcopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Copied')}catch(e){toast('Couldn’t copy; select and copy the numbers above')}};
+  $('#shplan').onclick=()=>{closeSheet&&closeSheet();openDetail(id)}}
 function openDetail(id){
   const o=CAT.find(x=>x.id===id);if(!o)return;if(o.comet){const S=nightOf(nightKey).samples;cometSet(o,S[S.length>>1].d)}drawerId=id;drawerRig=drawerRig&&rigs().some(x=>x.id===drawerRig)?drawerRig:($('#rigsel').value||curRigId()||P.activeRig);
   const r=rigById(drawerRig),N=nightOf(nightKey),e=evalT(o,N,r),p=e.visual?null:plan(o,r,N,e),caps=capsFor(o.id),got=intFor(o.id);
@@ -3158,19 +3174,21 @@ function viewerDetails(p,c,rg){
 let SKYV=null;
 function openSkyView(){
   if(SKYV)return;const el=document.createElement('div');el.className='skyvr';el.setAttribute('role','dialog');el.setAttribute('aria-label','Sky view');
-  el.innerHTML='<canvas></canvas><button type="button" class="svx" aria-label="Close">&times;</button><div class="svtop"><button type="button" id="svguide">Tour</button><button type="button" id="svgyro">Use motion</button><button type="button" id="svvr" aria-pressed="false">Split screen</button></div><div class="svinfo" hidden></div><div class="svtour" hidden><small class="svlog"></small><b></b><small class="svsub"></small><p></p><div class="svtr"><button type="button" class="svback">Back to the sky</button><button type="button" class="svdet">Details</button><button type="button" class="svsnd" hidden>Sound on</button></div></div><div class="svbar"><div class="svseg" role="group" aria-label="Object size"><button type="button" data-b="1" aria-pressed="true">True size</button><button type="button" data-b="3" aria-pressed="false">×3</button><button type="button" data-b="10" aria-pressed="false">×10</button></div><label class="svt"><span id="svtl">Now</span><input type="range" id="svtime" min="-720" max="720" step="10" value="0" aria-label="Time"></label></div>';
+  el.innerHTML='<canvas></canvas><button type="button" class="svx" aria-label="Close">&times;</button><div class="svtop"><button type="button" id="svguide">Tour</button><button type="button" id="svgyro">Use motion</button><button type="button" id="svvr" aria-pressed="false">Split screen</button></div><div class="svinfo" hidden></div><div class="svtour" hidden><small class="svlog"></small><b></b><small class="svsub"></small><p></p><div class="svtr"><button type="button" class="svback">Back to the sky</button><button type="button" class="svdet">Details</button><button type="button" class="svshoot" hidden>Shoot this</button><button type="button" class="svsnd" hidden>Sound on</button></div></div><div class="svbar"><div class="svseg" role="group" aria-label="Object size"><button type="button" data-b="1" aria-pressed="true">True size</button><button type="button" data-b="3" aria-pressed="false">×3</button><button type="button" data-b="10" aria-pressed="false">×10</button></div><label class="svt"><span id="svtl">Now</span><input type="range" id="svtime" min="-720" max="720" step="10" value="0" aria-label="Time"></label></div>';
   document.body.appendChild(el);document.body.classList.add('svopen');
   const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),info=el.querySelector('.svinfo');
   const st={guide:null,snd:LS.get('anp.svsnd')!=='0',tour:null,roll:0,dwell:null,gaze:null,ty:180,tp:25,style:LS.get('anp.svstyle')||'pic',yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
   const lat=+P.loc.lat,obs=observer(),decl=(()=>{try{return magDecl(lat,+P.loc.lon,0,new Date().getFullYear()+new Date().getMonth()/12)}catch(e){return 0}})();
   let W=0,H=0,dpr=1,items=[],stars=[],figs=[],moon=null,planets=[];
-  const IMGB=new Map(),imgBig=o=>{let i=IMGB.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.onerror=()=>{if(i.crossOrigin){i.crossOrigin=null;i.src=u}else{i.failed=true;st.dirty=true}};const u=heroUrl(o).replace('width=720&height=450','width=1280&height=800');i.src=u;IMGB.set(o.id,i)}return i};
+  const IMGB=new Map(),imgBig=o=>{let i=IMGB.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.onerror=()=>{if(i.src!==dss){i.src=dss}else if(i.crossOrigin){i.crossOrigin=null;i.src=dss}else{i.failed=true;st.dirty=true}};const dss=heroUrl(o).replace('width=720&height=450','width=1280&height=800'),ps=o.dec>-25&&o.type!=='CO'?dss.replace('CDS%2FP%2FDSS2%2Fcolor','CDS%2FP%2FPanSTARRS%2FDR1%2Fcolor-z-zg-g'):null,u=ps||dss;
+    i.onload=()=>{st.dirty=true;if(ps&&i.src===ps){try{const c=document.createElement('canvas');c.width=32;c.height=20;const x=c.getContext('2d');x.drawImage(i,0,0,32,20);const d=x.getImageData(0,0,32,20).data;let m=0;for(let k=0;k<d.length;k+=4)m+=Math.max(d[k],d[k+1],d[k+2]);if(m/640<5){i.crossOrigin='anonymous';i.src=dss}}catch(e){}}};
+    i.src=u;IMGB.set(o.id,i)}return i};
   const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.onerror=()=>{if(i.crossOrigin){i.crossOrigin=null;i.src=heroUrl(o)}else{i.failed=true;st.dirty=true}};i.src=heroUrl(o);IMG.set(o.id,i)}return i};
   const BIMG=new Map(),bodyImg=b=>{let e=BIMG.get(b);if(e)return e.im.complete&&e.im.naturalWidth?e.im:null;e={im:new Image()};BIMG.set(b,e);const go=w=>{if(w&&w.img){e.im.crossOrigin='anonymous';e.im.src=w.img}};if(WIKI['planet:'+b])go(WIKI['planet:'+b]);else PWIKI(b).then(go);return null};
   const SPR=new Map(),spriteFor=(o,im,big)=>{if(!(im.complete&&im.naturalWidth))return null;const ck=o.id+(big?'#':'');let c=SPR.get(ck);if(c)return c;const SW=big?1280:160,SH=big?800:100;c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d');x.drawImage(im,0,0,SW,SH);
     // survey pictures are dim: stretch the levels so the object stands out from the sky, keeping the colour
-    try{const id=x.getImageData(0,0,SW,SH),d=id.data,hist=new Uint32Array(256);for(let k=0;k<d.length;k+=4)hist[Math.max(d[k],d[k+1],d[k+2])]++;const n=SW*SH;let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=n*.12){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=n*.0008){hi=v;break}}hi=Math.max(hi,lo+40);
-      const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=235*Math.pow(clamp((v-lo)/(hi-lo),0,1),1.15);for(let k=0;k<d.length;k+=4){const m=Math.max(d[k],d[k+1],d[k+2]),t=m?lut[m]/m:0;d[k]*=t;d[k+1]*=t;d[k+2]*=t}x.putImageData(id,0,0)}catch(e){x.globalCompositeOperation='lighter';x.drawImage(c,0,0);x.drawImage(c,0,0);x.globalCompositeOperation='source-over'}
+    try{const id=x.getImageData(0,0,SW,SH),d=id.data,hist=new Uint32Array(256);for(let k=0;k<d.length;k+=4)hist[Math.max(d[k],d[k+1],d[k+2])]++;const n=SW*SH;let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=n*.5){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=n*.003){hi=v;break}}hi=Math.max(hi,lo+60);
+      const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=225*Math.pow(clamp((v-lo)/(hi-lo),0,1),1.4);for(let k=0;k<d.length;k+=4){const m=Math.max(d[k],d[k+1],d[k+2]),t=m?lut[m]/m:0;d[k]*=t;d[k+1]*=t;d[k+2]*=t}x.putImageData(id,0,0)}catch(e){x.globalCompositeOperation='lighter';x.drawImage(c,0,0);x.drawImage(c,0,0);x.globalCompositeOperation='source-over'}
     x.globalCompositeOperation='destination-in';x.save();x.translate(SW/2,SH/2);x.scale(1,SH/SW);const m=x.createRadialGradient(0,0,SW*.14,0,0,SW*.5);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.75,'rgba(0,0,0,.8)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(-SW/2,-SW/2,SW,SW);x.restore();SPR.set(ck,c);return c};
   const heroFov=o=>clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25);
   const poolOf=()=>{const ev=(typeof curEvals!=='undefined'&&curEvals||[]).map(e=>e.o).filter(o=>o&&o.ra!=null&&o.type!=='CO');return ev.length?ev:CAT.filter(o=>o.ra!=null&&o.mag!=null&&['G','EN','RN','PN','SNR'].includes(o.type)).sort((a,b)=>a.mag-b.mag)};
@@ -3266,15 +3284,16 @@ function openSkyView(){
   const startTour=it=>{if(st.tour||!it)return;const o=it.o,fv=clamp(heroFov(o)*st.boost*1.3,.5,60);
     st.tour={it,phase:'warp',t0:performance.now(),dur:st.guide?2300:1500,from:{yaw:st.yaw,pitch:st.pitch,fov:st.fov,roll:st.roll},to:{yaw:it.az,pitch:clamp(it.alt,-80,85),fov:fv},saved:st.guide?st.guide.saved:{yaw:st.yaw,pitch:st.pitch,fov:st.fov},streak:0,every:st.guide?5200:7000,facts:[],fi:0,ft:0};{const ff=it.body?bodyFacts(o.name):factsFor(o);st.tour.facts=ff.list;st.tour.sub=ff.sub}
     if(it.body){const n=o.name;st.tour.to.fov=n==='Moon'?6:2.2;if(n==='Moon'){try{const ph=A.MoonPhase(new Date(Date.now()+st.off*60000));st.tour.wax=ph<180;st.tour.shade=(1-Math.cos(ph*R))/2;st.tour.facts.unshift(`${Math.round(st.tour.shade*100)}% lit and ${st.tour.wax?'growing':'shrinking'}.`)}catch(e){}}}
-    {const g=st.guide,lg=tour.querySelector('.svlog');lg.textContent=g?`Stardate ${sdate()} · Warp ${3+Math.floor(Math.random()*5)} · ${g.i+1} of ${g.list.length}`:'';tour.querySelector('.svback').textContent=g?'End tour':'Back to the sky';tour.querySelector('.svdet').textContent=g?'Next':'Details';tour.querySelector('.svsnd').hidden=!g;if(g){if(g.i===0)humOn();whoosh()}}
+    {const g=st.guide,lg=tour.querySelector('.svlog');lg.textContent=g?`Stardate ${sdate()} · Warp ${3+Math.floor(Math.random()*5)} · ${g.i+1} of ${g.list.length}`:'';tour.querySelector('.svback').textContent=g?'End tour':'Back to the sky';tour.querySelector('.svdet').textContent=g?'Next':'Details';tour.querySelector('.svsnd').hidden=!g;tour.querySelector('.svshoot').hidden=!!it.body;if(g){if(g.i===0)humOn();whoosh()}}
     el.classList.add('touring');tour.querySelector('b').textContent=it.body?o.name:label(o);tour.querySelector('.svsub').textContent=st.tour.sub;tour.querySelector('p').textContent=st.tour.facts[0]||'';tour.hidden=false;tour.classList.add('in');info.hidden=true;st.dwell=null;
     wikiFor(o).then(w=>{if(w&&w.x&&st.tour&&st.tour.it===it){const ss=w.x.match(/[^.!?]+[.!?]+(\s|$)/g)||[w.x];{let t1=ss[0].trim();if(t1.length<70&&ss[1])t1+=' '+ss[1].trim();st.tour.facts.push(t1)}}}).catch(()=>{})};
-  const endTour=()=>{if(!st.tour||st.tour.phase==='return')return;const t=st.tour;t.phase='return';t.t0=performance.now();t.dur=1100;t.from={yaw:st.yaw,pitch:st.pitch,fov:st.fov,roll:st.roll};t.to={...t.saved,roll:0};tour.classList.remove('in')};
+  const endTour=()=>{if(!st.tour||st.tour.phase==='return')return;const t=st.tour;st.lockGaze=t.it.body?t.it.o.id:t.it.o.id;t.phase='return';t.t0=performance.now();t.dur=1100;t.from={yaw:st.yaw,pitch:st.pitch,fov:st.fov,roll:st.roll};t.to={...t.saved,roll:0};tour.classList.remove('in')};
   const tickTour=now=>{const t=st.tour;if(!t)return false;const k=clamp((now-t.t0)/t.dur,0,1),e=ease(k);
     if(t.phase==='warp'||t.phase==='return'){const a=t.from,b=t.to;st.yaw=((a.yaw+shortest(a.yaw,b.yaw)*e)%360+360)%360;st.pitch=a.pitch+(b.pitch-a.pitch)*e;st.fov=Math.exp(Math.log(a.fov)+(Math.log(b.fov)-Math.log(a.fov))*e);const dt0=Math.min(.05,(now-(t.lt||now))/1000);t.lt=now;t.streak=Math.pow(Math.sin(Math.PI*k),1.3)*(t.phase==='warp'?(st.guide?1.3:1):.6);t.dist=(t.dist||0)+(.25+t.streak*2.4)*dt0;t.flash=t.phase==='warp'?clamp((k-.84)/.16,0,1)*.9:0;if(a.roll!=null&&t.phase!=='orbit')st.roll=a.roll*(1-e);
       if(k>=1){t.streak=0;if(t.phase==='warp'){t.phase='orbit';t.t0=now;t.ot=now;t.base=st.fov}else{st.tour=null;st.roll=0;st.ty=st.yaw;st.tp=st.pitch;el.classList.remove('touring');tour.hidden=true}}}
     else{const dt=(now-t.ot)/1000;t.ot=now;t.flash=Math.max(0,1-(now-t.t0)/1100);t.arr=clamp((now-t.t0)/1500,0,1);t.dist=(t.dist||0)+.2*dt;t.streak=0;st.roll=(st.roll+dt*4)%360;st.fov=t.base*(1+.035*Math.sin((now-t.t0)/4200));
       if(st.guide&&now-t.t0>15500){nextGuide();return true}
+      if(!st.guide&&!t.hold&&t.fi>=Math.max(t.facts.length,3)&&now-t.ft>t.every-1200){endTour();return true}
       if(now-t.ft>t.every){t.ft=now;const tx=t.facts[t.fi%t.facts.length],p=tour.querySelector('p');p.classList.add('out');setTimeout(()=>{p.textContent=tx;p.classList.remove('out')},350);t.fi++}}
     st.ty=st.yaw;st.tp=st.pitch;st.dirty=true;return true};
   // the guided tour: pick the moment tonight when most of the best targets are up, then visit them one by one from the bridge
@@ -3295,11 +3314,14 @@ function openSkyView(){
   const endGuide=()=>{if(!st.guide)return;humOff();endTour();st.guide=null;el.classList.remove('bridge')};
   el.querySelector('#svguide').onclick=startGuide;
   tour.querySelector('.svsnd').onclick=e=>{st.snd=!st.snd;LS.set('anp.svsnd',st.snd?'1':'0');e.target.textContent=st.snd?'Sound on':'Sound off';if(st.snd)humOn();else humOff()};
-  tour.querySelector('.svback').onclick=()=>{if(st.guide)endGuide();else endTour()};tour.querySelector('.svdet').onclick=()=>{if(st.guide){nextGuide();return}const t=st.tour,id=t&&t.it.o.id;if(!id)return;close();if(t.it.body)openPlanet(id.slice(7));else openDetail(id)};
+  tour.addEventListener('pointerdown',()=>{if(st.tour)st.tour.hold=true});
+  tour.querySelector('.svback').onclick=()=>{if(st.guide)endGuide();else endTour()};
+  tour.querySelector('.svshoot').onclick=()=>{const t=st.tour,id=t&&t.it.o.id;if(!id||t.it.body)return;close();openShoot(id)};tour.querySelector('.svdet').onclick=()=>{if(st.guide){nextGuide();return}const t=st.tour,id=t&&t.it.o.id;if(!id)return;close();if(t.it.body)openPlanet(id.slice(7));else openDetail(id)};
   const frame=()=>{if(!SKYV)return;const now=performance.now();
     if(st.tour)tickTour(now);else{
       // gaze: hold the crosshair on an object to fly there
-      if(st.gaze){if(!st.dwell||st.dwell.id!==st.gaze)st.dwell={id:st.gaze,t0:now,p:0};else{st.dwell.p=clamp((now-st.dwell.t0)/1800,0,1);st.dirty=true;if(st.dwell.p>=1){const it=items.find(x=>x.o.id===st.gaze)||bodyItem(st.gaze);startTour(it)}}}
+      if(st.lockGaze&&st.gaze!==st.lockGaze)st.lockGaze=null;
+      if(st.gaze&&st.gaze!==st.lockGaze){if(!st.dwell||st.dwell.id!==st.gaze)st.dwell={id:st.gaze,t0:now,p:0};else{st.dwell.p=clamp((now-st.dwell.t0)/1800,0,1);st.dirty=true;if(st.dwell.p>=1){const it=items.find(x=>x.o.id===st.gaze)||bodyItem(st.gaze);startTour(it)}}}
       else if(st.dwell){st.dwell=null;st.dirty=true}}
     {const dy=((st.ty-st.yaw+540)%360)-180,dp=st.tp-st.pitch;if(Math.abs(dy)>.03||Math.abs(dp)>.03){st.yaw=((st.yaw+dy*.2)%360+360)%360;st.pitch+=dp*.2;st.dirty=true}else if(dy||dp){st.yaw=st.ty;st.pitch=st.tp;st.dirty=true}}
     if(st.dirty){st.dirty=false;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);hits=[];
@@ -4394,7 +4416,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v82';
+const APPV='anp-v83';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
@@ -4417,7 +4439,9 @@ try{if(!localStorage.getItem('anp.welcomed'))showWelcome()}catch(e){}
 
 route();
 setTimeout(()=>{loadWeather();loadKp();connect().finally(()=>locate())},0);
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(reg=>{let pend=false;const had=!!navigator.serviceWorker.controller,busy=()=>!!document.querySelector('.skyvr')||!!($('#sheet')&&!$('#sheet').hidden);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(document.visibilityState==='hidden')location.reload();else if(!busy()){toast('Updating Thule…');setTimeout(()=>location.reload(),1200)}else pend=true});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{reg.update()}catch(e){}if(pend&&!busy()){pend=false;location.reload()}}});try{reg.update()}catch(e){}}).catch(()=>{});
 }
 </script>
 </body>
