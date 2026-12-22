@@ -3187,9 +3187,9 @@ function openSkyView(){
   const BIMG=new Map(),bodyImg=b=>{let e=BIMG.get(b);if(e)return e.im.complete&&e.im.naturalWidth?e.im:null;e={im:new Image()};BIMG.set(b,e);const go=w=>{if(w&&w.img){e.im.crossOrigin='anonymous';e.im.src=w.img}};if(WIKI['planet:'+b])go(WIKI['planet:'+b]);else PWIKI(b).then(go);return null};
   const SPR=new Map(),spriteFor=(o,im,big)=>{if(!(im.complete&&im.naturalWidth))return null;const ck=o.id+(big?'#':'');let c=SPR.get(ck);if(c)return c;const SW=big?1280:160,SH=big?800:100;c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d');x.drawImage(im,0,0,SW,SH);
     // survey pictures are dim: stretch the levels so the object stands out from the sky, keeping the colour
-    try{const id=x.getImageData(0,0,SW,SH),d=id.data,hist=new Uint32Array(256);for(let k=0;k<d.length;k+=4)hist[Math.max(d[k],d[k+1],d[k+2])]++;const n=SW*SH;let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=n*.5){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=n*.003){hi=v;break}}hi=Math.max(hi,lo+60);
+    try{const id=x.getImageData(0,0,SW,SH),d=id.data,hist=new Uint32Array(256);for(let k=0;k<d.length;k+=4)hist[Math.max(d[k],d[k+1],d[k+2])]++;const n=SW*SH;let acc=0,lo=0,hi=255;{const bh=new Uint32Array(256);let bn=0;const e=Math.round(Math.min(SW,SH)*.09);for(let yy=0;yy<SH;yy++)for(let xx=0;xx<SW;xx++){if(xx<e||xx>=SW-e||yy<e||yy>=SH-e){const q=(yy*SW+xx)*4;bh[Math.max(d[q],d[q+1],d[q+2])]++;bn++}}let a2=0;for(let v=0;v<256;v++){a2+=bh[v];if(a2>=bn*.6){lo=Math.min(v+8,200);break}}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=n*.003){hi=v;break}}hi=Math.max(hi,lo+60);
       const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=225*Math.pow(clamp((v-lo)/(hi-lo),0,1),1.4);for(let k=0;k<d.length;k+=4){const m=Math.max(d[k],d[k+1],d[k+2]),t=m?lut[m]/m:0;d[k]*=t;d[k+1]*=t;d[k+2]*=t}x.putImageData(id,0,0)}catch(e){x.globalCompositeOperation='lighter';x.drawImage(c,0,0);x.drawImage(c,0,0);x.globalCompositeOperation='source-over'}
-    x.globalCompositeOperation='destination-in';x.save();x.translate(SW/2,SH/2);x.scale(1,SH/SW);const m=x.createRadialGradient(0,0,SW*.14,0,0,SW*.5);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.75,'rgba(0,0,0,.8)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(-SW/2,-SW/2,SW,SW);x.restore();SPR.set(ck,c);return c};
+    x.globalCompositeOperation='destination-in';x.save();x.translate(SW/2,SH/2);x.scale(1,SH/SW);const m=x.createRadialGradient(0,0,SW*.14,0,0,SW*.5);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.45,'rgba(0,0,0,.92)');m.addColorStop(.7,'rgba(0,0,0,.5)');m.addColorStop(.88,'rgba(0,0,0,.12)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(-SW/2,-SW/2,SW,SW);x.restore();SPR.set(ck,c);return c};
   const heroFov=o=>clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25);
   const poolOf=()=>{const ev=(typeof curEvals!=='undefined'&&curEvals||[]).map(e=>e.o).filter(o=>o&&o.ra!=null&&o.type!=='CO');return ev.length?ev:CAT.filter(o=>o.ra!=null&&o.mag!=null&&['G','EN','RN','PN','SNR'].includes(o.type)).sort((a,b)=>a.mag-b.mag)};
   let lstNow=0;const recompute=()=>{const d=new Date(Date.now()+st.off*60000),lst=lstAt(d);lstNow=lst;
@@ -3348,10 +3348,13 @@ function openSkyView(){
     const az0=(Math.atan2(X,Y)/R+360)%360,alt=clamp(Math.asin(clamp(Z,-1,1))/R,-89,89);let off=0;
     if(!absMode&&e.webkitCompassHeading!=null){const up=Math.abs(e.beta-90)<35;const cd=((e.webkitCompassHeading-az0+540)%360)-180;if(st.off0==null)st.off0=cd;else if(up)st.off0+=(((cd-st.off0+540)%360)-180)*.08;off=st.off0||0}
     const ny=((az0+off+decl)%360+360)%360;if(Math.abs(((ny-st.ty+540)%360)-180)>.06||Math.abs(alt-st.tp)>.06){st.ty=ny;st.tp=alt}};
-  el.querySelector('#svgyro').onclick=async()=>{const b=el.querySelector('#svgyro');
-    try{if(st.gyro){removeEventListener('deviceorientation',onOri,true);removeEventListener('deviceorientationabsolute',onOri,true);st.gyro=false;b.textContent='Use motion';return}
-      if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){toast('Motion access was declined');return}}
-      addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);st.gyro=true;b.textContent='Stop motion'}catch(e){toast('This device can’t give motion; drag to look around')}};
+  // motion: remembered, so opening Sky view turns it back on by itself (the phone asks permission only once per launch)
+  const setGyro=async on=>{const b=el.querySelector('#svgyro');
+    try{if(!on){removeEventListener('deviceorientation',onOri,true);removeEventListener('deviceorientationabsolute',onOri,true);st.gyro=false;b.textContent='Use motion';LS.set('anp.svmotion','0');return}
+      if(window.__motionOK!==true&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){toast('Motion access was declined');LS.set('anp.svmotion','0');return}}
+      window.__motionOK=true;addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);st.gyro=true;b.textContent='Stop motion';LS.set('anp.svmotion','1')}catch(e){toast('This device can’t give motion; drag to look around')}};
+  el.querySelector('#svgyro').onclick=()=>setGyro(!st.gyro);
+  if(LS.get('anp.svmotion')==='1')setGyro(true);
   el.querySelector('#svvr').onclick=()=>{st.vr=!st.vr;el.querySelector('#svvr').setAttribute('aria-pressed',st.vr);el.classList.toggle('vr',st.vr);st.dirty=true;if(st.vr&&el.requestFullscreen)try{el.requestFullscreen().catch(()=>{})}catch(e){}};
   el.querySelector('.svseg').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;st.boost=+b.dataset.b;el.querySelectorAll('.svseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));st.dirty=true};
   el.querySelector('#svtime').oninput=e=>{st.off=+e.target.value;recompute()};
@@ -4420,7 +4423,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v85';
+const APPV='anp-v86';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
