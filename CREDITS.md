@@ -8,6 +8,9 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Light-pollution zones: World Atlas 2025 by David Lorenz (`lp/` tiles; djlorenz.github.io/astronomy/lp). Bortle is an estimate from sky brightness.
 - Comet orbits and brightness: COBS (cobs.si), via `comets.json`.
 - Weather forecasts and place search: Open-Meteo. Place names: BigDataCloud, when the page can reach them.
+- Sky view stars (`sky-stars.bin`): Hipparcos catalogue (ESA) to magnitude 8, from d3-celestial, copyright (c) 2015 Olaf Frohn, BSD-3-Clause (`licenses/d3-celestial.txt`).
+- Sky view Milky Way (`sky-mw.jpg`): made from the Gaia DR3 colour flux map, ESA/Gaia/DPAC, served by CDS.
+- Target pictures: DSS2 colour (STScI, AAO/ROE, UKSTU), SDSS DR9 and Pan-STARRS1, through the CDS hips2fits service (alasky.cds.unistra.fr).
 - Print and framing: Prodigi (see `worker/`).
 
 ## Notes that used to appear on screen
