@@ -3163,12 +3163,12 @@ function openSkyView(){
   const st={guide:null,snd:LS.get('anp.svsnd')!=='0',tour:null,roll:0,dwell:null,gaze:null,ty:180,tp:25,style:LS.get('anp.svstyle')||'pic',yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
   const lat=+P.loc.lat,obs=observer(),decl=(()=>{try{return magDecl(lat,+P.loc.lon,0,new Date().getFullYear()+new Date().getMonth()/12)}catch(e){return 0}})();
   let W=0,H=0,dpr=1,items=[],stars=[],figs=[],moon=null,planets=[];
-  const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.src=heroUrl(o);IMG.set(o.id,i)}return i};
+  const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.onerror=()=>{if(i.crossOrigin){i.crossOrigin=null;i.src=heroUrl(o)}else{i.failed=true;st.dirty=true}};i.src=heroUrl(o);IMG.set(o.id,i)}return i};
   const BIMG=new Map(),bodyImg=b=>{let e=BIMG.get(b);if(e)return e.im.complete&&e.im.naturalWidth?e.im:null;e={im:new Image()};BIMG.set(b,e);const go=w=>{if(w&&w.img){e.im.crossOrigin='anonymous';e.im.src=w.img}};if(WIKI['planet:'+b])go(WIKI['planet:'+b]);else PWIKI(b).then(go);return null};
   const SPR=new Map(),spriteFor=(o,im,big)=>{if(!(im.complete&&im.naturalWidth))return null;const ck=o.id+(big?'#':'');let c=SPR.get(ck);if(c)return c;const SW=big?720:160,SH=big?450:100;c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d');x.drawImage(im,0,0,SW,SH);
     // survey pictures are dim: stretch the levels so the object stands out from the sky, keeping the colour
     try{const id=x.getImageData(0,0,SW,SH),d=id.data,hist=new Uint32Array(256);for(let k=0;k<d.length;k+=4)hist[Math.max(d[k],d[k+1],d[k+2])]++;const n=SW*SH;let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=n*.4){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=n*.004){hi=v;break}}hi=Math.max(hi,lo+24);
-      const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=255*Math.pow(clamp((v-lo)/(hi-lo),0,1),.75);for(let k=0;k<d.length;k+=4){const m=Math.max(d[k],d[k+1],d[k+2]),t=m?lut[m]/m:0;d[k]*=t;d[k+1]*=t;d[k+2]*=t}x.putImageData(id,0,0)}catch(e){}
+      const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=255*Math.pow(clamp((v-lo)/(hi-lo),0,1),.75);for(let k=0;k<d.length;k+=4){const m=Math.max(d[k],d[k+1],d[k+2]),t=m?lut[m]/m:0;d[k]*=t;d[k+1]*=t;d[k+2]*=t}x.putImageData(id,0,0)}catch(e){x.globalCompositeOperation='lighter';x.drawImage(c,0,0);x.drawImage(c,0,0);x.globalCompositeOperation='source-over'}
     x.globalCompositeOperation='destination-in';x.save();x.translate(SW/2,SH/2);x.scale(1,SH/SW);const m=x.createRadialGradient(0,0,SW*.14,0,0,SW*.5);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.75,'rgba(0,0,0,.8)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(-SW/2,-SW/2,SW,SW);x.restore();SPR.set(ck,c);return c};
   const heroFov=o=>clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25);
   const poolOf=()=>{const ev=(typeof curEvals!=='undefined'&&curEvals||[]).map(e=>e.o).filter(o=>o&&o.ra!=null&&o.type!=='CO');return ev.length?ev:CAT.filter(o=>o.ra!=null&&o.mag!=null&&['G','EN','RN','PN','SNR'].includes(o.type)).sort((a,b)=>a.mag-b.mag)};
@@ -3214,7 +3214,7 @@ function openSkyView(){
     if(x0===0)st.gaze=null;
     items.forEach(it=>{const o=it.o,p1=proj(it.alt,it.az);if(!p1||p1.x<x0-200||p1.x>x0+w+200||p1.y<-200||p1.y>H+200)return;const tourMe=st.tour&&st.tour.it===it;if(st.tour&&!tourMe&&st.tour.phase==='orbit')return;
       const trueW=heroFov(o)*st.boost*pxPerDeg,nq0=proj(Math.min(89.9,altOf(o.ra,o.dec+.3,lstNow,lat)),azOf(o.ra,o.dec+.3,lstNow,lat)),rot0=nq0?Math.atan2(nq0.x-p1.x,-(nq0.y-p1.y)):0;
-      if(tourMe&&st.tour.phase==='orbit'){const bs=spriteFor(o,imgFor(o),true),Dh=Math.max(H*.6,w*.62)*(st.tour.base/st.fov),Dw=Dh*1.6;ctx.save();ctx.translate(cx,cy);ctx.rotate(rot0);if(bs){ctx.globalCompositeOperation='lighter';ctx.drawImage(bs,-Dw/2,-Dh/2,Dw,Dh)}else{const gl=ctx.createRadialGradient(0,0,0,0,0,Dh/2);gl.addColorStop(0,'rgba(255,225,170,.45)');gl.addColorStop(1,'rgba(255,225,170,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,Dh/2,0,7);ctx.fill()}ctx.restore();return}
+      if(tourMe&&st.tour.phase==='orbit'){const bs=spriteFor(o,imgFor(o),true),Dh=Math.max(H*.6,w*.62)*(st.tour.base/st.fov),Dw=Dh*1.6;ctx.save();ctx.translate(cx,cy);ctx.rotate(rot0);if(bs){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=st.tour.arr??1;ctx.drawImage(bs,-Dw/2,-Dh/2,Dw,Dh);ctx.globalAlpha=1}else{const gl=ctx.createRadialGradient(0,0,0,0,0,Dh/2);gl.addColorStop(0,'rgba(255,225,170,.45)');gl.addColorStop(1,'rgba(255,225,170,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,Dh/2,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='13px -apple-system,sans-serif';ctx.textAlign='center';ctx.fillText(imgFor(o).failed?'No picture available':'Loading picture…',0,Dh/2+26)}ctx.restore();return}
       const objPx=Math.max((o.a||1),(o.b||o.a||1))/60*st.boost*pxPerDeg;let fw=trueW;const minObj=Math.min(w,H)*.2;if(objPx<minObj)fw=trueW*(minObj/objPx);fw=Math.min(fw,Math.min(w,H)*2.2);const fh=fw*450/720;
       const nq=proj(Math.min(89.9,altOf(o.ra,o.dec+.3,lstNow,lat)),azOf(o.ra,o.dec+.3,lstNow,lat)),rot=nq?Math.atan2(nq.x-p1.x,-(nq.y-p1.y)):0;
       const sp=spriteFor(o,imgFor(o));ctx.save();ctx.translate(p1.x,p1.y);ctx.rotate(rot);
@@ -3238,8 +3238,14 @@ function openSkyView(){
     if(!st.tour){    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);ctx.stroke()}
     ctx.restore();
     if(st.dwell&&st.dwell.p>0){ctx.strokeStyle='rgba(255,231,163,.95)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,24,-Math.PI/2,-Math.PI/2+Math.PI*2*st.dwell.p);ctx.stroke()}
-    if(st.tour&&st.tour.streak>0){const k=st.tour.streak;ctx.save();ctx.beginPath();ctx.rect(x0,0,w,H);ctx.clip();ctx.lineWidth=1.6;for(let i=0;i<110;i++){const a=STK[i],r0=Math.min(w,H)*.06+STK[i+110]*Math.min(w,H)*.2*k,r1=r0+Math.min(w,H)*(.25+STK[i+220]*.5)*k;ctx.strokeStyle=`rgba(200,220,255,${.55*k*(.4+STK[i+220]*.6)})`;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);ctx.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);ctx.stroke()}ctx.restore()}};
-  const STK=Array.from({length:330},(_,i)=>i<110?Math.random()*Math.PI*2:Math.random());
+    if(st.tour){const T=st.tour,k=T.streak||0,fl=T.flash||0;ctx.save();ctx.beginPath();ctx.rect(x0,0,w,H);ctx.clip();ctx.globalCompositeOperation='lighter';const R0=Math.hypot(w,H)*.6;
+      if(k>.01){ctx.lineCap='round';const dist=T.dist||0;
+        const gc=ctx.createRadialGradient(cx,cy,0,cx,cy,R0*.5);gc.addColorStop(0,`rgba(150,185,255,${.32*Math.min(k,1)})`);gc.addColorStop(1,'rgba(150,185,255,0)');ctx.fillStyle=gc;ctx.fillRect(x0,0,w,H);
+        for(let i=0;i<170;i++){const u=(((PU[i]+dist*(.3+PV[i]*.9))%1)+1)%1,r=R0*u*u*u*.9+R0*.02,tail=Math.min(r,R0*(.015+.55*Math.min(k,1.2)*u*u)*(.45+PV[i]*.55)),c=Math.cos(PA[i]),sn=Math.sin(PA[i]),X1=cx+c*r,Y1=cy+sn*r,X0=cx+c*(r-tail),Y0=cy+sn*(r-tail),al=Math.min(1,u*3)*Math.min(1,k*1.3)*(.3+PV[i]*.7);
+          const lg=ctx.createLinearGradient(X0,Y0,X1,Y1);lg.addColorStop(0,'rgba(120,160,255,0)');lg.addColorStop(1,`rgba(${200+PV[i]*55|0},${220+PV[i]*35|0},255,${al})`);ctx.strokeStyle=lg;ctx.lineWidth=.5+u*u*2.4;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X1,Y1);ctx.stroke()}}
+      if(fl>.01){const gf=ctx.createRadialGradient(cx,cy,0,cx,cy,R0*(.35+.9*fl));gf.addColorStop(0,`rgba(235,243,255,${.7*fl})`);gf.addColorStop(.5,`rgba(150,185,255,${.25*fl})`);gf.addColorStop(1,'rgba(150,185,255,0)');ctx.fillStyle=gf;ctx.fillRect(x0,0,w,H)}
+      ctx.restore()}};
+  const PA=Array.from({length:170},()=>Math.random()*Math.PI*2),PV=Array.from({length:170},()=>Math.random()),PU=Array.from({length:170},()=>Math.random());
   // look at an object for a moment and it carries you there: a warp, then a slow orbit with facts about it
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,shortest=(a,b)=>((b-a+540)%360)-180;
   const tour=el.querySelector('.svtour');
@@ -3263,9 +3269,9 @@ function openSkyView(){
     wikiFor(o).then(w=>{if(w&&w.x&&st.tour&&st.tour.it===it){const ss=w.x.match(/[^.!?]+[.!?]+(\s|$)/g)||[w.x];st.tour.facts.push(ss.slice(0,2).join('').trim())}}).catch(()=>{})};
   const endTour=()=>{if(!st.tour||st.tour.phase==='return')return;const t=st.tour;t.phase='return';t.t0=performance.now();t.dur=1100;t.from={yaw:st.yaw,pitch:st.pitch,fov:st.fov,roll:st.roll};t.to={...t.saved,roll:0};tour.classList.remove('in')};
   const tickTour=now=>{const t=st.tour;if(!t)return false;const k=clamp((now-t.t0)/t.dur,0,1),e=ease(k);
-    if(t.phase==='warp'||t.phase==='return'){const a=t.from,b=t.to;st.yaw=((a.yaw+shortest(a.yaw,b.yaw)*e)%360+360)%360;st.pitch=a.pitch+(b.pitch-a.pitch)*e;st.fov=Math.exp(Math.log(a.fov)+(Math.log(b.fov)-Math.log(a.fov))*e);t.streak=Math.sin(Math.PI*k)*(t.phase==='warp'?(st.guide?1.3:1):.6);if(a.roll!=null&&t.phase!=='orbit')st.roll=a.roll*(1-e);
+    if(t.phase==='warp'||t.phase==='return'){const a=t.from,b=t.to;st.yaw=((a.yaw+shortest(a.yaw,b.yaw)*e)%360+360)%360;st.pitch=a.pitch+(b.pitch-a.pitch)*e;st.fov=Math.exp(Math.log(a.fov)+(Math.log(b.fov)-Math.log(a.fov))*e);const dt0=Math.min(.05,(now-(t.lt||now))/1000);t.lt=now;t.streak=Math.pow(Math.sin(Math.PI*k),1.3)*(t.phase==='warp'?(st.guide?1.3:1):.6);t.dist=(t.dist||0)+(.25+t.streak*2.4)*dt0;t.flash=t.phase==='warp'?clamp((k-.84)/.16,0,1)*.9:0;if(a.roll!=null&&t.phase!=='orbit')st.roll=a.roll*(1-e);
       if(k>=1){t.streak=0;if(t.phase==='warp'){t.phase='orbit';t.t0=now;t.ot=now;t.base=st.fov}else{st.tour=null;st.roll=0;st.ty=st.yaw;st.tp=st.pitch;el.classList.remove('touring');tour.hidden=true}}}
-    else{const dt=(now-t.ot)/1000;t.ot=now;st.roll=(st.roll+dt*4)%360;st.fov=t.base*(1+.035*Math.sin((now-t.t0)/4200));
+    else{const dt=(now-t.ot)/1000;t.ot=now;t.flash=Math.max(0,1-(now-t.t0)/1100);t.arr=clamp((now-t.t0)/1500,0,1);t.dist=(t.dist||0)+.2*dt;t.streak=0;st.roll=(st.roll+dt*4)%360;st.fov=t.base*(1+.035*Math.sin((now-t.t0)/4200));
       if(st.guide&&now-t.t0>15500){nextGuide();return true}
       if(now-t.ft>t.every){t.ft=now;const tx=t.facts[t.fi%t.facts.length],p=tour.querySelector('p');p.classList.add('out');setTimeout(()=>{p.textContent=tx;p.classList.remove('out')},350);t.fi++}}
     st.ty=st.yaw;st.tp=st.pitch;st.dirty=true;return true};
@@ -4383,7 +4389,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v80';
+const APPV='anp-v81';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
