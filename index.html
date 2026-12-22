@@ -3180,7 +3180,7 @@ function openSkyView(){
   const st={guide:null,snd:LS.get('anp.svsnd')!=='0',tour:null,roll:0,dwell:null,gaze:null,ty:180,tp:25,style:LS.get('anp.svstyle')||'pic',yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
   const lat=+P.loc.lat,obs=observer(),decl=(()=>{try{return magDecl(lat,+P.loc.lon,0,new Date().getFullYear()+new Date().getMonth()/12)}catch(e){return 0}})();
   let W=0,H=0,dpr=1,items=[],stars=[],figs=[],moon=null,planets=[];
-  const IMGB=new Map(),imgBig=o=>{let i=IMGB.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.onerror=()=>{if(i.src!==dss){i.src=dss}else if(i.crossOrigin){i.crossOrigin=null;i.src=dss}else{i.failed=true;st.dirty=true}};const dss=heroUrl(o).replace('width=720&height=450','width=1280&height=800'),ps=o.dec>-25&&o.type!=='CO'?dss.replace('CDS%2FP%2FDSS2%2Fcolor','CDS%2FP%2FPanSTARRS%2FDR1%2Fcolor-z-zg-g'):null,u=ps||dss;
+  const IMGB=new Map(),imgBig=o=>{let i=IMGB.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.onerror=()=>{if(i.src!==dss){i.src=dss}else if(i.crossOrigin){i.crossOrigin=null;i.src=dss}else{i.failed=true;st.dirty=true}};const dss=heroUrl(o).replace('width=720&height=450','width=1280&height=800'),ps=o.dec>-25&&(o.type==='G'||o.type==='GG')?dss.replace('CDS%2FP%2FDSS2%2Fcolor','CDS%2FP%2FPanSTARRS%2FDR1%2Fcolor-i-r-g'):null,u=ps||dss;
     i.onload=()=>{st.dirty=true;if(ps&&i.src===ps){try{const c=document.createElement('canvas');c.width=32;c.height=20;const x=c.getContext('2d');x.drawImage(i,0,0,32,20);const d=x.getImageData(0,0,32,20).data;let m=0;for(let k=0;k<d.length;k+=4)m+=Math.max(d[k],d[k+1],d[k+2]);if(m/640<5){i.crossOrigin='anonymous';i.src=dss}}catch(e){}}};
     i.src=u;IMGB.set(o.id,i)}return i};
   const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.onerror=()=>{if(i.crossOrigin){i.crossOrigin=null;i.src=heroUrl(o)}else{i.failed=true;st.dirty=true}};i.src=heroUrl(o);IMG.set(o.id,i)}return i};
@@ -4416,7 +4416,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v83';
+const APPV='anp-v84';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
