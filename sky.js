@@ -24,7 +24,7 @@ function prep(img,W,H,tone){
   const id=x.getImageData(0,0,W,H),d=id.data,N=W*H; // throws when the picture may not be read
   // colour: SDSS puts the hydrogen-red band in green, so move it back to red; DSS2 shows hydrogen as orange, so deepen it
   if(tone==='ori')for(let i=0;i<d.length;i+=4){const r=d[i+1],b=d[i+2];d[i]=r;d[i+1]=.5*b+.26*r;d[i+2]=b+Math.max(0,r-b)*.24}
-  else if(tone==='gal')for(let i=0;i<d.length;i+=4){const e=d[i+1]-Math.max(d[i],d[i+2]);if(e>0){d[i+1]-=e;d[i]+=e*.5}} // hydrogen shows green in SDSS: make it red
+  else if(tone==='gal'||tone==='gc')for(let i=0;i<d.length;i+=4){const e=d[i+1]-Math.max(d[i],d[i+2]);if(e>0){d[i+1]-=e;d[i]+=e*.5}} // hydrogen shows green in SDSS: make it red
   else if(tone==='ha')for(let i=0;i<d.length;i+=4){const q=d[i]-d[i+2];if(q>0){d[i+1]-=q*.36;d[i+2]+=q*.16}}
   // background: per channel, the darker part of the outer frame
   const e=Math.round(H*.1),bg=[0,0,0],hist=[0,1,2].map(()=>new Uint32Array(256));let bn=0;
@@ -43,7 +43,8 @@ function prep(img,W,H,tone){
   const gi=gx.getImageData(0,0,gw,gh),gd=gi.data;let A=new Float32Array(gw*gh*3);for(let i=0;i<gw*gh;i++)for(let k=0;k<3;k++)A[i*3+k]=gd[i*4+k];
   const pass=(src,fn,init,r)=>{const o=new Float32Array(src.length);for(let y=0;y<gh;y++)for(let X=0;X<gw;X++)for(let k=0;k<3;k++){let v=init;for(let j=-r;j<=r;j++)for(let h=-r;h<=r;h++){if(j*j+h*h>r*r+1)continue;v=fn(v,src[(clamp(y+j,0,gh-1)*gw+clamp(X+h,0,gw-1))*3+k])}o[(y*gw+X)*3+k]=v}return o};
   const blur=(src,r)=>{const o=new Float32Array(src.length);for(let y=0;y<gh;y++)for(let X=0;X<gw;X++)for(let k=0;k<3;k++){let v=0,w=0;for(let j=-r;j<=r;j++)for(let h=-r;h<=r;h++){const q=Math.exp(-(j*j+h*h)/(r*r*.6));v+=q*src[(clamp(y+j,0,gh-1)*gw+clamp(X+h,0,gw-1))*3+k];w+=q}o[(y*gw+X)*3+k]=v/w}return o};
-  A=blur(pass(pass(A,Math.min,1e9,2),Math.max,0,2),3);
+  // a cluster is its stars, so it keeps them, softened to a haze
+  A=tone==='oc'||tone==='gc'?blur(A,tone==='oc'?4:2):blur(pass(pass(A,Math.min,1e9,2),Math.max,0,2),3);
   let pk=1;for(let i=0;i<A.length;i++)pk=Math.max(pk,A[i]);const gain=Math.min(4,118/pk); // every target's glow is lifted to a visible level
   for(let y=0;y<gh;y++)for(let X=0;X<gw;X++){const i=y*gw+X,q=fade(X,y,gw,gh)*gain;for(let k=0;k<3;k++)gd[i*4+k]=A[i*3+k]*q;gd[i*4+3]=255}
   gx.putImageData(gi,0,0);return {pic:c,glow:g}}

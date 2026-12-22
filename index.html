@@ -999,7 +999,7 @@ body.svopen{overflow:hidden}
 
 <script src="astronomy.browser.min.js"></script>
 <script src="img.js?v=4"></script>
-<script src="sky.js?v=1"></script>
+<script src="sky.js?v=2"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
 {
@@ -3183,8 +3183,8 @@ function openSkyView(){
   const mk=hzMask();let glsky=null;try{glsky=window.ThuleSky&&ThuleSky.create(glc,{horizon:mk?az=>hzAt(mk,az):null,redraw:()=>{st.dirty=true}})}catch(e){}if(!glsky)glc.remove();
   let W=0,H=0,dpr=1,items=[],stars=[],figs=[],moon=null,planets=[];
   // the best survey for each kind of target (each checked by eye), falling back to DSS2: SDSS for galaxies up to a degree and for Orion, whose core DSS2 burns out; Pan-STARRS for planetary nebulae
-  const SURV={dss:'CDS%2FP%2FDSS2%2Fcolor',sdss:'CDS%2FP%2FSDSS9%2Fcolor',ps:'CDS%2FP%2FPanSTARRS%2FDR1%2Fcolor-i-r-g'},ORI=new Set(['M42','M43','NGC 1977']);
-  const survOf=o=>ORI.has(o.id)||((o.type==='G'||o.type==='GG')&&o.a<60)?['sdss','dss']:o.type==='PN'&&o.dec>-25?['ps','dss']:['dss'];
+  const SURV={dss:'CDS%2FP%2FDSS2%2Fcolor',sdss:'CDS%2FP%2FSDSS9%2Fcolor',ps:'CDS%2FP%2FPanSTARRS%2FDR1%2Fcolor-i-r-g'},ORI=new Set(['M42','M43','NGC 1977']),GCS=new Set(['M2','M3','M5','M13','M53','M92']),NOSD=new Set(['NGC 891','M32','M110','NGC 7331']);
+  const survOf=o=>ORI.has(o.id)||GCS.has(o.id)||((o.type==='G'||o.type==='GG')&&o.a<60&&!NOSD.has(o.id))?['sdss','dss']:o.type==='PN'&&o.dec>-25?['ps','dss']:['dss'];
   const loadPic=(o,w,h)=>{const L=survOf(o),i=new Image();let k=0;const go=()=>{i.surv=L[k];i.src=heroUrl(o).replace(SURV.dss,SURV[L[k]]).replace('width=720&height=450',`width=${w}&height=${h}`)},next=()=>{if(++k<L.length)go();else{i.failed=true;st.dirty=true}};i.crossOrigin='anonymous';i.onerror=next;
     // outside a survey's coverage the server sends white or black: try the next one
     i.onload=()=>{if(k<L.length-1){try{const c=document.createElement('canvas');c.width=48;c.height=30;const x=c.getContext('2d');x.drawImage(i,0,0,48,30);const d=x.getImageData(0,0,48,30).data;let wh=0,m=0;for(let q=0;q<d.length;q+=4){if(Math.min(d[q],d[q+1],d[q+2])>248)wh++;m+=Math.max(d[q],d[q+1],d[q+2])}if(wh>40||m/1440<3){next();return}}catch(e){}}i.ok=true;st.dirty=true};go();return i};
@@ -3192,7 +3192,7 @@ function openSkyView(){
   const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i)IMG.set(o.id,i=loadPic(o,720,450));return i};
   const BIMG=new Map(),bodyImg=b=>{let e=BIMG.get(b);if(e)return e.im.complete&&e.im.naturalWidth?e.im:null;e={im:new Image()};BIMG.set(b,e);const go=w=>{if(w&&w.img){e.im.crossOrigin='anonymous';e.im.src=w.img}};if(WIKI['planet:'+b])go(WIKI['planet:'+b]);else PWIKI(b).then(go);return null};
   // a target's picture with its background taken out (sky.js); the big one fades in over the small one
-  const picOf=(o,big)=>{const i=big?imgBig(o):imgFor(o);if(!window.ThuleSky||!i.ok)return null;const tone=ORI.has(o.id)&&i.surv==='sdss'?'ori':(o.type==='EN'||o.type==='SNR')&&i.surv==='dss'?'ha':i.surv==='sdss'?'gal':'';return big?ThuleSky.pic(o.id+'#',i,1280,800,tone):ThuleSky.pic(o.id,i,480,300,tone)},bigAt=new Map();
+  const picOf=(o,big)=>{const i=big?imgBig(o):imgFor(o);if(!window.ThuleSky||!i.ok)return null;const tone=ORI.has(o.id)&&i.surv==='sdss'?'ori':(o.type==='EN'||o.type==='SNR')&&i.surv==='dss'?'ha':o.type==='OC'?'oc':o.type==='GC'?'gc':i.surv==='sdss'?'gal':'';return big?ThuleSky.pic(o.id+'#',i,1280,800,tone):ThuleSky.pic(o.id,i,480,300,tone)},bigAt=new Map();
   const heroFov=o=>clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25);
   const poolOf=()=>{const ev=(typeof curEvals!=='undefined'&&curEvals||[]).map(e=>e.o).filter(o=>o&&o.ra!=null&&o.type!=='CO');return ev.length?ev:CAT.filter(o=>o.ra!=null&&o.mag!=null&&['G','EN','RN','PN','SNR'].includes(o.type)).sort((a,b)=>a.mag-b.mag)};
   let lstNow=0;const recompute=()=>{const d=new Date(Date.now()+st.off*60000),lst=lstAt(d);lstNow=lst;
@@ -3201,6 +3201,11 @@ function openSkyView(){
     const pool=poolOf();
     const GAL=['G','GG'],NEB=['EN','RN','SNR','PN'],pick=(ts,n)=>pool.filter(o=>ts.includes(o.type)).map(o=>({o,...aa(o.ra,o.dec)})).filter(x=>x.alt>(glsky?glsky.ground(x.az)+1:2)).slice(0,n);
     items=[...pick(GAL,3),...pick(NEB,3)];
+    // then a few extras, kept quiet until you look near them: more galaxies and nebulae, and the brightest clusters
+    const known=new Set(pool.map(o=>o.id)),up=(list,ts,n)=>{let k=0;for(const o of list){if(k>=n)break;if(!ts.includes(o.type)||items.some(x=>x.o.id===o.id))continue;const p=aa(o.ra,o.dec);if(p.alt<Math.max(12,glsky?glsky.ground(p.az)+4:0))continue;
+        if(items.some(x=>Math.hypot((x.o.ra-o.ra)*15*Math.cos(o.dec*R),x.o.dec-o.dec)<2.5))continue;items.push({o,...p,extra:true});k++}},
+      bright=CAT.filter(o=>o.ra!=null&&o.mag!=null).sort((a,b)=>(a.mag-(a.name?.8:0))-(b.mag-(b.name?.8:0))),rest=[...pool,...bright.filter(o=>!known.has(o.id))];
+    up(rest,GAL,3);up(rest,NEB,3);up(bright,['OC'],4);up(bright,['GC'],3);
     stars=SKY.map(q=>({n:q[0],m:q[3],...aa(q[1],q[2])}));
     const byN=Object.fromEntries(stars.map(q=>[q.n,q]));
     figs=FIGS.flatMap(f=>f[1].split(' ').map(pr=>pr.split('-').map(n=>byN[n])).filter(a=>a[0]&&a[1]));
@@ -3219,14 +3224,15 @@ function openSkyView(){
     if(x0===0)st.gaze=null;let gd=1e9;const pics=[],labs=[];
     items.forEach(it=>{const o=it.o,p1=proj(it.alt,it.az),me=st.tour&&st.tour.it===it;if(!p1)return;const w0=heroFov(o)*st.boost,px=Math.max(o.a||1,o.b||0)/60*st.boost*pxPerDeg,rad=w0*pxPerDeg;
       if(p1.x<x0-rad||p1.x>x0+w+rad||p1.y<-rad||p1.y>H+rad)return;
-      const near=sm(44,130,px),small=picOf(o),big=me||px>150?picOf(o,true):null,grow=Math.max(1,34*Math.pow(st.boost,.6)/px);let k=0;
+      const near=sm(44,130,px),small=picOf(o),big=me||px>150?picOf(o,true):null,grow=Math.max(1,(it.extra?24:34)*Math.pow(st.boost,.6)/px);let k=0;
       if(big){if(!bigAt.has(o.id))bigAt.set(o.id,now);k=sm(0,900,now-bigAt.get(o.id));if(k<1)st.dirty=true}
       const add=(key,canvas,ww,al)=>{if(al>.004)pics.push({key,canvas,ra:o.ra,dec:o.dec,w:Math.min(ww,110),h:2*Math.atan(Math.tan(Math.min(ww,110)/2*R)*.625)/R,al})};
-      if(small){add(o.id+'~',small.glow,w0*grow,(1-near)*1.15);add(o.id,small.pic,w0,near*(1-k))}
+      if(small){add(o.id+'~',small.glow,w0*grow,(1-near)*(it.extra?.8:1.15));add(o.id,small.pic,w0,near*(1-k))}
       if(big)add(o.id+'#',big.pic,w0,near*k);
       if(me&&orbit&&!big&&!k){const bad=imgBig(o).failed||imgBig(o).ok;labs.push({x:p1.x,y:cy+H*.2,t:bad?(small?'':'No picture available'):'Loading picture…',c:'rgba(255,255,255,.55)'})}
-      if(!st.tour)labs.push({x:p1.x,y:p1.y+Math.max(px*.36,13)+15,t:shortName(o)||o.id,c:'rgba(255,233,178,.82)'});
-      {const gx=Math.hypot(p1.x-cx,p1.y-cy);if(x0===0&&!st.tour&&gx<Math.max(px*.4,30)&&gx<gd){gd=gx;st.gaze=o.id}} // the nearest one wins when two overlap
+      const gx=Math.hypot(p1.x-cx,p1.y-cy);
+      if(!st.tour){const al=it.extra?.82*Math.max(1-sm(70,150,gx),1-sm(20,34,st.fov)):.82;if(al>.03)labs.push({x:p1.x,y:p1.y+Math.max(px*.36,it.extra?9:13)+15,t:shortName(o)||o.id,c:`rgba(255,233,178,${al.toFixed(2)})`,main:!it.extra})}
+      {if(x0===0&&!st.tour&&gx<Math.max(px*.4,it.extra?22:30)&&gx<gd){gd=gx;st.gaze=o.id}} // the nearest one wins when two overlap
       hits.push({id:o.id,x:p1.x,y:p1.y,r:Math.max(px*.4,24)})});
     ctx.save();ctx.beginPath();ctx.rect(x0,0,w,H);ctx.clip();
     {const t=lstNow*15*R,f=lat*R,rE=[-Math.sin(t),Math.cos(t),0],rN=[-Math.sin(f)*Math.cos(t),-Math.sin(f)*Math.sin(t),Math.cos(f)],rU=[Math.cos(f)*Math.cos(t),Math.cos(f)*Math.sin(t),Math.sin(f)],eq=v=>[0,1,2].map(i=>v[0]*rE[i]+v[1]*rN[i]+v[2]*rU[i]);
@@ -3240,9 +3246,9 @@ function openSkyView(){
       // constellation lines and names stay faint, so the sky comes first
       ctx.strokeStyle='rgba(150,175,255,.13)';ctx.lineWidth=1;ctx.beginPath();figs.forEach(([a,b])=>{if(a.alt<0||b.alt<0)return;const p1=proj(a.alt,a.az),p2=proj(b.alt,b.az);if(p1&&p2&&Math.abs(p1.x-p2.x)<w&&Math.abs(p1.y-p2.y)<H){ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y)}});ctx.stroke();
       ctx.textAlign='left';ctx.font='11px -apple-system,sans-serif';ctx.fillStyle='rgba(205,218,250,.45)';stars.forEach(q=>{if(q.m>=.9||q.alt<4)return;const p1=proj(q.alt,q.az);if(p1)ctx.fillText(q.n,p1.x+9,p1.y+4)});
-      [['N',0],['E',90],['S',180],['W',270]].forEach(([n,a])=>{const q=proj(-2.5,a);if(q){ctx.fillStyle='rgba(190,210,255,.7)';ctx.font='600 14px -apple-system,sans-serif';ctx.textAlign='center';ctx.fillText(n,q.x,q.y)}})}
+      [['N',0],['E',90],['S',180],['W',270]].forEach(([n,a])=>{const q=proj(-2.5,a);if(q&&(st.vr||q.y<H-125)){ctx.fillStyle='rgba(190,210,255,.7)';ctx.font='600 14px -apple-system,sans-serif';ctx.textAlign='center';ctx.fillText(n,q.x,q.y)}})}
     // names under the targets, nudged apart where they would collide
-    ctx.textAlign='center';ctx.font='500 12px -apple-system,sans-serif';const put=[];labs.sort((a,b)=>a.y-b.y).forEach(l=>{if(!l.t)return;const hw=ctx.measureText(l.t).width/2+4;for(let n=0;n<6&&put.some(q=>Math.abs(q.x-l.x)<q.hw+hw&&Math.abs(q.y-l.y)<15);n++)l.y+=15;put.push({x:l.x,y:l.y,hw});ctx.fillStyle=l.c;ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;ctx.fillText(l.t,l.x,l.y);ctx.shadowBlur=0});
+    ctx.textAlign='center';ctx.font='500 12px -apple-system,sans-serif';const put=[];labs.sort((a,b)=>(b.main?1:0)-(a.main?1:0)||a.y-b.y).forEach(l=>{if(!l.t)return;const hw=ctx.measureText(l.t).width/2+4;for(let n=0;n<6&&put.some(q=>Math.abs(q.x-l.x)<q.hw+hw&&Math.abs(q.y-l.y)<15);n++)l.y+=15;put.push({x:l.x,y:l.y,hw});ctx.fillStyle=l.c;ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;ctx.fillText(l.t,l.x,l.y);ctx.shadowBlur=0});
     // the Moon at its true half-degree, and the planets
     const dot=(q,r,col,lab)=>{const p1=proj(q.alt,q.az);if(!p1)return;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p1.x,p1.y,r,0,7);ctx.fill();ctx.fillStyle='rgba(235,240,255,.6)';ctx.font='11px -apple-system,sans-serif';ctx.textAlign='left';ctx.fillText(lab,p1.x+r+4,p1.y+4)};
     const bodyTour=st.tour&&st.tour.it.body?st.tour.it.o.name:null;
@@ -3270,6 +3276,7 @@ function openSkyView(){
   const tour=el.querySelector('.svtour');
   const factsFor=o=>{const con=o.con&&(CON_N[o.con]||o.con),fp=farParts(o),f=[];
     if(fp)f.push(fp.story);
+    if(o.type==='OC')f.push('A family of stars born together from one cloud of gas.');if(o.type==='GC')f.push('A ball of ancient stars, often hundreds of thousands of them, among the oldest in our galaxy.');
     const big=Math.max(o.a||0,o.b||0);if(big){const r=big/31;f.push(r>=.5?`On the sky it spans about ${r<10?r.toFixed(1):Math.round(r)} full Moons.`:`It’s so small the full Moon could cover it ${Math.round(31/big)} times over.`)}
     if(o.mag!=null)f.push(o.mag<=4?'Bright enough to see with your eyes.':o.mag<=6.5?'Faint, but visible to the naked eye under truly dark skies.':o.mag<=9?'Binoculars or a small telescope will find it.':'It takes a telescope or a long photo exposure to show it.');
     const h=intFor(o.id);if(h>=600)f.push(`You’ve collected ${fmtInt(h)} of light on it.`);
@@ -3305,7 +3312,8 @@ function openSkyView(){
     const score=off=>{const d=new Date(Date.now()+off*60000),lst=lstAt(d);let sc=0;pool.forEach((o,i)=>{const a=altOf(o.ra,o.dec,lst,lat);if(a>20)sc+=Math.min(a,65)/65/(1+i*.25)});return sc};
     let best=0,bs=-1;for(let off=0;off<=720;off+=20){const d=new Date(Date.now()+off*60000);if(hz('Sun',d,obs).alt>-12)continue;const sc=score(off);if(sc>bs+1e-6){bs=sc;best=off}}
     if(bs>=0){const now=hz('Sun',new Date(),obs).alt<=-12?score(0):-1;if(now<bs*.85&&best!==st.off){st.off=best;const sl=el.querySelector('#svtime');sl.value=best;sl.dispatchEvent(new Event('input'))}}
-    recompute();const order=new Map(poolOf().map((o,i)=>[o.id,i])),list=items.filter(x=>x.alt>12).sort((a,b)=>(order.get(a.o.id)??99)-(order.get(b.o.id)??99)).slice(0,5);
+    recompute();const order=new Map(poolOf().map((o,i)=>[o.id,i])),list=items.filter(x=>x.alt>12&&!['OC','GC'].includes(x.o.type)).sort((a,b)=>(order.get(a.o.id)??99)-(order.get(b.o.id)??99)).slice(0,5);
+    {const c=items.filter(x=>x.alt>20&&['OC','GC'].includes(x.o.type)).sort((a,b)=>(b.o.type==='GC')-(a.o.type==='GC')||a.o.mag-b.o.mag)[0];if(c)list.push(c)}
     [...planets].filter(q=>q.alt>15).slice(0,2).forEach(q=>{const bi=bodyItem('planet:'+q.n);if(bi)list.push(bi)});
     if(!list.length){toast('Nothing worth touring is up right now');return}
     st.guide={list,i:0,saved:{yaw:st.yaw,pitch:st.pitch,fov:st.fov}};el.classList.add('bridge');startTour(list[0])};
@@ -4417,7 +4425,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v87';
+const APPV='anp-v88';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
