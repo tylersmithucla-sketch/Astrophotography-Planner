@@ -780,7 +780,8 @@ body.svopen{overflow:hidden}
 .skyvr .svseg{display:flex;gap:6px}.skyvr .svt{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.8);font-size:13px;width:min(420px,100%)}.skyvr .svt input{flex:1}.skyvr .svt span{min-width:44px;text-align:right}
 .skyvr .svinfo{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);display:flex;align-items:center;gap:12px;color:#fff;background:rgba(10,16,40,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;z-index:2;max-width:520px;margin:0 auto}
 .skyvr .svinfo[hidden]{display:none}.skyvr .svinfo b{font-size:16px}.skyvr .svinfo span{flex:1;color:rgba(255,255,255,.7);font-size:13px}
-.skyvr.vr .svbar,.skyvr.vr .svinfo,.skyvr.vr .svtop #svgyro{display:none}
+.skyvr.vr .svbar,.skyvr.vr .svinfo,.skyvr.vr .svtop #svgyro,.skyvr.vr .svtop #svstyle{display:none}
+.skyvr .svtop{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 70px)}
 :root.red .skyvr canvas{filter:grayscale(1) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.7)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -3147,10 +3148,10 @@ function viewerDetails(p,c,rg){
 let SKYV=null;
 function openSkyView(){
   if(SKYV)return;const el=document.createElement('div');el.className='skyvr';el.setAttribute('role','dialog');el.setAttribute('aria-label','Sky view');
-  el.innerHTML='<canvas></canvas><button type="button" class="svx" aria-label="Close">&times;</button><div class="svtop"><button type="button" id="svgyro">Use motion</button><button type="button" id="svvr" aria-pressed="false">Split screen</button></div><div class="svinfo" hidden></div><div class="svbar"><div class="svseg" role="group" aria-label="Object size"><button type="button" data-b="1" aria-pressed="true">True size</button><button type="button" data-b="3" aria-pressed="false">×3</button><button type="button" data-b="10" aria-pressed="false">×10</button></div><label class="svt"><span id="svtl">Now</span><input type="range" id="svtime" min="-720" max="720" step="10" value="0" aria-label="Time"></label></div>';
+  el.innerHTML='<canvas></canvas><button type="button" class="svx" aria-label="Close">&times;</button><div class="svtop"><button type="button" id="svgyro">Use motion</button><button type="button" id="svstyle">Pictures</button><button type="button" id="svvr" aria-pressed="false">Split screen</button></div><div class="svinfo" hidden></div><div class="svbar"><div class="svseg" role="group" aria-label="Object size"><button type="button" data-b="1" aria-pressed="true">True size</button><button type="button" data-b="3" aria-pressed="false">×3</button><button type="button" data-b="10" aria-pressed="false">×10</button></div><label class="svt"><span id="svtl">Now</span><input type="range" id="svtime" min="-720" max="720" step="10" value="0" aria-label="Time"></label></div>';
   document.body.appendChild(el);document.body.classList.add('svopen');
   const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),info=el.querySelector('.svinfo');
-  const st={yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
+  const st={style:LS.get('anp.svstyle')||'pic',yaw:180,pitch:25,fov:70,boost:1,vr:false,off:0,gyro:false,dirty:true,sel:null};
   const lat=+P.loc.lat,obs=observer(),decl=(()=>{try{return magDecl(lat,+P.loc.lon,0,new Date().getFullYear()+new Date().getMonth()/12)}catch(e){return 0}})();
   let W=0,H=0,dpr=1,items=[],stars=[],figs=[],moon=null,planets=[];
   const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i){i=new Image();i.crossOrigin='anonymous';i.onload=()=>{st.dirty=true};i.src=heroUrl(o);IMG.set(o.id,i)}return i};
@@ -3187,11 +3188,29 @@ function openSkyView(){
     // deep-sky objects: true angular size (× the chosen boost), survey picture when big enough
     const vis=[];items.forEach(it=>{if(it.alt<-2)return;const p1=proj(it.alt,it.az);if(!p1||p1.x<x0-80||p1.x>x0+w+80||p1.y<-80||p1.y>H+80)return;
       const a=(it.o.a||1)/60*st.boost,b=(it.o.b||it.o.a||1)/60*st.boost,rx=Math.max(a/2*pxPerDeg,3),ry=Math.max(b/2*pxPerDeg,3);vis.push({it,p:p1,rx,ry})});
-    vis.sort((a,b)=>b.rx*b.ry-a.rx*a.ry).forEach(v=>{const {it,p:p1,rx,ry}=v,o=it.o;
-      if(rx>45){const im=imgFor(o);if(im.complete&&im.naturalWidth){const fw=heroFov(o)*st.boost*pxPerDeg,fh=fw*450/720;ctx.save();ctx.beginPath();ctx.ellipse(p1.x,p1.y,Math.min(fw,fh*1.6)/2,Math.min(fh,fw)/2,0,0,7);ctx.clip();ctx.globalAlpha=.92;ctx.drawImage(im,p1.x-fw/2,p1.y-fh/2,fw,fh);ctx.restore()}}
-      ctx.strokeStyle=it.alt<0?'rgba(255,215,106,.25)':'rgba(255,215,106,.85)';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(p1.x,p1.y,rx,ry,0,0,7);ctx.stroke();
-      const near=Math.hypot(p1.x-cx,p1.y-cy)<Math.min(w,H)*.22;if(rx>8||near||(st.sel&&st.sel===o.id)){ctx.fillStyle='#ffe7a3';ctx.font='600 12px -apple-system,sans-serif';ctx.textAlign='center';ctx.fillText(shortName(o)||o.id,p1.x,p1.y+ry+14)}
-      hits.push({id:o.id,x:p1.x,y:p1.y,r:Math.max(rx,ry,14)})});
+    // three ways to draw an object: its survey picture glowing on the sky, a planetarium chart symbol, or a soft coloured glow
+    const TC={G:[255,214,150],GG:[255,214,150],EN:[255,110,120],SNR:[150,200,255],PN:[120,235,220],RN:[130,170,255],OC:[255,240,190],GC:[255,226,170],MW:[200,210,255],AST:[255,240,190],DS:[255,255,255]};
+    let loaded=0;const near=v=>Math.hypot(v.p.x-cx,v.p.y-cy);
+    vis.sort((a,b)=>b.rx*b.ry-a.rx*a.ry);const order=st.style==='pic'?vis.slice().sort((a,b)=>near(a)-near(b)):vis,picOK=new Set(st.style==='pic'?order.slice(0,45).map(v=>v.it.o.id):[]);
+    vis.forEach(v=>{const {it,p:p1,rx,ry}=v,o=it.o,below=it.alt<0,col=TC[o.type]||[255,230,170],rgb=`${col[0]},${col[1]},${col[2]}`,rmax=Math.max(rx,ry);
+      if(st.style==='pic'&&picOK.has(o.id)){
+        // its own picture, at true size where that is big enough to see, never smaller than a small thumbnail so it still reads as an object
+        const im=imgFor(o);const minPx=54,fwTrue=heroFov(o)*st.boost*pxPerDeg;let fw=fwTrue;const objPx=Math.max(rx,ry)*2;if(objPx<minPx)fw=fwTrue*(minPx/objPx);fw=Math.min(fw,Math.min(w,H)*1.6);const fh=fw*450/720;
+        if(im.complete&&im.naturalWidth){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=below?.25:.95;const m=ctx.createRadialGradient(p1.x,p1.y,0,p1.x,p1.y,Math.min(fw,fh*1.6)/2);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,1)');ctx.beginPath();ctx.ellipse(p1.x,p1.y,Math.min(fw,fh*1.6)/2,fh/2,0,0,7);ctx.clip();ctx.drawImage(im,p1.x-fw/2,p1.y-fh/2,fw,fh);ctx.restore();loaded++}
+        else{const g2=ctx.createRadialGradient(p1.x,p1.y,0,p1.x,p1.y,minPx/2);g2.addColorStop(0,`rgba(${rgb},.55)`);g2.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g2;ctx.beginPath();ctx.arc(p1.x,p1.y,minPx/2,0,7);ctx.fill()}}
+      else if(st.style==='sym'||st.style==='pic'){
+        ctx.strokeStyle=`rgba(${rgb},${below?.3:.9})`;ctx.fillStyle=`rgba(${rgb},${below?.3:.9})`;ctx.lineWidth=1.3;const r=Math.max(rmax,5),rr=Math.max(ry,4),rxx=Math.max(rx,4);
+        if(o.type==='G'||o.type==='GG'){ctx.beginPath();ctx.ellipse(p1.x,p1.y,rxx,Math.min(rr,rxx*.62),-.5,0,7);ctx.stroke();ctx.beginPath();ctx.arc(p1.x,p1.y,1.5,0,7);ctx.fill()}
+        else if(o.type==='PN'){ctx.beginPath();ctx.arc(p1.x,p1.y,Math.max(r*.55,3.5),0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(p1.x-r,p1.y);ctx.lineTo(p1.x-r*.55,p1.y);ctx.moveTo(p1.x+r*.55,p1.y);ctx.lineTo(p1.x+r,p1.y);ctx.moveTo(p1.x,p1.y-r);ctx.lineTo(p1.x,p1.y-r*.55);ctx.moveTo(p1.x,p1.y+r*.55);ctx.lineTo(p1.x,p1.y+r);ctx.stroke()}
+        else if(o.type==='EN'||o.type==='RN'||o.type==='SNR'||o.type==='MW'){ctx.save();ctx.setLineDash([4,3]);ctx.strokeRect(p1.x-rxx,p1.y-rr,rxx*2,rr*2);ctx.restore();if(o.type==='SNR'){ctx.beginPath();ctx.arc(p1.x,p1.y,Math.min(rxx,rr)*.7,0,7);ctx.stroke()}}
+        else if(o.type==='GC'){ctx.beginPath();ctx.arc(p1.x,p1.y,r,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(p1.x-r,p1.y);ctx.lineTo(p1.x+r,p1.y);ctx.moveTo(p1.x,p1.y-r);ctx.lineTo(p1.x,p1.y+r);ctx.stroke()}
+        else if(o.type==='OC'){ctx.save();ctx.setLineDash([2,4]);ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(p1.x,p1.y,r,0,7);ctx.stroke();ctx.restore()}
+        else{ctx.beginPath();ctx.arc(p1.x,p1.y,Math.max(rmax,3.5),0,7);ctx.stroke()}}
+      else{ // glow: a soft coloured haze, brighter for brighter objects
+        const br=o.mag==null?.5:clamp((12-o.mag)/9,.2,1),R2=Math.max(rmax*1.15,10),gg=ctx.createRadialGradient(p1.x,p1.y,0,p1.x,p1.y,R2);gg.addColorStop(0,`rgba(${rgb},${(below?.12:.75)*br})`);gg.addColorStop(.45,`rgba(${rgb},${(below?.05:.28)*br})`);gg.addColorStop(1,`rgba(${rgb},0)`);
+        ctx.save();ctx.translate(p1.x,p1.y);ctx.scale(1,Math.max(ry/Math.max(rx,.01),.35));ctx.translate(-p1.x,-p1.y);ctx.fillStyle=gg;ctx.beginPath();ctx.arc(p1.x,p1.y,R2,0,7);ctx.fill();ctx.restore()}
+      const near2=near(v)<Math.min(w,H)*.22;if(rmax>14||near2||(st.sel&&st.sel===o.id)){ctx.fillStyle='#ffe7a3';ctx.font='600 12px -apple-system,sans-serif';ctx.textAlign='center';ctx.fillText(shortName(o)||o.id,p1.x,p1.y+Math.max(ry,st.style==='pic'?30:6)+14)}
+      hits.push({id:o.id,x:p1.x,y:p1.y,r:Math.max(rx,ry,16)})});
     // the Moon at its true half-degree, and the planets
     const dot=(q,r,col,lab)=>{const p1=proj(q.alt,q.az);if(!p1)return;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p1.x,p1.y,r,0,7);ctx.fill();ctx.fillStyle='rgba(235,240,255,.85)';ctx.font='11px -apple-system,sans-serif';ctx.textAlign='left';ctx.fillText(lab,p1.x+r+4,p1.y+4)};
     if(moon&&moon.alt>-2)dot(moon,Math.max(.25*pxPerDeg*st.boost,4),'#e9ecf4','Moon');planets.forEach(q=>{if(q.alt>-2)dot(q,3.2,'#ffd9a0',q.n)});
@@ -3216,6 +3235,7 @@ function openSkyView(){
     try{if(st.gyro){removeEventListener('deviceorientation',onOri,true);removeEventListener('deviceorientationabsolute',onOri,true);st.gyro=false;b.textContent='Use motion';return}
       if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){toast('Motion access was declined');return}}
       addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);st.gyro=true;b.textContent='Stop motion'}catch(e){toast('This device can’t give motion; drag to look around')}};
+  {const NM={pic:'Pictures',sym:'Symbols',glow:'Glow'},sb=el.querySelector('#svstyle');sb.textContent=NM[st.style];sb.onclick=()=>{st.style=st.style==='pic'?'sym':st.style==='sym'?'glow':'pic';LS.set('anp.svstyle',st.style);sb.textContent=NM[st.style];st.dirty=true}}
   el.querySelector('#svvr').onclick=()=>{st.vr=!st.vr;el.querySelector('#svvr').setAttribute('aria-pressed',st.vr);el.classList.toggle('vr',st.vr);st.dirty=true;if(st.vr&&el.requestFullscreen)try{el.requestFullscreen().catch(()=>{})}catch(e){}};
   el.querySelector('.svseg').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;st.boost=+b.dataset.b;el.querySelectorAll('.svseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));st.dirty=true};
   el.querySelector('#svtime').oninput=e=>{st.off=+e.target.value;recompute()};
@@ -4281,7 +4301,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v73';
+const APPV='anp-v74';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
