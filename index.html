@@ -530,15 +530,14 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 #planets .planet{display:flex;align-items:center;gap:14px;padding:12px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #planets .planet:active{opacity:.7}
 .pimg{flex:none;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.08),rgba(0,0,0,.6));box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.45);overflow:hidden;display:grid;place-items:center}
-.pdisc,.pbig{display:block;width:100%;height:100%}.pdisc img,.pbig img{width:100%;height:100%;object-fit:cover;display:block}
-[data-pimg="Saturn"] img{object-fit:contain;transform:scale(1.35)}
+.pdisc,.pbig{display:block;width:100%;height:100%}.pdisc canvas,.pbig canvas{width:100%;height:100%;display:block}
 .ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptx b{font-size:17px}.ptx b small{font-weight:500;color:var(--mute);font-size:13px;margin-left:4px}.ptx span{font-size:14px;color:var(--ink)}.ptx>small{font-size:13px;color:var(--mute)}.ptx>small.jline{color:var(--ink)}.vwrap{position:relative;display:inline-flex;max-width:100%;max-height:100%}.vlab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.vlab circle,.vlab path{fill:none;stroke:#ffd76a}.vlab text{fill:#ffe7a3;stroke:rgba(0,0,0,.75);paint-order:stroke;font-family:-apple-system,system-ui,sans-serif;font-weight:600}.vlab text.st{fill:#e6ecff;font-weight:500}:root.red .vlab circle,:root.red .vlab path{stroke:var(--ink)}:root.red .vlab text{fill:var(--ink)}.lesson{margin:18px 2px 4px;font-size:13px;line-height:1.45;color:var(--mute)}.lesson b{color:var(--ink);font-weight:600;margin-right:4px}.recap{display:grid;gap:4px;margin:0 0 14px}.recap>b{font-size:17px}.recap>span{font-size:14px}.recap>small{font-size:13px;color:var(--mute)}.rcstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.rcstrip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;display:block}.jlist{display:grid;gap:6px}.jlist small{color:var(--mute);font-size:13px}.pfacts div>small{font-size:13px}.pfacts div>small a{color:var(--acc,#8fb4ff)}
 .pchev{flex:none;color:var(--mute);font-size:22px}
 #planets .pdown{display:block;padding:12px 2px 0;border-bottom:0}#planets .pdown small{color:var(--mute)}
 .phero{width:220px;height:220px;margin:4px auto 16px;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 0 60px rgba(120,140,255,.12)}
 .pfacts{display:grid;gap:12px}.pfacts div{display:grid;gap:2px}.pfacts b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}.pfacts span{font-size:15px;line-height:1.4}
 .pabout{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.pabout p{margin:0 0 8px;line-height:1.5}
-:root.red .pimg img,:root.red .phero img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+:root.red .pimg canvas,:root.red .phero canvas{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 /* seamless: no section lines at rest; glass only once content scrolls under */
 .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s,border-color .2s}
 :root.scrolled .top{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom-color:var(--line);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
@@ -981,7 +980,7 @@ body.svopen{overflow:hidden}
     <label class="chk"><input type="checkbox" id="bkorig">Include original files (FITS), for a larger but complete backup</label>
     <h3 style="margin-top:18px">Sync with GitHub</h3><div id="ghbox"></div>
   </div>
-  <details class="credits"><summary>Credits and data sources</summary><p>Positions of the Sun, Moon and planets: Astronomy Engine (MIT). Light-pollution zones: World Atlas 2025 by David Lorenz. Comet orbits and brightness: COBS (cobs.si). Forecasts and place search: Open-Meteo; place names: BigDataCloud. Printing and framing: Prodigi. Sky view stars: Hipparcos (ESA) via d3-celestial by Olaf Frohn (BSD-3). Milky Way: ESA/Gaia/DPAC. Target pictures: DSS2 (STScI, AAO), SDSS and Pan-STARRS1, served by CDS Strasbourg. Deep-sky positions are J2000, good to about a third of a degree. Times are in the site’s time zone. Exposure figures are starting points, not rules.</p></details>
+  <details class="credits"><summary>Credits and data sources</summary><p>Positions of the Sun, Moon and planets: Astronomy Engine (MIT). Light-pollution zones: World Atlas 2025 by David Lorenz. Comet orbits and brightness: COBS (cobs.si). Forecasts and place search: Open-Meteo; place names: BigDataCloud. Printing and framing: Prodigi. Sky view stars: Hipparcos (ESA) via d3-celestial by Olaf Frohn (BSD-3). Milky Way: ESA/Gaia/DPAC. Target pictures: DSS2 (STScI, AAO), SDSS and Pan-STARRS1, served by CDS Strasbourg. Planet maps: NASA, USGS, JPL, Johns Hopkins APL and Arizona State, via CDS, toned to natural colour; Venus, Saturn and Uranus are drawn. Deep-sky positions are J2000, good to about a third of a degree. Times are in the site’s time zone. Exposure figures are starting points, not rules.</p></details>
 </div></section>
 </main>
 
@@ -1000,6 +999,7 @@ body.svopen{overflow:hidden}
 <script src="astronomy.browser.min.js"></script>
 <script src="img.js?v=4"></script>
 <script src="sky.js?v=3"></script>
+<script src="globe.js?v=1"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
 {
@@ -1941,21 +1941,25 @@ function doubleShadows(now,days){const o=observer(),out=[],st=20*6e4;let last=0;
     out.push({d:mid,cat:'Jupiter',title:'Two moon shadows on Jupiter',big:[[mins+' min','together'],[Math.round(jm.alt)+'°','Jupiter up']],detail:`${ms.join(' and ')} both cast shadows on Jupiter from about ${jR(a,b)}, with the planet ${HIGH(jm.alt)} in the ${DIR(jm.az)}. Two black dots on the clouds at medium power in a telescope.`});last=b.getTime()+st}
   return out}
 const PWIKI=b=>wikiFor({id:'planet:'+b,type:'PL',name:'planet:'+b}).catch(()=>null);
-function planetImg(b,cls){const w=WIKI['planet:'+b];return `<span class="${cls}" data-pimg="${b}">${w&&w.img?`<img src="${esc(w.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`}
+// planets are drawn as globes in natural colour (globe.js), never from enhanced photos
+function planetImg(b,cls){return `<span class="${cls}" data-pimg="${b}"><canvas width="${cls==='pbig'?520:160}" height="${cls==='pbig'?520:160}" aria-hidden="true"></canvas></span>`}
+function paintPlanets(root,turn){if(!window.Planets||!root)return;let ph=null;try{ph=A.MoonPhase(new Date())}catch(e){}root.querySelectorAll('[data-pimg] canvas').forEach(c=>Planets.paint(c,c.parentNode.dataset.pimg,ph,turn))}
 function renderPlanets(r){const el=$('#planets');if(!el)return;let jl='';const up=PLAN.filter(p=>p.up),down=PLAN.filter(p=>!p.up&&p.b!=='Moon');
   el.innerHTML=(up.length?up.map(p=>`<li class="planet" data-planet="${p.b}" tabindex="0" role="button"><span class="pimg">${planetImg(p.b,'pdisc')}</span><span class="ptx"><b>${p.b}${p.b==='Moon'?` <small>${Math.round(p.phase*100)}% lit</small>`:''}</b><span>${esc(p.win)}</span><small>${esc(p.where)}</small>${p.b==='Jupiter'&&(jl=jupLine(p))?`<small class="jline">${esc(jl)}</small>`:''}</span><span class="pchev">›</span></li>`).join(''):'<li class="empty">No planets are up in darkness tonight.</li>')
    +(down.length?`<li class="pdown"><small>Not up tonight: ${down.map(p=>p.b).join(', ')}</small></li>`:'');
-  up.forEach(p=>{if(!WIKI['planet:'+p.b])PWIKI(p.b).then(w=>{if(w&&w.img)document.querySelectorAll(`[data-pimg="${p.b}"]`).forEach(x=>{if(!x.querySelector('img'))x.innerHTML=`<img src="${esc(w.img)}" alt="" onerror="this.remove()">`})})})}
-async function openPlanet(b){const p=PLAN.find(x=>x.b===b);if(!p)return;const P0=PLANET[b],vis=MODE()==='visual';
+  paintPlanets(el)}
+async function openPlanet(b){let p=PLAN.find(x=>x.b===b);if(!p)return;if(!p.best){const d=new Date(),h=hz(b,d,observer()),ill=A.Illumination(b,d);p={...p,best:{...h,d},win:'Not well placed in darkness tonight',where:h.alt>0?`Now ${HIGH(h.alt)} in the ${DIR(h.az)}`:'Below the horizon now',mag:ill.mag,phase:ill.phase_fraction}}
+  const P0=PLANET[b],vis=MODE()==='visual';
   const dkm=p.best.dist*149597870.7,lt=p.best.dist*499/60,size=P0.km/12742;
   const far=b==='Moon'?`About ${(Math.round(dkm/1000)*1000).toLocaleString()} km away; its light takes about a second to reach you`:`${dkm>1e9?(dkm/1e9).toFixed(2)+' billion':Math.round(dkm/1e6)+' million'} km away; its light left ${lt<90?Math.round(lt)+' minutes':(lt/60).toFixed(1)+' hours'} ago`;
   const big=b==='Moon'?'About a quarter the width of Earth':size>=1.5?`${size.toFixed(0)} times as wide as Earth`:size>=.9?'About the size of Earth':`About ${size<.45?'a third':'half'} the width of Earth`;
   openSheet({cls:'planetv',title:b,body:`<div class="phero">${planetImg(b,'pbig')}</div>
    <div class="pfacts"><div><b>When</b><span>${esc(p.win)}</span></div><div><b>Where</b><span>${esc(p.where)}</span></div>${b==='Moon'||b==='Venus'||b==='Mercury'?`<div><b>Phase</b><span>${Math.round(p.phase*100)}% lit</span></div>`:''}<div><b>What you’ll see</b><span>${esc(P0.see)}</span></div>${b==='Jupiter'?jupFacts(p):''}<div><b>${vis?'At the eyepiece':'Photographing it'}</b><span>${esc(vis?P0.eye:P0.shoot)}</span></div><div><b>Distance</b><span>${esc(far)}</span></div><div><b>Size</b><span>${esc(big)}</span></div></div>
    <div id="pabout" class="pabout"><p class="mute"><small>Loading…</small></p></div>`});
+  paintPlanets($('.phero'),true);
   {const g=$('#grsset');if(g)g.onclick=ev=>{ev.preventDefault();if(grsAsk()){renderPlanets(rigNow());openPlanet(b)}}}
   const w=await PWIKI(b);const el=$('#pabout');if(!el)return;
-  if(w){el.innerHTML=`<p>${esc(w.x)}</p><small><a href="${esc(w.url)}" target="_blank" rel="noopener">Read more on Wikipedia</a> · photo from Wikipedia, taken by spacecraft or large telescopes</small>`;const pi=document.querySelector('.phero [data-pimg]');if(pi&&!pi.querySelector('img')&&w.img)pi.innerHTML=`<img src="${esc(w.img)}" alt="">`}
+  if(w){el.innerHTML=`<p>${esc(w.x)}</p><small><a href="${esc(w.url)}" target="_blank" rel="noopener">Read more on Wikipedia</a></small>`}
   else el.innerHTML='<p class="mute"><small>Description unavailable offline.</small></p>'}
 function vhint(b,r){if(MODE()!=='visual'||!r||!isVis(r))return '';const opts=eyeOpts(r).filter(x=>x.m<=maxMag(r)&&x.xp>=.5);let eye=null;
   if(b==='Moon'){const w=opts.filter(x=>x.tf>=.55);eye=w[w.length-1]||opts[0]}else eye=opts[opts.length-1];
@@ -2592,7 +2596,7 @@ function tabPager(area,tabs,panes,go,ok,more){pager(area,{ok,
   go:k=>{go(k);const b=document.querySelector(`${tabs} button[data-p="${k}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})},...more})}
 {const pane=document.querySelector('#v-tonight .tpane[data-p=targets]'),pk=$('#picks');const btns=()=>[...document.querySelectorAll('#typeseg button')].filter(b=>!b.hidden);
  pager(pane,{outer:true,keys:()=>btns().map(b=>b.dataset.t),cur:()=>typeF,el:()=>typeF==='pla'?$('#planets'):pk,
-  peek:k=>{if(!PICKS_HTML)return null;const pl=k==='pla',g=document.createElement(pl?'ul':'ol');g.className=pl?'list':pk.className;if(pl)g.id='planets';g.setAttribute('aria-hidden','true');g.innerHTML=pl?$('#planets').innerHTML:PICKS_HTML(k).replace(/loading="lazy"/g,'loading="eager"');pane.appendChild(g);return g},
+  peek:k=>{if(!PICKS_HTML)return null;const pl=k==='pla',g=document.createElement(pl?'ul':'ol');g.className=pl?'list':pk.className;if(pl)g.id='planets';g.setAttribute('aria-hidden','true');g.innerHTML=pl?$('#planets').innerHTML:PICKS_HTML(k).replace(/loading="lazy"/g,'loading="eager"');pane.appendChild(g);if(pl){const src=$('#planets').querySelectorAll('canvas');g.querySelectorAll('canvas').forEach((c,i)=>c.getContext('2d').drawImage(src[i],0,0))}return g},
   unpeek:(k,g)=>g.remove(),
   go:k=>{const b=btns().find(x=>x.dataset.t===k);b.click();b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}})}
 tabPager($('#v-events'),'#usub','#v-events .upane',k=>setUPane(k),null,{outer:true});
@@ -3229,6 +3233,11 @@ function openSkyView(){
   const IMGB=new Map(),imgBig=o=>{let i=IMGB.get(o.id);if(!i)IMGB.set(o.id,i=loadPic(o,1280,800));return i};
   const IMG=new Map(),imgFor=o=>{let i=IMG.get(o.id);if(!i)IMG.set(o.id,i=loadPic(o,720,450));return i};
   const BIMG=new Map(),bodyImg=b=>{let e=BIMG.get(b);if(e)return e.im.complete&&e.im.naturalWidth?e.im:null;e={im:new Image()};BIMG.set(b,e);const go=w=>{if(w&&w.img){e.im.crossOrigin='anonymous';e.im.src=w.img}};if(WIKI['planet:'+b])go(WIKI['planet:'+b]);else PWIKI(b).then(go);return null};
+  // a planet up close: a real globe that turns as you circle it (globe.js). It grows out of its dot on the way in. The plain picture is the fallback without WebGL
+  const mapOf=b=>window.Planets?Planets.map(b,()=>{st.dirty=true}):{};
+  const drawGlobe=(b,T,p,r,now)=>{const m=mapOf(b),half=r*(b==='Saturn'?2.34:1.22),S=Math.max(16,Math.round(half*2*dpr/32)*32),g=window.Planets&&Planets.shot(b,S,r*S/(half*2),(T.orb||0)/1000,T.ph);T.gr=r;
+    if(!g){const bim=window.Planets&&Planets.ok()?null:bodyImg(b);ctx.save();ctx.translate(p.x,p.y);if(bim){ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.clip();const hh=2*r*bim.naturalHeight/bim.naturalWidth;ctx.drawImage(bim,-r,-hh/2,2*r,hh)}else{const g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(255,238,210,.8)');g.addColorStop(1,'rgba(255,238,210,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill()}ctx.restore();return}
+    ctx.globalAlpha=m.drawn?1:clamp((now-m.t0)/600,0,1);ctx.drawImage(g,p.x-half,p.y-half,half*2,half*2);ctx.globalAlpha=1;if(!m.drawn&&now-m.t0<600)st.dirty=true};
   // a target's picture with its background taken out (sky.js); the big one fades in over the small one
   const picOf=(o,big)=>{const i=big?imgBig(o):imgFor(o);if(!window.ThuleSky||!i.ok)return null;const tone=ORI.has(o.id)&&i.surv==='sdss'?'ori':(o.type==='EN'||o.type==='SNR')&&i.surv==='dss'?'ha':o.type==='OC'?'oc':o.type==='GC'?'gc':i.surv==='sdss'?'gal':'';return big?ThuleSky.pic(o.id+'#',i,1280,800,tone):ThuleSky.pic(o.id,i,480,300,tone)},bigAt=new Map();
   const heroFov=o=>clamp(o.type==='DS'?.25:Math.max(o.a,o.b*1.4,4)*1.7/60,.05,25);
@@ -3247,7 +3256,7 @@ function openSkyView(){
     stars=SKY.map(q=>({n:q[0],m:q[3],...aa(q[1],q[2])}));
     const byN=Object.fromEntries(stars.map(q=>[q.n,q]));
     figs=FIGS.flatMap(f=>f[1].split(' ').map(pr=>pr.split('-').map(n=>byN[n])).filter(a=>a[0]&&a[1]));
-    planets=[];moon=null;try{for(const b of ['Moon','Mercury','Venus','Mars','Jupiter','Saturn']){const h=hz(A.Body[b],d,obs);const r={n:b,alt:h.alt,az:h.az};if(b==='Moon')moon=r;else planets.push(r)}}catch(e){}
+    planets=[];moon=null;try{for(const b of ['Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune']){const h=hz(A.Body[b],d,obs);const r={n:b,alt:h.alt,az:h.az};if(b==='Moon')moon=r;else planets.push(r)}}catch(e){}
     el.querySelector('#svtl').textContent=st.off?`${st.off>0?'+':''}${(st.off/60).toFixed(st.off%60?1:0)} h`:'Now';
     st.dirty=true};
   const vec=(alt,az)=>{const a=alt*R,z=az*R;return [Math.cos(a)*Math.sin(z),Math.cos(a)*Math.cos(z),Math.sin(a)]};
@@ -3291,12 +3300,8 @@ function openSkyView(){
     // the Moon at its true half-degree, and the planets
     const dot=(q,r,col,lab)=>{const p1=proj(q.alt,q.az);if(!p1)return;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p1.x,p1.y,r,0,7);ctx.fill();ctx.fillStyle='rgba(235,240,255,.6)';ctx.font='11px -apple-system,sans-serif';ctx.textAlign='left';ctx.fillText(lab,p1.x+r+4,p1.y+4)};
     const bodyTour=st.tour&&st.tour.it.body?st.tour.it.o.name:null;
-    if(bodyTour&&st.tour.phase==='orbit'){const q=bodyTour==='Moon'?moon:planets.find(x=>x.n===bodyTour),p1=q&&proj(q.alt,q.az);if(p1){const bim=bodyImg(bodyTour),D=Math.min(w,H)*.62;ctx.save();ctx.translate(p1.x,p1.y);
-        if(bim){ctx.beginPath();ctx.arc(0,0,D/2,0,7);ctx.clip();{const hh=D*bim.naturalHeight/bim.naturalWidth;ctx.globalCompositeOperation='lighter';ctx.drawImage(bim,-D/2,-hh/2,D,hh);ctx.globalCompositeOperation='source-over'}
-          if(bodyTour==='Moon'&&st.tour.shade!=null){ctx.fillStyle='rgba(2,4,12,.93)';const f=st.tour.shade,wax=st.tour.wax,rr=D/2;ctx.beginPath();ctx.arc(0,0,rr,wax?Math.PI/2:-Math.PI/2,wax?Math.PI*1.5:Math.PI/2);const k=(1-2*f)*rr;ctx.ellipse(0,0,Math.abs(k),rr,0,wax?-Math.PI/2:Math.PI/2,wax?Math.PI/2:-Math.PI/2,(f<.5)!==wax);ctx.fill()}}
-        else{const gl=ctx.createRadialGradient(0,0,0,0,0,D/2);gl.addColorStop(0,'rgba(255,230,190,.9)');gl.addColorStop(1,'rgba(255,230,190,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,D/2,0,7);ctx.fill()}
-        ctx.restore()}}
-    if(moon&&moon.alt>1&&bodyTour!=='Moon'){const p1=proj(moon.alt,moon.az);if(p1){const r=Math.max(.25*pxPerDeg*st.boost,4),gl=ctx.createRadialGradient(p1.x,p1.y,r*.8,p1.x,p1.y,r*7);gl.addColorStop(0,'rgba(215,225,250,.32)');gl.addColorStop(.3,'rgba(200,215,250,.08)');gl.addColorStop(1,'rgba(200,215,250,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(p1.x,p1.y,r*7,0,7);ctx.fill()}dot(moon,Math.max(.25*pxPerDeg*st.boost,4),'#e9ecf4','Moon')}planets.forEach(q=>{if(q.alt>1&&!(bodyTour&&st.tour.phase==='orbit')){const p1=proj(q.alt,q.az);if(!p1)return;const gl=ctx.createRadialGradient(p1.x,p1.y,0,p1.x,p1.y,11);gl.addColorStop(0,'rgba(255,232,190,.6)');gl.addColorStop(.35,'rgba(255,225,170,.16)');gl.addColorStop(1,'rgba(255,225,170,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(p1.x,p1.y,11,0,7);ctx.fill();dot(q,2.4,'#fff3dc',q.n)}});
+    if(bodyTour){const T=st.tour,q=bodyTour==='Moon'?moon:planets.find(x=>x.n===bodyTour),p1=q&&proj(q.alt,q.az+(T.drift||0));if(p1)drawGlobe(bodyTour,T,p1,Math.min(w,H*.55)*.31*(bodyTour==='Saturn'?.63:1)*Math.pow(T.to0/st.fov,1.3),now)}
+    if(moon&&moon.alt>1&&bodyTour!=='Moon'){const p1=proj(moon.alt,moon.az);if(p1){const r=Math.max(.25*pxPerDeg*st.boost,4),gl=ctx.createRadialGradient(p1.x,p1.y,r*.8,p1.x,p1.y,r*7);gl.addColorStop(0,'rgba(215,225,250,.32)');gl.addColorStop(.3,'rgba(200,215,250,.08)');gl.addColorStop(1,'rgba(200,215,250,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(p1.x,p1.y,r*7,0,7);ctx.fill()}dot(moon,Math.max(.25*pxPerDeg*st.boost,4),'#e9ecf4','Moon')}planets.forEach(q=>{if(q.alt>1&&bodyTour!==q.n){const p1=proj(q.alt,q.az);if(!p1)return;const gl=ctx.createRadialGradient(p1.x,p1.y,0,p1.x,p1.y,11);gl.addColorStop(0,'rgba(255,232,190,.6)');gl.addColorStop(.35,'rgba(255,225,170,.16)');gl.addColorStop(1,'rgba(255,225,170,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(p1.x,p1.y,11,0,7);ctx.fill();dot(q,q.n==='Uranus'||q.n==='Neptune'?1.3:2.4,'#fff3dc',q.n)}});
     if(x0===0&&!st.tour){[moon,...planets].forEach(q=>{if(!q||q.alt<2)return;const p1=proj(q.alt,q.az);if(p1&&Math.hypot(p1.x-cx,p1.y-cy)<34)st.gaze='planet:'+q.n})}
     // the crosshair
     if(!st.tour){    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);ctx.stroke()}
@@ -3305,7 +3310,7 @@ function openSkyView(){
     if(st.tour){const T=st.tour,k=T.streak||0,fl=T.flash||0;ctx.save();ctx.beginPath();ctx.rect(x0,0,w,H);ctx.clip();ctx.globalCompositeOperation='lighter';const R0=Math.hypot(w,H)*.6;
       if(k>.01){ctx.lineCap='round';const dist=T.dist||0;
         const gc=ctx.createRadialGradient(cx,cy,0,cx,cy,R0*.5);gc.addColorStop(0,`rgba(150,185,255,${.32*Math.min(k,1)})`);gc.addColorStop(1,'rgba(150,185,255,0)');ctx.fillStyle=gc;ctx.fillRect(x0,0,w,H);
-        for(let i=0;i<170;i++){const u=(((PU[i]+dist*(.3+PV[i]*.9))%1)+1)%1,r=R0*u*u*u*.9+R0*.02,tail=Math.min(r,R0*(.015+.55*Math.min(k,1.2)*u*u)*(.45+PV[i]*.55)),c=Math.cos(PA[i]),sn=Math.sin(PA[i]),X1=cx+c*r,Y1=cy+sn*r,X0=cx+c*(r-tail),Y0=cy+sn*(r-tail),al=Math.min(1,u*3)*Math.min(1,k*1.3)*(.3+PV[i]*.7);
+        for(let i=0;i<170;i++){const u=(((PU[i]+dist*(.3+PV[i]*.9))%1)+1)%1,r=R0*u*u*u*.9+R0*.02,tail=Math.min(r,R0*(.015+.55*Math.min(k,1.2)*u*u)*(.45+PV[i]*.55)),c=Math.cos(PA[i]),sn=Math.sin(PA[i]),X1=cx+c*r,Y1=cy+sn*r,X0=cx+c*(r-tail),Y0=cy+sn*(r-tail);if(T.gr&&r-tail<T.gr*1.03)continue;const al=Math.min(1,u*3)*Math.min(1,k*1.3)*(.3+PV[i]*.7);
           const lg=ctx.createLinearGradient(X0,Y0,X1,Y1);lg.addColorStop(0,'rgba(120,160,255,0)');lg.addColorStop(1,`rgba(${200+PV[i]*55|0},${220+PV[i]*35|0},255,${al})`);ctx.strokeStyle=lg;ctx.lineWidth=.5+u*u*2.4;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X1,Y1);ctx.stroke()}}
       if(fl>.01){const gf=ctx.createRadialGradient(cx,cy,0,cx,cy,R0*(.35+.9*fl));gf.addColorStop(0,`rgba(235,243,255,${.7*fl})`);gf.addColorStop(.5,`rgba(150,185,255,${.25*fl})`);gf.addColorStop(1,'rgba(150,185,255,0)');ctx.fillStyle=gf;ctx.fillRect(x0,0,w,H)}
       ctx.restore()}};
@@ -3328,7 +3333,7 @@ function openSkyView(){
     return {sub:[n==='Moon'?'Earth’s Moon':'Planet',dist].filter(Boolean).join(' · '),list:f}};
   const startTour=it=>{if(st.tour||!it)return;const o=it.o,ww=st.vr?W/2:W,fv=clamp(heroFov(o)*st.boost*ww/(1.6*Math.max(H*.6,ww*.62)),.05,60);if(!it.body)imgBig(o);
     st.tour={it,phase:'warp',t0:performance.now(),dur:st.guide?2800:2000,from:{yaw:st.yaw,pitch:st.pitch,fov:st.fov,roll:st.roll},to:{yaw:it.az,pitch:clamp(it.alt,-80,89.5),fov:fv},saved:st.guide?st.guide.saved:{yaw:st.yaw,pitch:st.pitch,fov:st.fov},streak:0,every:st.guide?5200:7000,facts:[],fi:0,ft:0};{const ff=it.body?bodyFacts(o.name):factsFor(o);st.tour.facts=ff.list;st.tour.sub=ff.sub}
-    if(it.body){const n=o.name;st.tour.to.fov=n==='Moon'?6:2.2;if(n==='Moon'){try{const ph=A.MoonPhase(new Date(Date.now()+st.off*60000));st.tour.wax=ph<180;st.tour.shade=(1-Math.cos(ph*R))/2;st.tour.facts.unshift(`${Math.round(st.tour.shade*100)}% lit and ${st.tour.wax?'growing':'shrinking'}.`)}catch(e){}}}
+    if(it.body){const n=o.name;st.tour.to.fov=st.tour.to0=6;st.tour.orb=0;st.tour.drift=0;mapOf(n);if(n==='Moon'){try{const ph=A.MoonPhase(new Date(Date.now()+st.off*60000));st.tour.ph=ph;st.tour.facts.unshift(`${Math.round((1-Math.cos(ph*R))*50)}% lit and ${ph<180?'growing':'shrinking'}.`)}catch(e){}}}
     {const g=st.guide,lg=tour.querySelector('.svlog');lg.textContent=g?`Stardate ${sdate()} · Warp ${3+Math.floor(Math.random()*5)} · ${g.i+1} of ${g.list.length}`:'';tour.querySelector('.svback').textContent=g?'End tour':'Back to the sky';tour.querySelector('.svdet').textContent=g?'Next':'Details';tour.querySelector('.svsnd').hidden=!g;tour.querySelector('.svshoot').hidden=!!it.body;if(g){if(g.i===0)humOn();whoosh()}}
     el.classList.add('touring');tour.querySelector('b').textContent=it.body?o.name:label(o);tour.querySelector('.svsub').textContent=st.tour.sub;tour.querySelector('p').textContent=st.tour.facts[0]||'';tour.hidden=false;tour.classList.add('in');info.hidden=true;st.dwell=null;
     wikiFor(o).then(w=>{if(w&&w.x&&st.tour&&st.tour.it===it){const ss=w.x.match(/[^.!?]+[.!?]+(\s|$)/g)||[w.x];{let t1=ss[0].trim();if(t1.length<70&&ss[1])t1+=' '+ss[1].trim();st.tour.facts.push(t1)}}}).catch(()=>{})};
@@ -3341,7 +3346,7 @@ function openSkyView(){
   const tickTour=now=>{const t=st.tour;if(!t)return false;const k=clamp((now-t.t0)/t.dur,0,1),e=ease(k);
     if(t.phase==='warp'||t.phase==='return'){const a=t.from,b=t.to;if(t.phase==='warp')fly(k,a,b);else fly(1-k,b,a);const dt0=Math.min(.05,(now-(t.lt||now))/1000);t.lt=now;t.streak=Math.pow(Math.sin(Math.PI*k),1.3)*(t.phase==='warp'?(st.guide?1.3:1):.6);t.dist=(t.dist||0)+(.25+t.streak*2.4)*dt0;t.flash=t.phase==='warp'?qs((k-.8)/.2)*.4:0;if(a.roll!=null&&t.phase!=='orbit')st.roll=shortest(0,a.roll)*(1-e);
       if(k>=1){t.streak=0;if(t.phase==='warp'){t.phase='orbit';t.t0=now;t.ot=now;t.base=st.fov}else{st.tour=null;st.roll=0;st.ty=st.yaw;st.tp=st.pitch;el.classList.remove('touring');tour.hidden=true}}}
-    else{const dt=(now-t.ot)/1000;t.ot=now;t.flash=.4*(1-qs((now-t.t0)/1100));t.arr=clamp((now-t.t0)/1500,0,1);t.dist=(t.dist||0)+.2*dt;t.streak=0;st.roll=(st.roll+dt*4*qs((now-t.t0)/2500))%360;st.fov=t.base*(1+.035*Math.sin((now-t.t0)/4200));
+    else{const dt=(now-t.ot)/1000;t.ot=now;t.flash=.4*(1-qs((now-t.t0)/1100));t.arr=clamp((now-t.t0)/1500,0,1);t.dist=(t.dist||0)+.2*dt;t.streak=0;{const g=qs((now-t.t0)/2500);if(t.it.body){t.orb+=dt*1000*g;const dy=dt*.35*g/Math.max(.2,Math.cos(st.pitch*R));t.drift-=dy;st.yaw=(st.yaw-dy+360)%360}else st.roll=(st.roll+dt*4*g)%360}st.fov=t.base*(1+.035*Math.sin((now-t.t0)/4200));
       if(st.guide&&now-t.t0>15500){nextGuide();return true}
       if(!st.guide&&!t.hold&&t.fi>=Math.max(t.facts.length,3)&&now-t.ft>t.every-1200){endTour();return true}
       if(now-t.ft>t.every){t.ft=now;const tx=t.facts[t.fi%t.facts.length],p=tour.querySelector('p');p.classList.add('out');setTimeout(()=>{p.textContent=tx;p.classList.remove('out')},350);t.fi++}}
@@ -3361,7 +3366,7 @@ function openSkyView(){
     [...planets].filter(q=>q.alt>15).slice(0,2).forEach(q=>{const bi=bodyItem('planet:'+q.n);if(bi)list.push(bi)});
     if(!list.length){toast('Nothing worth touring is up right now');return}
     st.guide={list,i:0,saved:{yaw:st.yaw,pitch:st.pitch,fov:st.fov}};el.classList.add('bridge');startTour(list[0])};
-  const nextGuide=()=>{const g=st.guide;if(!g)return;g.i++;{const nx=g.list[g.i+1];if(nx&&!nx.body)imgBig(nx.o)}if(g.i>=g.list.length){endGuide();return}st.tour=null;startTour(g.list[g.i])};
+  const nextGuide=()=>{const g=st.guide;if(!g)return;g.i++;{const nx=g.list[g.i+1];if(nx){if(nx.body)mapOf(nx.o.name);else imgBig(nx.o)}}if(g.i>=g.list.length){endGuide();return}st.tour=null;startTour(g.list[g.i])};
   const endGuide=()=>{if(!st.guide)return;humOff();endTour();st.guide=null;el.classList.remove('bridge')};
   el.querySelector('#svguide').onclick=startGuide;
   tour.querySelector('.svsnd').onclick=e=>{st.snd=!st.snd;LS.set('anp.svsnd',st.snd?'1':'0');e.target.textContent=st.snd?'Sound on':'Sound off';if(st.snd)humOn();else humOff()};
@@ -4469,7 +4474,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v91';
+const APPV='anp-v92';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
