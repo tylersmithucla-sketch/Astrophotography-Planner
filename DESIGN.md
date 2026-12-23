@@ -61,3 +61,6 @@ A block at the end of the stylesheet in `index.html` ("one system") holds these 
 
 ## Symmetry and width
 Rows of controls span the full content width and line up with the cards above and below (equal-width segments, no ragged right edge or dead space). Check edges align before shipping.
+
+## Planets
+- Natural colour only: planets look as they would through a spaceship window. No enhanced, false-colour, ultraviolet or infrared versions.

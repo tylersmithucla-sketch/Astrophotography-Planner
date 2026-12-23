@@ -11,6 +11,7 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Sky view stars (`sky-stars.bin`): Hipparcos catalogue (ESA) to magnitude 8, from d3-celestial, copyright (c) 2015 Olaf Frohn, BSD-3-Clause (`licenses/d3-celestial.txt`).
 - Sky view Milky Way (`sky-mw.jpg`): made from the Gaia DR3 colour flux map, ESA/Gaia/DPAC, served by CDS.
 - Target pictures: DSS2 colour (STScI, AAO/ROE, UKSTU), SDSS DR9 and Pan-STARRS1, through the CDS hips2fits service (alasky.cds.unistra.fr).
+- Planet globes (`planets/`, `globe.js`): Moon, LROC WAC (NASA/GSFC/Arizona State University); Mercury, MESSENGER MDIS (NASA/JHUAPL/Carnegie Institution); Mars, Viking MDIM 2.1 (NASA/USGS); Jupiter, Cassini PIA07782 (NASA/JPL/Space Science Institute); Neptune, Voyager 2 (NASA/JPL). Maps served by CDS, then toned to natural colour. Venus, Saturn and Uranus are drawn from their known colours and ring sizes, not photographed.
 - Print and framing: Prodigi (see `worker/`).
 
 ## Notes that used to appear on screen
