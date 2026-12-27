@@ -74,3 +74,8 @@ Rows of controls span the full content width and line up with the cards above an
 - Trips lists only events the owner chose to plan. Never fill it with suggestions.
 - A photo has one print score, whatever the print size. 10s are rare, a weak part drags the score down, and a file that only suits small prints can't score high.
 - Moving backgrounds must not restart when something else on the screen changes.
+
+## Teaching
+- A target's About tab leads with distance and true size, then what to look for, what the colours mean, and how it works. The words live in `learn.js`.
+- The owner wants the physics up front (temperatures, wavelengths, processes), in short plain sentences. Wikipedia text stays folded away.
+- Check every figure. Where a target differs from its type (M1, M24, elliptical galaxies), give it its own text.
