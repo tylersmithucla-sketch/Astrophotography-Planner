@@ -366,7 +366,23 @@ function assess(r) { // print-quality measures of a rendered picture (0–255 sc
   const sr = Float32Array.from(rng).sort(), top = sr.length ? sr[sr.length - 1] : 0, thr = Math.max(sr.length ? sr[Math.floor(.99 * sr.length)] : 0, .35 * (sr.length ? sr[Math.floor(.9995 * sr.length)] : 0), 12 * noise, 12); // grain alone never counts as detail
   const rat = [], big = []; for (let i = 0; i < rng.length; i++) if (rng[i] >= thr) { rat.push(jmp[i] / rng[i]); big.push(rng[i]); }
   const focus = rat.length >= 12 ? median(rat) : 0, edge = rat.length >= 12 ? median(big) : 0;
-  return { sky, noise, cast, spread, hot: hot / n, crush: crush / n, mean, focus, edge };
+  return { sky, noise, cast, spread, hot: hot / n, crush: crush / n, mean, focus, edge, s: subject(r) };
+}
+// what the picture holds, seen at one small size so any file is judged alike: stars taken off, then how bright, how big, how textured and how burnt the rest is
+function subject(r) {
+  const f = Math.max(1, Math.max(r.w, r.h) / 240), w = Math.max(8, Math.round(r.w / f)), h = Math.max(8, Math.round(r.h / f)), n = w * h, L = new Float32Array(n), M = new Float32Array(n), C = new Float32Array(n * 3), a = r.rgba;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const y0 = Math.floor(y * r.h / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * r.h / h)), x0 = Math.floor(x * r.w / w), x1 = Math.max(x0 + 1, Math.floor((x + 1) * r.w / w));
+    let s = 0, m = 0, c = 0, R = 0, G = 0, U = 0; for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const q = (j * r.w + i) * 4; s += .2126 * a[q] + .7152 * a[q + 1] + .0722 * a[q + 2]; m += Math.max(a[q], a[q + 1], a[q + 2]); R += a[q]; G += a[q + 1]; U += a[q + 2]; c++; } L[y * w + x] = s / c; M[y * w + x] = m / c; C[(y * w + x) * 3] = R / c; C[(y * w + x) * 3 + 1] = G / c; C[(y * w + x) * 3 + 2] = U / c; }
+  const slide = (src, k, st, len, lines, step, op) => { const out = new Float32Array(n); for (let l = 0; l < lines; l++) for (let i = 0; i < len; i++) { let v = op ? -1e9 : 1e9; for (let d = -k; d <= k; d++) { const p = src[l * step + Math.min(len - 1, Math.max(0, i + d)) * st]; v = op ? Math.max(v, p) : Math.min(v, p); } out[l * step + i * st] = v; } return out; };
+  const morph = (s, k, op) => slide(slide(s, k, 1, w, h, w, op), k, w, h, w, 1, op);
+  const box = (src, k) => { let s = src; for (const [st, len, lines, step] of [[1, w, h, w], [w, h, w, 1]]) { const o = new Float32Array(n); for (let l = 0; l < lines; l++) { let t = 0; for (let d = -k; d <= k; d++) t += s[l * step + Math.min(len - 1, Math.max(0, d)) * st]; for (let i = 0; i < len; i++) { o[l * step + i * st] = t / (2 * k + 1); t += s[l * step + Math.min(len - 1, i + k + 1) * st] - s[l * step + Math.max(0, i - k) * st]; } } s = o; } return s; };
+  const E = box(morph(morph(L, 2, false), 2, true), 1), S = box(E, 1);
+  const srt = Float32Array.from(S).sort(), q = t => srt[Math.min(n - 1, Math.floor(t * n))], sky = q(.15), top = q(.995), lift = top - sky, thr = sky + Math.max(5, .3 * lift);
+  const mask = new Float32Array(n); let area = 0, burnt = 0, stars = 0; for (let i = 0; i < n; i++) { if (L[i] - E[i] > 30) stars++; if (S[i] > thr) { mask[i] = 1; area++; if (M[i] >= 243) burnt++; } }
+  const core = morph(mask, 5, false), B3 = box(E, 4), G1 = box(L, 1), ma = [], na = []; let cn = 0, tr = 0, tg = 0, tb = 0;
+  for (let i = 0; i < n; i++) if (core[i]) { ma.push(Math.abs(S[i] - B3[i])); cn++; tr += C[i * 3]; tg += C[i * 3 + 1]; tb += C[i * 3 + 2]; } else if (!mask[i]) na.push(Math.abs(L[i] - G1[i]));
+  ma.sort((x, y) => x - y); na.sort((x, y) => x - y); const mx = Math.max(tr, tg, tb);
+  return { lift, area: area / n, core: cn / n, tex: ma.length ? ma[Math.floor(ma.length * .7)] : 0, gn: na.length ? na[na.length >> 1] : 0, burnt: area ? burnt / area : 0, stars: stars / n, tint: mx ? (mx - Math.min(tr, tg, tb)) / mx : 0 };
 }
 function toCanvas(r, cv) { cv = cv || document.createElement('canvas'); cv.width = r.w; cv.height = r.h; cv.getContext('2d').putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); return cv; }
 const toBlob = (cv, q) => new Promise(ok => cv.toBlob(ok, 'image/jpeg', q || .92));
