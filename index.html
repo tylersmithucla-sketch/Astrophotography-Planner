@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#06102a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-title" content="Thule">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap">
@@ -22,6 +22,8 @@
 :root{color-scheme:dark;--twi:#4f63b0;--bg:#06102a;--glow:rgba(60,110,255,.30);--surf:rgba(120,160,255,.06);--surf2:rgba(120,160,255,.11);--field:rgba(120,160,255,.08);--line:rgba(140,175,255,.13);--line2:rgba(140,175,255,.22);--ink:#eef2fb;--mute:#8fa3cc;--acc:#4f8cff;--sup:#46d9cf;--moon:#dfe5f1;--c1:#4f8cff;--c2:#46d9cf;--c3:#9fb3ff;--c4:#f4a3d6;--c5:#d2ea7a;--solid:#0a1736;--r:16px}
 :root.red{--twi:#500000;--bg:#000;--glow:rgba(110,0,0,.16);--surf:rgba(255,0,0,.05);--surf2:rgba(255,0,0,.10);--field:rgba(255,0,0,.06);--line:rgba(255,0,0,.16);--line2:rgba(255,0,0,.28);--ink:#e00000;--mute:#900000;--acc:#f00000;--sup:#c00000;--moon:#a00000;--c1:#f00000;--c2:#c80000;--c3:#a00000;--c4:#e00000;--c5:#780000;--solid:#050000}
 *{box-sizing:border-box;min-width:0}
+/* iOS 26 blurs the strip under a translucent status bar: --st keeps titles and buttons below it (0 when there is no such strip) */
+:root{--st:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),26px))}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;background:radial-gradient(1100px 520px at 50% -140px,var(--glow),transparent 72%) no-repeat,var(--bg);-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;font-weight:600}
@@ -57,7 +59,7 @@ svg text{paint-order:stroke;stroke:var(--solid);stroke-width:4px;font:500 12.5px
 .panel,.pick,.day,.stat,.chart{background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
 .panel{padding:20px}
 /* top bar */
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding-top:var(--st)}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(4vw,16px)}
 .brand{font:600 18px -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Tight",sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;white-space:nowrap}
 .brand svg,.brandicon{width:28px;height:28px}.brandicon{border-radius:8px;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
@@ -390,7 +392,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 body.sheeton{overflow:hidden}
 .sheet{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;color:var(--ink)}
 .sheet[hidden]{display:none}
-.shead{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 4px) 4px 6px;border-bottom:1px solid var(--line)}
+.shead{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;padding:calc(var(--st) + 4px) 4px 6px;border-bottom:1px solid var(--line)}
 .shx{all:unset;width:44px;height:44px;display:grid;place-items:center;font-size:30px;line-height:1;cursor:pointer;color:var(--ink)}
 .sht{text-align:center;font-weight:600;line-height:1.25;overflow:hidden}.sht small{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbody{flex:1;min-height:0;overflow:auto;padding:12px 16px 20px;-webkit-overflow-scrolling:touch}
@@ -461,7 +463,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .hzs.nocam{background:radial-gradient(circle at 50% 40%,#0d1b44,var(--bg) 70%)}.hzs.nocam video{display:none}
 .hzs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}:root.red .hzs video{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 .hzshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 22%,transparent 52%,rgba(0,0,0,.72))}
-.hzh{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}.hzh .btn{width:auto;min-width:88px}
+.hzh{position:absolute;top:calc(var(--st) + 10px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}.hzh .btn{width:auto;min-width:88px}
 .hzdeg{font:600 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Tight",Inter,sans-serif;text-shadow:0 1px 4px #000}
 .hzbar{position:absolute;left:0;right:0;top:42%;border-top:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 6px rgba(0,0,0,.7)}.hzbar i{position:absolute;left:50%;top:-9px;width:16px;height:16px;margin-left:-8px;border:1.5px solid #fff;border-radius:50%}
 :root.red .hzbar,:root.red .hzbar i{border-color:var(--ink)}
@@ -652,7 +654,7 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .pmed{margin:8px 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
 .pmed b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}.pmed.top{background:var(--surf)}.plabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.plabs .btn{text-decoration:none}
 /* soft top: the bar's tint and blur fade out below it instead of stopping at a hard edge */
-.top,:root.scrolled .top{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.top,:root.scrolled .top{background:var(--bg);border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 .top::before,.subtabs:not(.dtabs)::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-22px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
   background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 90%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) calc(100% - 22px),transparent);
   -webkit-backdrop-filter:saturate(1.3) blur(14px);backdrop-filter:saturate(1.3) blur(14px);
@@ -677,7 +679,8 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .tpg{margin-top:6px;border-radius:12px;background:var(--surf2);padding:8px 10px;font-size:13px;color:var(--mute)}.tpg em{font-style:normal;color:var(--ink);font-weight:600}
 .tpck{display:flex;flex-direction:column;gap:8px}.tpck label{display:flex;gap:10px;align-items:center;font-size:14px}.tpck input{width:18px;height:18px;flex:none;margin:0}.tpck input:checked+span{color:var(--mute);text-decoration:line-through}
 /* ---- one system. Sheets share the app's midnight base; tabs, selection rings and cards use one shape each. Put new styles above this block only if they do not touch these. ---- */
-.sheet{background:radial-gradient(1100px 520px at 50% -140px,var(--glow),transparent 72%) no-repeat,var(--bg)}
+.sheet{background:linear-gradient(var(--bg) calc(var(--st) + 50px),transparent calc(var(--st) + 190px)) no-repeat,radial-gradient(1100px 520px at 50% -60px,var(--glow),transparent 72%) no-repeat,var(--bg)}
+body{background:linear-gradient(var(--bg) var(--toph,58px),transparent calc(var(--toph,58px) + 140px)) no-repeat,radial-gradient(1100px 520px at 50% -60px,var(--glow),transparent 72%) no-repeat,var(--bg)}
 .sheet.viewer{background:#000}
 .sfoot{background:color-mix(in srgb,var(--bg) 92%,transparent)}.sfoot .btn{font-size:16px;min-height:44px;padding:8px 18px}
 .subtabs button{border-radius:999px;font-size:15px}
@@ -776,8 +779,8 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 body.svopen{overflow:hidden}
 .skyvr{position:fixed;inset:0;z-index:99998;background:#02040c;touch-action:none;user-select:none;-webkit-user-select:none}
 .skyvr canvas{position:absolute;inset:0;display:block}
-.skyvr .svx{all:unset;position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff;background:rgba(255,255,255,.14);cursor:pointer;z-index:2}
-.skyvr .svtop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;display:flex;gap:8px;z-index:2}
+.skyvr .svx{all:unset;position:absolute;top:calc(var(--st) + 12px);left:14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#fff;background:rgba(255,255,255,.14);cursor:pointer;z-index:2}
+.skyvr .svtop{position:absolute;top:calc(var(--st) + 14px);right:14px;display:flex;gap:8px;z-index:2}
 .skyvr .svtop button,.skyvr .svseg button,.skyvr .svopen{all:unset;cursor:pointer;color:#fff;font:500 14px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.14);-webkit-tap-highlight-color:transparent}
 .skyvr .svtop button[aria-pressed=true],.skyvr .svseg button[aria-pressed=true]{background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .skyvr .svbar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2;padding:0 16px}
@@ -2819,7 +2822,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('#verdict');if(v&
 $('#skybtn').onclick=openSkyView;
 $('#gosync').onclick=()=>{location.hash='setup';setTimeout(()=>{const k=$('#ss-bk');if(k)k.open=true;const b=$('#ghbox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})},350)};
 // red light
-const setRed=on=>{document.documentElement.classList.toggle('red',on);$('#redbtn').setAttribute('aria-pressed',on);document.querySelectorAll('.mreal').forEach(c=>c._v&&Planets.moon(c,c._v));try{localStorage.setItem('anp.red',on?'1':'')}catch(e){}};
+const setRed=on=>{document.documentElement.classList.toggle('red',on);{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?'#000000':'#06102a'}$('#redbtn').setAttribute('aria-pressed',on);document.querySelectorAll('.mreal').forEach(c=>c._v&&Planets.moon(c,c._v));try{localStorage.setItem('anp.red',on?'1':'')}catch(e){}};
 try{setRed(localStorage.getItem('anp.red')==='1')}catch(e){}
 $('#redbtn').onclick=()=>setRed(!document.documentElement.classList.contains('red'));
 // log form
@@ -4604,7 +4607,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v95';
+const APPV='anp-v96';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
