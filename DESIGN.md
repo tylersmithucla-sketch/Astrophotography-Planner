@@ -66,6 +66,14 @@ Rows of controls span the full content width and line up with the cards above an
 
 ## Planets
 - Natural colour only: planets look as they would through a spaceship window. No enhanced, false-colour, ultraviolet or infrared versions.
+- "What your gear shows" is honest: true size, blurred by that lens, that camera and the air, both scopes at the same scale. Say plainly when something can't be seen.
+- Starting exposures come from the owner's own Moon frames, scaled by how bright each patch of the disc is on that date. One set of three numbers, never a table.
+
+## Moon names
+- Labels on a Moon photo open a close-up, because the Moon is small in the frame. Off until asked, then they stay on.
+- Seas use their English names, the Latin name shows with the fact. Name seas always, ray craters under a high Sun, and ordinary craters only near the shadow line, where they can be seen.
+- One fact at a time, under the photo. It starts on a crater, so the page explains itself without a hint.
+- Matching happens on the phone. A photo that doesn't match the Moon gets no names rather than wrong ones.
 
 ## Events, trips and scores
 - An event opens a page: when, where to look, whether it's worth a drive, what you'll see, how, and why it happens.

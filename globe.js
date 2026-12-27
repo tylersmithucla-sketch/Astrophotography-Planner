@@ -58,10 +58,12 @@ window.Planets=(()=>{let G=null,cv=null;const maps=new Map(),wait=new Map(),DR=[
   // a square picture of the planet, S pixels wide with a globe of radius r; s is seconds of circling, ph the Moon's phase angle
   const shot=(b,S,r,s,ph,sun)=>{const m=map(b),g=get();if(!g||!m.t0)return null;if(cv.width!==S)cv.width=cv.height=S;const K=Math.PI/180;
     g.draw(b,{src:m.drawn?null:m,R:r,spin:({Mars:1,Jupiter:-1}[b]||0)+s*.13,tilt:(b==='Saturn'?.36:.12)+Math.sin(s/7)*.12,roll:b==='Saturn'?-.22:.08,sun:sun||(b==='Moon'&&ph!=null?[Math.sin(ph*K),0,-Math.cos(ph*K)]:[.45,.25,.85])});return cv};
+  // one still picture, with the real tilt and sunlight
+  const still=(b,S,r,o)=>{const m=map(b),g=get();if(!g||!m.t0)return null;if(cv.width!==S)cv.width=cv.height=S;g.draw(b,{src:m.drawn?null:m,R:r,...o});return cv};
   // fill a canvas on the page; turn: keep it turning while it is shown
   const paint=(c,b,ph,turn)=>{const t0=performance.now(),go=()=>{if(!c.isConnected)return;const o=shot(b,c.width,c.width*(b==='Saturn'?.212:.485),turn?(performance.now()-t0)/1000:0,ph);if(!o)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.width);x.drawImage(o,0,0);if(turn)requestAnimationFrame(go)};
     if(map(b,go).t0)go()};
   // the Moon as it hangs in the sky: v is {sun, roll}. A little brighter than the planet pages, since that is how it looks against the night
   const moon=(c,v)=>{c._v=v;const go=()=>{if(!c.isConnected)return;const g=get(),m=map('Moon'),S=c.width;if(!g||!m.t0)return;if(cv.width!==S)cv.width=cv.height=S;g.draw('Moon',{src:m,R:S*.48,spin:0,tilt:0,roll:v.roll,gain:1.6,sun:v.sun});
       const x=c.getContext('2d');x.clearRect(0,0,S,S);x.fillStyle='#12141f';x.beginPath();x.arc(S/2,S/2,S*.475,0,7);x.fill();x.globalCompositeOperation='lighter';x.drawImage(cv,0,0);x.globalCompositeOperation='source-over';if(v.after)v.after(x,S);if(document.documentElement.classList.contains('red')){x.globalCompositeOperation='multiply';x.fillStyle='#d0140c';x.beginPath();x.arc(S/2,S/2,S*.48,0,7);x.fill()}x.globalCompositeOperation='source-over'};if(map('Moon',go).t0)go()};
-  return {map,shot,paint,moon,ok:()=>!!get()}})();
+  return {map,shot,still,paint,moon,ok:()=>!!get()}})();

@@ -13,6 +13,7 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Sky view Milky Way (`sky-mw.jpg`): made from the Gaia DR3 colour flux map, ESA/Gaia/DPAC, served by CDS.
 - Target pictures: DSS2 colour (STScI, AAO/ROE, UKSTU), SDSS DR9 and Pan-STARRS1, through the CDS hips2fits service (alasky.cds.unistra.fr).
 - Planet globes (`planets/`, `globe.js`): Moon, LROC WAC (NASA/GSFC/Arizona State University); Mercury, MESSENGER MDIS (NASA/JHUAPL/Carnegie Institution); Mars, Viking MDIM 2.1 (NASA/USGS); Jupiter, Cassini PIA07782 (NASA/JPL/Space Science Institute); Neptune, Voyager 2 (NASA/JPL). Maps served by CDS, then toned to natural colour. Venus, Saturn and Uranus are drawn from their known colours and ring sizes, not photographed.
+- Names, positions and sizes of Moon features (`moon.js`): IAU Gazetteer of Planetary Nomenclature (USGS, planetarynames.wr.usgs.gov), taken from Stellarium's `nomenclature.dat`. The one-line facts were written for Thule.
 - Print and framing: Prodigi (see `worker/`).
 
 ## Notes that used to appear on screen
