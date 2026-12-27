@@ -89,3 +89,15 @@ Rows of controls span the full content width and line up with the cards above an
 - Ragged edges from a turning frame are trimmed only where a straight stacking line is found. The Trim dial shows only on those photos.
 - Deep, Vivid, Soft and Silver all start from natural colour. Edits saved earlier keep their own settings and come out exactly the same.
 - The photo as it came in is always kept.
+
+## Session report
+
+- One button under a photo opens it. The order is fixed: stars out of five, one line of why, one tip for next time, then time, stars, frames and sky.
+- Only one tip, the one that would help most. Never a list.
+- Every card leads with one number or picture. The physics sits below it in one or two short grey lines.
+- The score is measured (`measure.js`): sharpness, roundness, and how far the target stands out of the grain. One weak part drags it down. A rating the owner sets by hand always wins.
+- Compare a night only with the owner's own nights on the same scope, never with other people's.
+- "Clear" means a typical patch of the target is five times the grain. Time still needed adds up all nights on that target with the same kind of filter.
+- Raw brightness must never be compared between nights: the camera's gain changes. Sky glow is measured against stars of known brightness in the same picture, and not at all through the duo-band filter.
+- Measurements are stored with the photo (`p.m`) and sync by themselves. They don't count as an edit.
+- New Dwarf sessions are measured on their own. Older ones wait until asked, because each original is about 11 MB.

@@ -1,0 +1,116 @@
+/* Thule: measures a stacked original (FITS) the way an astronomer would: how sharp and round the stars are, how bright
+   the sky was, how much grain is left, and how far the target stands out of it. Works on the untouched light data. */
+(function (root) {
+const med = v => { const a = Float32Array.from(v).sort(), n = a.length; return n ? (n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2) : NaN; };
+const pct = (v, q) => { const a = Float32Array.from(v).sort(); return a.length ? a[Math.min(a.length - 1, Math.max(0, Math.floor(q * a.length)))] : NaN; };
+// grain from differences between neighbours: a mean with the outliers (stars) left out, so whole-number steps in the data don't show
+const grain = d => { const m = med(d), c = 3 * m + 1; let s = 0, n = 0; for (const v of d) if (v < c) { s += v; n++; } return n ? s / n * 1.2533 / Math.SQRT2 * 1.06 : NaN; };
+function parse(buf) {
+  const u8 = new Uint8Array(buf), H = {}; let i = 0, end = false;
+  for (; i < Math.min(buf.byteLength, 2880 * 40) && !end; i += 80) { const c = String.fromCharCode.apply(null, u8.subarray(i, i + 80)); if (/^END\s*$/.test(c.slice(0, 8))) { end = true; continue; }
+    if (c[8] === '=') { const k = c.slice(0, 8).trim(), m = c.slice(10).match(/^\s*(?:'((?:[^']|'')*)'|([^\/]*))/); if (!m) continue; const s = m[1] != null ? m[1].trim() : m[2].trim(); H[k] = m[1] == null && s !== '' && isFinite(+s) ? +s : s; } }
+  if (!end || H.BITPIX !== 16 || H.NAXIS !== 3 || H.NAXIS3 !== 3) return null;
+  const off = Math.ceil(i / 2880) * 2880, w = H.NAXIS1, h = H.NAXIS2, n = w * h, dv = new DataView(buf), z = +H.BZERO || 0, s = H.BSCALE == null ? 1 : +H.BSCALE;
+  if (off + n * 6 > buf.byteLength) return null;
+  const plane = k => { const a = new Float32Array(n), o = off + k * n * 2; for (let q = 0; q < n; q++) a[q] = dv.getInt16(o + q * 2) * s + z; return a; };
+  return { H, w, h, plane };
+}
+// the sky level of each cell of a grid, stars ignored
+function grid(a, w, h, gw) { const gh = Math.max(4, Math.round(gw * h / w)), L = []; for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const v = [], x1 = Math.floor((i + 1) * w / gw), y1 = Math.floor((j + 1) * h / gh); for (let y = Math.floor(j * h / gh); y < y1; y += 2) for (let x = Math.floor(i * w / gw); x < x1; x += 2) v.push(a[y * w + x]); L.push(med(v)); } return { gw, gh, L }; }
+const at = (G, w, h, x, y) => { const u = Math.min(G.gw - 1, Math.max(0, (x + .5) / w * G.gw - .5)), v = Math.min(G.gh - 1, Math.max(0, (y + .5) / h * G.gh - .5)), i = Math.min(G.gw - 2, u | 0), j = Math.min(G.gh - 2, v | 0), f = u - i, g = v - j, q = j * G.gw + i; return (G.L[q] * (1 - f) + G.L[q + 1] * f) * (1 - g) + (G.L[q + G.gw] * (1 - f) + G.L[q + G.gw + 1] * f) * g; };
+function stars(a, w, h, G, noise) {
+  // light above the local sky, softened a touch so single hot pixels don't count
+  const R = 8, out = [], m = Math.round(Math.min(w, h) * .06) + R, r = new Float32Array(w * h), s = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) r[y * w + x] = a[y * w + x] - at(G, w, h, x, y);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; s[i] = (4 * r[i] + 2 * (r[i - 1] + r[i + 1] + r[i - w] + r[i + w]) + r[i - w - 1] + r[i - w + 1] + r[i + w - 1] + r[i + w + 1]) / 16; }
+  for (let y = m; y < h - m; y++) for (let x = m; x < w - m; x++) { const i = y * w + x, v = s[i]; if (v < 14 * noise) continue;
+    let pk = true; for (let dy = -4; dy <= 4 && pk; dy++) for (let dx = -4; dx <= 4; dx++) if ((dx || dy) && s[i + dy * w + dx] >= v && (s[i + dy * w + dx] > v || dy < 0 || (!dy && dx < 0))) { pk = false; break; } if (!pk) continue;
+    // take off what glows around the star (a galaxy, a nebula), then weigh its light
+    const ring = []; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const e = dx * dx + dy * dy; if (e >= 49 && e <= 72) ring.push(r[i + dy * w + dx]); } const b = med(ring); if (v - b < 10 * noise || b > .5 * v) continue;
+    let peak = 0, F = 0, X = 0, Y = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { if (dx * dx + dy * dy > 36) continue; const q = r[i + dy * w + dx] - b; if (a[i + dy * w + dx] > peak) peak = a[i + dy * w + dx]; F += q; X += q * dx; Y += q * dy; }
+    if (F <= 0) continue; X /= F; Y /= F; if (Math.abs(X) > 1.5 || Math.abs(Y) > 1.5) continue;
+    // width and stretch from second moments under a soft window, with the window then taken out
+    const S2 = 9; let A = 0, xx = 0, yy = 0, xy = 0, rr = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const px = dx - X, py = dy - Y, q = (r[i + dy * w + dx] - b) * Math.exp(-(px * px + py * py) / (2 * S2)); A += q; xx += q * px * px; yy += q * py * py; xy += q * px * py; }
+    if (A <= 0) continue; xx /= A; yy /= A; xy /= A; const t = xx + yy, d = Math.hypot(xx - yy, 2 * xy), l1 = (t + d) / 2, l2 = (t - d) / 2; if (l2 <= .05 || l1 >= S2 * .93) { out.push({ x: x + X, y: y + Y, F, peak, wide: true }); continue; }
+    const v1 = 1 / (1 / l1 - 1 / S2), v2 = 1 / (1 / l2 - 1 / S2);
+    out.push({ x: x + X, y: y + Y, F, peak, fw: 2.3548 * Math.pow(v1 * v2, .25), el: Math.sqrt(v1 / v2), pa: .5 * Math.atan2(2 * xy, xx - yy) }); }
+  return out;
+}
+/* ---------- which stars are these? reference stars of known brightness (magnitude 9 to 10.2, near the Sun's colour) ---------- */
+const R = Math.PI / 180;
+function refStars(ab, ra, de, rad) { const u = new Uint8Array(ab), dv = new DataView(ab), o = []; let k = 720; const c = Math.cos(de * R);
+  for (let B = 0; B < 180; B++) { const n = dv.getUint32(B * 4, true); if (B - 89 < de - rad || B - 90 > de + rad) { k += n * 7; continue; }
+    for (let i = 0; i < n; i++, k += 7) { const r = (u[k] | u[k + 1] << 8 | u[k + 2] << 16) / 16777216 * 360, d = B - 90 + (u[k + 3] | u[k + 4] << 8) / 65535, dx = ((r - ra + 540) % 360 - 180) * c; if (dx * dx + (d - de) ** 2 < rad * rad) o.push({ ra: r, de: d, v: 9 + u[k + 5] / 200 }); } }
+  return o; }
+// flat map of the sky around a point, in degrees (x east, y north)
+const flat = (ra, de, a0, d0) => { const a = (ra - a0) * R, d = de * R, z = d0 * R, c = Math.sin(z) * Math.sin(d) + Math.cos(z) * Math.cos(d) * Math.cos(a); return c < .5 ? null : [Math.cos(d) * Math.sin(a) / c / R, (Math.cos(z) * Math.sin(d) - Math.sin(z) * Math.cos(d) * Math.cos(a)) / c / R]; };
+function brightStars(ab, ra, de, rad) { const dv = new DataView(ab), o = [], c = Math.cos(de * R); for (let i = 0; i + 6 <= ab.byteLength; i += 6) { const d = dv.getInt16(i + 2, true) / 32767 * 90; if (Math.abs(d - de) > rad) continue; const r = dv.getUint16(i, true) / 65536 * 360, dx = ((r - ra + 540) % 360 - 180) * c; if (dx * dx + (d - de) ** 2 < rad * rad) o.push({ ra: r, de: d, v: dv.getUint8(i + 4) / 25 - 2 }); } return o; }
+function fromHeader(H) { // the telescope's own plate solve
+  if (H.CRVAL1 == null || H.CD1_1 == null) return null; const dt = H.CD1_1 * H.CD2_2 - H.CD1_2 * H.CD2_1, P = (k, u, v) => { let s = 0; for (let p = 0; p <= 3; p++) for (let q = 0; p + q <= 3; q++) s += (+H[k + '_' + p + '_' + q] || 0) * u ** p * v ** q; return s; };
+  return { px: (ra, de) => { const f = flat(ra, de, H.CRVAL1, H.CRVAL2); if (!f) return null; const u = (H.CD2_2 * f[0] - H.CD1_2 * f[1]) / dt, v = (-H.CD2_1 * f[0] + H.CD1_1 * f[1]) / dt; return [H.CRPIX1 + u + P('AP', u, v) - 1, H.CRPIX2 + v + P('BP', u, v) - 1]; }, sky: d => Math.atan2(H.CD2_1 * Math.cos(d) + H.CD2_2 * Math.sin(d), H.CD1_1 * Math.cos(d) + H.CD1_2 * Math.sin(d)) }; }
+function solve(S, ref, a0, d0, scale, w, h) { // no plate solve in the file: match pairs of bright stars to the map; the scale is known, the turn and shift are not
+  const D = S.slice().sort((a, b) => b.F - a.F).slice(0, 26), k = 3600 / scale, C = ref.map(s => { const f = flat(s.ra, s.de, a0, d0); return f && { x: f[0] * k, y: f[1] * k, v: s.v }; }).filter(Boolean).sort((a, b) => a.v - b.v).slice(0, 90);
+  const pairs = []; for (let i = 0; i < C.length; i++) for (let j = 0; j < C.length; j++) if (i !== j) { const l = Math.hypot(C[i].x - C[j].x, C[i].y - C[j].y); if (l > 250 && l < 2000) pairs.push([l, i, j]); } pairs.sort((a, b) => a[0] - b[0]);
+  const find = l => { let a = 0, b = pairs.length; while (a < b) { const m = (a + b) >> 1; if (pairs[m][0] < l) a = m + 1; else b = m; } return a; };
+  let best = null, tries = 0;
+  const all = S.slice().sort((a, b) => b.F - a.F).slice(0, 160), cell = new Map(); all.forEach(s => { const q = (s.x >> 3) + ',' + (s.y >> 3); (cell.get(q) || cell.set(q, []).get(q)).push(s); });
+  const near = (x, y, r) => { const X = x >> 3, Y = y >> 3; let b = null, bd = r * r; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of cell.get((X + i) + ',' + (Y + j)) || []) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; b = s; } } return b; };
+  for (let i = 0; i < Math.min(D.length, 16); i++) for (let j = i + 1; j < D.length; j++) { const l = Math.hypot(D[i].x - D[j].x, D[i].y - D[j].y); if (l < 250) continue; const tol = 2 + l * .004;
+    for (let q = find(l - tol); q < pairs.length && pairs[q][0] < l + tol; q++) { const A = C[pairs[q][1]], B = C[pairs[q][2]];
+      for (const fl of [-1, 1]) { if (++tries > 4e5) return best; const t = Math.atan2(D[j].y - D[i].y, D[j].x - D[i].x) - Math.atan2(B.y - A.y, fl * (B.x - A.x)), z = pairs[q][0] / l, c = Math.cos(t) / z, s = Math.sin(t) / z, tx = D[i].x - (c * fl * A.x - s * A.y), ty = D[i].y - (s * fl * A.x + c * A.y);
+        let hit = 0, inn = 0; for (const p of C) { const x = c * fl * p.x - s * p.y + tx, y = s * fl * p.x + c * p.y + ty; if (x < 60 || y < 60 || x > w - 60 || y > h - 60) continue; inn++; if (near(x, y, 5)) hit++; }
+        if ((hit >= 6 && hit > .55 * inn || hit >= 4 && hit >= .8 * inn) && (!best || hit > best.hit)) { best = { hit, inn, c, s, fl, tx, ty, t }; if (hit > .8 * inn && hit >= 9) return best; } } } }
+  return best; }
+const asMap = (b, a0, d0, scale) => ({ px: (ra, de) => { const f = flat(ra, de, a0, d0), k = 3600 / scale; if (!f) return null; const X = f[0] * k * b.fl, Y = f[1] * k; return [b.c * X - b.s * Y + b.tx, b.s * X + b.c * Y + b.ty]; }, sky: d => Math.atan2(Math.sin(d - b.t), b.fl * Math.cos(d - b.t)) });
+
+const PED = { 'DWARF mini': 4800 }; // the level the camera adds to every pixel, checked against 1-second frames
+const r2 = v => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
+/* t: { ra, dec (degrees), a, b (arcminutes), mag (galaxies), n (frames, if the file doesn't say), kind: 'body' for the Sun, Moon and planets, 'stars' for clusters and single stars, 'glow' for galaxies and nebulae } */
+function measure(buf, refs, bright, t) {
+  const f = parse(buf); if (!f) return null; t = t || {}; const { H, w, h } = f, g = f.plane(1), n = +H.STACKCNT || +t.n || null, tot = +H.EXPTIME || 0;
+  const scale = 206.265 * (+H.XPIXSZ || 0) / (+H.FOCALLEN || Infinity), duo = /duo|dual/i.test(H.FILTER || ''), out = { v: 1, n, tot, sc: r2(scale), duo: duo ? 1 : 0, eq: H.EQMODE ? 1 : 0, end: H['DATE-OBS'] || '' };
+  if (t.kind === 'body') return Object.assign(out, body(g, f, w, h, scale));
+  const G = grid(g, w, h, 32), df = []; for (let y = Math.round(h * .1); y < h * .9; y += 2) for (let x = Math.round(w * .1); x < w * .9; x += 2) df.push(Math.abs(g[y * w + x] - g[y * w + x + 1])); const noise = grain(df);
+  const S = stars(g, w, h, G, noise), ok = S.filter(s => s.fw && s.peak < 48000 && s.F > 0); out.ns = S.length;
+  if (ok.length >= 8) { const fw = med(ok.map(s => s.fw)), el = med(ok.map(s => s.el)); out.fw = r2(fw * scale); out.fp = r2(fw); out.el = r2(el);
+    // which way the stars are stretched, as an average direction (0 = along the picture's width)
+    let cx = 0, cy = 0; ok.forEach(s => { const k = s.el - 1; cx += k * Math.cos(2 * s.pa); cy += k * Math.sin(2 * s.pa); }); out.same = r2(Math.hypot(cx, cy) / ok.reduce((q, s) => q + s.el - 1, 1e-6)); const dir = .5 * Math.atan2(cy, cx); out._dir = dir;
+    // the average star, for a close-up: 21 × 21 pixels, brightest = 99
+    const B = ok.filter(s => s.peak < 40000).sort((a, b) => b.F - a.F).slice(0, 60), P = new Float32Array(441); B.forEach(s => { for (let j = 0; j < 21; j++) for (let i = 0; i < 21; i++) { const x = s.x + i - 10, y = s.y + j - 10, X = Math.floor(x), Y = Math.floor(y), u = x - X, v = y - Y, q = Y * w + X; if (X < 0 || Y < 0 || X > w - 2 || Y > h - 2) continue; P[j * 21 + i] += ((g[q] * (1 - u) + g[q + 1] * u) * (1 - v) + (g[q + w] * (1 - u) + g[q + w + 1] * u) * v - at(G, w, h, x, y)) / s.F; } });
+    let mx = 0; for (const v of P) mx = Math.max(mx, v); out.psf = Array.from(P, v => String.fromCharCode(48 + Math.max(0, Math.min(64, Math.round(Math.sqrt(Math.max(0, v) / mx) * 64))))).join(''); }
+  // where the picture points
+  const a0 = H.CRVAL1 != null ? H.CRVAL1 : +H.RA || t.ra, d0 = H.CRVAL2 != null ? H.CRVAL2 : +H.DEC || t.dec; let map = fromHeader(H), ref = refs && a0 != null && isFinite(a0) ? refStars(refs, a0, d0, 2.6) : [];
+  if (!map && ref.length && scale) { const b = solve(S, ref.concat(bright ? brightStars(bright, a0, d0, 2.6) : []), a0, d0, scale, w, h); if (b) { map = asMap(b, a0, d0, scale); out.sol = b.hit + '/' + b.inn; } }
+  if (map && out._dir != null) { const pa = ((map.sky(out._dir) / R % 180) + 180) % 180; out.ew = pa < 30 || pa > 150 ? 1 : pa > 60 && pa < 120 ? 0 : null; } delete out._dir;
+  const sub = tot && n ? tot / n : null, ped = PED[H.TELESCOP], skyL = pct(G.L, .2);
+  let zp = null; if (map && sub) for (const cap of [48000, 60000]) { const z = []; for (const s of ref) { const q = map.px(s.ra, s.de); if (!q || q[0] < 60 || q[1] < 60 || q[0] > w - 60 || q[1] > h - 60) continue; let b = null; for (const k of S) if (k.fw && Math.hypot(k.x - q[0], k.y - q[1]) < 4.5 && (!b || k.F > b.F)) b = k; if (b && b.peak < cap) z.push(s.v + 2.5 * Math.log10(b.F / sub)); }
+    if (z.length >= 3) { zp = med(z); out.nz = z.length; out.ez = r2(1.4826 * med(z.map(v => Math.abs(v - zp)))); break; } }
+  // grain, on patches about 12 arcseconds wide (3 pixels), which is what the eye judges
+  const B3 = []; for (let y = Math.round(h * .08); y < h * .92 - 6; y += 6) for (let x = Math.round(w * .08); x < w * .92 - 6; x += 6) { let p = 0, q = 0; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { p += g[(y + j) * w + x + i]; q += g[(y + j) * w + x + i + 3]; } B3.push(Math.abs(p - q) / 9); } const s3 = grain(B3); out.s3 = r2(s3);
+  if (zp != null) { out.zp = r2(zp); if (ped && skyL > ped + 2) out.sky = r2(zp - 2.5 * Math.log10((skyL - ped) / sub / (scale * scale)));
+    out.lim = r2(zp - 2.5 * Math.log10(5 * 3 * s3 * Math.sqrt(Math.PI) * Math.max(1.5, (out.fp || 3.3) * .85) / sub)); }
+  // how far the target's faint parts stand out of that grain
+  if (t.kind === 'glow' && t.a) { const c = map && t.ra != null ? map.px(t.ra, t.dec) : [w / 2, h / 2], cs = 8, rad = Math.max(10, t.a / 2 * 60 / scale), cw = Math.floor(w / cs), chh = Math.floor(h / cs), inn = [], outn = [];
+    if (c && c[0] > -rad && c[0] < w + rad) { for (let j = 1; j < chh - 1; j++) for (let i = 1; i < cw - 1; i++) { const X = i * cs + 4, Y = j * cs + 4, d = Math.hypot(X - c[0], Y - c[1]); if (X < w * .05 || X > w * .95 || Y < h * .05 || Y > h * .95) continue; const inside = d < rad; if (!inside && d < rad * 1.2) continue; const v = []; for (let y = 0; y < cs; y++) for (let x = 0; x < cs; x++) v.push(g[(j * cs + y) * w + i * cs + x]); (inside ? inn : outn).push([X / w - .5, Y / h - .5, pct(v, .4)]); }
+      // the sky under the target: a tilted plane through the empty sky around it, or the darkest part of the frame when the target fills it
+      let sky; if (outn.length > .15 * cw * chh) { let L = outn, co = [med(L.map(q => q[2])), 0, 0]; for (let it = 0; it < 4; it++) { const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [0, 0, 0]; for (const q of L) { const e = [1, q[0], q[1]]; for (let u = 0; u < 3; u++) { B[u] += e[u] * q[2]; for (let v = 0; v < 3; v++) A[u][v] += e[u] * e[v]; } } const D = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]), d0 = D(A); if (!d0) break; co = [0, 1, 2].map(k => D(A.map((rw, u) => rw.map((v, z) => z === k ? B[u] : v))) / d0); const rs = L.map(q => q[2] - co[0] - co[1] * q[0] - co[2] * q[1]), sd = med(rs.map(Math.abs)) * 1.4826 || 1; L = L.filter((_, z) => rs[z] < 2 * sd && rs[z] > -3 * sd); if (L.length < 40) break; }
+        sky = q => co[0] + co[1] * q[0] + co[2] * q[1]; } else { const k = pct(inn.concat(outn).map(q => q[2]), .08); sky = () => k; }
+      const area = Math.PI / 4 * t.a * (t.b || t.a) * 3600 / (scale * cs) ** 2, k = Math.max(4, Math.min(inn.length, Math.round(area))), top = Float32Array.from(inn.map(q => q[2] - sky(q))).sort().slice(-k);
+      if (inn.length) { let v = med(top) / s3;
+        // glow left in a corner can pass for a big galaxy, so don't claim more light than the galaxy is known to give
+        if (t.mag != null && zp != null && sub) v = Math.min(v, .6 * Math.pow(10, .4 * (zp - t.mag - 2.5 * Math.log10(Math.PI / 4 * t.a * (t.b || t.a) * 3600))) * scale * scale * sub / s3);
+        out.snr = r2(v); } } }
+  const lo = pct(G.L, .1), hi = pct(G.L, .9); out.un = ped ? r2((hi - lo) / Math.max(1, lo - ped)) : null;
+  return out;
+}
+function body(g, f, w, h, scale) { // the Sun, the Moon, a planet: burnt parts, how crisp the edge is, how many pixels it covers
+  const r = f.plane(0), b = f.plane(2), base = med(g.filter((_, i) => i % 11 === 0)); let mx = 0; for (const v of g) if (v > mx) mx = v;
+  const lit = []; for (let i = 0; i < g.length; i++) if (g[i] > base + (mx - base) * .2) lit.push(g[i]); const top = pct(lit, .9), full = top - base, thr = base + full * .3, W = []; let disc = 0, burnt = 0;
+  for (let y = 4; y < h - 4; y++) for (let x = 4; x < w - 4; x++) { const i = y * w + x; if (g[i] < thr) continue; disc++; if (g[i] > 62000 || r[i] > 62000 && b[i] > 62000) burnt++;
+    if (y % 2 || x < 12 || y < 12 || x > w - 13 || y > h - 13) continue; const gx = (g[i + 1] - g[i - 1]) / 2, gy = (g[i + w] - g[i - w]) / 2, m = Math.hypot(gx, gy); if (m < full * .04) continue; const ux = gx / m, uy = gy / m, inV = g[Math.round(y + uy * 6) * w + Math.round(x + ux * 6)] - base, outV = g[Math.round(y - uy * 6) * w + Math.round(x - ux * 6)] - base; if (outV > .12 * inV || inV < full * .35) continue; W.push((inV - outV) / m); }
+  return { dia: r2(Math.sqrt(4 * disc / Math.PI)), burnt: disc ? Math.round(burnt / disc * 1000) / 10 : null, edge: W.length > 60 ? r2(pct(W, .2) * scale) : null };
+}
+root.Measure = { parse, measure };
+// in the app this file runs as a background worker, so measuring never holds up the screen
+if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) root.onmessage = e => { const { id, buf, refs, bright, t } = e.data; let m = null; try { m = measure(buf, refs, bright, t); } catch (x) { } postMessage({ id, m }); };
+})(typeof window === 'undefined' ? globalThis : window);
