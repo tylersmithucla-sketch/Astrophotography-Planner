@@ -79,3 +79,13 @@ Rows of controls span the full content width and line up with the cards above an
 - A target's About tab leads with distance and true size, then what to look for, what the colours mean, and how it works. The words live in `learn.js`.
 - The owner wants the physics up front (temperatures, wavelengths, processes), in short plain sentences. Wikipedia text stays folded away.
 - Check every figure. Where a target differs from its type (M1, M24, elliptical galaxies), give it its own text.
+
+## Natural colour in Studio
+
+- Natural is one tap, second in the row after Raw. It opens with a before-and-after line you can drag. Any other change puts the line away; the split button on the photo brings it back.
+- What "natural" means: the Moon is a slightly brown grey, planets look as they would from a rocket window, the Sun is white. The Sun also offers Orange, the classic look, made from the same picture.
+- Deep sky: the average star is a little warmer than white, so the stars set the colour. The empty sky has no colour. Nothing out there is plain green. Nebulae keep their red and teal.
+- Glow around a galaxy or a cluster is mapped and taken out. Around a nebula it is only removed gently, because faint light at the edge may be real.
+- Ragged edges from a turning frame are trimmed only where a straight stacking line is found. The Trim dial shows only on those photos.
+- Deep, Vivid, Soft and Silver all start from natural colour. Edits saved earlier keep their own settings and come out exactly the same.
+- The photo as it came in is always kept.
