@@ -17,7 +17,7 @@ const RUN = { at: Date.now(), widget: INWIDGET, steps: [] };
 const mark = s => { RUN.steps.push(`${s} ${((Date.now() - RUN.at) / 1000).toFixed(1)}s`); if (INWIDGET) try { fm.writeString(cpath('lastrun.json'), JSON.stringify(RUN)); } catch (e) {} };
 const H = 3600000, R = Math.PI / 180;
 const COL = { bg1: '#05070d', bg2: '#0d1430', ink: '#eef2ff', mute: '#8a93a8', acc: '#ff5d6c', line: '#1c2440' };
-const LVL = [['Poor night', '#8a93a8'], ['Fair night', '#f2c94c'], ['Good night', '#46d9cf'], ['Great night', '#5ef0a0']];
+const LVL = [['Poor night', '#8a93a8'], ['Fair night', '#f2c94c'], ['Good night', '#46d9cf'], ['Great night', '#5ef0a0'], ['Moon night', '#cfd8f2']];
 const PAL = ['#ff5d6c', '#46d9cf', '#a5b4fc', '#f9a8d4', '#d9f99d'];
 
 const param = (args.widgetParameter || '').trim();
@@ -118,6 +118,8 @@ function night(A, loc, noon, wx, step) {
   const haze = c == null || c < 70 ? hazeOf(N) : null;
   if (haze === 'smoky') lvl = Math.max(0, lvl - 1); else if (haze === 'hazy') lvl = Math.min(lvl, 2);
   if (VISUAL && lvl < 2 && (c == null || c < 45)) lvl = Math.max(lvl, 1);
+  // clear but moonlit: the same name as the app gives it
+  if (lvl === 0 && mh < 1.5 && mh < N.darkH && ill >= .4 && (c == null || c < 45) && haze !== 'smoky') lvl = 4;
   N.lvl = lvl; return N;
 }
 
@@ -202,7 +204,7 @@ async function photo(o, px) {
 }
 
 // ---------- look ----------
-const DOT = ['#8E8E93', '#FFD60A', '#64D2FF', '#30D158'];   // poor, fair, good, great
+const DOT = ['#8E8E93', '#FFD60A', '#64D2FF', '#30D158', '#CFD8F2'];   // poor, fair, good, great, moon
 const PHASES = [['moonphase.new.moon', 'New moon'], ['moonphase.waxing.crescent', 'Waxing crescent'], ['moonphase.first.quarter', 'First quarter'], ['moonphase.waxing.gibbous', 'Waxing gibbous'], ['moonphase.full.moon', 'Full moon'], ['moonphase.waning.gibbous', 'Waning gibbous'], ['moonphase.last.quarter', 'Last quarter'], ['moonphase.waning.crescent', 'Waning crescent']];
 const fmtClock = d => { if (!d) return '—'; const df = new DateFormatter(); df.dateFormat = 'h:mm a'; return df.string(d); };
 const title = o => o.name || o.id, subId = o => o.name ? o.id : '';

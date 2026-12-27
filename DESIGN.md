@@ -23,8 +23,9 @@ Follow them for new screens in this app, and use them as the starting point for 
   - faint stars,
   - the moon's path dashed across it,
   - big numbers for the moon and the clouds,
-  - an hourly cloud strip coloured by cover,
-  - small hour marks.
+  - a cloud band only when it's cloudy,
+  - small hour marks, with dusk and dawn at the two ends.
+  The Moon is always its real face, phase and tilt, and stays small: a big Moon as the focal point was turned down. No pills or boxes behind the words, and nothing crosses them.
 - **Seamless, not sectioned.** No divider lines or contrasting bands between the header, the summary card and the list.
   Bars get their glass background only while content scrolls under them. Avoid decorative colour bands, like the blue "bookends" on an earlier sky card.
 - **Titles live in the top bar.** Upcoming, Targets and Gallery put their name in the top bar's empty left side (Tonight has its date there), with no separate heading below. Use warm names over rigid ones: the Log tab became Gallery.
