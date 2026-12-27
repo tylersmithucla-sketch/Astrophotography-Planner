@@ -306,13 +306,155 @@ function render(prep, o, maxD) {
       rgba[q] = curve(L + (out[p] - L) * s) * 255 + dz; rgba[q + 1] = curve(L + (out[p + 1] - L) * s) * 255 + dz; rgba[q + 2] = curve(L + (out[p + 2] - L) * s) * 255 + dz; rgba[q + 3] = 255; } }
   return { w, h, rgba };
 }
+/* ---------- true colour, and trimming the ragged edges a turning frame leaves ---------- */
+// how each world looks in natural light (relative R, G, B on screen)
+const WORLD = { mercury: [1, .97, .94], venus: [1, .97, .88], moon: [1.045, 1, .945], mars: [1, .72, .52], jupiter: [1, .93, .82], saturn: [1, .92, .74], uranus: [.80, .97, 1], neptune: [.72, .87, 1] };
+function trimBox(img) {
+  // The frame turns during an alt-az session, so the outer strips are stacked from fewer frames: brighter, darker or noisier, ending in a
+  // straight, slightly tilted line. Look for such a line near each side. Nebulae and glows have no straight lines, so they are left alone.
+  const a = downsample(img, 480), { w, h, data: d } = a, L = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) L[i] = (d[i * 3] + d[i * 3 + 1] + d[i * 3 + 2]) / 3;
+  const N = 12, T = 2;
+  const side = (len, across, at) => { // len: how deep the picture goes from this side, across: length of the side, at(depth, position)
+    const seg = Math.floor(across / N), B = Math.floor(len / 2 / T), lim = Math.floor(len * .15 / T), m = [], q = [];
+    for (let b = 0; b < B; b++) { m[b] = []; q[b] = [];
+      for (let s = 0; s < N; s++) { const v = [], g = [];
+        for (let t = 0; t < T; t++) for (let k = 0; k < seg; k++) { const z = at(b * T + t, s * seg + k); v.push(z); if (k) g.push(Math.abs(z - at(b * T + t, s * seg + k - 1))); }
+        m[b][s] = median(v); q[b][s] = median(g); } }
+    // how much brightness and grain change across each boundary, next to what the inside of the picture does
+    const step = M => { const E = [], inn = []; for (let b = 1; b < B - 1; b++) { E[b] = []; const lo = Math.max(0, b - 2), hi = Math.min(B - 1, b + 1);
+      for (let s = 0; s < N; s++) { const e = Math.abs((M[lo][s] + M[b - 1][s]) / 2 - (M[b][s] + M[hi][s]) / 2); E[b][s] = e; if (b > lim) inn.push(e); } } return { E, thr: Math.max(.006, 1.6 * percentile(inn, .97)) }; };
+    const A = step(m), Q = step(q), hit = (b, s) => Math.min(4, Math.max(A.E[b][s] / A.thr, Q.E[b][s] / Q.thr));
+    let cut = 0;
+    for (let k = -3; k <= 3; k += .25) for (let c = -3 * N; c < lim + 3 * N; c++) { let run = 0, sum = 0, deep = 0, gap = 0;
+      const done = () => { const k1 = sum / run; if (run >= 4 && k1 > (run > 4 ? 1.4 : 1.5) && (deep * T < len * .08 || k1 > 1.9)) cut = Math.max(cut, (deep + 1) * T); run = sum = deep = gap = 0; };
+      for (let s = 0; s < N; s++) { const b = Math.round(c + k * s); if (b < 1 || b > lim) { done(); continue; } const e = hit(b, s); if (e > 1) { run++; sum += e; deep = Math.max(deep, b); gap = 0; } else if (++gap > 1) done(); }
+      done(); }
+    return cut < len * .012 ? 0 : cut / len; };
+  const x0 = side(w, h, (z, k) => L[k * w + z]), x1 = side(w, h, (z, k) => L[k * w + w - 1 - z]), y0 = side(h, w, (z, k) => L[z * w + k]), y1 = side(h, w, (z, k) => L[(h - 1 - z) * w + k]);
+  if (!(x0 || x1 || y0 || y1)) return null;
+  // keep the picture's shape: trim the longer way to match, evenly, so the target stays near the middle
+  const bw = 1 - x0 - x1, bh = 1 - y0 - y1, f = Math.min(bw, bh);
+  return [x0 + (bw - f) / 2, y0 + (bh - f) / 2, f, f].map(v => +v.toFixed(4));
+}
+function cropImg(img, [x, y, bw, bh]) {
+  const x0 = Math.round(x * img.w), y0 = Math.round(y * img.h), w = Math.min(img.w - x0, Math.round(bw * img.w)), h = Math.min(img.h - y0, Math.round(bh * img.h)), out = new Float32Array(w * h * 3);
+  for (let j = 0; j < h; j++) out.set(img.data.subarray(((y0 + j) * img.w + x0) * 3, ((y0 + j) * img.w + x0 + w) * 3), j * w * 3);
+  return { ...img, w, h, data: out };
+}
+const boxOf = prep => prep.box === undefined ? (prep.box = trimBox(prep.img)) : prep.box;
+function trimmed(prep) { if (!boxOf(prep)) return prep; if (!prep.tp) { prep.tp = prepare(cropImg(prep.img, prep.box)); prep.tp.box = null; prep.tp.subj = prep.subj; } return prep.tp; }
+function discMean(a) { // mean colour of a bright disc on black, leaving out burnt and edge pixels
+  const n = a.w * a.h, d = a.data; let s, k;
+  const run = (lo, hi) => { s = [0, 0, 0]; k = 0; for (let i = 0; i < n; i++) { const m = Math.max(d[i * 3], d[i * 3 + 1], d[i * 3 + 2]); if (m < lo || m > hi) continue; for (let c = 0; c < 3; c++) s[c] += d[i * 3 + c]; k++; } };
+  run(.25, .94); if (k < 12) run(.12, .985); return k ? s.map(v => v / k) : null;
+}
+function starGain(a) { // the average star in a field is a little warmer than white, like the Sun: how far off is this picture?
+  const { w, h, data: D } = a, n = w * h, L = new Float32Array(n), sky = [0, 1, 2].map(c => { const v = []; for (let i = 0; i < n; i += 3) v.push(D[i * 3 + c]); return percentile(v, .3); });
+  for (let i = 0; i < n; i++) L[i] = (D[i * 3] + D[i * 3 + 1] + D[i * 3 + 2]) / 3;
+  const med = median(L), sd = median(Array.from(L, v => Math.abs(v - med))) * 1.4826 || .003, R = 5, rat = [[], []];
+  for (let y = R; y < h - R; y++) for (let x = R; x < w - R; x++) { const i = y * w + x, v = L[i]; if (v < med + 8 * sd || v < med + .06) continue;
+    let pk = true; for (let dy = -1; dy <= 1 && pk; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && L[i + dy * w + dx] > v) { pk = false; break; } if (!pk) continue;
+    // add up a small box, less the ring around it, so one coloured noise pixel doesn't decide
+    const f = [0, 0, 0], ring = [0, 0, 0]; let hot = false, k = 0;
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const q = (i + dy * w + dx) * 3, e = Math.max(Math.abs(dx), Math.abs(dy));
+      if (e <= 2) { for (let c = 0; c < 3; c++) { f[c] += D[q + c]; if (D[q + c] > .93) hot = true; } } else if (e === R) { k++; for (let c = 0; c < 3; c++) ring[c] += D[q + c]; } }
+    if (hot) continue; for (let c = 0; c < 3; c++) f[c] -= ring[c] / k * 25; if (Math.min(...f) <= .02) continue;
+    rat[0].push(Math.log(f[1] / f[0])); rat[1].push(Math.log(f[1] / f[2])); }
+  const cnt = rat[0].length; if (cnt < 12) return { sky, gain: [1, 1, 1], cnt };
+  const g = [Math.exp(median(rat[0])) * 1.03, 1, Math.exp(median(rat[1])) * .93], nm = Math.cbrt(g[0] * g[2]); return { sky, gain: g.map(v => clamp(v / nm, .6, 1.7)), cnt };
+}
+function trueColour(prep) { // prep.subj: { k: 'SU' Sun, 'CO' comet; w: a world's name; open: nothing but sky around the target }
+  if (prep.tc) return prep.tc;
+  const S = prep.subj || {}, a = downsample(prep.img, AN);
+  if (S.k === 'SU') {
+    const n = a.w * a.h, c = [0, 1, 2].map(c => { const v = []; for (let i = 0; i < n; i++) if (Math.max(a.data[i * 3], a.data[i * 3 + 1], a.data[i * 3 + 2]) > .35) v.push(a.data[i * 3 + c]); v.sort((x, y) => x - y); return v.length ? { top: v[Math.floor(v.length * .9)], burnt: v.filter(z => z > .985).length / v.length } : { top: 1, burnt: 0 }; });
+    // read the surface from the brightest channel that isn't burnt out
+    const ok = [0, 1, 2].filter(i => c[i].burnt < .02), ch = (ok.length ? ok : [0, 1, 2]).sort((i, j) => c[j].top - c[i].top)[0];
+    return prep.tc = { sun: true, ch, top: c[ch].top };
+  }
+  if (WORLD[S.w]) { const m = discMean(a), t = WORLD[S.w]; if (!m) return prep.tc = { none: true };
+    const lum = v => .3 * v[0] + .59 * v[1] + .11 * v[2]; return prep.tc = { sky: [0, 1, 2].map(c => { const v = []; for (let i = 0; i < a.w * a.h; i += 3) v.push(a.data[i * 3 + c]); return Math.min(.2, percentile(v, .3)); }), gain: m.map((v, c) => clamp(t[c] / lum(t) * lum(m) / Math.max(v, .02), .5, 2.6)) }; }
+  return prep.tc = { star: true, green: S.k !== 'CO', open: !!S.open };
+}
+function natural(prep, src, o) {
+  const T = trueColour(prep); if (T.none) return src.data;
+  if (T.sun) { const d = src.data, n = src.w * src.h, out = new Float32Array(n * 3); // the Sun is white; its light is read from one channel. 'orange' tints that same picture the classic way
+    const k = .93 / Math.max(T.top, .05), or = o.nat === 'orange';
+    for (let i = 0; i < n; i++) { const p = i * 3, m = Math.max(d[p], d[p + 1], d[p + 2]), v = m < .06 ? 0 : clamp(d[p + T.ch] * k, 0, 1);
+      if (or) { out[p] = Math.min(1, v * 1.06); out[p + 1] = v * .62 * (.55 + .45 * v); out[p + 2] = v * v * .2; } else { out[p] = v; out[p + 1] = v * .995; out[p + 2] = v * .975; } }
+    return out;
+  }
+  let sky = T.sky, gain = T.gain, bg = null;
+  if (T.star) { // measured once on a small copy, after the glow fix if that is on
+    const key = o.grad ? 'g1' : 'g0', a = prep[key] ? null : downsample(prep.img, AN);
+    if (o.grad) bg = skyOf(prep, a);
+    if (!prep[key]) prep[key] = starGain(bg ? unglow(a, bg) : a);
+    sky = prep[key].sky; gain = prep[key].gain; }
+  const { w, h } = src, n = w * h, s0 = Math.min(...sky), k = sky.map(v => (1 - s0) / (1 - v));
+  const even = im => { const x = bg ? unglow(im, bg).data : Float32Array.from(im.data); // same dark sky in every channel, whites stay white
+    for (let i = 0; i < x.length; i += 3) { const r = 1 - (1 - x[i]) * k[0], g = 1 - (1 - x[i + 1]) * k[1], b = 1 - (1 - x[i + 2]) * k[2];
+      const f = T.star ? 1 - sstep(.45, 1, Math.max(r, g, b)) : 1; // the camera's own stretch has already flattened colour in the bright parts
+      x[i] = s0 + (r - s0) * (1 + (gain[0] - 1) * f); x[i + 1] = s0 + (g - s0) * (1 + (gain[1] - 1) * f); x[i + 2] = s0 + (b - s0) * (1 + (gain[2] - 1) * f); }
+    return x; };
+  // empty sky has no colour of its own, only coloured grain: calm it there, by what the area around holds (read from a small, softened copy)
+  const sm = downsample(prep.img, 600), sw = sm.w, sh = sm.h, sd = even(sm); for (let i = 0; i < sd.length; i += 3) sd[i] = sd[i + 1] = sd[i + 2] = (sd[i] + sd[i + 1] + sd[i + 2]) / 3;
+  const bl = boxBlur(boxBlur(sd, sw, sh, 2), sw, sh, 2), out = even(src);
+  for (let y = 0; y < h; y++) { const v = clamp((y + .5) / h * sh - .5, 0, sh - 1), j = Math.min(sh - 2, v | 0), fy = v - j;
+    for (let x = 0; x < w; x++) { const u = clamp((x + .5) / w * sw - .5, 0, sw - 1), i = Math.min(sw - 2, u | 0), fx = u - i, z = (j * sw + i) * 3, p = (y * w + x) * 3;
+      const near = (bl[z] * (1 - fx) + bl[z + 3] * fx) * (1 - fy) + (bl[z + sw * 3] * (1 - fx) + bl[z + sw * 3 + 3] * fx) * fy;
+      let R = out[p], G = out[p + 1], U = out[p + 2]; const e = Math.max(near - s0, ((R + G + U) / 3 - s0) * .35), q = .3 + .7 * sstep(.015, .07, e);
+      if (T.green && G > R && G > U) G += (Math.max(R, U) - G) * sstep(.02, .1, e); // almost nothing in deep space is plain green,
+      if (T.open) G = Math.max(G, Math.min(R, U)); // or purple, away from the nebulae
+      const m = (R + G + U) / 3; out[p] = m + (R - m) * q; out[p + 1] = m + (G - m) * q; out[p + 2] = m + (U - m) * q; } }
+  return out;
+}
+// For a galaxy or a cluster everything around the target is empty sky, so any light there is glow, whatever its shape: map it cell by cell.
+function glowMap(a) {
+  const gw = 24, gh = Math.max(6, Math.round(gw * a.h / a.w)), n = gw * gh, m = [], L = new Float32Array(n), off = new Uint8Array(n);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const ch = [[], [], []], x1 = Math.floor((i + 1) * a.w / gw), y1 = Math.floor((j + 1) * a.h / gh);
+    for (let y = Math.floor(j * a.h / gh); y < y1; y++) for (let x = Math.floor(i * a.w / gw); x < x1; x++) for (let c = 0; c < 3; c++) ch[c].push(a.data[(y * a.w + x) * 3 + c]);
+    const v = ch.map(z => percentile(z, .4)), q = j * gw + i; m[q] = v; L[q] = (v[0] + v[1] + v[2]) / 3; }
+  const sky = percentile(Array.from(L), .25), sd = median(Array.from(L, v => Math.abs(v - sky))) * 1.4826 || .003;
+  // the target: from the brightest cell near the middle, walk outwards for as long as it keeps getting darker
+  let top = -1; for (let j = Math.floor(gh * .25); j < Math.ceil(gh * .75); j++) for (let i = Math.floor(gw * .28); i < Math.ceil(gw * .72); i++) { const q = j * gw + i; if (top < 0 || L[q] > L[top]) top = q; }
+  if (L[top] > sky + Math.max(.02, 3 * sd * .5)) { const thr = sky + Math.max(.008, (L[top] - sky) * .04), st = [top]; off[top] = 1;
+    while (st.length) { const q = st.pop(), x = q % gw, y = (q / gw) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const X = x + dx, Y = y + dy, z = Y * gw + X; if (X < 0 || Y < 0 || X >= gw || Y >= gh || off[z]) continue; if (L[z] > thr && L[z] <= L[q] + .004) { off[z] = 1; st.push(z); } } }
+    const g = off.slice(); for (let q = 0; q < n; q++) if (g[q]) { const x = q % gw, y = (q / gw) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (x + dx >= 0 && x + dx < gw && y + dy >= 0 && y + dy < gh) off[(y + dy) * gw + x + dx] = 1; } }
+  const blur = (s, skip) => { const R = Math.ceil(s * 2.5), out = []; for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const t = [0, 0, 0]; let W = 0; for (let y = Math.max(0, j - R); y <= Math.min(gh - 1, j + R); y++) for (let x = Math.max(0, i - R); x <= Math.min(gw - 1, i + R); x++) { const q = y * gw + x; if (skip[q]) continue; const w = Math.exp(-((x - i) ** 2 + (y - j) ** 2) / (2 * s * s)); W += w; for (let c = 0; c < 3; c++) t[c] += m[q][c] * w; }
+    out.push(W > .02 ? t.map(v => v / W) : null); } return out; };
+  // small bumps (a companion galaxy, a bright star) are not glow
+  for (let it = 0; it < 2; it++) { const b = blur(2, off), res = []; for (let q = 0; q < n; q++) if (!off[q] && b[q]) res.push(Math.abs(L[q] - (b[q][0] + b[q][1] + b[q][2]) / 3)); const e = median(res) * 1.4826 || .002; const hi = new Uint8Array(n); for (let q = 0; q < n; q++) if (!off[q] && b[q] && L[q] - (b[q][0] + b[q][1] + b[q][2]) / 3 > Math.max(.006, 3.5 * e)) hi[q] = 1;
+    for (let q = 0; q < n; q++) if (hi[q] === 1) { const st = [q], all = []; hi[q] = 2; let rim = false; while (st.length) { const z = st.pop(), x = z % gw, y = (z / gw) | 0; all.push(z); if (!x || !y || x === gw - 1 || y === gh - 1) rim = true; for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (X >= 0 && Y >= 0 && X < gw && Y < gh && hi[Y * gw + X] === 1) { hi[Y * gw + X] = 2; st.push(Y * gw + X); } }
+      if (!(rim && all.length > 1) && all.length < 14) all.forEach(z => { off[z] = 1; }); } } // light running off the frame is glow
+  let left = 0; for (let q = 0; q < n; q++) if (!off[q]) left++; if (left < n * .2) return null;
+  const near = blur(1.1, off), far = blur(4, off), mid = [0, 1, 2].map(c => median(m.filter((_, q) => !off[q]).map(v => v[c])));
+  const g = new Float32Array(n * 3); for (let q = 0; q < n; q++) { const v = (off[q] ? null : near[q]) || far[q] || mid; for (let c = 0; c < 3; c++) g[q * 3 + c] = v[c]; }
+  // under the target, stretch the sky across like a drum skin from the measured cells around it
+  for (let it = 0; it < 300; it++) for (let q = 0; q < n; q++) if (off[q]) { const x = q % gw, y = (q / gw) | 0; for (let c = 0; c < 3; c++) { let t = 0, k = 0; if (x) { t += g[(q - 1) * 3 + c]; k++; } if (x < gw - 1) { t += g[(q + 1) * 3 + c]; k++; } if (y) { t += g[(q - gw) * 3 + c]; k++; } if (y < gh - 1) { t += g[(q + gw) * 3 + c]; k++; } g[q * 3 + c] = t / k; } }
+  const s2 = boxBlur(g, gw, gh, 1); let mn = 1; for (let q = 0; q < n; q++) mn = Math.min(mn, (s2[q * 3] + s2[q * 3 + 1] + s2[q * 3 + 2]) / 3);
+  return { gw, gh, g: s2, ped: mn };
+}
+const skyOf = (prep, a) => prep.sky || (prep.sky = (prep.subj && prep.subj.open && glowMap(a || downsample(prep.img, AN))) || prep.bgp || (prep.bgp = fitBackground(a || downsample(prep.img, AN), 2)));
+// take a glow out the way it was laid on: full strength in the dark sky, nothing at white
+function unglow(src, bg) { const { w, h, data: d } = src, out = new Float32Array(d.length), co = bg.co, P = bg.ped;
+  if (bg.g) { const { gw, gh, g } = bg; // read between the cells
+    for (let y = 0; y < h; y++) { const v = clamp((y + .5) / h * gh - .5, 0, gh - 1), j = Math.min(gh - 2, v | 0), fy = v - j;
+      for (let x = 0; x < w; x++) { const u = clamp((x + .5) / w * gw - .5, 0, gw - 1), i = Math.min(gw - 2, u | 0), fx = u - i, q = (j * gw + i) * 3, p = (y * w + x) * 3;
+        for (let c = 0; c < 3; c++) { const m = (g[q + c] * (1 - fx) + g[q + 3 + c] * fx) * (1 - fy) + (g[q + gw * 3 + c] * (1 - fx) + g[q + gw * 3 + 3 + c] * fx) * fy; out[p + c] = 1 - (1 - d[p + c]) * (1 - P) / (1 - Math.min(.9, m)); } } }
+    return { w, h, data: out }; }
+  for (let y = 0; y < h; y++) { const yy = (y + .5) / h * 2 - 1; for (let x = 0; x < w; x++) { const t = terms((x + .5) / w * 2 - 1, yy, bg.deg), p = (y * w + x) * 3;
+    for (let c = 0; c < 3; c++) { let m = 0; for (let i = 0; i < t.length; i++) m += t[i] * co[c][i]; out[p + c] = 1 - (1 - d[p + c]) * (1 - P) / (1 - Math.min(.9, m)); } } }
+  return { w, h, data: out }; }
 function renderPhoto(prep, o, maxD) {
+  if (o && o.trim) prep = trimmed(prep);
   // gentle adjustments to a finished picture (a JPEG as the camera or DwarfLab made it): with every dial at its
   // starting point the picture comes out exactly as it went in
   o = { bright: 0, depth: 0, color: 1, smooth: 0, grad: false, mono: false, flip: false, ...(o || {}) };
   const key = maxD || 0; let src = prep.cache.get(key); if (!src) { src = maxD ? downsample(prep.img, maxD) : prep.img; prep.cache.set(key, src); }
   const { w, h } = src, n = w * h; let d = src.data;
-  if (o.grad) { // take out a smooth glow, keep the sky's own level
+  if (o.nat) d = natural(prep, src, o);
+  else if (o.grad) { // take out a smooth glow, keep the sky's own level
     const bg = prep.bgp || (prep.bgp = fitBackground(downsample(prep.img, AN), 2)), a = applyBG(src, bg, [1, 1, 1]); d = a.data; }
   const lt = clamp(+o.bright || 0, -1, 1), mid = .5 - lt * .32; // light: a midtone curve, 0.5 leaves values alone
   const dp = clamp(+o.depth || 0, -1, 1), ex = Math.pow(2, dp * 1.3), pv = clamp(prep.med * 1.6 + .04, .08, .6);
@@ -387,5 +529,8 @@ function subject(r) {
 function toCanvas(r, cv) { cv = cv || document.createElement('canvas'); cv.width = r.w; cv.height = r.h; cv.getContext('2d').putImageData(new ImageData(r.rgba, r.w, r.h), 0, 0); return cv; }
 const toBlob = (cv, q) => new Promise(ok => cv.toBlob(ok, 'image/jpeg', q || .92));
 
-window.ThuleImg = { read, readFITS, readTIFF, exif, prepare, render, renderPhoto, original, defaults, assess, toCanvas, toBlob, downsample };
+// the photo as it came in, cut to the same frame as the edit, so the two line up
+const before = (prep, o, maxD) => original(o && o.trim ? trimmed(prep) : prep, maxD);
+
+window.ThuleImg = { boxOf, before, read, readFITS, readTIFF, exif, prepare, render, renderPhoto, original, defaults, assess, toCanvas, toBlob, downsample };
 })();

@@ -584,6 +584,11 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .stage{position:relative;margin:0 -20px;background:#000;min-height:240px;display:flex;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .stage canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain}
 .stbadge{position:absolute;left:12px;top:12px;font-size:10.5px;font-weight:600;letter-spacing:.09em;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.88);pointer-events:none}.stbadge:empty{display:none}
+#stb4,.stab,.stdiv{display:none}.stage.cmp #stb4,.stage.cmp .stab,.stage.cmp .stdiv{display:block}.stage.cmp .stbadge{display:none}
+.stage #stb4{position:absolute;max-height:none;pointer-events:none}
+.stab{position:absolute;bottom:10px;font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.92);pointer-events:none}.stab.a{left:12px}.stab.b{right:12px}
+.stdiv{position:absolute;width:2px;margin-left:-1px;background:rgba(255,255,255,.9);outline:0;cursor:ew-resize}.stdiv svg{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;padding:7px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.94);fill:none;stroke:#0b1230;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.stdiv:focus-visible svg{box-shadow:0 0 0 3px var(--acc)}
+.stico button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#0b1230}
 .stico{position:absolute;right:10px;top:8px;display:flex;gap:8px}
 .stico button{all:unset;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;cursor:pointer;color:#fff}
 .stico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -604,7 +609,8 @@ input[type=range]{padding:0;min-height:36px;border:0;background:none;accent-colo
 .look{all:unset;flex:0 0 68px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mute);cursor:pointer}
 .look img{width:68px;height:68px;border-radius:14px;object-fit:cover;display:block}
 .look[aria-pressed=true]{color:var(--ink)}.look[aria-pressed=true] img{box-shadow:0 0 0 2px var(--ink)}
-:root.red #stcv,:root.red .sthero img,:root.red .stimg img,:root.red .look img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
+:root.red .stdiv{background:var(--ink)}:root.red .stdiv svg,:root.red .stico button[aria-pressed="true"]{background:var(--ink);stroke:#000;color:#000}:root.red .stab,:root.red .stico button{color:var(--ink)}
+:root.red #stcv,:root.red #stb4,:root.red .sthero img,:root.red .stimg img,:root.red .look img{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}
 /* viewer details */
 .sheet.viewer .sbody{display:block}
 .sheet.viewer .vimg{flex:none;min-height:30vh}.sheet.viewer .vimg img{max-height:64vh}
@@ -914,8 +920,8 @@ body.svopen{overflow:hidden}
     <div id="stpick" hidden></div>
     <div id="studio" hidden>
       <button class="stback" id="stback"><span aria-hidden="true">‹</span> All photos</button>
-      <div class="stage noswipe" id="ststage"><canvas id="stcv"></canvas><span class="stbadge" id="stbadge"></span>
-        <div class="stico"><button id="streset" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M5.5 15a7 7 0 1 0 1-7.5L4 10"/></svg></button></div><div class="busy" id="stbusy">Opening…</div></div>
+      <div class="stage noswipe" id="ststage"><canvas id="stcv"></canvas><canvas id="stb4" aria-hidden="true"></canvas><i class="stab a" aria-hidden="true">Before</i><i class="stab b" aria-hidden="true">After</i><div class="stdiv" id="stdiv" role="slider" tabindex="0" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></div><span class="stbadge" id="stbadge"></span>
+        <div class="stico"><button id="stcmp" aria-label="Before and after" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M12 3v18"/><path d="M12 5.5h6a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5h-6z" fill="currentColor" stroke="none"/></svg></button><button id="streset" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M5.5 15a7 7 0 1 0 1-7.5L4 10"/></svg></button></div><div class="busy" id="stbusy">Opening…</div></div>
       <div class="sthead"><span><b id="stname"></b><small id="stsub"></small></span><span class="stbtns"><button class="btn sm" id="stsave" hidden>Save</button><button class="btn sm pri" id="stprint">Order print</button></span></div>
       <div class="dials noswipe" id="stdials"></div>
       <div class="ruler noswipe" id="struler"><i></i></div>
@@ -1009,7 +1015,7 @@ body.svopen{overflow:hidden}
 <div class="toast" id="toast"><span id="toastmsg"></span><button class="btn sm" id="toastbtn" hidden>Undo</button></div>
 
 <script src="astronomy.browser.min.js"></script>
-<script src="img.js?v=5"></script>
+<script src="img.js?v=6"></script>
 <script src="sky.js?v=3"></script>
 <script src="globe.js?v=3"></script>
 <script src="learn.js?v=1"></script>
@@ -3631,6 +3637,10 @@ const labPlace=(X,Y,r,tw,fs,W,H)=>{const m=fs*.4,cx=Math.min(Math.max(X,tw/2+m),
 function labItems(ann,W,H){const out=[];for(const a of ann||[]){if(!['ngc','ic','bright'].includes(a.type))continue;const n=labName(a),x=a.pixelx/W,y=a.pixely/H;
     if(!n||!(x>=0&&x<=1&&y>=0&&y<=1)||out.some(o=>o.n===n))continue;out.push({n,x:+x.toFixed(4),y:+y.toFixed(4),r:+((+a.radius||0)/W).toFixed(4),k:a.type==='bright'?'s':'d'})}
   return [...out.filter(o=>o.k==='d').slice(0,30),...out.filter(o=>o.k==='s').slice(0,10)]}
+// a trimmed photo shows less sky: move its labels from the frame they were made in to the new one
+function labCrop(L,to){if(!L||!L.items)return L||null;const F=[0,0,1,1],a=L.box||F,b=to||F;if(a.join()===b.join())return L;const k=a[2]/b[2],ky=a[3]/b[3];
+  return {...L,box:to||null,wh:L.wh?[L.wh[0]/k,L.wh[1]/ky]:L.wh,items:L.items.map(o=>({...o,x:(a[0]+o.x*a[2]-b[0])/b[2],y:(a[1]+o.y*a[3]-b[1])/b[3],...(o.r!=null?{r:o.r*k}:{})}))}}
+const labIn=L=>L.items.filter(o=>o.x>=0&&o.x<=1&&o.y>=0&&o.y<=1);
 const labFits=p=>{const L=p.labels;return !!(L&&L.items&&L.items.length)&&(!L.wh||!p.w||!p.h||Math.abs(L.wh[0]/L.wh[1]-p.w/p.h)<.02)};
 // a scale bar, a "full Moon" for size and a north arrow, from the plate-solve (scale and rotation)
 function labKey(p,W,H,fs,sw,ts){const L=p.labels,c=L&&L.cal;if(!c||!(c.scale>0)||!L.wh)return '';
@@ -3642,7 +3652,7 @@ function labKey(p,W,H,fs,sw,ts){const L=p.labels,c=L&&L.cal;if(!c||!(c.scale>0)|
     o+=`<path d="M${cx},${cy}L${nx},${ny}M${cx},${cy}L${ex},${ey}" stroke="#e6ecff" stroke-width="${sw*1.4}" stroke-linecap="round"/><text x="${cx+(nx-cx)*1.35}" y="${cy+(ny-cy)*1.35+fs*.3}" ${ts(fs*.8)} text-anchor="middle" class="st">N</text><text x="${cx+(ex-cx)*1.45}" y="${cy+(ey-cy)*1.45+fs*.3}" ${ts(fs*.8)} text-anchor="middle" class="st">E</text>`}
   return o}
 function labSvg(p){const L=p.labels;if(!labFits(p)||LS.get('anp.labhide'))return '';const W=p.w||1600,H=p.h||900,fs=W*.03,sw=W*.0018,ts=f=>`style="font-size:${f.toFixed(1)}px;stroke-width:${(f*.2).toFixed(1)}px"`;
-  return `<svg class="vlab" viewBox="0 0 ${W} ${H}" aria-hidden="true">${L.items.map(o=>{const X=o.x*W,Y=o.y*H;
+  return `<svg class="vlab" viewBox="0 0 ${W} ${H}" aria-hidden="true">${labIn(L).map(o=>{const X=o.x*W,Y=o.y*H;
     if(o.k==='s'){const g=W*.008,l=W*.014;return `<path d="M${X-g-l},${Y}h${l}M${X+g},${Y}h${l}M${X},${Y-g-l}v${l}M${X},${Y+g}v${l}" stroke-width="${sw}"/><text x="${X+g+l*.6}" y="${Y-g-l*.4}" ${ts(fs*.8)} class="st">${esc(o.n)}</text>`}
     const r=Math.max(o.r*W,W*.012),n=labTxt(o.n),tw=n.length*fs*.56,q=labPlace(X,Y,r,tw,fs,W,H);return `<circle cx="${X}" cy="${Y}" r="${r}" stroke-width="${sw}"/><text x="${q.x}" y="${q.y}" ${ts(fs)} text-anchor="middle">${esc(n)}</text>`}).join('')}${labKey(p,W,H,fs,sw,ts)}</svg>`}
 const LABJOB=new Map();
@@ -3660,7 +3670,7 @@ async function solveLabels(p){const c=SHOP.get();
       if(r.state==='failed'&&hinted){hinted=false;({id}=await shopCall('POST','/solve',null,img));continue} // the hints may have been off: once more without them
       if(r.state==='failed')throw new Error('astrometry.net couldn’t match the stars in this photo. Photos with more stars, or less processing, solve more easily.');
       if(r.state==='done'){const cal=r.calibration||{},items=labItems(r.annotations,W,H),cur=PH.find(x=>x.id===p.id);if(!cur)return null; // deleted while it was solving
-        await savePhoto({...cur,labels:{at:Date.now(),wh:[W,H],items,cal:{ra:cal.ra,dec:cal.dec,scale:cal.pixscale?+(cal.pixscale*S).toFixed(3):null,rot:cal.orientation}},at:Date.now()});syncSoon();return items}}
+        await savePhoto({...cur,labels:{at:Date.now(),wh:[W,H],box:cur.box||null,items,cal:{ra:cal.ra,dec:cal.dec,scale:cal.pixscale?+(cal.pixscale*S).toFixed(3):null,rot:cal.orientation}},at:Date.now()});syncSoon();return items}}
     throw new Error('astrometry.net is taking too long. Try again later.')})();
   LABJOB.set(p.id,job);try{return await job}finally{LABJOB.delete(p.id)}}
 async function deletePhoto(p){PH=PH.filter(x=>x.id!==p.id);dropUrls(p.id);try{await PDB.del(p.id)}catch(e){}tomb(p.id);
@@ -3677,15 +3687,26 @@ const PHOTO0={mode:'photo',bright:0,depth:0,color:1,smooth:0,grad:false,mono:fal
 const stRender=(o,W)=>o.raw?ThuleImg.original(ST.prep,W):o.mode==='photo'?ThuleImg.renderPhoto(ST.prep,o,W):ThuleImg.render(ST.prep,o,W);
 // Light changes by a factor in the astro stretch, by a step in photo mode
 const stLight=(o,f)=>o.mode==='photo'?Math.max(-1,Math.min(1,+((+o.bright||0)+(f-1)).toFixed(3))):Math.max(.04,Math.min(.4,+(o.bright*f).toFixed(3)));
-const LOOKS_PHOTO=[{k:'raw',n:'Raw',f:D=>({...D,raw:true})},{k:'nat',n:'Natural',f:D=>({...D,color:1.12,depth:.12,smooth:.15})},
-  {k:'deep',n:'Deep',f:D=>({...D,bright:-.15,depth:.45,color:1.2,smooth:.25})},{k:'vivid',n:'Vivid',f:D=>({...D,bright:.05,depth:.2,color:1.6})},
-  {k:'dream',n:'Soft',f:D=>({...D,bright:.1,depth:-.25,smooth:.7,color:1.1})},{k:'silver',n:'Silver',f:D=>({...D,mono:true,depth:.35})}];
+// what the photo shows, so its colour can be set right: the Sun, the Moon and planets by name, and whether only sky surrounds the target
+function stSubj(tg){const n=String(tg||'').trim().toLowerCase(),o=findTarget(tg);if(n==='sun')return {k:'SU'};if(n==='moon'||phKind(tg)==='PL')return {k:'PL',w:n};
+  if(o)return {k:o.type,open:o.id!=='M45'&&[...GROUP.gal,...GROUP.clu,...GROUP.dbl].includes(o.type)};return {k:'',open:/^(hd|hip|sao|ugc|pgc)\s?\d/.test(n)}}
+const stPrep=(img,tg)=>{const q=ThuleImg.prepare(img);q.subj=stSubj(tg);return q};
+const stBody=()=>!!(ST.prep&&ST.prep.subj&&(ST.prep.subj.w||ST.prep.subj.k==='SU'));
+const stBox=o=>o&&o.trim&&!o.raw&&ST.prep?ThuleImg.boxOf(ST.prep):null;
+// every look starts from natural colour; around a deep-sky target the glow and ragged edges go too
+const NAT=D=>stBody()?{...D,nat:true}:{...D,nat:true,grad:true,trim:true};
+const LOOKS_PHOTO=[{k:'raw',n:'Raw',f:D=>({...D,raw:true})},{k:'nat',n:'Natural',f:D=>stBody()?NAT(D):{...NAT(D),depth:.12,smooth:.15}},
+  {k:'deep',n:'Deep',f:D=>({...NAT(D),bright:-.15,depth:.45,color:1.2,smooth:.25})},{k:'vivid',n:'Vivid',f:D=>({...NAT(D),bright:.05,depth:.2,color:1.6})},
+  {k:'dream',n:'Soft',f:D=>({...NAT(D),bright:.1,depth:-.25,smooth:.7,color:1.1})},{k:'silver',n:'Silver',f:D=>({...NAT(D),mono:true,depth:.35})}];
+// the Sun is white; the orange most people expect is one tap away
+const LOOKS_SUN=[LOOKS_PHOTO[0],{k:'nat',n:'White',f:D=>({...D,nat:true})},{k:'orange',n:'Orange',f:D=>({...D,nat:'orange'})},{k:'deep',n:'Deep',f:D=>({...D,nat:true,bright:-.1,depth:.4})}];
+const stLooks=()=>ST.mode!=='photo'?LOOKS_ASTRO:ST.prep&&ST.prep.subj&&ST.prep.subj.k==='SU'?LOOKS_SUN:LOOKS_PHOTO;
 const LOOKS_ASTRO=[{k:'raw',n:'Raw',f:D=>({...D,raw:true})},{k:'nat',n:'Natural',f:D=>({...D})},
   {k:'deep',n:'Deep',f:D=>({...D,bright:+(D.bright*.8).toFixed(3),depth:.45,color:Math.min(2.2,D.color*1.15),smooth:Math.max(D.smooth,.3)})},
   {k:'vivid',n:'Vivid',f:D=>({...D,bright:+Math.min(.4,D.bright*1.12).toFixed(3),depth:.2,color:Math.min(2.2,D.color*1.55)})},
   {k:'dream',n:'Soft',f:D=>({...D,bright:+Math.min(.4,D.bright*1.15).toFixed(3),depth:-.25,smooth:.85,color:Math.min(2.2,D.color*1.2)})},
   {k:'silver',n:'Silver',f:D=>({...D,mono:true,depth:.35,bright:+(D.bright*.9).toFixed(3)})}];
-const dialVal=(d,o,D)=>{if(d.tog)return o.grad!==false?'on':'off';const v=+o[d.k]||0;if(d.abs)return Math.round(v*100);const dv=v-(+D[d.k]||0),span=dv>=0?d.max-(+D[d.k]||0):(+D[d.k]||0)-d.min;const n=span>0?Math.round(dv/span*100):0;return n>0?'+'+n:String(n)};
+const dialVal=(d,o,D)=>{if(d.tog)return (d.k==='grad'?o.grad!==false:!!o[d.k])?'on':'off';const v=+o[d.k]||0;if(d.abs)return Math.round(v*100);const dv=v-(+D[d.k]||0),span=dv>=0?d.max-(+D[d.k]||0):(+D[d.k]||0)-d.min;const n=span>0?Math.round(dv/span*100):0;return n>0?'+'+n:String(n)};
 const origKept=p=>!!(p.orig||p.osha||p.base||p.bsha);
 /* the studio opens on your photos ranked by how well they'd print; tap one to edit it */
 const WALL=LS.get('anp.wallsc')||{};
@@ -3721,7 +3742,7 @@ $('#stpick').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;ST.v
 $('#stback').onclick=()=>{ST.view='pick';ST.dirty=false;studioShow();scrollTo(0,0)};
 async function studioOpen(id){
   const p=PH.find(x=>x.id===id);if(!p)return;const tok=++ST.tok;
-  Object.assign(ST,{id,prep:null,dirty:false,looks:null});
+  Object.assign(ST,{id,prep:null,dirty:false,looks:null});stCmp(false);
   const t=findTarget(p.target);$('#stname').textContent=t?label(t):p.target;$('#stsub').textContent=nightLong(p.date);$('#stsave').hidden=true;
   const cv=$('#stcv');cv.width=cv.width;$('#stbusy').textContent='Opening…';$('#stbusy').hidden=false;$('#stdials').innerHTML='';$('#stlooks').innerHTML='';$('#stvers').innerHTML='';$('#stbadge').textContent='';
   // start from the photo as it came in: the kept copy of it, or the photo itself while it hasn't been edited
@@ -3733,7 +3754,8 @@ async function studioOpen(id){
   let prep;try{await tick();const img=await ThuleImg.read(new File([src],name,{type}));await tick();prep=ThuleImg.prepare(img)}
   catch(e){if(tok===ST.tok)$('#stbusy').textContent=(e&&e.message)||'Couldn’t open this photo.';return}
   if(tok!==ST.tok)return;
-  const mode=prep.linear?'astro':'photo';DIALS=mode==='photo'?DIALS_PHOTO:DIALS_ASTRO;
+  prep.subj=stSubj(p.target);const mode=prep.linear?'astro':'photo',body=prep.subj.w||prep.subj.k==='SU';
+  DIALS=mode==='astro'?DIALS_ASTRO:body?DIALS_PHOTO.filter(d=>!d.tog):ThuleImg.boxOf(prep)?[...DIALS_PHOTO,{k:'trim',n:'Trim',tog:1}]:DIALS_PHOTO;if(!DIALS.some(d=>d.k===ST.dial))ST.dial='bright';
   const D=mode==='photo'?{...PHOTO0}:{...ThuleImg.defaults(prep),mode:'astro'};
   const ed=p.edit&&!copy&&((p.edit.mode||'astro')===mode)?p.edit:{};
   Object.assign(ST,{prep,D,copy,mode,fromFull,o:{...D,...ed}});
@@ -3742,7 +3764,15 @@ async function studioOpen(id){
 function studioBadge(){const p=PH.find(x=>x.id===ST.id);if(!p)return;$('#stbadge').textContent=ST.o.raw?'RAW':ST.copy?'EDITING THE SAVED COPY':(p.edit&&!p.edit.raw)||ST.dirty?'EDITED · RAW KEPT':'RAW'}
 const stPrev=()=>Math.min(1100,Math.round(($('#ststage').clientWidth||400)*(devicePixelRatio||1)));
 let stRaf=0;
-function studioDraw(fast){if(!ST.prep)return;cancelAnimationFrame(stRaf);stRaf=requestAnimationFrame(()=>{const W=fast?Math.min(560,stPrev()):stPrev();ThuleImg.toCanvas(stRender(ST.o,W),$('#stcv'))});studioBadge()}
+function studioDraw(fast){if(!ST.prep)return;cancelAnimationFrame(stRaf);stRaf=requestAnimationFrame(()=>{const W=fast?Math.min(560,stPrev()):stPrev();ThuleImg.toCanvas(stRender(ST.o,W),$('#stcv'));if(ST.cmp)stCmpDraw()});studioBadge()}
+// before and after: the photo as it came in on the left of a line you can drag, the edit on the right
+let stT=.5,stGlide=0;
+const stPic=()=>{const c=$('#stcv'),W=c.clientWidth,H=c.clientHeight,w=Math.min(W,H*(c.width/c.height||1));return {l:c.offsetLeft+(W-w)/2,w,W,off:(W-w)/2,t:c.offsetTop,H}};
+function stCmpAt(t){stT=Math.max(0,Math.min(1,t));const g=stPic(),x=g.off+g.w*stT;$('#stb4').style.clipPath=`inset(0 ${(g.W-x).toFixed(1)}px 0 0)`;const d=$('#stdiv');d.style.left=g.l+g.w*stT+'px';d.style.top=g.t+'px';d.style.height=g.H+'px';d.setAttribute('aria-valuenow',Math.round(stT*100))}
+function stCmpDraw(){const c=$('#stcv'),b=$('#stb4');ThuleImg.toCanvas(ThuleImg.before(ST.prep,ST.o,c.width),b);Object.assign(b.style,{left:c.offsetLeft+'px',top:c.offsetTop+'px',width:c.clientWidth+'px',height:c.clientHeight+'px'});stCmpAt(stT)}
+function stCmp(on,glide){cancelAnimationFrame(stGlide);ST.cmp=!!on;const s=$('#ststage');s.classList.toggle('cmp',ST.cmp);$('#stcmp').setAttribute('aria-pressed',ST.cmp);if(!ST.cmp||!ST.prep)return;
+  stT=glide&&!matchMedia('(prefers-reduced-motion:reduce)').matches?1:.5;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!ST.cmp)return;stCmpDraw();if(stT===.5)return;
+    const t0=performance.now(),go=t=>{const k=Math.min(1,Math.max(0,(t-t0)/900)),e=1-Math.pow(1-k,3);stCmpAt(1-.5*e);if(k<1&&ST.cmp)stGlide=requestAnimationFrame(go)};stGlide=requestAnimationFrame(go)}))}
 function studioDials(){
   const C=2*Math.PI*19;
   $('#stdials').innerHTML=DIALS.map(d=>{const v=dialVal(d,ST.o,ST.D),f=d.tog?(v==='on'?1:0):Math.min(1,Math.abs(parseInt(v,10)||0)/100),neg=String(v)[0]==='-';
@@ -3752,14 +3782,14 @@ function studioDials(){
 }
 function studioLooks(){
   const D=ST.D,cur=JSON.stringify(ST.o);
-  if(!ST.looks)ST.looks=(ST.mode==='photo'?LOOKS_PHOTO:LOOKS_ASTRO).map(L=>{const o=L.f(D),cv=document.createElement('canvas');try{ThuleImg.toCanvas(stRender(o,150),cv)}catch(e){}return {k:L.k,n:L.n,o,src:cv.toDataURL('image/jpeg',.8)}});
+  if(!ST.looks)ST.looks=stLooks().map(L=>{const o=L.f(D),cv=document.createElement('canvas');try{ThuleImg.toCanvas(stRender(o,150),cv)}catch(e){}return {k:L.k,n:L.n,o,src:cv.toDataURL('image/jpeg',.8)}});
   $('#stlooks').innerHTML=ST.looks.map(L=>`<button class="look" data-look="${L.k}" aria-pressed="${JSON.stringify(L.o)===cur}"><img src="${L.src}" alt=""><span>${L.n}</span></button>`).join('');
 }
 function studioVers(){const p=PH.find(x=>x.id===ST.id),bx=$('#stvers');if(!p||!ST.prep){bx.innerHTML='';return}
   const cur=JSON.stringify(ST.o),V=p.vers||[];let rs='';try{const c=document.createElement('canvas');ThuleImg.toCanvas(ThuleImg.original(ST.prep,150),c);rs=c.toDataURL('image/jpeg',.8)}catch(e){}
   bx.innerHTML=`<button class="look vraw" data-v="raw" aria-pressed="${!!ST.o.raw}"><img src="${rs}" alt=""><span>Raw</span></button>`+V.map(v=>`<button class="look" data-v="${esc(v.id)}" aria-pressed="${!ST.o.raw&&JSON.stringify(v.o)===cur}"><img src="${v.th}" alt=""><span>${esc(v.n)}</span></button>`).join('')+`<button class="look vnew" data-v="new"><span class="vplus">+</span><span>Save version</span></button>`}
 $('#stvers').onclick=async e=>{const b=e.target.closest('[data-v]');const p=PH.find(x=>x.id===ST.id);if(!b||!p||!ST.prep)return;const k=b.dataset.v,V=[...(p.vers||[])];
-  if(k==='raw'){if(ST.o.raw){const o={...(ST.stash||ST.o)};delete o.raw;ST.o=o}else{ST.stash=ST.o;ST.o={...ST.o,raw:true}}studioDials();studioDraw();studioVers();return}
+  stCmp(false);if(k==='raw'){if(ST.o.raw){const o={...(ST.stash||ST.o)};delete o.raw;ST.o=o}else{ST.stash=ST.o;ST.o={...ST.o,raw:true}}studioDials();studioDraw();studioVers();return}
   if(k==='new'){let o={...ST.o};if(o.raw){o={...(ST.stash||ST.D)};delete o.raw}const c=document.createElement('canvas');ThuleImg.toCanvas(stRender(o,150),c);
     const n=(V.reduce((m,v)=>Math.max(m,+(/^Version (\d+)$/.exec(v.n)||[])[1]||0),0)||0)+1;V.push({id:'v'+Date.now().toString(36),n:'Version '+n,o,th:c.toDataURL('image/jpeg',.8),at:Date.now()});
     await savePhoto({...p,vers:V});ST.o=o;studioDials();studioDraw();studioVers();toast('Saved as Version '+n);return}
@@ -3769,13 +3799,16 @@ $('#stvers').onclick=async e=>{const b=e.target.closest('[data-v]');const p=PH.f
     else if(c===1){v.o={...ST.o};const cv=document.createElement('canvas');ThuleImg.toCanvas(stRender(v.o,150),cv);v.th=cv.toDataURL('image/jpeg',.8);await savePhoto({...p,vers:V});studioVers();toast('Updated')}
     else if(c===2){await savePhoto({...p,vers:V.filter(x=>x.id!==k)});studioVers()}return}
   ST.stash=null;studioSet({...v.o});studioVers()};
-function studioSet(o){ST.o=o;ST.dirty=true;$('#stsave').hidden=false;studioDials();studioDraw();document.querySelectorAll('#stlooks .look').forEach((b,i)=>b.setAttribute('aria-pressed',JSON.stringify(ST.looks[i].o)===JSON.stringify(o)));studioVers()}
+function studioSet(o){stCmp(false);ST.o=o;ST.dirty=true;$('#stsave').hidden=false;studioDials();studioDraw();document.querySelectorAll('#stlooks .look').forEach((b,i)=>b.setAttribute('aria-pressed',JSON.stringify(ST.looks[i].o)===JSON.stringify(o)));studioVers()}
 $('#stdials').onclick=e=>{const b=e.target.closest('[data-dial]');if(!b||!ST.prep)return;const d=DIALS.find(x=>x.k===b.dataset.dial);
   if(ST.o.raw){ST.dial=d.k;const o={...ST.o};delete o.raw;studioSet(o);return}
-  if(d.tog){ST.dial=d.k;studioSet({...ST.o,grad:ST.o.grad===false});return}
+  if(d.tog){ST.dial=d.k;studioSet({...ST.o,[d.k]:d.k==='grad'?ST.o.grad===false:!ST.o[d.k]});return}
   if(ST.dial===d.k&&e.detail>=2){studioSet({...ST.o,[d.k]:ST.D[d.k]||0});return}
   ST.dial=d.k;studioDials()};
-$('#stlooks').onclick=e=>{const b=e.target.closest('[data-look]');if(!b||!ST.looks)return;const L=ST.looks.find(x=>x.k===b.dataset.look);studioSet({...L.o})};
+$('#stlooks').onclick=e=>{const b=e.target.closest('[data-look]');if(!b||!ST.looks)return;const L=ST.looks.find(x=>x.k===b.dataset.look);studioSet({...L.o});if(L.o.nat&&(L.k==='nat'||L.k==='orange'))stCmp(true,true)};
+$('#stcmp').onclick=()=>{if(!ST.prep)return;if(ST.o.raw){toast('Pick a look first, then compare');return}stCmp(!ST.cmp)};
+$('#stdiv').onkeydown=e=>{const d={ArrowLeft:-.05,ArrowRight:.05}[e.key];if(d){e.preventDefault();e.stopPropagation();stCmpAt(stT+d)}};
+addEventListener('resize',()=>{if(ST.cmp&&ST.prep&&!$('#studio').hidden)studioDraw()});
 $('#streset').onclick=()=>{if(!ST.prep)return;studioSet({...ST.D})};
 { // drag the ruler to turn the chosen dial
   const r=$('#struler');let x0=null,v0=0;
@@ -3784,15 +3817,15 @@ $('#streset').onclick=()=>{if(!ST.prep)return;studioSet({...ST.D})};
     ST.o={...ST.o,[d.k]:+v.toFixed(3)};ST.dirty=true;$('#stsave').hidden=false;studioDials();studioDraw(true)});
   const end=()=>{if(x0==null)return;x0=null;studioSet({...ST.o})};r.addEventListener('pointerup',end);r.addEventListener('pointercancel',end);
 }
-{ // hold the photo to see the raw
-  const st=$('#ststage'),cv=$('#stcv');let held=false;
-  const show=e=>{if(!ST.prep||e.target.closest('.stico'))return;held=true;cancelAnimationFrame(stRaf);ThuleImg.toCanvas(ThuleImg.original(ST.prep,stPrev()),cv);$('#stbadge').textContent='RAW'};
-  const back=()=>{if(!held)return;held=false;studioDraw()};
-  st.addEventListener('pointerdown',show);['pointerup','pointerleave','pointercancel'].forEach(ev=>st.addEventListener(ev,back));st.addEventListener('contextmenu',e=>e.preventDefault());
+{ // hold the photo to see the raw, or drag the before-and-after line
+  const st=$('#ststage'),cv=$('#stcv');let held=false,drag=false;const move=e=>{const g=stPic();stCmpAt((e.clientX-st.getBoundingClientRect().left-g.l)/g.w)};
+  const show=e=>{if(!ST.prep||e.target.closest('.stico'))return;if(ST.cmp){cancelAnimationFrame(stGlide);drag=true;move(e);return}held=true;cancelAnimationFrame(stRaf);ThuleImg.toCanvas(ThuleImg.original(ST.prep,stPrev()),cv);$('#stbadge').textContent='RAW'};
+  const back=()=>{drag=false;if(!held)return;held=false;studioDraw()};
+  st.addEventListener('pointerdown',show);st.addEventListener('pointermove',e=>{if(drag&&ST.cmp)move(e)});['pointerup','pointerleave','pointercancel'].forEach(ev=>st.addEventListener(ev,back));st.addEventListener('contextmenu',e=>e.preventDefault());
 }
 $('#stsave').onclick=async()=>{const p=PH.find(x=>x.id===ST.id);if(!p||!ST.prep)return;const b=$('#stsave');b.disabled=true;b.textContent='Saving…';await tick();
-  try{const o={...ST.o},keep=!p.base&&ST.fromFull?p.full:null,full=o.raw&&(p.base||keep)?(p.base||keep):await ThuleImg.toBlob(ThuleImg.toCanvas(stRender(o)),.92);
-    const q={...p,full,thumb:await thumbOf(full),edit:o.raw?null:o,at:Date.now(),fsha:null};if(keep){q.base=keep;q.bsha=null}await savePhoto(q);ST.dirty=false;b.hidden=true;toast(origKept(q)?'Saved. Your original is kept.':'Saved');syncSoon();renderPhotos();studioShow();studioBadge()}
+  try{const o={...ST.o},keep=!p.base&&ST.fromFull?p.full:null,r=o.raw&&(p.base||keep)?null:stRender(o),full=r?await ThuleImg.toBlob(ThuleImg.toCanvas(r),.92):p.base||keep,box=stBox(o);
+    const q={...p,full,thumb:await thumbOf(full),edit:o.raw?null:o,w:r?r.w:ST.prep.img.w,h:r?r.h:ST.prep.img.h,box,labels:labCrop(p.labels,box),at:Date.now(),fsha:null};if(keep){q.base=keep;q.bsha=null}await savePhoto(q);ST.dirty=false;b.hidden=true;toast(origKept(q)?'Saved. Your original is kept.':'Saved');syncSoon();renderPhotos();studioShow();studioBadge()}
   catch(e){toast('Couldn’t save: '+((e&&e.message)||e))}
   b.disabled=false;b.textContent='Save'};
 $('#stprint').onclick=()=>{if(ST.prep)openPrint()};
@@ -4046,7 +4079,7 @@ async function shopCall(method,path,body,raw){const c=SHOP.get();if(!c.url||!c.t
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||('Error '+r.status));e.status=r.status;e.j=j;throw e}return j}
 const STAGE={InProgress:'Being made',Complete:'Complete',Cancelled:'Cancelled'};
 function openPrint(){
-  const p=PH.find(x=>x.id===ST.id),t=p&&findTarget(p.target),img=ST.prep.img,asp=Math.max(img.w,img.h)/Math.min(img.w,img.h),land=img.w>=img.h,px=Math.max(img.w,img.h);
+  const p=PH.find(x=>x.id===ST.id),t=p&&findTarget(p.target),img=ST.prep.img,asp=Math.max(img.w,img.h)/Math.min(img.w,img.h),land=img.w>=img.h,px=Math.round(Math.max(img.w,img.h)*(stBox(ST.o)||[0,0,1])[2]);
   let frk=frFind(LS.get('anp.prframe')||'metal').k,sizes=sizesFor(frFind(frk).ty,asp),sel=0;
   let m,art,arBlob=null,arKey='',setup=false,priceSeq=0,buyKey=null;
   const measure=()=>{const r=stRender(ST.o,900);m=ThuleImg.assess(r);art=ThuleImg.toCanvas(r)};
@@ -4149,7 +4182,7 @@ function openPrint(){
     if(v('subject')<=2.2)return {t:'there is almost nothing in the frame to print. Check it is the right photo, or shoot again with the target in view.'};
     if(v('focus')<=2.5&&v('hi')>=3)return {t:'the picture is out of focus. Check focus on a bright star or the edge of the Moon and shoot again.'};
     if(v('hi')<3)return {t:'the bright parts are burnt out, so their detail is gone. Shoot again with a shorter exposure or lower gain.'};
-    if(o.raw)return {t:'this is the photo as it came in. The Natural look is a gentle place to start.',b:'Use Natural',go:apply((ST.mode==='photo'?LOOKS_PHOTO:LOOKS_ASTRO)[1].f(ST.D))};
+    if(o.raw)return {t:`this is the photo as it came in. ${stLooks()[1].n} is a good place to start.`,b:'Use '+stLooks()[1].n,go:apply(stLooks()[1].f(ST.D))};
     const F={noise:{t:'the dark sky looks grainy. Smooth it a little more.',go:apply({smooth:Math.min(1,(+o.smooth||0)+.25)})},
       sky:m.sky>28?{t:'the sky prints grey rather than black. Lower Light and add Depth.',go:apply({bright:stLight(o,.8),depth:Math.min(1,(+o.depth||0)+.2)})}:m.crush>.45?{t:'the shadows are crushed to pure black. Raise Light a little.',go:apply({bright:stLight(o,1.15),depth:Math.max(-1,(+o.depth||0)-.2)})}:o.grad===false?{t:'one side of the sky is brighter. Turn on Glow fix.',go:apply({grad:true})}:{t:'the sky is uneven, probably light pollution or haze at the edges.'},
       hi:{t:'the brightest parts are burnt white. Lower Light a little.',go:apply({bright:stLight(o,.85),depth:Math.max(-1,(+o.depth||0)-.15)})},
@@ -4320,7 +4353,7 @@ function labDraw(x,items,pos,PW,W,H){const fs=W*.03,sw=Math.max(1,W*.0018),F='-a
 async function shareFamily(p,withLabels){const t=findTarget(p.target);let blob;
   try{const bmp=await createImageBitmap(p.full),cr=cleanCrop(bmp),W=Math.min(2048,Math.round(cr.w)),s=W/cr.w,H=Math.round(cr.h*s),band=Math.round(W*.12),pad=Math.round(W*.045);
     const cv=document.createElement('canvas');cv.width=W;cv.height=H+band;const x=cv.getContext('2d');x.drawImage(bmp,cr.x,cr.y,cr.w,cr.h,0,0,W,H);
-    if(withLabels&&labFits(p))labDraw(x,p.labels.items,(u,v)=>[(u*bmp.width-cr.x)*s,(v*bmp.height-cr.y)*s],bmp.width*s,W,H);
+    if(withLabels&&labFits(p))labDraw(x,labIn(p.labels),(u,v)=>[(u*bmp.width-cr.x)*s,(v*bmp.height-cr.y)*s],bmp.width*s,W,H);
     x.fillStyle='#000';x.fillRect(0,H,W,band);
     const F='-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif',nm=t?(t.name&&t.name!==t.id?shortName(t):label(t)):p.target;
     x.textBaseline='alphabetic';x.fillStyle='#f4f6fb';x.font=`600 ${Math.round(W*.042)}px ${F}`;x.fillText(nm,pad,H+band*.5,W-2*pad);
@@ -4429,7 +4462,7 @@ function hzSave(){if(!HZS)return;const cov=hzCover();
   P.horizon={lat:+P.loc.lat,lon:+P.loc.lon,at:Date.now(),h:hzBuild(false)};hzStop();saveProfile();hzChanged();toast('Horizon saved. Picks now skip what it hides.')}
 
 /* ---------- backup file ---------- */
-const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null,fin:p.fin||null,labels:p.labels||null});
+const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,box:p.box||null,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null,fin:p.fin||null,labels:p.labels||null});
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
 const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||''})};
 const stateOut=()=>({app:'thule',v:2,at:Date.now(),profile:P.sample||P.seed?null:{...P,sample:false},captures:capsSample?[]:CAPS,photos:PH.map(photoMeta),del:DEL});
@@ -4518,16 +4551,16 @@ async function ghInbox(){
 async function dwarfJpg(m){if(!m.jpg)return null;try{const full=new Blob([await ghRaw(m.jpg)],{type:'image/jpeg'});const b=await createImageBitmap(full);const r={full,w:b.width,h:b.height};b.close&&b.close();return r}catch(e){return null}}
 const dropDwarfJpg=m=>{if(m.jpg){const rm=LS.get('anp.ghrm')||[];rm.push(m.jpg);LS.set('anp.ghrm',rm)}};
 async function dwarfLook(m,had){const j=await dwarfJpg(m);if(!j)return false;
-  await savePhoto({...had,labels:null,w:j.w,h:j.h,edit:null,full:j.full,thumb:await thumbOf(j.full),fsha:null});dropDwarfJpg(m);return true}
+  await savePhoto({...had,labels:null,w:j.w,h:j.h,box:null,edit:null,full:j.full,thumb:await thumbOf(j.full),fsha:null});dropDwarfJpg(m);return true}
 async function importDwarf(m,id,had){
   // photos come in as DwarfLab made them; Thule's enhancement is only applied when you ask for it (Enhance),
   // or kept when a photo you enhanced gets a longer stack
   const mine=had&&had.edit&&had.at!==had.added,photoEd=mine&&had.edit.mode==='photo';
-  let full=null,w=0,h=0,kind='fits',opts=null,base=null;
+  let full=null,w=0,h=0,kind='fits',opts=null,base=null,box=null;
   const j=mine&&!photoEd?null:await dwarfJpg(m);
   if(j){({full,w,h}=j);
     // a studio edit is made on DwarfLab's picture: keep the new picture as it came in and apply the edit again
-    if(photoEd){base=j.full;try{const im=await ThuleImg.read(new File([j.full],'dwarf.jpg',{type:'image/jpeg'}));full=await ThuleImg.toBlob(ThuleImg.toCanvas(ThuleImg.renderPhoto(ThuleImg.prepare(im),had.edit)),.92);opts=had.edit}catch(e){full=j.full;base=null}}}
+    if(photoEd){base=j.full;try{const pr=stPrep(await ThuleImg.read(new File([j.full],'dwarf.jpg',{type:'image/jpeg'})),had.target),r=ThuleImg.renderPhoto(pr,had.edit);full=await ThuleImg.toBlob(ThuleImg.toCanvas(r),.92);w=r.w;h=r.h;box=had.edit.trim?ThuleImg.boxOf(pr):null;opts=had.edit}catch(e){full=j.full;base=null}}}
   else if(photoEd)return false;
   else{
     let blob;try{blob=await ghRaw(m.fits)}catch(e){if(e.status===404)return false;throw e}
@@ -4544,7 +4577,7 @@ async function importDwarf(m,id,had){
       putCap({...c,count:m.count||c.count,taken:m.taken||c.taken||'',start:c.start||m.start||'',notes:/^From the Dwarf/.test(c.notes||'')?(c.notes||'').replace(/^From the Dwarf[^\n]*/,['From the Dwarf',extra].filter(Boolean).join(' · ')):c.notes,edited:new Date().toISOString()})}
     dropDwarfJpg(m);
     if(had.bsha){const rm=LS.get('anp.ghrm')||[];rm.push(`photos/${had.id}-base.jpg`);LS.set('anp.ghrm',rm)}
-    await savePhoto({...had,labels:null,base,bsha:null,w,h,edit:opts,at:had.at===had.added?now:had.at,added:had.at===had.added?now:had.added,full,thumb:await thumbOf(full),fsha:null,osha:m.fitsSha||'dwarf'});
+    await savePhoto({...had,labels:null,base,bsha:null,w,h,box,edit:opts,at:had.at===had.added?now:had.at,added:had.at===had.added?now:had.added,full,thumb:await thumbOf(full),fsha:null,osha:m.fitsSha||'dwarf'});
     return true}
   if(m.kind==='restack'){
     // a restack combines sessions that are logged already: attach the photo to the latest one, log no new time
@@ -4623,7 +4656,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v99';
+const APPV='anp-v100';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
