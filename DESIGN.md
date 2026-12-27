@@ -64,3 +64,9 @@ Rows of controls span the full content width and line up with the cards above an
 
 ## Planets
 - Natural colour only: planets look as they would through a spaceship window. No enhanced, false-colour, ultraviolet or infrared versions.
+
+## Events, trips and scores
+- An event opens a page: when, where to look, whether it's worth a drive, what you'll see, how, and why it happens.
+- Trips lists only events the owner chose to plan. Never fill it with suggestions.
+- A photo has one print score, whatever the print size. 10s are rare, a weak part drags the score down, and a file that only suits small prints can't score high.
+- Moving backgrounds must not restart when something else on the screen changes.
