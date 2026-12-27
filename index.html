@@ -1512,7 +1512,9 @@ let mode=(()=>{try{return localStorage.getItem('anp.mode')==='visual'?'visual':'
 const MODE=()=>mode;
 const curRigId=()=>MODE()==='visual'?P.activeVisual:P.activeRig;
 function fixActives(){const im=rigs().filter(x=>!isVis(x)),vi=rigs().filter(isVis);if(!im.some(x=>x.id===P.activeRig))P.activeRig=(im[0]||rigs()[0]||{}).id||'';if(!vi.some(x=>x.id===P.activeVisual))P.activeVisual=(vi[0]||{}).id||''}
-function normP(p){p.prefs=p.prefs||{};p.rigs=p.rigs||[];p.rigs.forEach(r=>{const sm=SMART.find(x=>x.n===r.scope||r.cam===x.n+' camera');if(sm&&r.eq&&+r.unguided>sm.unguided){r.eqSub=+r.unguided;r.unguided=sm.unguided}});p.eyepieces=p.eyepieces||[];p.barlows=p.barlows||[];p.vfilters=p.vfilters||[];const keep=P;P=p;fixActives();P=keep;return p}
+// smart telescopes with a dual-band filter inside: ticked once for each rig, so unticking it later sticks
+const BUILTIN_DUO=new Set(['ZWO Seestar S50','ZWO Seestar S30','Dwarflab Dwarf mini','Dwarflab Dwarf 3']);
+function normP(p){p.prefs=p.prefs||{};p.rigs=p.rigs||[];p.rigs.forEach(r=>{const sm=SMART.find(x=>x.n===r.scope||r.cam===x.n+' camera');if(sm&&r.eq&&+r.unguided>sm.unguided){r.eqSub=+r.unguided;r.unguided=sm.unguided}if(sm&&BUILTIN_DUO.has(sm.n)&&!r.duoSet){r.duoSet=1;if(!(r.filters||[]).includes('duo'))r.filters=[...(r.filters||[]),'duo']}});p.eyepieces=p.eyepieces||[];p.barlows=p.barlows||[];p.vfilters=p.vfilters||[];const keep=P;P=p;fixActives();P=keep;return p}
 normP(P);
 const VFILT=[['moon','Moon filter'],['uhc','UHC / nebula'],['oiii','OIII'],['80a','#80A blue'],['21','#21 orange'],['25','#25 red'],['12','#12 yellow'],['58a','#58A green']];
 const VFNAME=Object.fromEntries(VFILT);
@@ -2874,7 +2876,7 @@ $('#r-scope').addEventListener('change',()=>{const q=$('#r-scope').value;if(!q.t
   if(g&&/^(new rig|rig)?$/i.test($('#r-name').value.trim()))setV('#r-name',g.n.replace(/^(Dwarflab|ZWO|Unistellar|Vaonis|Celestron|Sky-Watcher|William Optics)\s+/,''));
   if(!g){$('#r-lookup').textContent=gearFind.many>1?`“${q}” matches ${gearFind.many} models: pick the exact one from the list.`:`“${q}” isn’t in the built-in list, so enter its aperture and focal length from the maker’s spec sheet.`;return}
   setV('#r-scope',g.n);setV('#r-ap',g.ap);setV('#r-fl',g.fl);
-  if(g.smart){setV('#r-cam',g.n+' camera');setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color','osc');setV('#r-red',1);$('#r-guided').checked=false;setV('#r-unguided',g.unguided);
+  if(g.smart){setV('#r-cam',g.n+' camera');setV('#r-sw',g.sw);setV('#r-sh',g.sh);setV('#r-px',g.px);setV('#r-color','osc');setV('#r-red',1);$('#r-guided').checked=false;setV('#r-unguided',g.unguided);if(BUILTIN_DUO.has(g.n)){const c=$('#r-filters [data-f=duo]');if(c)c.checked=true;const rr=rigById(rigEdit);if(rr)rr.duoSet=1}
     $('#r-lookup').textContent=`Filled the whole rig from the ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}), built-in sensor, ${g.unguided} s subs on its alt-az mount${EQMAX[g.n]?`. Have a tripod for EQ mode? Tick it below and Thule will suggest it for targets that need subs up to ${EQMAX[g.n]} s`:''}.`}
   else if(g.manual){$('#r-guided').checked=false;setV('#r-unguided',1);setV('#r-kind','visual');
     $('#r-lookup').textContent=`Filled from ${g.n} specs: ${g.ap} mm, ${g.fl} mm (f/${(g.fl/g.ap).toFixed(1)}). It’s a hand-moved mount that doesn’t track the sky, so it’s set up for viewing: Observe mode uses your eyepieces below. For moon and planet video, switch “Used for” to Photography.`}
@@ -4607,7 +4609,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v97';
+const APPV='anp-v98';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
