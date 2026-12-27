@@ -84,7 +84,11 @@ Rows of controls span the full content width and line up with the cards above an
 - Moving backgrounds must not restart when something else on the screen changes.
 
 ## Teaching
-- A target's About tab leads with distance and true size, then what to look for, what the colours mean, and how it works. The words live in `learn.js`.
+- A target's About tab leads with distance and true size, then how it works, what the colours mean, what the camera catches, and what to look for. The words live in `learn.js`, the pictures in `light.js`.
+- Say what powers this one target first (its star, its temperature, its age), then the physics of its type. Two to five sentences in all.
+- The light strip shows the target's light above the light that gets in its way: town glow for a camera, the eye's own night vision for an eyepiece. White boxes mark the filter. Planets show sunlight above what the planet sends back.
+- "What your camera catches" is a simulation from photon counts worked out for the owner's lens, pixels and sky, and checked against measured stacks. Always say it is simulated, and hide the pictures when the sky photo can't load.
+- Where sources disagree on a figure, give the range or leave it out.
 - The owner wants the physics up front (temperatures, wavelengths, processes), in short plain sentences. Wikipedia text stays folded away.
 - Check every figure. Where a target differs from its type (M1, M24, elliptical galaxies), give it its own text.
 
