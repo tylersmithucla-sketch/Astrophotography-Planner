@@ -333,7 +333,9 @@ footer{color:var(--mute);font-size:13px}
 .evs{justify-content:space-between;gap:14px}.evs>div{min-width:0}.evs b{font-size:23px}
 .evc{position:relative;height:96px;margin:2px 0 14px}.evc svg{display:block;width:100%;height:76px;border-radius:12px 12px 0 0;background:var(--surf)}.evc>i{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .evh{position:relative;height:16px;margin-top:4px}.evh span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute)}
-.sheet.evp .evd{margin:0 0 14px}.evb{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;margin-top:9px;font-size:13px;color:var(--mute)}.evb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evb i{height:4px;border-radius:2px;background:var(--line)}.evb s{display:block;height:4px;border-radius:2px;background:var(--ink)}.evb em{font-style:normal;color:var(--ink)}
+.sheet.evp .evd{margin:0 0 14px}.evw{display:block;margin-top:6px;color:var(--ink)}
+.evpic{position:relative;margin:0 0 16px;border-radius:16px;overflow:hidden;background:#040a20;border:1px solid var(--line);line-height:0}.evpic>canvas:first-child{width:100%;height:auto;display:block}
+.evpic>div{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;line-height:1.3}.evpic span{flex:1;text-align:center;padding:6px 8px 9px;font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 1px 4px #000}.evpic em{display:block;font-style:normal;font-weight:400;font-size:12.5px;opacity:.9}
 .upsky[data-ev]{cursor:pointer}
 .trip .mw{font-size:13.5px;color:var(--ink)}
 .trip .row .btn{flex:1}
@@ -1002,7 +1004,7 @@ body.svopen{overflow:hidden}
 <script src="astronomy.browser.min.js"></script>
 <script src="img.js?v=5"></script>
 <script src="sky.js?v=3"></script>
-<script src="globe.js?v=2"></script>
+<script src="globe.js?v=3"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
 {
@@ -2044,17 +2046,17 @@ function renderSky(N,V){
   const CW=($('#skyc')&&$('#skyc').clientWidth-32)||370,wOf=t=>34;
   const shown=[];for(const t of tags2){const w=wOf(t),half=w/2/CW*100,x=clamp(X((t.a+t.b)/2),half,100-half);const row=[0,1].find(r=>!shown.some(u=>u.row===r&&Math.abs(u.x-x)*CW/100<(u.w+w)/2+6));if(row==null||shown.length>=4)continue;shown.push({...t,x,row,w})}
   // the best window: the longest dark, clear, moon-down (or faint-moon) stretch, bracketed on the strip
-  let bw='';{const ok=x=>x.dark&&(x.cloud==null||x.cloud<35)&&(x.moon<=0||N.ill<.2);let best=null,run=null;const stp=S.length>1?S[1].d-S[0].d:10*60000;
+  let bw='';{const ok=x=>(!showNow||x.d.getTime()>=now-6e5)&&x.dark&&(x.cloud==null||x.cloud<35)&&(x.moon<=0||N.ill<.2);let best=null,run=null;const stp=S.length>1?S[1].d-S[0].d:10*60000;
     S.forEach((x,i)=>{if(ok(x)){run=run||{a:x.d.getTime(),b:x.d.getTime()};run.b=x.d.getTime()+stp;if(!best||run.b-run.a>best.b-best.a)best=run}else run=null});
-    if(best&&best.b-best.a>=90*60000&&best.b-best.a<(t1-t0)*.92){const bhr=d=>ncT(new Date(d));
-      bw=`<span class="bw" style="left:${X(best.a).toFixed(1)}%;width:${(X(best.b)-X(best.a)).toFixed(1)}%"></span><em class="bwt" style="left:${clamp((X(best.a)+X(best.b))/2,17,83).toFixed(1)}%">Best ${bhr(best.a).replace(/[ap]$/,m=>bhr(best.b).endsWith(m)?'':m)}–${bhr(best.b)}</em>`}}
+    const live0=best&&showNow&&best.a<=now;if(best&&now<t1&&best.b-best.a>=(live0?30:90)*60000&&best.b-best.a<(t1-t0)*.92){const bhr=d=>ncT(new Date(d));
+      bw=`<span class="bw" style="left:${X(best.a).toFixed(1)}%;width:${(X(best.b)-X(best.a)).toFixed(1)}%"></span><em class="bwt" style="left:${clamp((X(best.a)+X(best.b))/2,17,83).toFixed(1)}%">Best ${live0?'until ':bhr(best.a).replace(/[ap]$/,m=>bhr(best.b).endsWith(m)?'':m)+'–'}${bhr(best.b)}</em>`}}
   const hr=d=>ncT(new Date(Math.round(d/H)*H));
   const tagH=shown.map(t=>`<span class="wtag ico" role="img" aria-label="${t.txt} ${hr(t.a)}–${hr(t.b)}" style="left:${t.x.toFixed(1)}%;top:${t.row?36:12}px">${WICON[t.ic]}</span>`).join('');const rows2=shown.some(t=>t.row);
   // hour marks every 2 h on the location's clock
   let h=Math.ceil(t0/9e5)*9e5;for(let k=0;k<8&&localMin(new Date(h))!==0;k++)h+=9e5;
   const hl=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',timeZone:TZ()}).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase());
   const hrs=[];for(let t=h;t<t1;t+=2*H){const x=X(t);if(x>22&&x<78)hrs.push(`<span style="left:${x.toFixed(1)}%">${hl(t)}</span>`)}
-  const ev=moonEvent(N),mcap=ev.k?`Moon ${ev.k}s ${ncT(ev.t)}`:ev.up?'Moon up all night':'Moon down all night';
+  const ev=moonEvent(N),mcap=ev.k?`Moon ${ev.t<now?{rise:'rose',set:'set'}[ev.k]:ev.k+'s'} ${ncT(ev.t)}`:ev.up?'Moon up all night':'Moon down all night';
   const live=WX.src==='live',cv=N.cloud??N.manual;
   const hz=cv!=null&&cv<70?hazeOf(N):null,thin=cv!=null&&cv>=15&&cv<70&&N.hi!=null&&N.hi>=cv*.7;
   const cword=cv==null?'No forecast':((thin?'thin high cloud':cloudWord(cv))+(hz?(hz==='smoky'?', smoky':', hazy'):'')).replace(/^./,m=>m.toUpperCase());
@@ -2203,7 +2205,7 @@ function computeEvents(){
   const o=observer(),now=new Date(),ev=[];const day=86400000;
   const altAt=(b,d)=>hz(b,d,o).alt;
   try{let t=A.SearchMoonQuarter(now);for(let i=0;i<14;i++){if(t.quarter===0||t.quarter===2){const d=t.time.date;ev.push({d,cat:'Moon',title:t.quarter===0?'New moon':'Full moon',detail:t.quarter===0?'Darkest nights for galaxies and faint dust run about four days either side.':'Bright sky: narrowband, clusters, the moon itself.'})}t=A.NextMoonQuarter(t)}}catch(e){}
-  try{let e=A.SearchLunarEclipse(now);while(e.peak.date-now<730*day){const a=altAt('Moon',e.peak.date);if(e.kind!=='penumbral'||a>0)ev.push({d:e.peak.date,cat:'Eclipse',title:`${e.kind[0].toUpperCase()+e.kind.slice(1)} lunar eclipse`,detail:a>0?`Visible from your site: mid-eclipse at ${fmtT(e.peak.date)} with the moon ${Math.round(a)}° up.`:'Moon below your horizon at mid-eclipse.',rare:a>0&&e.kind==='total',vis:a>0,kind:e.kind,sd:[e.sd_partial,e.sd_total,e.sd_penum],big:a>0?[[Math.round(a)+'°','moon up at mid-eclipse']]:null});e=A.NextLunarEclipse(e.peak)}}catch(x){}
+  try{let e=A.SearchLunarEclipse(now);while(e.peak.date-now<730*day){const a=altAt('Moon',e.peak.date);if(e.kind!=='penumbral'||a>0)ev.push({d:e.peak.date,cat:'Eclipse',title:`${e.kind[0].toUpperCase()+e.kind.slice(1)} lunar eclipse`,detail:a>0?`Visible from your site: mid-eclipse at ${fmtT(e.peak.date)} with the moon ${Math.round(a)}° up.`:'Moon below your horizon at mid-eclipse.',rare:a>0&&e.kind==='total',vis:a>0,kind:e.kind,obs:e.obscuration,sd:[e.sd_partial,e.sd_total,e.sd_penum],big:a>0?[[Math.round(a)+'°','moon up at mid-eclipse']]:null});e=A.NextLunarEclipse(e.peak)}}catch(x){}
   try{let s=A.SearchLocalSolarEclipse(now,o);let n=0;while(s.peak.time.date-now<1100*day&&n<6){n++;if(s.peak.altitude>0)ev.push({d:s.peak.time.date,cat:'Eclipse',kind:s.kind,solar:true,span:[s.partial_begin.time.date,s.partial_end.time.date],big:s.obscuration?[[Math.round(s.obscuration*100)+'%','of the sun covered']]:null,title:`${s.kind[0].toUpperCase()+s.kind.slice(1)} solar eclipse from your site`,detail:`${s.obscuration?Math.round(s.obscuration*100)+'% of the sun covered':s.kind+' eclipse'} at ${fmtT(s.peak.time.date)}, sun ${Math.round(s.peak.altitude)}° up. Needs a certified solar filter.`,rare:true,vis:true});s=A.NextLocalSolarEclipse(s.peak.time,o)}}catch(x){}
   ['Mars','Jupiter','Saturn','Uranus','Neptune'].forEach(b=>{try{const t=A.SearchRelativeLongitude(b,0,now);if(t&&t.date-now<400*day){const d=t.date;const e=A.Equator(b,d,o,true,true);const DI={Mars:6779,Jupiter:139822,Saturn:116464,Uranus:50724,Neptune:49244}[b];const sz=(2*Math.atan(DI/2/(e.dist*149597870.7))/R*3600).toFixed(1);
     ev.push({d,cat:'Planet',body:b,big:[[sz+'″','across'],[Math.round(90-Math.abs(P.loc.lat-e.dec))+'°','high at best']],title:`${b} at opposition`,detail:`Biggest and brightest of the year: ${sz}″ across, up all night, peaking ${Math.round(90-Math.abs(P.loc.lat-e.dec))}° high.`,rare:b==='Mars'})}}catch(x){}});
@@ -2283,11 +2285,13 @@ const evCurve=v=>{const N=v.N,P2=v.pts;if(P2.length<4)return '';const t0=N.start
   const dk=N.dusk&&N.dawn?`<rect x="${X(N.dusk).toFixed(1)}" y="0" width="${(X(N.dawn)-X(N.dusk)).toFixed(1)}" height="74" fill="rgba(0,0,0,.28)"/>`:'';
   const b=v.best;return `<div class="evc"><svg viewBox="0 0 360 76" preserveAspectRatio="none" aria-hidden="true">${dk}<path d="M0 74H360" stroke="var(--line)" vector-effect="non-scaling-stroke"/>${segs.map(s=>`<path d="M${s.join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('')}</svg>${b?`<i style="left:${(X(b.d)/3.6).toFixed(1)}%;top:${Y(b.alt).toFixed(1)}px"></i>`:''}<div class="evh">${lab}</div></div>`};
 // what each kind of event is and how to enjoy it: see (what it looks like), eye, photo, why
+// how far apart the two are at one moment, in degrees
+function pairSep(e,d){const o=observer(),f=n=>n in STARS?{ra:STARS[n][0],dec:STARS[n][1]}:hz(n,d,o),a=f(e.pair[0]),b=f(e.pair[1]);return sep(a.ra,a.dec,b.ra,b.dec)}
 function evLearn(e,v){const vis=MODE()==='visual',tel=vis?'eye':'shoot',b=e.body;
   if(e.cat==='Meteors'){const s=showerOf(e);return {see:s[5],how:vis?'No telescope: it shows too little sky. Lie back, look about halfway up, and give your eyes 20 minutes in the dark.':'Use a camera or phone on a tripod with a wide lens, 10 to 20 second shots back to back. A telescope sees too little sky.',why:`Each meteor is a grain of dust from ${s[4]}, hitting the air at ${s[3]} km a second and glowing about 100 km up. Earth crosses the same trail every year.`}}
   if(e.cat==='Eclipse'&&e.solar)return {see:e.kind==='total'?'The sky goes dark for a few minutes and the Sun’s pale corona shows around the Moon.':e.kind==='annular'?'The Moon sits inside the Sun and leaves a bright ring.':'The Moon takes a bite out of the Sun, over about two to three hours.',how:'Use certified eclipse glasses, and a solar filter over the front of any telescope or camera. Never look without one.',why:'The Moon passes between Earth and the Sun. Its full shadow is a narrow strip, so where you stand decides how much is covered.'};
-  if(e.cat==='Eclipse')return {see:e.kind==='total'?'The Moon slowly darkens, then turns copper red.':e.kind==='partial'?'A dark curved bite moves across the Moon.':'A faint grey shading on one side. Easy to miss.',how:vis?'Your eyes are enough; binoculars show the colour best.':e.kind==='total'?'Start with short exposures, then go much longer once it turns red.':'Short exposures, one every few minutes, make a good sequence.',why:e.kind==='penumbral'?'The Moon crosses only the pale outer part of Earth’s shadow.':e.kind==='total'?'The Moon crosses Earth’s shadow. The red is light from every sunrise and sunset on Earth, bent through our air.':'Only part of the Moon crosses Earth’s dark shadow. Its curved edge is how the Greeks knew Earth is round.'};
-  if(e.cat==='Conjunction'){const [n1,n2]=e.pair,sp=parseFloat(e.big[0][0]);return {see:`${n1==='Moon'?'The Moon':n1} and ${n2 in STARS&&['Pleiades','Beehive'].includes(n2)?'the '+n2+' cluster':n2} side by side, ${sp<.6?'closer than the Moon is wide':`about ${Math.max(1,Math.round(sp*2))} Moon-widths apart`}.`,how:vis?(sp<1.5?'Your eyes first, then low power to fit both in one view.':'Your eyes or binoculars. Too wide for most telescopes.'):(sp<1.5?'Close enough for one telescope frame. Bracket the exposure, as one is usually far brighter.':'Too wide for the telescope. Use a phone or camera on a tripod, with a landscape below.'),why:'They only line up from where we stand. In space they are millions of miles apart, or much more.'}}
+  if(e.cat==='Eclipse')return {see:e.kind==='total'?'The Moon slowly darkens, then turns copper red.':e.kind==='partial'?((e.obs||1)<.12?'Only a small dark nibble at one edge of the Moon.':'A dark curved bite moves across the Moon.'):'A faint grey shading on one side. Easy to miss.',how:vis?'Your eyes are enough; binoculars show the colour best.':e.kind==='total'?'Start with short exposures, then go much longer once it turns red.':'Short exposures, one every few minutes, make a good sequence.',why:e.kind==='penumbral'?'The Moon crosses only the pale outer part of Earth’s shadow.':e.kind==='total'?'The Moon crosses Earth’s shadow. The red is light from every sunrise and sunset on Earth, bent through our air.':'Only part of the Moon crosses Earth’s dark shadow. Its curved edge is how the Greeks knew Earth is round.'};
+  if(e.cat==='Conjunction'){const [n1,n2]=e.pair,sp=v.best?pairSep(e,v.best.d):parseFloat(e.big[0][0]);return {see:`${n1==='Moon'?'The Moon':n1} and ${n2 in STARS&&['Pleiades','Beehive'].includes(n2)?'the '+n2+' cluster':n2} side by side, ${sp<.6?'closer than the Moon is wide':`about ${Math.max(1,Math.round(sp*2))} Moon-widths apart`}.`,how:vis?(sp<1.5?'Your eyes first, then low power to fit both in one view.':'Your eyes or binoculars. Too wide for most telescopes.'):(sp<1.5?'Close enough for one telescope frame. Bracket the exposure, as one is usually far brighter.':'Too wide for the telescope. Use a phone or camera on a tripod, with a landscape below.'),why:'They only line up from where we stand. In space they are millions of miles apart, or much more.'}}
   if(e.cat==='Planet'){const opp=/opposition/.test(e.title);return {see:PLANET[b].see+'.',how:PLANET[b][tel]+'.',why:opp?`Earth passes between ${b} and the Sun, so ${b} is at its closest and fully lit, and it rises as the Sun sets. The weeks either side are nearly as good.`:`${b} orbits closer to the Sun than we do, so it never strays far from it in our sky. This is its widest gap, which leaves it up longest after sunset or before sunrise.`}}
   if(e.cat==='Jupiter')return {see:'A crisp black dot sliding across the cloud bands.',how:vis?'Medium to high power, about 100× or more, on a steady night.':'Short video through a long focal length, keeping the sharpest frames.',why:'One of Jupiter’s big moons passes in front of the Sun as seen from its clouds. Anyone under that dot is in a total eclipse.'};
   if(e.cat==='Comet')return {see:e.peak<=6?'A fuzzy star, perhaps with a tail, that you may see without a telescope.':e.peak<=9?'A small round glow in binoculars or a telescope.':'A faint smudge. The camera shows far more than the eye.',how:vis?'Low power, and look slightly to one side to catch the glow.':'Many short exposures, because it drifts against the stars.',why:'An icy body warming near the Sun and shedding gas and dust. Comets often turn out brighter or fainter than forecast.'};
@@ -2307,22 +2311,75 @@ function evDrive(e,v){const home=homeB(),ts=tripSite(),sb=ts?zoneB(ts.z)||3:3,th
   if(e.cat==='Aurora')return {t:'Only if the storm arrives',x:`Check again after dark. You need a dark, open view to the ${Math.abs(+P.loc.lat)>0&&+P.loc.lat<0?'south':'north'}.`};
   if(!b)return {t:'Not visible from here',x:'It stays out of sight in the dark.'};
   return {t:'No drive needed',x:`It is bright enough for city skies. You just need ${look}${b.alt<20?', as it stays low':''}.`}}
+// the picture at the top of an event's page: what it should look like, to scale where the scale matters
+function evPicHTML(e,v,D){const b=v.best,bars=D.bars;let k=null,cap='';
+  if(e.cat==='Meteors'&&b||e.cat==='Season'||e.cat==='Star party'||e.cat==='Moon'){k='split';const n=x=>x<1?'under 1':'about '+(x<10?Math.round(x):Math.round(x/5)*5),ts=e.site?siteName(e.site.n):tripSite()?siteName(tripSite().n):'A dark site';
+    if(!bars&&homeB()<=3)return '';
+    cap=`<span>Home${bars?`<em>${n(bars[0])} an hour</em>`:''}</span><span>${esc(ts)}${bars?`<em>${n(bars[1])} an hour</em>`:''}</span>`}
+  else if(e.cat==='Conjunction'&&b){k='pair';cap='<span>Spacing to scale</span>'}
+  else if(e.cat==='Eclipse'&&(e.solar||b)){k='ecl';cap=`<span>${e.solar?'Most covered':'Mid-eclipse'}, ${ncT(e.d)}</span>`}
+  else if((e.cat==='Planet'||e.cat==='Jupiter')&&b){k='globe';cap=`<span>${e.cat==='Jupiter'?'Through a telescope, shadow to scale':'Through a telescope'}</span>`}
+  return k?`<div class="evpic ${k}" data-pic="${k}" aria-hidden="true"><canvas width="1200" height="480"></canvas><div>${cap}</div></div>`:''}
+function evPicDraw(e,v,D){const box=$('.evpic');if(!box)return;const c=box.querySelector('canvas'),x=c.getContext('2d'),W=1200,Hh=480,k=box.dataset.pic,b=v.best;
+  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const star=(px,py,r,a,col)=>{const g=x.createRadialGradient(px,py,0,px,py,r*3.4);g.addColorStop(0,`rgba(${col||'255,255,255'},${a})`);g.addColorStop(.28,`rgba(${col||'235,240,255'},${a*.75})`);g.addColorStop(.45,`rgba(${col||'200,215,255'},${a*.12})`);g.addColorStop(1,'rgba(200,215,255,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r*3.4,0,7);x.fill()};
+  const field=(n,x0,x1,mx)=>{for(let i=0;i<n;i++){const m=Math.pow(rnd(),5);star(x0+rnd()*(x1-x0),rnd()*Hh,1.1+m*2.2*mx,.25+m*.6)}};
+  const sky=(x0,x1,t,bt)=>{const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,t);g.addColorStop(1,bt);x.fillStyle=g;x.fillRect(x0,0,x1-x0,Hh)};
+  const hills=(x0,x1)=>{x.fillStyle='#02040c';x.beginPath();x.moveTo(x0,Hh);for(let i=x0;i<=x1;i+=12)x.lineTo(i,Hh-84-22*Math.sin(i/170+1)-10*Math.sin(i/61));x.lineTo(x1,Hh);x.fill()};
+  const moonAt=(cx,cy,r,mv,after)=>{const m=document.createElement('canvas');m.className='mreal';m.width=m.height=Math.max(24,Math.round(r*2/.96));m.style.cssText=`position:absolute;left:${(cx-r/.96)/W*100}%;top:${(cy-r/.96)/Hh*100}%;width:${r*2/.96/W*100}%`;box.appendChild(m);if(after)mv.after=after;if(window.Planets&&Planets.ok())Planets.moon(m,mv);else m.replaceWith(Object.assign(document.createElement('i')))};
+  if(k==='split'){const home=homeB(),sb=e.site?3:tripSite()?zoneB(tripSite().z)||3:3,glow=clamp((home-1)/8,0,1),half=W/2;
+    // stars a person could see in one patch of sky roughly triple with each magnitude
+    const ns=q=>Math.round(26*Math.pow(2.5,LMB[clamp(Math.round(q),1,9)]-4.6));
+    x.save();x.beginPath();x.rect(0,0,half,Hh);x.clip();sky(0,half,`rgb(${8+30*glow},${14+30*glow},${36+34*glow})`,`rgb(${20+92*glow},${26+66*glow},${52+34*glow})`);field(ns(home),0,half,1);x.restore();
+    x.save();x.beginPath();x.rect(half,0,half,Hh);x.clip();sky(half,W,'#030717','#0a1330');
+    if(e.cat!=='Meteors'){x.save();x.translate(W*.76,Hh*.45);x.rotate(-.75);for(let i=0;i<60;i++){const px=(rnd()-.5)*900,py=(rnd()-.5+rnd()-.5)*110,r=50+rnd()*70,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(190,200,235,.05)');g.addColorStop(1,'rgba(190,200,235,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}x.restore()}
+    field(ns(sb),half,W,1);x.restore();
+    if(D.bars)[0,1].forEach(i=>{const ox=i*half,n=Math.min(60,Math.round(D.bars[i])),rx=ox+half*.5,ry=Hh*.22;x.save();x.beginPath();x.rect(ox,0,half,Hh);x.clip();for(let j=0;j<n;j++){const a=rnd()*6.283,d0=60+rnd()*250,l=26+rnd()*80,cs=Math.cos(a),sn=Math.sin(a),X0=rx+cs*d0,Y0=ry+sn*d0,X1=rx+cs*(d0+l),Y1=ry+sn*(d0+l),g=x.createLinearGradient(X0,Y0,X1,Y1);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,`rgba(255,255,255,${.5+rnd()*.45})`);x.strokeStyle=g;x.lineWidth=1.6+rnd()*2;x.lineCap='round';x.beginPath();x.moveTo(X0,Y0);x.lineTo(X1,Y1);x.stroke()}x.restore()});
+    hills(0,W);x.fillStyle='rgba(6,16,42,1)';x.fillRect(half-3,0,6,Hh);return redify(c)}
+  sky(0,W,'#040a20','#0c1840');
+  if(k==='pair'){field(46,0,W,1);const o=observer(),t=b.d,[n1,n2]=e.pair,pos=n=>{if(n in STARS){const s=A.Horizon(t,o,STARS[n][0],STARS[n][1],'normal');return {alt:s.altitude,az:s.azimuth}}return hz(n,t,o)};
+    const p=pos(n1),q=pos(n2),dx=(((q.az-p.az+540)%360)-180)*Math.cos((p.alt+q.alt)/2*R),dy=q.alt-p.alt,sc=Math.min(W*.62/Math.max(.9,Math.abs(dx)+.7),Hh*.62/Math.max(.55,Math.abs(dy)+.5)),cx=W/2,cy=Hh*.43,at=s=>[cx+s*dx/2*sc,cy-s*dy/2*sc];
+    const dotOf={Venus:[11,'255,252,240'],Jupiter:[9,'255,244,224'],Mars:[6.5,'255,190,140'],Saturn:[6.5,'255,232,190'],Mercury:[5.5,'255,236,214'],Regulus:[5,'215,228,255'],Spica:[5.5,'205,222,255'],Antares:[5.5,'255,180,130'],Aldebaran:[5.5,'255,200,150']};
+    const put=(n,s)=>{const [px,py]=at(s);
+      if(n==='Moon')moonAt(px,py,.26*sc,moonView(t));
+      else if(n==='Pleiades'){for(const [ra,de,m] of [[56.871,24.105,2.9],[57.291,24.053,3.6],[56.219,24.113,3.7],[56.457,24.368,3.9],[56.582,23.948,4.2],[56.302,24.467,4.3],[57.297,24.137,5]]){const h=A.Horizon(t,o,ra/15,de,'normal');star(px+(h.azimuth-q.az)*Math.cos(q.alt*R)*sc,py-(h.altitude-q.alt)*sc,8.4-m*1.1,.95,'205,222,255')}}
+      else if(n==='Beehive'){for(let i=0;i<34;i++){const a=rnd()*6.283,r=.62*Math.pow(rnd(),.8);star(px+Math.cos(a)*r*sc,py+Math.sin(a)*r*sc,1.6+rnd()*1.8,.75)}}
+      else{const d=dotOf[n]||[5,'235,240,255'];star(px,py,d[0],1,d[1])}
+      x.font='600 26px -apple-system,Inter,sans-serif';x.textBaseline='middle';x.fillStyle='rgba(205,213,240,.85)';const off=(n==='Moon'?.26*sc:n==='Beehive'?.64*sc:n==='Pleiades'?.62*sc:14)+16,lf=px+off>W-150;x.textAlign=lf?'right':'left';x.fillText(n,px+(lf?-off:off),py)};
+    put(n1,-1);put(n2,1);return redify(c)}
+  if(k==='ecl'){field(24,0,W,.8);const cx=W/2,cy=Hh*.47,r=170;
+    if(e.solar){const f=clamp(parseFloat(e.big?e.big[0][0]:50)/100,.02,1),cov=d=>d>=2?0:(2*Math.acos(d/2)-d/2*Math.sqrt(4-d*d))/Math.PI;let a=0,z=2;for(let i=0;i<30;i++){const m=(a+z)/2;cov(m)>f?a=m:z=m}
+      if(e.kind==='total'){const g=x.createRadialGradient(cx,cy,r,cx,cy,r*1.9);g.addColorStop(0,'rgba(235,240,255,.75)');g.addColorStop(1,'rgba(235,240,255,0)');x.fillStyle=g;x.fillRect(0,0,W,Hh)}else{x.fillStyle='#fff6df';x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+      x.save();x.beginPath();x.arc(cx,cy,r+1,0,7);x.clip();x.fillStyle='#070d24';x.beginPath();const d=e.kind==='partial'?a*r:0;x.arc(cx+d*.8,cy-d*.6,e.kind==='annular'?r*.95:r,0,7);x.fill();x.restore()}
+    else{const o=Math.min(1,e.obs||0),total=e.kind==='total',mv=moonView(e.d);mv.sun=[0,0,1];
+      moonAt(cx,cy,r,mv,(y,S)=>{const m=S/2,mr=S*.48;y.save();y.beginPath();y.arc(m,m,mr,0,7);y.clip();
+        if(total){y.globalCompositeOperation='multiply';const g=y.createLinearGradient(0,0,S,S);g.addColorStop(0,'#5a1c0c');g.addColorStop(1,'#b8552e');y.fillStyle=g;y.fillRect(0,0,S,S)}
+        else{const U=2.65,pen=!(o>0);let a=U-1,z=U+1;const cov=d=>{const c1=Math.acos(clamp((d*d+1-U*U)/(2*d),-1,1)),c2=Math.acos(clamp((d*d+U*U-1)/(2*d*U),-1,1));return (c1+U*U*c2-.5*Math.sqrt(Math.max(0,(-d+1+U)*(d+1-U)*(d-1+U)*(d+1+U))))/Math.PI};for(let i=0;i<30;i++){const q=(a+z)/2;cov(q)>o?a=q:z=q}
+          const d=(pen?U+1.15:a)*mr,ux=m+d*.6,uy=m-d*.8;y.globalCompositeOperation='multiply';const g=y.createRadialGradient(ux,uy,U*mr*.93,ux,uy,U*mr*(pen?1.75:1.35));g.addColorStop(0,pen?'#777':'#1a1112');g.addColorStop(pen?.3:.2,pen?'#999':'#8d8985');g.addColorStop(1,'#fff');y.fillStyle=g;y.fillRect(0,0,S,S)}
+        y.restore()})}
+    return redify(c)}
+  if(k==='globe'){field(30,0,W,.8);const n=e.body||'Jupiter',S=440,go=()=>{if(!c.isConnected||!window.Planets||!Planets.ok())return;const q=document.createElement('canvas');q.width=q.height=S;q.style.cssText='position:absolute;visibility:hidden';let sun;try{const pa=A.Illumination(n,e.d).phase_angle*R;sun=[Math.sin(pa),0,Math.cos(pa)]}catch(z){}
+      const g=Planets.shot(n,S,S*(n==='Saturn'?.212:.44),0,null,sun);if(!g)return;x.drawImage(g,W/2-S/2,Hh*.47-S/2);
+      if(e.cat==='Jupiter'){const two=/Two/.test(e.title);for(const [px,py] of two?[[-.34,-.16],[.3,.14]]:[[.22,.12]]){const r=S*.44;x.fillStyle='rgba(8,5,4,.94)';x.beginPath();x.arc(W/2+px*r,Hh*.47+py*r,r*.036,0,7);x.fill()}}
+      redify(c)};const m=Planets.map(n,go);if(m.t0)go()}}
 const tripOf=e=>(P.trips||[]).find(t=>t.title===e.title&&Math.abs(t.d-e.d)<3*864e5);
 function openEvent(e){if(!e)return;const v=evNight(e),b=v.best,L=evLearn(e,v),D=evDrive(e,v),r=rarity(e),N=v.N;
-  const when=e.solar?ncT(e.d):e.cat==='Season'||e.cat==='Moon'||e.cat==='Star party'?'All night':b?ncT(b.d):'—';
+  const when=e.cat==='Eclipse'&&(e.solar||b)?ncT(e.d):e.cat==='Season'||e.cat==='Moon'||e.cat==='Star party'?'All night':b?ncT(b.d):'—';
   const fx=[[when,e.cat==='Meteors'||e.cat==='Conjunction'||e.cat==='Planet'?'best time':e.cat==='Eclipse'?'mid-eclipse':'when']];
   if(e.solar)fx.push([e.big?e.big[0][0]:'—','of the sun covered']);else if(b)fx.push([DIR(b.az).replace(/^./,c=>c.toUpperCase()),e.cat==='Meteors'?'where they come from':`${HIGH(b.alt)}, ${Math.round(b.alt)}°`]);else if(e.cat==='Aurora')fx.push([e.big[0][0],e.big[0][1]]);else fx.push([fmtH(N.moonlessH),'moonless dark']);
   if(N)fx.push(N.cloud!=null&&WX.src==='live'?[Math.round(N.cloud)+'%','cloud forecast']:e.cat==='Eclipse'?[e.sd&&e.sd[1]?Math.round(e.sd[1]*2)+' min':e.sd?fmtH((e.sd[0]||e.sd[2])/30):'—',e.sd&&e.sd[1]?'fully red':e.sd&&e.sd[0]?'in shadow':'in the outer shadow']:[Math.round(N.ill*100)+'%','moon lit']);
   const rows=[['What you’ll see',L.see],[e.cat==='Meteors'||e.cat==='Eclipse'||MODE()!=='visual'&&e.cat!=='Star party'&&e.cat!=='Season'?(MODE()==='visual'?'How to watch':'How to shoot it'):'How to do it',L.how],['Why it happens',L.why]];
   if(e.solar&&e.span)rows.unshift(['Times',`Starts ${fmtT(e.span[0])}, most covered ${fmtT(e.d)}, ends ${fmtT(e.span[1])}.`]);
   if(e.cat==='Eclipse'&&!e.solar&&b&&e.sd&&e.sd[0]){const m=x=>fmtT(new Date(e.d.getTime()+x*6e4));rows.unshift(['Times',`Shadow from ${m(-e.sd[0])} to ${m(e.sd[0])}${e.sd[1]?`, fully red ${m(-e.sd[1])} to ${m(e.sd[1])}`:''}.`])}
-  const mx=D.bars?Math.max(D.bars[1],1):1,n=x=>x<1?'under 1':'about '+(x<10?Math.round(x):Math.round(x/5)*5),bar=(l,x)=>`<div class="evb"><span>${l}</span><i><s style="width:${Math.max(2,x/mx*100).toFixed(0)}%"></s></i><em>${n(x)} an hour</em></div>`;
+  const ds=e.site?{n:e.site.n,h:driveH(distKm(+TO().lat,+TO().lon,e.site.lat,e.site.lon))}:tripSite(),dl=D.go&&ds&&!(v.nk<todayKey())?`<span class="evw">${esc(siteName(ds.n))} · ${ds.h<1?'under 1 h':`about ${Math.round(ds.h*2)/2} h`} drive</span>`:'';
   const dt=N?fmtD(N.date):fmtD(e.d),T=tripOf(e),gone=v.nk<todayKey(),far=N&&N.cloud==null&&!e.solar&&e.d-Date.now()>7*864e5;
   openSheet({cls:'evp',title:esc(e.title.replace(/ peak$/,'')),sub:`${esc(dt)}${N&&b&&dkey(b.d)!==v.nk&&b.d.getTime()>fromKey(v.nk).getTime()+12*H?`, into ${esc(b.d.toLocaleDateString([],{weekday:'long',timeZone:TZ()}))}`:''} · ${TIER[r.l]}`,
-   body:`<div class="tpsum evs">${fx.map(([x,c])=>`<div><b>${esc(String(x))}</b><small>${esc(c)}</small></div>`).join('')}</div>${b?evCurve(v):''}
-    <div class="ptip evd"><b>${gone?'This one has passed':D.t}.</b> ${gone?'':esc(D.x)}${D.bars&&!gone?bar('Home',D.bars[0])+bar(esc(D.bars[2]),D.bars[1]):''}</div>
+   body:`${evPicHTML(e,v,D)}<div class="tpsum evs">${fx.map(([x,c])=>`<div><b>${esc(String(x))}</b><small>${esc(c)}</small></div>`).join('')}</div>${b?evCurve(v):''}
+    <div class="ptip evd"><b>${gone?'This one has passed':D.t}.</b> ${gone?'':esc(D.x)}${dl}</div>
     <div class="pfacts">${rows.map(([t,x])=>`<div><b>${t}</b><span>${esc(x)}</span></div>`).join('')}${r.t?`<div><b>How often</b><span>${esc(r.t)}.</span></div>`:''}${e.cat==='Star party'?`<div><b>Before you go</b><span>${esc(e.detail)}</span></div>`:''}</div>${far?'<p class="mute"><small>The cloud forecast comes about a week ahead.</small></p>':''}`,
    foot:e.solar||gone||(!b&&/Not visible/.test(D.t))?'':`<button class="btn${D.go?'':' pri'}" id="evn">See this night</button><button class="btn${D.go?' pri':''}" id="evt">${T?'Open your trip':'Plan a trip'}</button>`});
+  evPicDraw(e,v,D);
+  if(!DS&&!openEvent.w){openEvent.w=1;const el=$('.evs');darkSites().then(()=>{if(el&&el.isConnected&&DS)openEvent(e)}).catch(()=>{}).finally(()=>{openEvent.w=0})}
   if(!$('#evn'))return;
   $('#evn').onclick=()=>{closeSheet();nightKey=v.nk;tripNow=null;if(location.hash==='#tonight'){refresh();scrollTo(0,0)}else location.hash='tonight'};
   $('#evt').onclick=async()=>{const bt=$('#evt');bt.disabled=true;if(!T){let site=e.site||null;try{if(site)site={...site,z:await lpZone(site.lat,site.lon,2)};else{const ds=await darkSites(),s=ds.list[0];if(s)site={n:s.n,lat:s.lat,lon:s.lon,z:s.z}}}catch(x){}
@@ -2650,6 +2707,8 @@ $('#todayn').onclick=()=>{tripNow=null;nightKey=todayKey();refresh()};
 let lastToday=todayKey();
 const rollNight=()=>{const t=todayKey();if(t===lastToday)return;if(nightKey===lastToday&&!tripNow){nightKey=t;refresh()}lastToday=t};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollNight()});window.addEventListener('pageshow',rollNight);setInterval(rollNight,60000);
+// keep the sky card true to the clock while it's open: the Moon moves along and the best time counts down
+const skyTick=()=>{if(document.hidden||view!=='tonight'||WX.src!=='live'||nightKey!==todayKey())return;const N=nightOf(nightKey);renderSky(N,nightVerdict(N))};setInterval(skyTick,3*60000);document.addEventListener('visibilitychange',skyTick);
 $('#nightdate').onchange=e=>{if(e.target.value){tripNow=null;nightKey=e.target.value;refresh()}};
 /* pager(): drag between neighbouring pages (type filters, sub-tabs) like turning pages. The neighbour sits just
    off-screen and moves 1:1 with the finger; a release past a third of the width or a flick carries on and settles,
@@ -4545,7 +4604,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v94';
+const APPV='anp-v95';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
