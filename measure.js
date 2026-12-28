@@ -142,5 +142,5 @@ function vary(buf, refs, bright, L) {
   return out; }
 root.Measure = { parse, measure, vary };
 // in the app this file runs as a background worker, so measuring never holds up the screen
-if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) root.onmessage = e => { const { id, buf, refs, bright, t, vars } = e.data; let m = null; try { m = vars ? vary(buf, refs, bright, vars) : measure(buf, refs, bright, t); } catch (x) { } postMessage({ id, m }); };
+if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) root.onmessage = e => { const { id, buf, refs, bright, t, vars } = e.data; let m = null, v = null; try { m = measure(buf, refs, bright, t); } catch (x) { } if (vars) try { v = vary(buf, refs, bright, vars); delete v.cut; } catch (x) { } postMessage({ id, m, v }); };
 })(typeof window === 'undefined' ? globalThis : window);

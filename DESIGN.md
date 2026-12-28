@@ -120,3 +120,15 @@ Rows of controls span the full content width and line up with the cards above an
 - Raw brightness must never be compared between nights: the camera's gain changes. Sky glow is measured against stars of known brightness in the same picture, and not at all through the duo-band filter.
 - Measurements are stored with the photo (`p.m`) and sync by themselves. They don't count as an edit.
 - New Dwarf sessions are measured on their own. Older ones wait until asked, because each original is about 11 MB.
+
+## Stars that change brightness
+
+- A tab of its own in camera mode. Five stars at most, in the order of the evening, and at most two of a kind.
+- The card is the light curve; the star's own page opens with the picture of what happens there, moving in step with the curve.
+- A clock time for an eclipse only when the catalogue's timing is recent (after 1995). Older timings give the period, never a time or a dot on the line.
+- Never suggest a star the camera would burn out, and never a time that has passed.
+- Settings are always one set of three numbers: exposure, gain, frames.
+- Measuring happens by itself when a Dwarf session arrives. Nothing to set up and nothing to press.
+- Honest results only: a star that is burnt out, too faint or crowded by a neighbour gets one plain line saying so, with the fix. Unsteady measurements are shown but stay out of the report.
+- The AAVSO report uses their extended format: plain green (TG), not transformed, against their own comparison stars with a check star. The observer code is asked for once, only when a report is made.
+- Measurements are stored with the photo (`p.vs`) and sync by themselves, like the session score.

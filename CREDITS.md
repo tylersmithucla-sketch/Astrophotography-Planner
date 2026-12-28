@@ -17,6 +17,8 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Eyepiece view stars (`eye-stars.bin`): 80,627 stars to magnitude 13.75 around the app's targets, positions, brightness and colour from Gaia (ESA/Gaia/DPAC) and Hipparcos (ESA), taken from Stellarium's star catalogues (stellarium.org).
 - Eyepiece view glows (`eye-glow.webp`): surface brightness of 143 targets, measured from DSS2 blue plates (STScI, AAO/ROE, UKSTU) with bright centres from SDSS DR9 and Pan-STARRS1, through the CDS hips2fits service.
 - What the eye can see (`eye.js`): faintest star from Crumey 2014 (MNRAS 442, 2600); moonlit sky from Krisciunas and Schaefer 1991 (PASP 103, 1033); globular cluster sizes from the Harris catalogue. The limits for faint glows are Thule's own fit, checked against observers' reports from city skies.
+- Stars that change brightness (`vary.json`, `vary.js`): types, ranges, periods and dates from the General Catalogue of Variable Stars 5.1 (Samus et al., Sternberg Astronomical Institute), as supplied with Stellarium. Comparison stars, their V magnitudes and the chart numbers: AAVSO Variable Star Plotter (aavso.org). The drawings and the words were made for Thule.
+- How star brightness is measured (`measure.js`): checked against 11 variable stars in a published Dwarf mini night on NGC 869 by AAVSO observer KTFA, CC BY 4.0 (github.com/tepliyk/dwarf-mini-aavso). That data is not included in the app.
 - Star types, temperatures, ages and wind speeds in `learn.js`: checked in December 2026 against published papers and pages from NASA, ESA, NOIRLab and Wikipedia. The words were written for Thule.
 - Sky photos behind "What your camera catches": DSS2 colour, CDS Strasbourg hips2fits.
 - Print and framing: Prodigi (see `worker/`).
