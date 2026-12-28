@@ -14,6 +14,9 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Target pictures: DSS2 colour (STScI, AAO/ROE, UKSTU), SDSS DR9 and Pan-STARRS1, through the CDS hips2fits service (alasky.cds.unistra.fr).
 - Planet globes (`planets/`, `globe.js`): Moon, LROC WAC (NASA/GSFC/Arizona State University); Mercury, MESSENGER MDIS (NASA/JHUAPL/Carnegie Institution); Mars, Viking MDIM 2.1 (NASA/USGS); Jupiter, Cassini PIA07782 (NASA/JPL/Space Science Institute); Neptune, Voyager 2 (NASA/JPL). Maps served by CDS, then toned to natural colour. Venus, Saturn and Uranus are drawn from their known colours and ring sizes, not photographed.
 - Names, positions and sizes of Moon features (`moon.js`): IAU Gazetteer of Planetary Nomenclature (USGS, planetarynames.wr.usgs.gov), taken from Stellarium's `nomenclature.dat`. The one-line facts were written for Thule.
+- Eyepiece view stars (`eye-stars.bin`): 80,627 stars to magnitude 13.75 around the app's targets, positions, brightness and colour from Gaia (ESA/Gaia/DPAC) and Hipparcos (ESA), taken from Stellarium's star catalogues (stellarium.org).
+- Eyepiece view glows (`eye-glow.webp`): surface brightness of 143 targets, measured from DSS2 blue plates (STScI, AAO/ROE, UKSTU) with bright centres from SDSS DR9 and Pan-STARRS1, through the CDS hips2fits service.
+- What the eye can see (`eye.js`): faintest star from Crumey 2014 (MNRAS 442, 2600); moonlit sky from Krisciunas and Schaefer 1991 (PASP 103, 1033); globular cluster sizes from the Harris catalogue. The limits for faint glows are Thule's own fit, checked against observers' reports from city skies.
 - Star types, temperatures, ages and wind speeds in `learn.js`: checked in December 2026 against published papers and pages from NASA, ESA, NOIRLab and Wikipedia. The words were written for Thule.
 - Sky photos behind "What your camera catches": DSS2 colour, CDS Strasbourg hips2fits.
 - Print and framing: Prodigi (see `worker/`).

@@ -92,6 +92,13 @@ Rows of controls span the full content width and line up with the cards above an
 - The owner wants the physics up front (temperatures, wavelengths, processes), in short plain sentences. Wikipedia text stays folded away.
 - Check every figure. Where a target differs from its type (M1, M24, elliptical galaxies), give it its own text.
 
+## Through the eyepiece
+- Eyepiece mode opens on **Best 5**: five targets for the evening, in the order to look at them, as large cards. Each has a name, one line on what to look for, and a time. Nothing else.
+- The pictures show what the eye will see, not what a camera would. Glows are grey and as faint as they'd look from the user's own sky. Never brighten them to look nicer, and never swap in a photo.
+- If a target can't be seen, draw it that way and say "Too faint to see from your sky."
+- The five are a mix (planets, clusters, doubles, nebulae, galaxies) that changes from week to week, and only things that will really show.
+- Everything goes through `eye.js`: `Eye.judge` for how well something shows, `Eye.draw` for the picture.
+
 ## Natural colour in Studio
 
 - Natural is one tap, second in the row after Raw. It opens with a before-and-after line you can drag. Any other change puts the line away; the split button on the photo brings it back.
