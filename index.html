@@ -1087,7 +1087,8 @@ body.svopen{overflow:hidden}
 <script src="course-scopes.js?v=1"></script>
 <script src="course-sky.js?v=1"></script>
 <script src="course-gravity.js?v=1"></script>
-<script src="course-ui.js?v=6"></script>
+<script src="course-solar.js?v=1"></script>
+<script src="course-ui.js?v=7"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
 {
@@ -2993,6 +2994,9 @@ if(window.CourseUI)CourseUI.init({esc,photos:i=>photosFor(i),find:findTarget,nam
   moonAt:end=>{const d=wallTime(end);if(!d)return null;const o=observer(),e=A.Equator('Moon',d,o,true,true);return {d,km:e.dist*149597870.7,alt:A.Horizon(d,o,e.ra,e.dec,'normal').altitude}},time:(d,sec)=>sec?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:TZ()}).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase()):shortT(d),date:d=>d.toLocaleDateString([],{month:'short',day:'numeric',timeZone:TZ()}),
   jups:()=>PH.filter(p=>canMeasure(p)&&p.target==='Jupiter'),jup:async p=>{const src=p.orig||await ghRaw(`photos/${p.id}-original.${p.oext}`);return (await measureBuf(await src.arrayBuffer(),null,null,{jup:1})).m},
   jupAt:ms=>{const g=A.GeoVector('Jupiter',new Date(ms),true),L=Math.hypot(g.x,g.y,g.z),J=A.JupiterMoons(new Date(ms-L*499005)),u=[g.x/L,g.y/L,g.z/L],l=Math.hypot(u[0],u[1]),E=[-u[1]/l,u[0]/l,0],N=[u[1]*E[2]-u[2]*E[1],u[2]*E[0]-u[0]*E[2],u[0]*E[1]-u[1]*E[0]];return {km:L*149597870.7,m:['io','europa','ganymede','callisto'].map(k=>{const s=J[k],e=s.x*E[0]+s.y*E[1],n=s.x*N[0]+s.y*N[1]+s.z*N[2],q=Math.hypot(e,n);return [Math.sign(e)*q/L*206265,q/Math.hypot(s.x,s.y,s.z)]})}},
+  suns:()=>PH.filter(p=>canMeasure(p)&&p.target==='Sun'),sun:async p=>{const src=p.orig||await ghRaw(`photos/${p.id}-original.${p.oext}`);return (await measureBuf(await src.arrayBuffer(),null,null,{sun:1})).m},
+  sunTime:end=>+(wallTime(end)||new Date(String(end).slice(0,19)+'Z')),
+  sunAt:ms=>{const t=new Date(ms),o=observer(),D=Math.PI/180,g=A.GeoVector('Sun',t,true),L=Math.hypot(g.x,g.y,g.z),u=[g.x/L,g.y/L,g.z/L],q=Math.hypot(u[0],u[1]),E=[-u[1]/q,u[0]/q,0],N=[u[1]*E[2]-u[2]*E[1],u[2]*E[0]-u[0]*E[2],u[0]*E[1]-u[1]*E[0]],n=A.RotationAxis('Sun',t).north,k=v=>v[0]*n.x+v[1]*n.y+v[2]*n.z,e=A.Equator('Sun',t,o,true,true),h=(A.SiderealTime(t)+o.longitude/15-e.ra)*15*D;return {km:L*149597870.7,P:Math.atan2(k(E),k(N))/D,B:-Math.asin(k(u))/D,par:Math.atan2(Math.sin(h),Math.tan(o.latitude*D)*Math.cos(e.dec*D)-Math.sin(e.dec*D)*Math.cos(h))/D}},
   homeOff:end=>{const d=wallTime(end),b=Date.parse(end.slice(0,19)+'Z');return d?Math.round((d-b)/36e5):0},lat:()=>observer().latitude,
   noon:()=>{const o=observer(),h=A.SearchHourAngle('Sun',o,0,new Date(Date.now()-20*6e4)),d=h.time.date,e=A.Equator('Sun',h.time,o,true,true);return {d,today:dkey(d)===dkey(new Date()),dec:e.dec,alt:h.hor.altitude,north:h.hor.azimuth<90||h.hor.azimuth>270,lat:o.latitude}}});
 function route(){if(document.body.classList.contains('open'))closeDetail();let h=location.hash.slice(1);
@@ -5101,7 +5105,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v112';
+const APPV='anp-v113';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
