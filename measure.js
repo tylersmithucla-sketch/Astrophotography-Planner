@@ -140,7 +140,33 @@ function vary(buf, refs, bright, L) {
   // a small picture around the first star, for the finder: 240 x 150 pixels, stretched
   const s0 = out.stars[0]; if (s0) { const W = 240, Hh = 150, x0 = Math.round(Math.max(0, Math.min(w - W * 2, s0.x - W))), y0 = Math.round(Math.max(0, Math.min(h - Hh * 2, s0.y - Hh))), sky = med(G.L), sg = grain(df), px = new Uint8Array(W * Hh); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = (y0 + y * 2) * w + x0 + x * 2, v = (Math.max(g[i], g[i + 1], g[i + w], g[i + w + 1]) - at(G, w, h, x0 + x * 2, y0 + y * 2)) / sg - 2; px[y * W + x] = Math.max(0, Math.min(255, 62 * Math.asinh(Math.max(0, v) / 6))); } out.cut = { x: x0, y: y0, w: W, h: Hh, k: 2, px }; }
   return out; }
-root.Measure = { parse, measure, vary };
+/* ---------- star colours, for the Learn projects. The camera's blue and red become B-V using stars in the same picture whose colours are known.
+   col: colour-stars.bin (ra, dec, magnitude, B-V; 8 bytes each, sorted by dec). hot: [[name, ra, de], ...] stars to look for.
+   mem: a cluster's stars from Gaia, [ra*1e4, de*1e4, G*100, (BP-RP)*100, ...] */
+const SLOPE = .83, SLOPEG = .66, BURNT = 50000; // SLOPE: camera colour against B-V, from 60 left-out tests on Dwarf mini stacks; SLOPEG: the same against Gaia's BP-RP
+function colStars(ab, ra, de, rad) { const u = new Uint8Array(ab), n = u.length >> 3, dc = i => (u[i * 8 + 3] | u[i * 8 + 4] << 8 | u[i * 8 + 5] << 16) / 16777215 * 180 - 90, c = Math.cos(de * R), o = []; let a = 0, b = n; while (a < b) { const m = (a + b) >> 1; if (dc(m) < de - rad) a = m + 1; else b = m; }
+  for (let i = a; i < n; i++) { const d = dc(i); if (d > de + rad) break; const r = (u[i * 8] | u[i * 8 + 1] << 8 | u[i * 8 + 2] << 16) / 16777215 * 360, dx = ((r - ra + 540) % 360 - 180) * c; if (dx * dx + (d - de) ** 2 < rad * rad) o.push({ ra: r, de: d, v: 6 + u[i * 8 + 6] / 50, bv: (u[i * 8 + 7] << 24 >> 24) / 60 }); } return o; }
+function colours(buf, refs, bright, col, hot, mem) {
+  const f = parse(buf); if (!f) return { why: 'file' }; const { H, w, h } = f; if (+H.RESTACK) return { why: 'restack' }; if (/duo|dual/i.test(H.FILTER || '')) return { why: 'duo' };
+  const P = [0, 1, 2].map(f.plane), g = P[1], scale = 206.265 * (+H.XPIXSZ || 0) / (+H.FOCALLEN || Infinity), a0 = H.CRVAL1 != null ? H.CRVAL1 : +H.RA, d0 = H.CRVAL2 != null ? H.CRVAL2 : +H.DEC; if (!scale || !isFinite(a0) || !isFinite(d0)) return { why: 'where' };
+  const G = P.map(p => grid(p, w, h, 32)), df = []; for (let y = Math.round(h * .1); y < h * .9; y += 2) for (let x = Math.round(w * .1); x < w * .9; x += 2) df.push(Math.abs(g[y * w + x] - g[y * w + x + 1])); const nz = grain(df);
+  const S = stars(g, w, h, G[1], nz); let map = fromHeader(H); if (!map) { const b = solve(S, refStars(refs, a0, d0, 2.6).concat(brightStars(bright, a0, d0, 2.6)), a0, d0, scale, w, h); if (b) map = asMap(b, a0, d0, scale); } if (!map) return { why: 'map' };
+  const fw = S.filter(s => s.fw && s.peak < 40000).map(s => s.fw), r = Math.max(4, Math.min(8, 1.7 * (fw.length ? med(fw) : 2.8)));
+  for (const s of S) { const m = P.map(p => aper(p, w, h, s.x, s.y, r)); if (m.some(z => !z || z.F <= 0)) continue; s.burnt = Math.max(...m.map(z => z.pk)) > BURNT; s.e = 1.0857 * Math.hypot(m[0].e / m[0].F, m[2].e / m[2].F); s.c = -2.5 * Math.log10(m[2].F / m[0].F); s.g = -2.5 * Math.log10(m[1].F); }
+  // two stars in one circle spoil both colours
+  for (const s of S) for (const o of S) if (o !== s && Math.abs(o.x - s.x) < r * 2 && Math.hypot(o.x - s.x, o.y - s.y) < r * 1.8 && o.F > .1 * s.F) s.pair = true;
+  const at2 = (ra, de, d1) => { const q = map.px(ra, de); if (!q || !(q[0] > 20 && q[1] > 20 && q[0] < w - 20 && q[1] < h - 20)) return null; let b = null, bd = d1 || 6; for (const s of S) { const d = Math.hypot(s.x - q[0], s.y - q[1]); if (d < bd) { bd = d; b = s; } } return b; };
+  const good = s => s.c != null && !s.burnt && !s.pair && s.e < .06, out = { v: 1, w, h, tot: +H.EXPTIME || 0 };
+  const K = colStars(col, a0, d0, 2.6), Z = []; for (const k of K) { const s = at2(k.ra, k.de); if (!s) continue; s.v = k.v; s.bv = k.bv; if (good(s) && k.bv > -.3 && k.bv < 1.8) Z.push(s.c - SLOPE * k.bv); }
+  if (Z.length > 2) { const z = med(Z), sd = 1.4826 * med(Z.map(v => Math.abs(v - z))); out.z = r2(z); out.nk = Z.length; out.sd = r2(sd / SLOPE); out.stars = S.filter(s => good(s) && (s.c - z) / SLOPE > -.5 && (s.c - z) / SLOPE < 2.2).map(s => ({ x: Math.round(s.x), y: Math.round(s.y), bv: r2((s.c - z) / SLOPE), e: r2(s.e / SLOPE), k: s.bv, v: s.v }));
+    out.hot = (hot || []).map(q => { const s = at2(q[1], q[2]); return s && good(s) ? { n: q[0], x: Math.round(s.x), y: Math.round(s.y), bv: r2((s.c - z) / SLOPE) } : null; }).filter(Boolean); }
+  else out.why = 'known';
+  if (mem) { const M = [], all = []; for (let i = 0; i < mem.length; i += 4) { const s = at2(mem[i] / 1e4, mem[i + 1] / 1e4, 5); if (!s || s.c == null) continue; const o = { x: Math.round(s.x), y: Math.round(s.y), G: mem[i + 2] / 100, C: mem[i + 3] / 100, b: s.burnt, s }; all.push(o); if (!s.burnt && !s.pair && s.e < .1) M.push(o); }
+    if (M.length > 9) { const zc = med(M.map(o => o.s.c - SLOPEG * o.C)), zg = med(M.map(o => o.G - o.s.g)); out.mem = M.map(o => ({ x: o.x, y: o.y, g: r2(o.s.g + zg), c: r2((o.s.c - zc) / SLOPEG) })); out.lost = all.filter(o => o.b).length; } }
+  // the picture itself: half size, sky taken off, white balance from the known stars, faint light lifted
+  const W = w >> 1, Hh = h >> 1, px = new Uint8ClampedArray(W * Hh * 4), bal = out.z != null ? Math.pow(10, .2 * (out.z + SLOPE * .6)) : 1, gain = [1 / bal, 1, bal]; for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 4, i = y * 2 * w + x * 2; let v = P.map((p, k) => Math.max(0, ((p[i] + p[i + 1] + p[i + w] + p[i + w + 1]) / 4 - at(G[k], w, h, x * 2, y * 2)) * gain[k])); const L = (v[0] + v[1] + v[2]) / 3, q = L ? Math.asinh(L / (nz * 5)) / L / 5.2 : 0; for (let k = 0; k < 3; k++) px[o + k] = 14 + 241 * v[k] * q; px[o + 3] = 255; } out.pic = { w: W, h: Hh, px };
+  return out; }
+root.Measure = { parse, measure, vary, colours };
 // in the app this file runs as a background worker, so measuring never holds up the screen
-if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) root.onmessage = e => { const { id, buf, refs, bright, t, vars } = e.data; let m = null, v = null; try { m = measure(buf, refs, bright, t); } catch (x) { } if (vars) try { v = vary(buf, refs, bright, vars); delete v.cut; } catch (x) { } postMessage({ id, m, v }); };
+if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) root.onmessage = e => { const { id, buf, refs, bright, t, vars, col } = e.data; let m = null, v = null; if (col) { try { m = colours(buf, refs, bright, col.stars, col.hot, col.mem); } catch (x) { } return postMessage({ id, m }); } try { m = measure(buf, refs, bright, t); } catch (x) { } if (vars) try { v = vary(buf, refs, bright, vars); delete v.cut; } catch (x) { } postMessage({ id, m, v }); };
 })(typeof window === 'undefined' ? globalThis : window);
