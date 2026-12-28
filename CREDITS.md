@@ -25,6 +25,7 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - The two example pictures of the Sun in Learn (`sun-a.jpg`, `sun-b.jpg`): continuum images from 5 and 8 July 2014, courtesy of NASA/SDO and the HMI science team, made smaller and slightly blurred. Accepted spin of sunspots: Howard, Gilman & Gilman 1984.
 - Pulsing stars: the rule linking beat and brightness, and Delta Cephei's distance, from Benedict et al. 2007 (AJ 133, 1810).
 - Inside the Sun: standard solar model of Bahcall, Serenelli & Basu 2005 (ApJ 621, L85), rounded. Brightness from the Sun's middle to its edge: Cox (ed.) 2000, Allen's Astrophysical Quantities.
+- The Sun's future: Schröder & Smith 2008 (MNRAS 386, 155), smoothed between their points. How many stars of each mass: Kroupa 2001 (MNRAS 322, 231).
 - Colour to temperature: Ballesteros 2012 (EPL 97, 34008). The words, drawings and problems in the `course` files were written for Thule. Sun, Moon and planet positions: Astronomy Engine (Don Cross, MIT).
 - Discovery credits, life stories and later findings in `deep.js`: checked in December 2026 against each target's Wikipedia page (CC BY-SA 4.0), with some discovery dates from [Deep⋆Sky Corner](https://www.deepskycorner.ch). The wording is our own.
 - Sky photos behind "What your camera catches": DSS2 colour, CDS Strasbourg hips2fits.
