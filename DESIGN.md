@@ -143,3 +143,4 @@ Rows of controls span the full content width and line up with the cards above an
 - Reading is never disturbed: a sync does not redraw an open chapter, and chapters don't swipe sideways.
 - Star temperatures come from unfiltered originals only. The colour scale is set by catalogue stars in the same photo (slope 0.83 for the Dwarf Mini). Left out one at a time, 60 star measurements were typically 1.8% off (median), 90% within 10%. Photos with fewer than three known stars say so instead of guessing.
 - Exposure tips stay on Tonight.
+- On a phone, only `main` scrolls in Learn, between the two bars. The page itself stays still, because on the iPhone both bars scrolled away with it.
