@@ -1041,6 +1041,7 @@ body.svopen{overflow:hidden}
 <script src="learn.js?v=2"></script>
 <script src="light.js?v=1"></script>
 <script src="eye.js?v=1"></script>
+<script src="vary.js?v=1"></script>
 <script src="moon.js?v=1"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
@@ -2081,6 +2082,29 @@ function fiveHTML(N,r){const none=t=>`<li class="empty">${t}</li>`;if(!r)return 
   if(!eyeUp(ok=>{if(ok){if(MODE()==='visual')renderTonight()}else if(typeF==='five')$('#picks').innerHTML=none('The star charts didn’t load. Check your connection and open the app again.')}))return '<li class="pick hpick fcard"><div class="himg"></div></li>'.repeat(2);
   const L=fiveFor(N,r);return L&&L.length?L.map((x,i)=>{const nm=x.b||label(x.o).replace(/ \(.*\)/,'');return `<li class="pick hpick fcard" ${x.b?`data-planet="${x.b}"`:`data-id="${esc(x.o.id)}"`} data-f="${i}" tabindex="0" role="button" aria-label="${esc(nm)}, ${shortT(x.t)}, ${HIGH(x.altT)} in the ${DIR(x.azT)}. ${esc(seeLine(x))}"><div class="himg"><canvas width="900" height="900" aria-hidden="true"></canvas></div>${x.o&&seenFor(x.o.id)?'<span class="tag got htag">Seen</span>':''}<div class="hcap"><div><b>${esc(nm)}</b><span>${esc(seeLine(x))}</span></div><time>${shortT(x.t)}</time></div></li>`}).join(''):none('Nothing worth the telescope is well placed this night.')}
 function paintFive(root,r){const L=FIVE.v;if(!L||!window.Eye||!Eye.ready())return;root.querySelectorAll('[data-f]').forEach(li=>{const x=L[+li.dataset.f],c=li.querySelector('canvas'),put=()=>{if(c.isConnected)c.getContext('2d').drawImage(x.cv,0,0)};if(!x)return;if(x.cv&&x.ok)return put();x.cv=x.cv||Object.assign(document.createElement('canvas'),{width:900,height:900});paintEye(x.cv,x,r,()=>{x.ok=1;put()})})}
+/* ---------- stars that change brightness: which to measure tonight. vary.js knows the stars ---------- */
+const VFAME={Mira:20,'RR Lyr':18,'T CrB':22,'SS Cyg':18,'R Leo':14,'Chi Cygni':14,'U Cep':16,'R CrB':16,'U Gem':12,'W UMa':12,'SZ Lyn':12,'RW Tau':12,'R Cyg':8,'Z And':8,'U Ori':8,'R Sct':10,'TV Cas':8,'S Cnc':10,'AG Dra':6,'EG And':4,'CY Aqr':10,'DY Peg':8,'U Mon':6,'SV Vul':8,'X Cyg':8,'RS Oph':12,'V CrB':6};
+let VARY={k:'',v:null};
+function varyFor(N){if(!window.Vary||!Vary.ready())return null;const k=[N.key,P.loc.lat,P.loc.lon,P.prefs.minAlt,P.horizon?JSON.stringify(P.horizon).length:0,CAPS.length].join('|');if(VARY.k===k)return VARY.v;
+  const dk=N.samples.filter(s=>s.dark),lat=+P.loc.lat,min=Math.max(28,+P.prefs.minAlt||30),mk=hzMask(),L=[];if(dk.length<4)return VARY.v=null;
+  for(const s of Vary.all()){const W=dk.map(q=>{const a=altOf(s.ra/15,s.de,q.lst,lat);return {d:q.d,a,ok:a>=min&&(!mk||a>=hzAt(mk,azOf(s.ra/15,s.de,q.lst,lat)))}}),up=W.filter(q=>q.ok);if(up.length<4)continue;
+    const first=up[0].d,last=up[up.length-1].d,top=up.reduce((a,q)=>q.a>a.a?q:a),hrs=up.length/6,x={s,first,last,hrs,alt:top.a,t:top.d,up,w:VFAME[s.id]||0};
+    const eve=up.find(q=>q.a>=top.a*.85)||top;x.t=s.kind==='pulse'&&s.P<1||s.kind==='eclipse'?top.d:eve.d;
+    if(s.kind==='eclipse'&&s.timed&&s.P>.8){let b=null;for(const q of up){const m=Vary.magAt(s,Vary.jd(q.d));if(!b||m>b.m)b={m,d:q.d}}const f=(b.m-s.hi)/(s.lo-s.hi);x.dip=f>.35?b:null;x.full=f>.9;if(x.dip){x.t=b.d;x.w+=60+30*f}else x.w-=30}
+    else if(s.kind==='eclipse')x.w+=s.P<.8?22:-14;
+    else if(s.kind==='pulse')x.w+=s.P<.3?30:s.P<.8?20:8;
+    else if(s.kind==='giant'){x.w+=16;if(s.timed){x.now=Vary.magAt(s,Vary.jd(x.t));const f=(x.now-s.hi)/(s.lo-s.hi);x.w+=f<.3?16:f>.75?-14:4}}
+    else x.w+=18;
+    x.w+=Math.min(12,(top.a-28)/4)+dayMix(s.id,N.key)*14;L.push(x)}
+  L.sort((a,b)=>b.w-a.w);const out=[],g={};for(const x of L){const c=x.s.kind==='soot'?'burst':x.s.kind;if((g[c]||0)>=2)continue;g[c]=(g[c]||0)+1;out.push(x);if(out.length===5)break}
+  out.sort((a,b)=>a.t-b.t);VARY={k,v:out};return out}
+const vTimes=x=>{const n=Vary.times(x);return n<1.35?'a quarter':n<1.75?'half':n<2.6?'':n<10?`${Math.round(n)} times`:`${(+n.toPrecision(n<100?1:2)).toLocaleString()} times`};
+const vEvery=P=>P<.8?(P*24<2.2?`every ${Math.round(P*1440/5)*5} minutes`:`every ${Math.round(P*24)} hours`):P<14?`every ${Math.round(P*10)/10} days`:P<60?`every ${Math.round(P)} days`:`over ${Math.round(P/30.4)} months`;
+function varyLine(x){const s=x.s,r=Vary.times(s.lo-s.hi);if(x.dip)return `${x.full?'Fades to':'Dims towards'} ${r>8?'a '+({9:'ninth',10:'tenth'}[Math.round(r)]||Math.round(r)+'th'):r>5.4?'a sixth':r>3.4?'a quarter':r>2.4?'a third':'half'} of its light tonight.`;
+  if(s.id==='T CrB')return 'Last exploded in 1946. It could go again any night.';if(s.id==='RS Oph')return 'Explodes every 20 years or so, and glows for months.';if(s.kind==='soot')return 'Can vanish behind its own soot within weeks.';if(/^UG/.test(s.t))return `Flares up without warning, about every ${s.P>40?Math.round(s.P/7)+' weeks':Math.round(s.P)+' days'}.`;if(s.kind==='burst')return 'A white dwarf feeding on a red giant.';
+  if(s.kind==='giant'){if(x.now!=null){const f=(x.now-s.hi)/(s.lo-s.hi),up=Vary.magAt(s,Vary.jd(x.t)+8)<x.now;return f<.15?'A dying red giant, near its brightest.':f>.85?'A dying red giant, near its faintest.':up?'A dying red giant, getting brighter.':'A dying red giant, fading.'}return `A dying red giant that swells and shrinks ${vEvery(s.P)}.`}
+  if(s.kind==='eclipse')return s.P<.8?`Two touching stars that circle each other ${vEvery(s.P)}.`:`Two stars that hide each other ${vEvery(s.P)}.`;
+  const q=vTimes(s.lo-s.hi);return q?/^\d/.test(q)?`Brightens ${q} over ${vEvery(s.P)}.`:`Brightens by ${q} ${vEvery(s.P)}.`:`Doubles in brightness ${vEvery(s.P)}.`}
 async function openPlanet(b){let p=PLAN.find(x=>x.b===b);if(!p)return;if(!p.best){const d=new Date(),h=hz(b,d,observer()),ill=A.Illumination(b,d);p={...p,best:{...h,d},win:'Not well placed in darkness tonight',where:h.alt>0?`Now ${HIGH(h.alt)} in the ${DIR(h.az)}`:'Below the horizon now',mag:ill.mag,phase:ill.phase_fraction}}
   const P0=PLANET[b],vis=MODE()==='visual';
   const dkm=p.best.dist*149597870.7,lt=p.best.dist*499/60,size=P0.km/12742;
