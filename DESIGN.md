@@ -135,13 +135,16 @@ Rows of controls span the full content width and line up with the cards above an
 - Measurements are stored with the photo (`p.vs`) and sync by themselves, like the session score.
 
 ## Learn
-- The fifth tab. It opens on a cover made from the owner's own nebula photo, one button (Start, Continue or Read again), the chapters, then the projects.
+- The fifth tab. It opens on a row of covers, one for each journey, each made from the owner's own photo with one button (Start, Continue or Read again). The next cover peeks in from the side. Swiping changes the chapters and projects below. It opens on the journey last read.
 - A journey appears only once every chapter and project in it is finished. No streaks, points, badges, quizzes or video.
-- Text lives in `course.js`, screens and things to play with in `course-ui.js`. Each chapter: something to play with first, then short paragraphs with real equations, worked examples, problems with folded answers, and a folded Go deeper. First-year college level, plain words.
+- Text lives in `course.js` (Light and colour) and `course-scopes.js` (How telescopes work), screens and things to play with in `course-ui.js`. Each chapter: something to play with first, then short paragraphs with real equations, worked examples, problems with folded answers, and a folded Go deeper. First-year college level, plain words.
 - Never state an equation as a bare fact. Straight after it, say in plain words why it has that shape: the powers, the squares, the odd constants (`why()` in `course.js`). This stays in the main text, not folded.
 - Equations are MathML, so they work offline and follow the text colour. Every number in a worked example has to come out when you do the sum.
 - Pictures are the owner's own photo when there is one, else the sky survey, and always say which. A made-up picture says Simulated.
 - Reading is never disturbed: a sync does not redraw an open chapter, and chapters don't swipe sideways.
 - Star temperatures come from unfiltered originals only. The colour scale is set by catalogue stars in the same photo (slope 0.83 for the Dwarf Mini). Left out one at a time, 60 star measurements were typically 1.8% off (median), 90% within 10%. Photos with fewer than three known stars say so instead of guessing.
+- Focal length is measured from catalogue stars more than 500 pixels apart. On 21 real originals it came out between 150.05 and 150.33 mm.
+- A drawing that exaggerates something says so.
+- The Moon and Jupiter are drawn from their maps in natural colour, at their true size in the view.
 - Exposure tips stay on Tonight.
 - On a phone, only `main` scrolls in Learn, between the two bars. The page itself stays still, because on the iPhone both bars scrolled away with it.
