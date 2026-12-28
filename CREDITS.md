@@ -32,6 +32,9 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Planets of other stars (`worlds.json`): [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/open_exoplanet_catalogue) (MIT licence, Hanno Rein and contributors), December 2026, shortened; estimated masses and sizes, and anything over 13 Jupiters, left out.
 - 51 Pegasi speeds: Lick Observatory, Butler et al. 2006 (ApJ 646, 505). HAT-P-7 light: NASA Kepler, quarter 2, from the Mikulski Archive for Space Telescopes.
 - Water zone: Kopparapu et al. 2013 (ApJ 765, 131), rounded.
+- Rotation curves of galaxies (`galaxies.json`): SPARC, Lelli, McGaugh & Schombert 2016 (AJ 152, 157).
+- Places and distances of globular clusters (`galaxies.json`): Baumgardt & Vasiliev 2021 (MNRAS 505, 5957), by way of [galpy](https://github.com/jobovy/galpy) (BSD licence, Jo Bovy).
+- Stars around the centre of the Milky Way: Gillessen et al. 2017 (ApJ 837, 30). Its dark halo: McMillan 2017 (MNRAS 465, 76), rounded.
 - Colour to temperature: Ballesteros 2012 (EPL 97, 34008). The words, drawings and problems in the `course` files were written for Thule. Sun, Moon and planet positions: Astronomy Engine (Don Cross, MIT).
 - Discovery credits, life stories and later findings in `deep.js`: checked in December 2026 against each target's Wikipedia page (CC BY-SA 4.0), with some discovery dates from [Deep⋆Sky Corner](https://www.deepskycorner.ch). The wording is our own.
 - Sky photos behind "What your camera catches": DSS2 colour, CDS Strasbourg hips2fits.
