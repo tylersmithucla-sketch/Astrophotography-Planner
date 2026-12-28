@@ -29,6 +29,9 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - The first gravitational-wave signal (GW150914): data from the Gravitational Wave Open Science Center, gwosc.org, a service of LIGO, Virgo and KAGRA (CC BY 4.0), whitened, filtered and added for this app.
 - Survey pictures in How stars end: Pan-STARRS1, Zwicky Transient Facility and the Digitized Sky Survey, served by CDS, Strasbourg.
 - Burning stages of a heavy star: Woosley, Heger & Weaver 2002 (Rev. Mod. Phys. 74, 1015).
+- Planets of other stars (`worlds.json`): [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/open_exoplanet_catalogue) (MIT licence, Hanno Rein and contributors), December 2026, shortened; estimated masses and sizes, and anything over 13 Jupiters, left out.
+- 51 Pegasi speeds: Lick Observatory, Butler et al. 2006 (ApJ 646, 505). HAT-P-7 light: NASA Kepler, quarter 2, from the Mikulski Archive for Space Telescopes.
+- Water zone: Kopparapu et al. 2013 (ApJ 765, 131), rounded.
 - Colour to temperature: Ballesteros 2012 (EPL 97, 34008). The words, drawings and problems in the `course` files were written for Thule. Sun, Moon and planet positions: Astronomy Engine (Don Cross, MIT).
 - Discovery credits, life stories and later findings in `deep.js`: checked in December 2026 against each target's Wikipedia page (CC BY-SA 4.0), with some discovery dates from [Deep⋆Sky Corner](https://www.deepskycorner.ch). The wording is our own.
 - Sky photos behind "What your camera catches": DSS2 colour, CDS Strasbourg hips2fits.
