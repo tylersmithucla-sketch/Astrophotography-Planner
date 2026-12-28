@@ -32,6 +32,9 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Planets of other stars (`worlds.json`): [Open Exoplanet Catalogue](https://github.com/OpenExoplanetCatalogue/open_exoplanet_catalogue) (MIT licence, Hanno Rein and contributors), December 2026, shortened; estimated masses and sizes, and anything over 13 Jupiters, left out.
 - 51 Pegasi speeds: Lick Observatory, Butler et al. 2006 (ApJ 646, 505). HAT-P-7 light: NASA Kepler, quarter 2, from the Mikulski Archive for Space Telescopes.
 - Water zone: Kopparapu et al. 2013 (ApJ 765, 131), rounded.
+- Exploding stars (`universe.json`): Pantheon+, Scolnic et al. 2022 (ApJ 938, 113) and Brout et al. 2022 (ApJ 938, 110).
+- Galaxies with redshifts (`universe.json`): [OpenNGC](https://github.com/mattiaverga/OpenNGC) by Mattia Verga (CC BY-SA 4.0), shortened. The galaxy list in that file is shared under the same licence.
+- Age, make-up and temperature of the universe: Planck 2018 results VI (A&A 641, A6).
 - Rotation curves of galaxies (`galaxies.json`): SPARC, Lelli, McGaugh & Schombert 2016 (AJ 152, 157).
 - Places and distances of globular clusters (`galaxies.json`): Baumgardt & Vasiliev 2021 (MNRAS 505, 5957), by way of [galpy](https://github.com/jobovy/galpy) (BSD licence, Jo Bovy).
 - Stars around the centre of the Milky Way: Gillessen et al. 2017 (ApJ 837, 30). Its dark halo: McMillan 2017 (MNRAS 465, 76), rounded.
