@@ -767,7 +767,7 @@ body{background:linear-gradient(var(--bg) var(--toph,58px),transparent calc(var(
 @media(min-width:900px){.lcols{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}.lcar{position:sticky;top:90px;margin:0;padding:0}.lhero{height:640px}}
 .lch{line-height:1.55;font-size:17px}.lch h2{font-size:32px;margin:4px 0 10px}.lch p{margin:12px 0 0}.lch .llead{font-size:18px;color:color-mix(in srgb,var(--ink) 86%,var(--mute));margin:0}.lnum{color:var(--mute);font-size:15px;display:block}.lback{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--acc);text-decoration:none;font-size:16px}.lback::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg);margin-left:3px}
 .lch .uph3{margin-top:32px}.lh4{margin:4px 0 0;font:600 19px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em}.lch math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math",math;font-size:1.08em}
-.leq{margin:14px 0;padding:18px 10px;border-radius:18px;background:var(--surf);border:1px solid var(--line);font-size:23px;overflow-x:auto}.lst{margin:12px 0;font-size:20px;overflow-x:auto;padding:2px 0}.leq math,.lst math{margin:0 auto}
+.leq{margin:14px 0;padding:18px 10px;border-radius:18px;background:var(--surf);border:1px solid var(--line);font-size:21px;overflow-x:auto}.lst{margin:12px 0;font-size:20px;overflow-x:auto;padding:2px 0}.leq math,.lst math{margin:0 auto}
 .ldef{display:grid;grid-template-columns:max-content 1fr;gap:7px 16px;margin:14px 0 0}.ldef dd{margin:0;color:color-mix(in srgb,var(--ink) 70%,var(--mute));line-height:1.45}
 .lwhy{margin:22px 0 0;padding-left:16px;border-left:2px solid var(--acc)}.lwhy .lh4{margin:0}.lch .lwhy p{margin-top:8px}.lsee{display:inline-flex;align-items:center;min-height:44px;padding-left:18px;color:var(--acc);text-decoration:none;font-size:16px}
 .ltry{margin:8px 0 0;padding:0;list-style:none;counter-reset:q}.ltry>li{counter-increment:q;position:relative;padding:14px 0 4px 30px;border-bottom:1px solid var(--line)}.ltry>li:last-child{border:0}.ltry>li::before{content:counter(q);position:absolute;left:2px;top:14px;color:var(--mute);font-variant-numeric:tabular-nums}.ltry p:first-child{margin:0}.lch .ldeep p{margin:0 0 12px}.lmore{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
@@ -1086,7 +1086,8 @@ body.svopen{overflow:hidden}
 <script src="course.js?v=4"></script>
 <script src="course-scopes.js?v=1"></script>
 <script src="course-sky.js?v=1"></script>
-<script src="course-ui.js?v=5"></script>
+<script src="course-gravity.js?v=1"></script>
+<script src="course-ui.js?v=6"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
 {
@@ -2990,6 +2991,9 @@ if(window.CourseUI)CourseUI.init({esc,photos:i=>photosFor(i),find:findTarget,nam
   originals:()=>PH.filter(p=>canMeasure(p)&&!BODYKM[p.target]&&p.target!=='Unknown'),duo:notRaw,aperture:p=>{const r=rigById((CAPS.find(c=>c.id===p.cap)||{}).rig);return r&&!isVis(r)&&+r.ap||30},eyepieces:()=>(P.eyepieces||[]).map(e=>+e.fl).filter(Boolean),afov:f=>+((P.eyepieces||[]).find(e=>+e.fl===f)||{}).afov||50,high:(ra,de)=>{try{return A.Horizon(new Date(),observer(),ra,de,'normal').altitude}catch(e){return 0}},colours:(...a)=>colourPhoto(...a),
   moons:()=>PH.filter(p=>canMeasure(p)&&p.target==='Moon'),moon:async p=>{const src=p.orig||await ghRaw(`photos/${p.id}-original.${p.oext}`);return (await measureBuf(await src.arrayBuffer(),null,null,{moon:1})).m},
   moonAt:end=>{const d=wallTime(end);if(!d)return null;const o=observer(),e=A.Equator('Moon',d,o,true,true);return {d,km:e.dist*149597870.7,alt:A.Horizon(d,o,e.ra,e.dec,'normal').altitude}},time:(d,sec)=>sec?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:TZ()}).replace(/\s?([AaPp])\.?\s?[Mm]\.?/,(m,x)=>x.toLowerCase()):shortT(d),date:d=>d.toLocaleDateString([],{month:'short',day:'numeric',timeZone:TZ()}),
+  jups:()=>PH.filter(p=>canMeasure(p)&&p.target==='Jupiter'),jup:async p=>{const src=p.orig||await ghRaw(`photos/${p.id}-original.${p.oext}`);return (await measureBuf(await src.arrayBuffer(),null,null,{jup:1})).m},
+  jupAt:ms=>{const g=A.GeoVector('Jupiter',new Date(ms),true),L=Math.hypot(g.x,g.y,g.z),J=A.JupiterMoons(new Date(ms-L*499005)),u=[g.x/L,g.y/L,g.z/L],l=Math.hypot(u[0],u[1]),E=[-u[1]/l,u[0]/l,0],N=[u[1]*E[2]-u[2]*E[1],u[2]*E[0]-u[0]*E[2],u[0]*E[1]-u[1]*E[0]];return {km:L*149597870.7,m:['io','europa','ganymede','callisto'].map(k=>{const s=J[k],e=s.x*E[0]+s.y*E[1],n=s.x*N[0]+s.y*N[1]+s.z*N[2],q=Math.hypot(e,n);return [Math.sign(e)*q/L*206265,q/Math.hypot(s.x,s.y,s.z)]})}},
+  homeOff:end=>{const d=wallTime(end),b=Date.parse(end.slice(0,19)+'Z');return d?Math.round((d-b)/36e5):0},lat:()=>observer().latitude,
   noon:()=>{const o=observer(),h=A.SearchHourAngle('Sun',o,0,new Date(Date.now()-20*6e4)),d=h.time.date,e=A.Equator('Sun',h.time,o,true,true);return {d,today:dkey(d)===dkey(new Date()),dec:e.dec,alt:h.hor.altitude,north:h.hor.azimuth<90||h.hor.azimuth>270,lat:o.latitude}}});
 function route(){if(document.body.classList.contains('open'))closeDetail();let h=location.hash.slice(1);
   // #t=<id>: older widget links; open the main Tonight page
@@ -5097,7 +5101,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v111';
+const APPV='anp-v112';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
