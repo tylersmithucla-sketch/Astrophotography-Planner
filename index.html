@@ -789,6 +789,14 @@ body{background:linear-gradient(var(--bg) var(--toph,58px),transparent calc(var(
 .rpsf span{display:block;position:relative;isolation:isolate}:root.red .rpsf span::after{content:'';position:absolute;inset:0;border-radius:12px;background:#d00000;mix-blend-mode:multiply}
 .rch{display:block;width:100%;margin:4px 0 8px;overflow:visible}.rch text{fill:var(--mute);font:12px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif}.rch .ax{stroke:var(--line2)}.rch .gl{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 4}.rch .cv{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;opacity:.55}.rch circle{fill:var(--acc);stroke:var(--bg);stroke-width:2}.rch circle.on{fill:var(--ink)}
 .rall{text-align:center;padding:8px 0 12px}.rall small{display:block;color:var(--mute);font-size:13px;margin-top:8px}
+/* stars that change brightness */
+.vhero{position:relative;max-width:620px;margin:0 auto;border-radius:18px;overflow:hidden;background:#04060c;isolation:isolate}.vhero canvas{display:block;width:100%;height:auto;aspect-ratio:960/940}.vlead{max-width:620px;margin:16px auto 18px;text-align:center;font-size:19px;line-height:1.35;font-weight:600}
+.vset{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px;margin:14px 0 12px}.vset b{display:block;font:600 24px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Tight",sans-serif}.vset small{color:var(--mute);font-size:13px}
+.vbar{position:relative;height:12px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(90deg,#e9efff,#7f93c8 35%,#1b2750) border-box;margin-top:4px}.vbar i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid var(--bg);background:var(--ink)}
+.vshot{margin:14px 0 0}.vshot span{display:block;position:relative;isolation:isolate;border-radius:12px;overflow:hidden}.vshot canvas{display:block;width:100%;border-radius:12px;background:#000}.vshot figcaption{margin-top:8px;font-size:13px;color:var(--mute);line-height:1.4}
+.vlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}.vlist li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer}.vlist b{font-size:17px}.vlist small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}.vlist .vm{font-size:22px}
+.vcode{display:grid;gap:6px;font-size:15px;margin:12px 0 10px}.vcode input{text-transform:uppercase;letter-spacing:.08em}.varym #vsave{width:100%}#vnext{margin:12px 0 0;text-align:center}
+:root.red .vhero canvas,:root.red .vshot canvas{filter:grayscale(1) brightness(.8)}:root.red .vhero::after,:root.red .vshot span::after{content:"";position:absolute;inset:0;background:#d80000;mix-blend-mode:multiply;pointer-events:none}:root.red .vbar{background:linear-gradient(90deg,#d00,#200) border-box}
 /* best window bracket */
 .skyc .bw{position:absolute;bottom:0;height:3px;border-radius:2px;background:var(--sup);opacity:.9;pointer-events:none}
 .skyc .bwt{position:absolute;bottom:22px;transform:translateX(-50%);font:600 12px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;color:var(--sup);white-space:nowrap}
@@ -859,7 +867,7 @@ body.svopen{overflow:hidden}
     <div class="skyc" id="skyc"></div>
   </div>
   <div class="tpane" data-p="targets">
-    <div class="filters hscroll"><div class="seg" id="typeseg"><button data-t="five" id="fivebtn" hidden>Best 5</button><button data-t="gal">Galaxies</button><button data-t="neb">Nebulae</button><button data-t="clu">Clusters</button><button data-t="dbl" id="dblbtn" hidden>Doubles</button><button data-t="pla">Planets</button></div>
+    <div class="filters hscroll"><div class="seg" id="typeseg"><button data-t="five" id="fivebtn" hidden>Best 5</button><button data-t="gal">Galaxies</button><button data-t="neb">Nebulae</button><button data-t="clu">Clusters</button><button data-t="dbl" id="dblbtn" hidden>Doubles</button><button data-t="pla">Planets</button><button data-t="var" id="varbtn">Stars</button></div>
     </div>
     <ol class="picks" id="picks"></ol>
     <ul class="list" id="planets" hidden></ul>
@@ -1041,6 +1049,7 @@ body.svopen{overflow:hidden}
 <script src="learn.js?v=2"></script>
 <script src="light.js?v=1"></script>
 <script src="eye.js?v=1"></script>
+<script src="vary.js?v=1"></script>
 <script src="moon.js?v=1"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
@@ -1899,7 +1908,7 @@ function evalAll(N,r){return CAT.map(o=>evalT(o,N,r))}
 function keepE(e){const v=MODE()==='visual';return (v||e.o.type!=='DS')&&!(P.prefs.hideCap&&(v?seenFor(e.o.id):intFor(e.o.id)>0))}
 let PICKS_HTML=null;
 function filtered(list){return list.filter(e=>e.score>0&&(typeF==='all'||(GROUP[typeF]||[]).includes(e.o.type))&&keepE(e))}
-function syncMode(){const v=MODE()==='visual';document.querySelectorAll('#modeseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE()));$('#dblbtn').hidden=$('#fivebtn').hidden=!v;$('#typeseg').classList.toggle('six',v);if(!v&&(typeF==='dbl'||typeF==='five'))typeF=null;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF));$('#hidecaplbl').textContent=v?'Hide observed':'Hide captured'}
+function syncMode(){const v=MODE()==='visual';document.querySelectorAll('#modeseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE()));$('#dblbtn').hidden=$('#fivebtn').hidden=!v;$('#varbtn').hidden=v;$('#typeseg').classList.toggle('six',v);if(v?typeF==='var':typeF==='dbl'||typeF==='five')typeF=null;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF));$('#hidecaplbl').textContent=v?'Hide observed':'Hide captured'}
 /* ---------- planets: photos, plain-language timing, and an info page each ---------- */
 const PLANET={
  Moon:{wiki:['Moon'],km:3474,see:'Craters and mountains along the line between light and shadow',eye:'Any eyepiece; best when not full, along the shadow line'},
@@ -2081,6 +2090,95 @@ function fiveHTML(N,r){const none=t=>`<li class="empty">${t}</li>`;if(!r)return 
   if(!eyeUp(ok=>{if(ok){if(MODE()==='visual')renderTonight()}else if(typeF==='five')$('#picks').innerHTML=none('The star charts didn’t load. Check your connection and open the app again.')}))return '<li class="pick hpick fcard"><div class="himg"></div></li>'.repeat(2);
   const L=fiveFor(N,r);return L&&L.length?L.map((x,i)=>{const nm=x.b||label(x.o).replace(/ \(.*\)/,'');return `<li class="pick hpick fcard" ${x.b?`data-planet="${x.b}"`:`data-id="${esc(x.o.id)}"`} data-f="${i}" tabindex="0" role="button" aria-label="${esc(nm)}, ${shortT(x.t)}, ${HIGH(x.altT)} in the ${DIR(x.azT)}. ${esc(seeLine(x))}"><div class="himg"><canvas width="900" height="900" aria-hidden="true"></canvas></div>${x.o&&seenFor(x.o.id)?'<span class="tag got htag">Seen</span>':''}<div class="hcap"><div><b>${esc(nm)}</b><span>${esc(seeLine(x))}</span></div><time>${shortT(x.t)}</time></div></li>`}).join(''):none('Nothing worth the telescope is well placed this night.')}
 function paintFive(root,r){const L=FIVE.v;if(!L||!window.Eye||!Eye.ready())return;root.querySelectorAll('[data-f]').forEach(li=>{const x=L[+li.dataset.f],c=li.querySelector('canvas'),put=()=>{if(c.isConnected)c.getContext('2d').drawImage(x.cv,0,0)};if(!x)return;if(x.cv&&x.ok)return put();x.cv=x.cv||Object.assign(document.createElement('canvas'),{width:900,height:900});paintEye(x.cv,x,r,()=>{x.ok=1;put()})})}
+/* ---------- stars that change brightness: which to measure tonight. vary.js knows the stars, measure.js reads the photos ---------- */
+const VFAME={Mira:20,'RR Lyr':18,'T CrB':22,'SS Cyg':18,'R Leo':14,'Chi Cygni':14,'U Cep':16,'R CrB':16,'U Gem':12,'W UMa':12,'SZ Lyn':12,'RW Tau':12,'R Cyg':8,'Z And':8,'U Ori':8,'R Sct':10,'TV Cas':8,'S Cnc':10,'AG Dra':6,'EG And':4,'CY Aqr':10,'DY Peg':8,'U Mon':6,'SV Vul':8,'X Cyg':8,'RS Oph':12,'V CrB':6};
+let VARY={k:'',v:null};
+const round10=d=>new Date(Math.round(d/6e5)*6e5);
+// loaded quietly after the app opens, so a swipe to Stars never has to wait for it
+setTimeout(()=>{if(window.Vary)Vary.load()},900);
+function varUp(cb){if(!window.Vary)return false;if(Vary.ready())return true;Vary.load().then(cb);return false}
+// how one star does on one night: when it's up, the moment to shoot, and settings that won't burn it out
+function varyAt(s,N){const lat=+P.loc.lat,min=Math.max(28,+P.prefs.minAlt||30),mk=hzMask(),now=N.key===todayKey()?Date.now():0;
+  const up=N.samples.filter(q=>q.dark&&q.d>now).map(q=>({d:q.d,a:altOf(s.ra/15,s.de,q.lst,lat),q})).filter(q=>q.a>=min&&(!mk||q.a>=hzAt(mk,azOf(s.ra/15,s.de,q.q.lst,lat))));if(up.length<3)return null;
+  const top=up.reduce((a,q)=>q.a>a.a?q:a),x={s,alt:top.a};let at=(s.kind==='pulse'&&s.P<1||s.kind==='eclipse'?top:up.find(q=>q.a>=top.a*.85)||top).d;
+  if(s.timed){if(s.kind==='eclipse'&&s.P>.8){let b=null;for(const q of up){const m=Vary.magAt(s,Vary.jd(q.d));if(!b||m>b.m)b={m,d:q.d}}const f=(b.m-s.hi)/(s.lo-s.hi);if(f>.35){const c=Vary.mid(s,b.d);x.dip=b;x.full=f>.9;at=Math.abs(c-b.d)<18e5&&c>=up[0].d&&c<=up[up.length-1].d?c:b.d}}
+    else if(s.kind==='giant')x.now=Vary.magAt(s,Vary.jd(at))}
+  x.t=new Date(Math.max(round10(at),Math.ceil(now/6e5)*6e5));const q=up.reduce((a,b)=>Math.abs(b.d-at)<Math.abs(a.d-at)?b:a);x.at=q.a;x.az=azOf(s.ra/15,s.de,q.q.lst,lat);x.set=Vary.settings(s,x.now);return x}
+function varyFor(N){if(!window.Vary||!Vary.ready())return null;const now=N.key===todayKey()?Math.floor(Date.now()/6e5):0,k=[N.key,now,P.loc.lat,P.loc.lon,P.prefs.minAlt,P.horizon?P.horizon.at:0].join('|');if(VARY.k===k)return VARY.v;
+  const L=[];for(const s of Vary.all()){const x=varyAt(s,N);if(!x||!x.set)continue;let w=VFAME[s.id]||0;
+    if(s.kind==='eclipse')w+=s.P<.8?22:x.dip?x.full?90:70:s.timed?-30:-14;else if(s.kind==='pulse')w+=s.P<.3?30:s.P<.8?20:8;else if(s.kind==='giant'){w+=16;if(x.now!=null){const f=(x.now-s.hi)/(s.lo-s.hi);w+=f<.35?16:f>.75?-14:4}}else w+=18;
+    if(N.ill>.5&&N.mra!=null&&sep(s.ra/15,s.de,N.mra,N.mdec)<18)w-=25;
+    x.w=w+Math.min(12,(x.alt-28)/4)+dayMix(s.id,N.key)*14;L.push(x)}
+  L.sort((a,b)=>b.w-a.w);const out=[],g={};for(const x of L){const c=x.s.kind==='soot'?'burst':x.s.kind;if((g[c]||0)>=2)continue;g[c]=(g[c]||0)+1;out.push(x);if(out.length===5)break}
+  out.sort((a,b)=>a.t-b.t);VARY={k,v:out};return out}
+const vFrac=r=>r>40?'almost none':r>12?`a ${Math.round(r)}th`:r>8.5?'a '+(Math.round(r)===9?'ninth':Math.round(r)===10?'tenth':Math.round(r)+'th'):r>5.4?'a sixth':r>3.4?'a quarter':r>2.4?'a third':'half';
+const vTimes=m=>{const n=Vary.times(m);return n<1.35?'a quarter':n<1.75?'half':n<2.5?'':n<3?'nearly 3 times':`${Math.round(n)} times`};
+const vEvery=p=>p<.1?`every ${Math.round(p*1440/5)*5} minutes`:p<.8?`every ${Math.round(p*24)} hours`:p<14?`every ${Math.round(p*10)/10} days`:p<60?`every ${Math.round(p)} days`:`over ${Math.round(p/30.4)} months`;
+function varyLine(x){const s=x.s;if(x.dip)return `${x.full?'Fades to':'Dims towards'} ${vFrac(Vary.times(s.lo-s.hi))} of its light tonight.`;
+  if(s.id==='T CrB')return 'Last exploded in 1946. It could go again any night.';if(s.id==='RS Oph')return 'Exploded in 1985, 2006 and 2021.';if(s.id==='R CrB')return 'Vanished behind its own soot for years from 2007.';if(/^UG/.test(s.t))return `Flares up without warning, about every ${s.P>40?Math.round(s.P/7)+' weeks':Math.round(s.P)+' days'}.`;if(s.kind==='burst')return 'A small hot star feeding on a red giant.';
+  if(s.kind==='giant'){if(x.now!=null){const f=(x.now-s.hi)/(s.lo-s.hi),up=Vary.magAt(s,Vary.jd(x.t)+8)<x.now;return f<.24?'A dying red giant, near its brightest.':f>.82?'A dying red giant, near its faintest.':up?'A dying red giant, getting brighter.':'A dying red giant, fading.'}return `A dying red giant that pulses ${vEvery(s.P)}.`}
+  if(s.kind==='eclipse')return s.P<.8?`Two touching stars, circling ${vEvery(s.P)}.`:`Two stars that hide each other ${vEvery(s.P)}.`;
+  const q=vTimes(s.lo-s.hi);return q?/times/.test(q)?`Gets ${q} brighter ${vEvery(s.P)}.`:`Brightens by ${q} ${vEvery(s.P)}.`:`Doubles in brightness ${vEvery(s.P)}.`}
+/* ---------- your own measurements ---------- */
+// the Dwarf writes the end of the session in local time. The middle of the session is what counts
+function wallTime(t){const g=Date.parse(String(t||'').slice(0,19)+'Z');if(!isFinite(g))return null;const off=d=>{const p=parts(d);return Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute)-Math.floor(d/6e4)*6e4};const a=g-off(new Date(g));return new Date(g-off(new Date(a)))}
+function varyTime(p){const v=p.vs,e=v&&wallTime(v.end);if(!e)return null;const c=CAPS.find(x=>x.id===p.cap),b=c&&/T\d\d:\d\d/.test(c.start||'')?wallTime(c.start.length<19?c.start+':00':c.start):null;return b&&e>b&&e-b>=(v.tot||0)*900&&e-b<(v.tot||0)*3e3+18e5?new Date((+e+ +b)/2):new Date(e-(v.tot||0)*500)}
+const vsOk=p=>!!(p&&p.vs&&p.vs.v===1&&!(p.vs.o&&p.osha&&p.vs.o!==p.osha));
+// good enough to send: a small error, a check star that comes out right, no close neighbour mixed in
+const vGood=q=>q.mag!=null&&!q.why&&q.err<=.12&&!q.near&&!!q.k&&Math.abs(q.k[3]-q.k[2])<=Math.max(.1,2.5*q.err);
+function varyObs(id){if(!window.Vary||!Vary.ready())return [];const L=[];for(const p of PH){if(!vsOk(p))continue;for(const q of p.vs.S||[]){if(q.mag==null||q.why||id&&q.id!==id)continue;const s=Vary.find(q.id),t=varyTime(p);if(s&&t)L.push({p,q,s,t,j:Vary.jd(t),mag:q.mag,err:q.err,good:vGood(q),sent:p.vs.sent||0})}}return L.sort((a,b)=>a.j-b.j)}
+function varyKeep(p,v,o){if(!v)return;const S=(v.stars||[]).slice(),mine=Vary.find(p.target);if(!S.length&&!(mine&&v.why)){delete p.vs;return}p.vs={v:1,o,at:Date.now(),end:v.end||'',tot:v.tot||0,n:v.n||null,gain:v.gain,S,...(v.why?{why:v.why}:{})}}
+function varySay(p){if(!vsOk(p))return;const q=(p.vs.S||[]).find(vGood);if(q)toast(`${Vary.find(q.id).nm} measured: magnitude ${q.mag.toFixed(2)}`)}
+// a session pointed at one of these stars, by name or by position
+async function varyTarget(m){if(!window.Vary||!await Vary.load())return null;for(const n of [m.target,m.mainTarget]){const s=Vary.find(n);if(s)return s}
+  if(guessTarget([m.target,m.mainTarget,m.name],null)||m.ra==null||m.dec==null)return null;return Vary.all().find(s=>sep(+m.ra,+m.dec,s.ra/15,s.de)<.15)||null}
+const vMag=o=>`<p class="rbig">${o.mag.toFixed(2)} <small>magnitude, ± ${Math.max(.01,o.err).toFixed(2)}</small></p>`;
+const vWhen=t=>`${t.toLocaleDateString([],{month:'short',day:'numeric',timeZone:TZ()})}, ${shortT(t)}`;
+const vBar=o=>{const s=o.s,f=clamp((o.mag-s.hi)/(s.lo-s.hi),0,1)*100;return `<div class="vbar" role="img" aria-label="Between its brightest, ${s.hi.toFixed(1)}, and its faintest, ${s.lo.toFixed(1)}"><i style="left:${f}%"></i></div><div class="rends"><span>Brightest ${s.hi.toFixed(1)}</span><span>Faintest ${s.lo.toFixed(1)}</span></div>`};
+const VWHY={restack:'This combined photo spans more than one night, so the star can’t be measured in it.',duo:'The duo-band filter changes how bright stars look. Use the Astro filter.',map:'Thule couldn’t match the stars in this photo.',where:'This file doesn’t say where the telescope pointed.'};
+// one line per star that couldn't be measured, with the fix
+function vMiss(q){const s=Vary.find(q.id),b=s&&Vary.settings(s,q.why==='burnt'&&q.mag!=null?Math.min(q.mag,Vary.expect(s)):null);return q.why==='burnt'?`Burnt out here, so it can’t be measured.${b?` Use ${b.t} s at gain ${b.g}.`:''}`:q.why==='faint'?`Too faint to see here: dimmer than magnitude ${q.lim.toFixed(1)}.`:'Too few comparison stars in the frame. Put the star nearer the middle.'}
+function repVary(p){if(!window.Vary||!Vary.ready()||!vsOk(p))return '';const S=p.vs.S||[];if(!S.length)return p.vs.why&&VWHY[p.vs.why]?repCard('Star brightness',`<p>${VWHY[p.vs.why]}</p>`):'';
+  return S.map(q=>{const s=Vary.find(q.id);if(!s)return '';const o={q,s,mag:q.mag,err:q.err};return `<section class="rcard"><h3>${esc(s.nm)}</h3>${q.why?`<p>${vMiss(q)}</p>`:vMag(o)+vBar(o)}<button type="button" class="btn sm" data-vary="${esc(s.id)}">See the star</button></section>`}).join('')}
+/* ---------- the Stars tab ---------- */
+const vCurveOpt=(big,pts)=>({lw:big?7:5,hour:t=>{const h=parts(new Date(t)).hour%24;return h%2?'':hrLbl(t)},month:d=>d.toLocaleDateString([],{month:'short',timeZone:TZ()}),pts});
+function varyHTML(N){const none=t=>`<li class="empty">${t}</li>`;if(!varUp(ok=>{if(typeF!=='var')return;if(ok){if(view==='tonight')renderTonight()}else $('#picks').innerHTML=none('The star list didn’t load. Check your connection and open the app again.')}))return '<li class="pick hpick fcard"><div class="himg"></div></li>'.repeat(2);
+  const L=varyFor(N);return L&&L.length?L.map((x,i)=>`<li class="pick hpick fcard vcard" data-vary="${esc(x.s.id)}" data-v="${i}" tabindex="0" role="button" aria-label="${esc(x.s.nm)}, ${shortT(x.t)}. ${esc(varyLine(x))}"><div class="himg"><canvas width="960" height="600" aria-hidden="true"></canvas></div>${varyObs(x.s.id).length?'<span class="tag got htag">Measured</span>':''}<div class="hcap"><div><b>${esc(x.s.nm)}</b><span>${esc(varyLine(x))}</span></div><time>${shortT(x.t)}</time></div></li>`).join(''):none('No star on the list is well placed this night.')}
+function paintVary(root){const L=VARY.v;if(!L)return;root.querySelectorAll('[data-v]').forEach(li=>{const x=L[+li.dataset.v],c=li.querySelector('canvas').getContext('2d');if(!x)return;c.fillStyle='#04060c';c.fillRect(0,0,960,600);let q=5;const R=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<60;i++){c.fillStyle=`rgba(200,215,255,${.08+.25*R()})`;c.fillRect(R()*960,R()*600,2,2)}Vary.curve(c,x,0,138,960,215,vCurveOpt(true,varyObs(x.s.id)))})}
+/* ---------- a star's own page ---------- */
+const vPos=s=>{const h=s.ra/15,a=Math.round(h*3600),d=Math.round(Math.abs(s.de)*3600);return {ra:`${Math.floor(a/3600)}h ${pad(Math.floor(a%3600/60))}m ${pad(a%60)}s`,de:`${s.de<0?'−':'+'}${Math.floor(d/3600)}° ${pad(Math.floor(d%3600/60))}′ ${pad(d%60)}″`}};
+const vAgain=s=>s.kind==='eclipse'||s.kind==='pulse'&&s.P<1?'Repeat it through the night to trace the curve.':s.kind==='giant'||s.kind==='pulse'?'Once a week is plenty.':`Any clear night helps, since nobody knows when it will ${s.kind==='soot'?'fade':'flare'}.`;
+function openVary(id,back){const s=Vary.find(id);if(!s)return;const N=nightOf(nightKey),x=varyAt(s,N),O=varyObs(s.id),o=O[O.length-1],pos=vPos(s),b=x&&x.set,line=varyLine(x||{s,t:N.samples[N.samples.length>>1].d}),tn=nightKey===todayKey()?'Tonight':fmtD(N.date);
+  const plan=!x?`<p>Not well placed ${tn==='Tonight'?'tonight':'this night'}.</p>`:`<p class="rbig">${shortT(x.t)} <small>${HIGH(x.at)} in the ${DIR(x.az)}</small></p>${b?`<div class="vset"><div><b>${b.t} s</b><small>Exposure</small></div><div><b>${b.g}</b><small>Gain</small></div><div><b>${b.n}</b><small>Frames</small></div></div><p>Use the Astro filter. ${vAgain(s)}</p>`:'<p>Too bright for the Dwarf right now. It burns out even in one second.</p>'}`;
+  openSheet({cls:'varyv',title:esc(s.nm),body:`<div class="vhero"><canvas width="960" height="940" role="img" aria-label="A drawing of ${esc(s.nm)}, with its light curve under it"></canvas></div><p class="vlead">${esc(line)}</p><div class="rwrap">
+    ${o?repCard('Your measurements',vMag(o)+vBar(o)+vTrend(O)+(o.good?'':'<p>Not steady enough to send: a neighbour or thin cloud got in the way.</p>')+vShot(o)):''}
+    ${repCard(tn,plan)}
+    ${b?`<section class="rcard"><h3>Where to point</h3><p>${pos.ra}<br>${pos.de}</p><button type="button" class="btn sm" id="vcopy">Copy for the telescope app</button><p class="rph" style="margin-top:12px">When the photo syncs, Thule measures the star by itself.</p></section>`:''}
+    ${repCard('What’s happening',`<p>${Vary.why(s)}</p>`)}</div>`,onclose:back||(()=>{if(view==='tonight'&&typeF==='var')renderTonight()})});
+  Vary.play($('.vhero canvas'),x||{s},O,matchMedia('(prefers-reduced-motion:reduce)').matches);
+  const cp=$('#vcopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(`${s.nm}\nRA ${pos.ra}\nDec ${pos.de}\nExposure: ${b.t} s\nGain: ${b.g}\nFrames: ${b.n}\nFilter: Astro`);toast('Copied')}catch(e){toast('Couldn’t copy; select and copy the numbers above')}};
+  if(o)vDrawShot(o)}
+// every measurement of one star over time
+function vTrend(O){if(O.length<2)return '';const W=360,H=120,a=O[0].j,b=O[O.length-1].j,m=O.map(o=>o.mag),hi=Math.min(...m)-.06,lo=Math.max(...m)+.06,X=j=>14+(W-28)*(b>a?(j-a)/(b-a):.5),Y=v=>10+(H-34)*(v-hi)/(lo-hi),sm=b-a<1;
+  return `<svg class="rch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${O.length} measurements from ${esc(vWhen(O[0].t))} to ${esc(vWhen(O[O.length-1].t))}">${O.map(o=>`<line class="ax" x1="${X(o.j).toFixed(1)}" x2="${X(o.j).toFixed(1)}" y1="${Y(o.mag-o.err).toFixed(1)}" y2="${Y(o.mag+o.err).toFixed(1)}"/><circle${o.good?' class="on"':''} cx="${X(o.j).toFixed(1)}" cy="${Y(o.mag).toFixed(1)}" r="5"/>`).join('')}<text x="14" y="${H-4}">${esc(sm?shortT(O[0].t):vWhen(O[0].t).split(',')[0])}</text><text x="${W-14}" y="${H-4}" text-anchor="end">${esc(sm?shortT(O[O.length-1].t):vWhen(O[O.length-1].t).split(',')[0])}</text></svg>`}
+// the star and its comparison stars, ringed on your own photo. Only when the picture still has the original's size
+const vShot=o=>o.p.full||o.p.base?`<figure class="vshot" hidden><span><canvas width="960" height="600" role="img" aria-label="The star ringed in your photo, with its comparison stars"></canvas></span><figcaption>Your photo, ${esc(vWhen(o.t))}. Compared with ${o.q.nc} steady stars around it.</figcaption></figure>`:'';
+async function vDrawShot(o){const f=$('.vshot');if(!f)return;const src=o.p.edit&&o.p.base||o.p.full;let im;try{im=await createImageBitmap(src)}catch(e){return}if(!f.isConnected||im.width<1900||im.width>1940||o.p.box&&src===o.p.full&&o.p.edit)return;
+  const cs=o.q.cs||[],w=clamp(2.3*Math.max(180,...cs.slice().sort((a,b)=>Math.hypot(a[0]-o.q.x,a[1]-o.q.y)-Math.hypot(b[0]-o.q.x,b[1]-o.q.y)).slice(0,4).map(q=>Math.max(Math.abs(q[0]-o.q.x),1.6*Math.abs(q[1]-o.q.y)))),420,1500),h=w*.625,x0=clamp(o.q.x-w/2,0,im.width-w),y0=clamp(o.q.y-h/2,0,im.height-h),k=960/w,c=f.querySelector('canvas').getContext('2d');
+  c.imageSmoothingQuality='high';c.drawImage(im,x0,y0,w,h,0,0,960,600);const ring=(x,y,r,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.arc((x-x0)*k,(y-y0)*k,r,0,7);c.stroke()};
+  for(const q of cs)if(Math.hypot(q[0]-o.q.x,q[1]-o.q.y)>4)ring(q[0],q[1],20,'rgba(170,198,255,.75)',3);ring(o.q.x,o.q.y,32,'#fff',4);f.hidden=false}
+/* ---------- everything you've measured, and the file for the AAVSO ---------- */
+const AAV={code:'https://aavso.org/register-as-an-observer/',up:'https://apps.aavso.org/v2/data/submit/photometry'};
+const airmass=h=>h>5?1/Math.sin((h+244/(165+47*Math.pow(h,1.1)))*R):null;
+function openMine(){const O=varyObs();if(!O.length)return;const by=new Map();O.forEach(o=>{by.has(o.s.id)||by.set(o.s.id,[]);by.get(o.s.id).push(o)});const good=O.filter(o=>o.good),fresh=good.filter(o=>!o.sent),use=fresh.length?fresh:good,bad=O.length-good.length;
+  openSheet({cls:'varym',title:'My measurements',body:`<div class="rwrap"><ul class="vlist">${[...by.values()].sort((a,b)=>b[b.length-1].j-a[a.length-1].j).map(L=>{const o=L[L.length-1];return `<li tabindex="0" role="button" data-vary="${esc(o.s.id)}"><div><b>${esc(o.s.nm)}</b><small>${esc(vWhen(o.t))}${L.length>1?` · ${L.length} in all`:''}</small></div><b class="vm">${o.mag.toFixed(2)}</b></li>`}).join('')}</ul>
+    <section class="rcard"><h3>Send to the AAVSO</h3><p>Astronomers use these measurements to study how stars change.</p>${good.length?`<label class="vcode">Your observer code<input id="vcode" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="6" value="${esc(P.prefs.aavso||'')}"></label><p><a href="${AAV.code}" target="_blank" rel="noopener">Get a free code</a></p><button type="button" class="btn pri" id="vsave">${fresh.length?`Save report (${use.length})`:'Save again'}</button><p id="vnext"${good.some(o=>o.sent)?'':' hidden'}><a href="${AAV.up}" target="_blank" rel="noopener">Upload the report</a></p>`:'<p>None is steady enough to send yet.</p>'}${good.length&&bad?`<p class="rph">${bad===1?'One measurement isn’t':bad+' measurements aren’t'} steady enough, so ${bad===1?'it stays':'they stay'} out.</p>`:''}</section></div>`,onclose:()=>{if(view==='tonight')renderTonight()}});
+  $('#sbody').querySelectorAll('[data-vary]').forEach(b=>{const go=()=>openVary(b.dataset.vary,openMine);b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter')go()}});
+  const sv=$('#vsave');if(sv)sv.onclick=async()=>{const code=$('#vcode').value.trim().toUpperCase();if(!/^[A-Z]{2,5}$/.test(code)){toast('Enter your AAVSO observer code first');$('#vcode').focus();return}
+    if(P.prefs.aavso!==code){P.prefs.aavso=code;saveProfile()}
+    const ob=observer(),R0=use.map(o=>{const h=A.Horizon(o.t,ob,o.s.ra/15,o.s.de,'normal').altitude;return {s:o.s,j:o.j,mag:o.mag,err:Math.max(.01,o.err),k:o.q.k,am:airmass(h),n:o.p.vs.n,tot:o.p.vs.tot,nc:o.q.nc}}),file=new File([Vary.report(code,R0,APPV.replace('anp-',''))],`Thule stars ${dkey(new Date())}.txt`,{type:'text/plain'});
+    let ok=true;if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){ok=false;if(e&&e.name!=='AbortError'){download(file);ok=true}}}else download(file);if(!ok)return;
+    const now=Date.now();for(const p of new Set(use.map(o=>o.p))){p.vs={...p.vs,sent:now,at:now};await PDB.put(p)}syncSoon();toast('Report saved');if(!$('#sheet').hidden&&$('#sheet').classList.contains('varym'))openMine()}}
 async function openPlanet(b){let p=PLAN.find(x=>x.b===b);if(!p)return;if(!p.best){const d=new Date(),h=hz(b,d,observer()),ill=A.Illumination(b,d);p={...p,best:{...h,d},win:'Not well placed in darkness tonight',where:h.alt>0?`Now ${HIGH(h.alt)} in the ${DIR(h.az)}`:'Below the horizon now',mag:ill.mag,phase:ill.phase_fraction}}
   const P0=PLANET[b],vis=MODE()==='visual';
   const dkm=p.best.dist*149597870.7,lt=p.best.dist*499/60,size=P0.km/12742;
@@ -2251,11 +2349,11 @@ function renderTonight(){
   renderSky(N,nightVerdict(N));
   const cs=$('#cloudsel');if(cs)cs.onchange=()=>{P.clouds=P.clouds||{};P.clouds[nightKey]=cs.value;saveProfile();nightCache.clear();renderTonight()};
   curEvals=evalAll(N,r).sort((a,b)=>b.score-a.score);
-  {const ok=['gal','neb','clu'].concat(MODE()==='visual'?['dbl']:[]);if(!typeF&&MODE()==='visual')typeF='five';if(typeF!=='pla'&&typeF!=='five'&&!ok.includes(typeF)){typeF='gal';if(!curEvals.some(e=>e.score>0&&keepE(e)&&GROUP.gal.includes(e.o.type))){const b=curEvals.find(e=>e.score>0&&keepE(e)&&ok.some(g=>GROUP[g].includes(e.o.type)));typeF=b?ok.find(g=>GROUP[g].includes(b.o.type)):'gal'}}
+  {const ok=['gal','neb','clu'].concat(MODE()==='visual'?['dbl']:[]);if(!typeF&&MODE()==='visual')typeF='five';if(typeF!=='pla'&&typeF!=='five'&&typeF!=='var'&&!ok.includes(typeF)){typeF='gal';if(!curEvals.some(e=>e.score>0&&keepE(e)&&GROUP.gal.includes(e.o.type))){const b=curEvals.find(e=>e.score>0&&keepE(e)&&ok.some(g=>GROUP[g].includes(e.o.type)));typeF=b?ok.find(g=>GROUP[g].includes(b.o.type)):'gal'}}
    document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===typeF))}
   const list=filtered(curEvals),top=list.slice(0,pickMax()),shown=showAll?top:top.slice(0,pickBase());
   $('#morepicks').hidden=top.length<=pickBase();$('#morepicks').textContent=showAll?'Show fewer':`Show ${top.length-pickBase()} more`;
-  PICKS_HTML=f=>{if(f==='pla')return '';if(f==='five')return fiveHTML(N,r);const tf=typeF;typeF=f;const list=filtered(curEvals),top=list.slice(0,pickMax()),shown=showAll?top:top.slice(0,pickBase());typeF=tf;return !r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
+  PICKS_HTML=f=>{if(f==='pla')return '';if(f==='five')return fiveHTML(N,r);if(f==='var')return varyHTML(N);const tf=typeF;typeF=f;const list=filtered(curEvals),top=list.slice(0,pickMax()),shown=showAll?top:top.slice(0,pickBase());typeF=tf;return !r?`<li class="empty">${MODE()==='visual'?'Add your viewing telescope in Setup (type its model, e.g. “StarSense Explorer 10”) and your eyepieces to get picks for observing.':'Add a camera rig in Setup to get picks for photography.'}</li>`:top.length?shown.map((e,i)=>{const p=e.visual?null:plan(e.o,r,N,e),got=intFor(e.o.id),seen=seenFor(e.o.id);
     const sub=`${TYPES[e.o.type]}${e.o.con?' in '+esc(e.o.con):''}${e.o.mag!=null?' · mag '+e.o.mag:''}`,how=e.visual?(e.eye.opt?`${esc(e.eye.opt.name)} · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:e.diff):`${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${e.pen>.3?' · moon':''}`;
     const g=pickGrade(e.score);
     return `<li class="pick hpick" data-id="${esc(e.o.id)}" data-score="${e.score}" tabindex="0" aria-label="${i+1}. ${esc(label(e.o))}, ${g[0]}. ${sub}. ${fmtT(e.first)} to ${fmtT(e.last)}, peaks ${Math.round(e.maxAlt)}°. ${how}"><div class="himg"><img src="${heroUrl(e.o)}" alt="" loading="${i?'lazy':'eager'}" onerror="this.remove()"></div>
@@ -2266,11 +2364,11 @@ function renderTonight(){
     <div class="pw"><b style="white-space:nowrap">${fmtT(e.first)} – ${fmtT(e.last)}</b><small>${fmtH(e.hours)} above ${P.prefs.minAlt}°, peaks ${Math.round(e.maxAlt)}°${e.visual&&e.eye.opt?` · ${Math.round(e.eye.opt.m)}× · ${e.diff}`:''}</small></div>
     <div class="ps"><div class="meter acc"><i style="width:${e.score}%"></i></div><small>Score ${e.score}</small></div>
     <div class="pp">${e.visual?`<small>${e.eye.opt?esc(e.eye.opt.name)+' · '+Math.round(e.eye.opt.m)+'×':'Add eyepieces in Setup'}</small><small>${e.diff} · ${esc(e.fit.txt)}</small>`:`<small>${esc(p.filter)} · ${p.sub}s × ${Math.min(p.tonight||p.goal,p.goal)}${p.mount&&p.mount.eq?' · EQ mode':''}</small><small>${esc(e.fit.txt)}${e.pen>.3?' · moon':''}</small>`}</div></li>`}).join(''):`<li class="empty">Nothing clears ${P.prefs.minAlt}° in darkness with these filters. Try another type, lower the altitude limit in Setup, or pick another night.</li>`};
-  $('#picks').innerHTML=PICKS_HTML(typeF);if(typeF==='five')paintFive($('#picks'),r);
+  $('#picks').innerHTML=PICKS_HTML(typeF);if(typeF==='five')paintFive($('#picks'),r);if(typeF==='var')paintVary($('#picks'));
   // planets
   PLAN=planetsTonight(N);renderPlanets(r);
   {const l=lessonFor(N,nightKey),el=$('#lesson');if(el){el.hidden=!l;el.innerHTML=l?`<b>Tip</b> ${esc(l)}`:''}}
-  {const pl=typeF==='pla';$('#picks').hidden=pl;$('#planets').hidden=!pl;if(pl||typeF==='five')$('#morepicks').hidden=true}
+  {const pl=typeF==='pla';$('#picks').hidden=pl;$('#planets').hidden=!pl;if(pl||typeF==='five')$('#morepicks').hidden=true;if(typeF==='var'){const n=varyObs().length;$('#morepicks').hidden=!n;$('#morepicks').textContent='My measurements'}}
 }
 const evShort=e=>e.detail.split(/(?<=[^0-9])[.;](\s|$)/)[0];
 const evWhen=d=>{const k=nkOf(d),t=todayKey(),n=Math.round((new Date(k+'T12:00:00Z')-new Date(t+'T12:00:00Z'))/864e5);return n<=0?'Tonight':n===1?'Tomorrow night':n<7?d.toLocaleDateString([],{weekday:'long',timeZone:TZ()}):`In ${n<14?n+' days':Math.round(n/7)+' weeks'}`};
@@ -2907,7 +3005,7 @@ function tabPager(area,tabs,panes,go,ok,more){pager(area,{ok,
   go:k=>{go(k);const b=document.querySelector(`${tabs} button[data-p="${k}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})},...more})}
 {const pane=document.querySelector('#v-tonight .tpane[data-p=targets]'),pk=$('#picks');const btns=()=>[...document.querySelectorAll('#typeseg button')].filter(b=>!b.hidden);
  pager(pane,{outer:true,keys:()=>btns().map(b=>b.dataset.t),cur:()=>typeF,el:()=>typeF==='pla'?$('#planets'):pk,
-  peek:k=>{if(!PICKS_HTML)return null;const pl=k==='pla',g=document.createElement(pl?'ul':'ol');g.className=pl?'list':pk.className;if(pl)g.id='planets';g.setAttribute('aria-hidden','true');g.innerHTML=pl?$('#planets').innerHTML:PICKS_HTML(k).replace(/loading="lazy"/g,'loading="eager"');pane.appendChild(g);if(pl){const src=$('#planets').querySelectorAll('canvas');g.querySelectorAll('canvas').forEach((c,i)=>c.getContext('2d').drawImage(src[i],0,0))}if(k==='five')paintFive(g,rigNow());return g},
+  peek:k=>{if(!PICKS_HTML)return null;const pl=k==='pla',g=document.createElement(pl?'ul':'ol');g.className=pl?'list':pk.className;if(pl)g.id='planets';g.setAttribute('aria-hidden','true');g.innerHTML=pl?$('#planets').innerHTML:PICKS_HTML(k).replace(/loading="lazy"/g,'loading="eager"');pane.appendChild(g);if(pl){const src=$('#planets').querySelectorAll('canvas');g.querySelectorAll('canvas').forEach((c,i)=>c.getContext('2d').drawImage(src[i],0,0))}if(k==='five')paintFive(g,rigNow());if(k==='var')paintVary(g);return g},
   unpeek:(k,g)=>g.remove(),
   go:k=>{const b=btns().find(x=>x.dataset.t===k);b.click();b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}})}
 tabPager($('#v-events'),'#usub','#v-events .upane',k=>setUPane(k),null,{outer:true});
@@ -2943,7 +3041,7 @@ function flick(area,o){area.style.touchAction='pan-y pinch-zoom';let sx=null,sy=
  // from one album to the next
  const al=d=>{const all=albums(sortedPhotos());return nb(ALBK.flatMap(([g])=>all.filter(a=>a.kind===g).map(a=>a.k)),ALBUM,d)};
  flick($('#pgrid'),{ok:()=>inAlbum(),el:()=>$('#pgrid .albv'),can:d=>!!al(d),go:d=>{ALBUM=al(d);renderPhotos();scrollTo(0,0)}})}
-$('#planets').addEventListener('click',e=>{const li=e.target.closest('[data-planet]');if(li)openPlanet(li.dataset.planet)});$('#picks').addEventListener('click',e=>{const li=e.target.closest('[data-planet]');if(li)openPlanet(li.dataset.planet)});$('#planets').addEventListener('keydown',e=>{const li=e.target.closest('[data-planet]');if(li&&e.key==='Enter')openPlanet(li.dataset.planet)});
+$('#planets').addEventListener('click',e=>{const li=e.target.closest('[data-planet]');if(li)openPlanet(li.dataset.planet)});$('#picks').addEventListener('click',e=>{const li=e.target.closest('[data-planet],[data-vary]');if(li)li.dataset.vary?openVary(li.dataset.vary):openPlanet(li.dataset.planet)});$('#planets').addEventListener('keydown',e=>{const li=e.target.closest('[data-planet]');if(li&&e.key==='Enter')openPlanet(li.dataset.planet)});
 $('#typeseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;typeF=b.dataset.t;document.querySelectorAll('#typeseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTonight()};
 $('#rigsel').onchange=e=>{if(!e.target.value)return;if(MODE()==='visual')P.activeVisual=e.target.value;else P.activeRig=e.target.value;saveProfile();refresh()};
 $('#modeseg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===mode)return;mode=b.dataset.m;typeF=null;try{localStorage.setItem('anp.mode',mode)}catch(x){}drawerRig=null;refresh()};
@@ -2952,8 +3050,8 @@ const openFrom=e=>{const el=e.target.closest('[data-id]');if(el&&!e.target.close
 ['#picks','#tbody','#mgrid'].forEach(s=>$(s).addEventListener('click',openFrom));
 ['#evlist','#uplist','#uphero'].forEach(s=>{const go=e=>{const r=e.target.closest('[data-ev]');if(r)openEvent(EVREF.get(r.dataset.ev))};$(s).addEventListener('click',go);$(s).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.upsky'))go(e)})});
 $('#uplist').addEventListener('click',e=>{const r=e.target.closest('.uprow[data-id]');if(r)openDetail(r.dataset.id)});
-$('#picks').addEventListener('keydown',e=>{if(e.key==='Enter'){const el=e.target.closest('[data-id],[data-planet]');if(el)el.dataset.planet?openPlanet(el.dataset.planet):openDetail(el.dataset.id)}});
-$('#morepicks').onclick=()=>{showAll=!showAll;renderTonight()};
+$('#picks').addEventListener('keydown',e=>{if(e.key==='Enter'){const el=e.target.closest('[data-id],[data-planet],[data-vary]');if(el)el.dataset.vary?openVary(el.dataset.vary):el.dataset.planet?openPlanet(el.dataset.planet):openDetail(el.dataset.id)}});
+$('#morepicks').onclick=()=>{if(typeF==='var')return openMine();showAll=!showAll;renderTonight()};
 $('#setupdone').onclick=()=>{location.hash='tonight'};
 {const onScroll=()=>{document.documentElement.classList.toggle('scrolled',scrollY>4);const th=$('.top').offsetHeight;document.querySelectorAll('.subtabs:not(.dtabs)').forEach(t=>{if(t.offsetParent)t.classList.toggle('stuck',t.getBoundingClientRect().top<=th+1)});document.documentElement.classList.toggle('tabstuck',!!document.querySelector('.subtabs.stuck'))};addEventListener('scroll',onScroll,{passive:true});onScroll()}
 const setTopH=()=>document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px');setTopH();new ResizeObserver(setTopH).observe($('.top'));
@@ -3779,20 +3877,21 @@ const rankStars=c=>c?capStars(c)||3.5:0; // not scored yet: between OK and Good
 function repTarget(p){const o=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),n=c&&+c.count||0;if(BODYKM[p.target])return {kind:'body',n};
   return o&&o.ra!=null&&o.dec!=null?{ra:o.ra*15,dec:+o.dec,a:o.a,b:o.b,mag:GROUP.gal.includes(o.type)&&o.mag!=null?o.mag:null,n,kind:GROUP.gal.includes(o.type)||GROUP.neb.includes(o.type)?'glow':'stars'}:{kind:'stars',n}}
 const MJ=new Map(),MBAD=new Set();let MW=null,MREF=null;
-function measureBuf(buf,t){return new Promise(ok=>{
-  if(!MW){const w=MW=new Worker('measure.js');w.q=new Map();w.i=0;w.onmessage=e=>{const f=w.q.get(e.data.id);w.q.delete(e.data.id);if(f)f(e.data.m)};w.onerror=()=>{for(const f of w.q.values())f(null);w.q.clear();if(MW===w)MW=null}}
-  const id=++MW.i;MW.q.set(id,ok);const [refs,bright]=MREF||[];MW.postMessage({id,buf,refs,bright,t},[buf])})}
+function measureBuf(buf,t,vars){return new Promise(ok=>{
+  if(!MW){const w=MW=new Worker('measure.js');w.q=new Map();w.i=0;w.onmessage=e=>{const f=w.q.get(e.data.id);w.q.delete(e.data.id);if(f)f(e.data)};w.onerror=()=>{for(const f of w.q.values())f({m:null});w.q.clear();if(MW===w)MW=null}}
+  const id=++MW.i;MW.q.set(id,ok);const [refs,bright]=MREF||[];MW.postMessage({id,buf,refs,bright,t,vars},[buf])})}
 const measRefs=()=>MREF?Promise.resolve():Promise.all(['phot-stars.bin','sky-stars.bin'].map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))).then(a=>{MREF=a});
 function measurePhoto(p){if(MJ.has(p.id))return MJ.get(p.id);
   const j=(async()=>{const src=p.orig||await ghRaw(`photos/${p.id}-original.${p.oext}`),buf=await src.arrayBuffer();try{await measRefs()}catch(e){throw new Error('Couldn’t load the star list. Try again when you’re online.')}
-    const t=repTarget(p),o=p.osha||'',m=await measureBuf(buf,t);if(!m)return null;
+    if(window.Vary)await Vary.load();
+    const t=repTarget(p),o=p.osha||'',{m,v}=await measureBuf(buf,t,window.Vary&&Vary.ready()&&t.kind!=='body'?Vary.list():null);if(!m)return null;
     const cur=PH.find(x=>x.id===p.id);if(!cur)return null;
-    cur.m={...m,k:t.kind==='body'?'b':t.kind==='glow'?'g':'s',t:cur.target,o,at:Date.now()};await PDB.put(cur);return cur.m})().finally(()=>MJ.delete(p.id));
+    cur.m={...m,k:t.kind==='body'?'b':t.kind==='glow'?'g':'s',t:cur.target,o,at:Date.now()};varyKeep(cur,v,o);await PDB.put(cur);return cur.m})().finally(()=>MJ.delete(p.id));
   MJ.set(p.id,j);return j}
 // new Dwarf sessions are scored by themselves after they arrive; older ones when you ask
 async function measureNew(){if(!ghCfg()||MJ.size)return;const since=+LS.get('anp.msince')||0;if(!since){LS.set('anp.msince',Date.now());return}
-  let n=0;for(const p of PH.filter(p=>(p.added||0)>since&&canMeasure(p)&&!mOk(p)&&!MBAD.has(p.id)).slice(0,6)){try{if(await measurePhoto(p))n++;else MBAD.add(p.id)}catch(e){break}}
-  if(n){syncSoon();if(view==='log')renderPhotos()}}
+  let n=0;for(const p of PH.filter(p=>(p.added||0)>since&&canMeasure(p)&&!mOk(p)&&!MBAD.has(p.id)).slice(0,6)){try{if(await measurePhoto(p)){n++;varySay(p)}else MBAD.add(p.id)}catch(e){break}}
+  if(n){syncSoon();if(typeF==='var'&&view==='tonight')renderTonight();if(view==='log')renderPhotos()}}
 
 const magX=d=>Math.pow(10,.4*d),times=n=>n>=1000?(+n.toPrecision(1)).toLocaleString():n>=3?Math.round(n):Math.round(n*10)/10;
 const EWN={1:' east to west',0:' north to south'};
@@ -3875,9 +3974,9 @@ function openReport(p,keep){if(!p)return;const t=findTarget(p.target),top=keep?$
     measurePhoto(p).then(m=>{if(m)syncSoon();if(!here())return;if(m)openReport(PH.find(x=>x.id===p.id));else $('#sbody .rwait').textContent='This file can’t be measured.'}).catch(e=>{if(here())$('#sbody .rwait').textContent=readErr(e)});return}
   const m=p.m,c=ownCap(p),D=m.k==='g'?repDepth(p):null,s=c&&!autoRated(c)&&+c.rating?0:mStars(p),own=!s?+c.rating:0,k=s||own;
   frame(`<div class="rtop"><b class="rstars" aria-label="${k} of 5 stars">${'★'.repeat(k)}<i>${'★'.repeat(5-k)}</i></b><p>${repWord(p,D)}.</p>${own?`<small>Your own rating. Measured: ${mStars(p)} of 5.</small>`:''}</div>
-    ${repCard('Next time',`<p class="rtip">${repTip(p,c,D)}</p>`)}${m.k==='b'?repBurnt(p)+repBody(p)+repFrames(p,c):repLight(p,D)+repStars(p)+repFrames(p,c)+repSky(p)}
+    ${repVary(p)}${repCard('Next time',`<p class="rtip">${repTip(p,c,D)}</p>`)}${m.k==='b'?repBurnt(p)+repBody(p)+repFrames(p,c):repLight(p,D)+repStars(p)+repFrames(p,c)+repSky(p)}
     <div class="rall"><button type="button" class="btn sm" id="repall"></button><small id="repalln"></small></div>`);
-  drawPsf($('#sbody'));repAllBtn();$('#repall').onclick=repMeasureAll;$('#sbody').scrollTop=top}
+  drawPsf($('#sbody'));repAllBtn();$('#repall').onclick=repMeasureAll;$('#sbody').scrollTop=top;$('#sbody').querySelectorAll('[data-vary]').forEach(b=>b.onclick=()=>openVary(b.dataset.vary,()=>openReport(PH.find(x=>x.id===p.id))))}
 /* ---------- names on Moon photos: matched on the phone by moon.js, shown over a close-up ---------- */
 const MOONF=new Map();let MOONMAP=null,MOONSEL=null;
 const moonOn=p=>p.target==='Moon'&&!!LS.get('anp.moonlab');
@@ -4746,7 +4845,7 @@ function hzSave(){if(!HZS)return;const cov=hzCover();
   P.horizon={lat:+P.loc.lat,lon:+P.loc.lon,at:Date.now(),h:hzBuild(false)};hzStop();saveProfile();hzChanged();toast('Horizon saved. Picks now skip what it hides.')}
 
 /* ---------- backup file ---------- */
-const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,box:p.box||null,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null,fin:p.fin||null,labels:p.labels||null,...(p.m?{m:p.m}:{})});
+const photoMeta=p=>({id:p.id,cap:p.cap,target:p.target,date:p.date,name:p.name,kind:p.kind,w:p.w,h:p.h,box:p.box||null,edit:p.edit||null,at:p.at,added:p.added,otype:p.otype||'',oext:p.oext||'',fsha:p.fsha||null,osha:p.osha||null,bsha:p.bsha||null,fin:p.fin||null,labels:p.labels||null,...(p.m?{m:p.m}:{}),...(p.vs?{vs:p.vs}:{})});
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
 const unb64=(s,type)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||''})};
 const stateOut=()=>({app:'thule',v:2,at:Date.now(),profile:P.sample||P.seed?null:{...P,sample:false},captures:capsSample?[]:CAPS,photos:PH.map(photoMeta),del:DEL});
@@ -4762,6 +4861,7 @@ async function mergeState(R,fetchPhoto){
   for(const m of R.photos||[]){if(DEL[m.id]&&DEL[m.id]>=(m.at||0))continue;const l=PH.find(p=>p.id===m.id);if(!l||(m.at||0)>(l.at||0)){if(await fetchPhoto(m,l))changed=true}}
   // measurements travel on their own: they never count as an edit of the photo
   for(const m of R.photos||[]){const l=m.m&&PH.find(p=>p.id===m.id);if(l&&newerM(l.m,m.m)!==l.m){l.m=m.m;try{await PDB.put(l)}catch(e){}changed=true}}
+  for(const m of R.photos||[]){const l=m.vs&&PH.find(p=>p.id===m.id);if(l&&newerM(l.vs,m.vs)!==l.vs){l.vs=m.vs;try{await PDB.put(l)}catch(e){}changed=true}}
   for(const p of [...PH])if(DEL[p.id]&&DEL[p.id]>=(p.at||0)){PH=PH.filter(x=>x.id!==p.id);dropUrls(p.id);try{await PDB.del(p.id)}catch(e){}changed=true}
   return changed}
 async function makeBackup(){
@@ -4776,7 +4876,7 @@ async function restoreBackup(file){
   if(!R||!(R.captures||R.profile||R.photos)){toast('That file isn’t a Thule backup.');return}
   if(R.profile&&!R.profile.mt&&!P.sample&&confirm('Also replace your site and gear with the ones in this backup?'))R.profile.mt=Date.now();
   let np=0;
-  await mergeState(R,async(m,l)=>{if(!m.fullData)return false;const full=unb64(m.fullData,'image/jpeg'),rec={...photoMeta(m),m:newerM(l&&l.m,m.m),full,thumb:await thumbOf(full),orig:m.origData?unb64(m.origData,m.otype||'application/octet-stream'):(l&&l.orig)||null,base:m.baseData?unb64(m.baseData,'image/jpeg'):(l&&l.base)||null};await savePhoto(rec);np++;return true});
+  await mergeState(R,async(m,l)=>{if(!m.fullData)return false;const full=unb64(m.fullData,'image/jpeg'),rec={...photoMeta(m),m:newerM(l&&l.m,m.m),vs:newerM(l&&l.vs,m.vs),full,thumb:await thumbOf(full),orig:m.origData?unb64(m.origData,m.otype||'application/octet-stream'):(l&&l.orig)||null,base:m.baseData?unb64(m.baseData,'image/jpeg'):(l&&l.base)||null};await savePhoto(rec);np++;return true});
   toast(`Restored ${np} photo${np===1?'':'s'} and ${(R.captures||[]).length} log entr${(R.captures||[]).length===1?'y':'ies'}`);syncSoon();refresh();renderBk()}
 function renderBk(){const el=$('#bkstat');if(!el)return;const at=+LS.get('anp.bkat')||0;el.textContent=at?`Last backup file made ${ago(at)}.`:'No backup file made yet.'}
 $('#bkgo').onclick=()=>makeBackup();
@@ -4801,7 +4901,7 @@ async function ghFetchOrig(p){const b=await ghRaw(`photos/${p.id}-original.${p.o
 async function ghFetchPhoto(m,l){
   let full=l&&l.full,thumb=l&&l.thumb;
   if(!l||m.fsha!==l.fsha){if(!m.fsha)return false;full=new Blob([await ghRaw(`photos/${m.id}.jpg`)],{type:'image/jpeg'});thumb=await thumbOf(full)}
-  await savePhoto({...(l||{}),...m,m:newerM(l&&l.m,m.m),full,thumb,orig:l&&l.osha===m.osha?l.orig:null,base:l&&l.bsha&&l.bsha===m.bsha?l.base:null});return true}
+  await savePhoto({...(l||{}),...m,m:newerM(l&&l.m,m.m),vs:newerM(l&&l.vs,m.vs),full,thumb,orig:l&&l.osha===m.osha?l.orig:null,base:l&&l.bsha&&l.bsha===m.bsha?l.base:null});return true}
 async function ghFetchBase(p){const b=await ghRaw(`photos/${p.id}-base.jpg`);const q={...p,base:new Blob([b],{type:'image/jpeg'})};const i=PH.findIndex(x=>x.id===p.id);if(i>=0){PH[i]=q;await PDB.put(q)}return q.base}
 /* Dwarf sessions dropped into inbox/ by the Scriptable importer (widget/dwarf-import.js).
    Each inbox/<key>.json describes one session; its stacked FITS is already at photos/dw<key>-original.fits.
@@ -4855,7 +4955,7 @@ async function importDwarf(m,id,had){
     // no DwarfLab picture: a plain stretch of the FITS, so it can be seen, not an enhancement
     opts=mine?{...ThuleImg.defaults(prep),...had.edit}:null;
     full=await ThuleImg.toBlob(ThuleImg.toCanvas(opts?ThuleImg.render(prep,opts):ThuleImg.original(prep)),.92);w=img.w;h=img.h;kind=img.kind}
-  const t=guessTarget([m.target,m.mainTarget,m.name],{ra:m.ra!=null?m.ra*15:null,dec:m.dec}),target=t?t.id:(m.target||'Unknown');
+  const vt=await varyTarget(m),t=vt?null:guessTarget([m.target,m.mainTarget,m.name],{ra:m.ra!=null?m.ra*15:null,dec:m.dec}),target=vt?vt.nm:t?t.id:(m.target||'Unknown');
   const date=nightFrom({dateLocal:m.start},m.name),rig=(photoRig()||{}).id||'',now=Date.now();
   let cap=null;
   if(had){cap=had.cap;const c=m.kind!=='restack'&&CAPS.find(x=>x.id===had.cap);
@@ -4942,7 +5042,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v104';
+const APPV='anp-v105';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;

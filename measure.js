@@ -110,7 +110,37 @@ function body(g, f, w, h, scale) { // the Sun, the Moon, a planet: burnt parts, 
     if (y % 2 || x < 12 || y < 12 || x > w - 13 || y > h - 13) continue; const gx = (g[i + 1] - g[i - 1]) / 2, gy = (g[i + w] - g[i - w]) / 2, m = Math.hypot(gx, gy); if (m < full * .04) continue; const ux = gx / m, uy = gy / m, inV = g[Math.round(y + uy * 6) * w + Math.round(x + ux * 6)] - base, outV = g[Math.round(y - uy * 6) * w + Math.round(x - ux * 6)] - base; if (outV > .12 * inV || inV < full * .35) continue; W.push((inV - outV) / m); }
   return { dia: r2(Math.sqrt(4 * disc / Math.PI)), burnt: disc ? Math.round(burnt / disc * 1000) / 10 : null, edge: W.length > 60 ? r2(pct(W, .2) * scale) : null };
 }
-root.Measure = { parse, measure };
+/* ---------- how bright is a variable star? Its green light against comparison stars of known brightness in the same picture, the way the AAVSO asks.
+   L: stars to look for, each { id, ra, de (degrees), c: [[name, ra, de, V, chart label], ...] }. Magnitudes are plain green (TG) on the V scale of the comparison stars */
+function aper(a, w, h, x, y, r) { const ring = [], R = Math.ceil(r + 9), X0 = Math.round(x), Y0 = Math.round(y); if (X0 < R || Y0 < R || X0 >= w - R || Y0 >= h - R) return null;
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(X0 + i - x, Y0 + j - y); if (d > r + 3 && d < r + 9) ring.push(a[(Y0 + j) * w + X0 + i]); }
+  const b = med(ring), sd = 1.4826 * med(ring.map(v => Math.abs(v - b))); let F = 0, pk = 0;
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const k = Math.max(0, Math.min(1, r + .5 - Math.hypot(X0 + i - x, Y0 + j - y))); if (!k) continue; const v = a[(Y0 + j) * w + X0 + i]; F += k * (v - b); if (v > pk) pk = v; }
+  return { F, pk, e: sd * Math.sqrt(Math.PI) * r }; }
+const FULL = 42000; // above this a star starts to burn out in a Dwarf stack, and reads too faint
+function vary(buf, refs, bright, L) {
+  const f = parse(buf); if (!f) return { why: 'file' }; const { H, w, h } = f; if (+H.RESTACK) return { why: 'restack' }; if (/duo|dual/i.test(H.FILTER || '')) return { why: 'duo' };
+  const g = f.plane(1), scale = 206.265 * (+H.XPIXSZ || 0) / (+H.FOCALLEN || Infinity), a0 = H.CRVAL1 != null ? H.CRVAL1 : +H.RA, d0 = H.CRVAL2 != null ? H.CRVAL2 : +H.DEC; if (!scale || !isFinite(a0) || !isFinite(d0)) return { why: 'where' };
+  const near = L.filter(s => { const q = flat(s.ra, s.de, a0, d0); return q && Math.hypot(q[0], q[1]) < 1.6; }), out = { v: 1, end: H['DATE-OBS'] || '', tot: +H.EXPTIME || 0, n: +H.STACKCNT || null, gain: H.GAIN == null ? null : +H.GAIN, stars: [] }; if (!near.length) return out;
+  const G = grid(g, w, h, 32), df = []; for (let y = Math.round(h * .1); y < h * .9; y += 2) for (let x = Math.round(w * .1); x < w * .9; x += 2) df.push(Math.abs(g[y * w + x] - g[y * w + x + 1]));
+  const S = stars(g, w, h, G, grain(df)); let map = fromHeader(H); if (!map) { const b = solve(S, refStars(refs, a0, d0, 2.6).concat(bright ? brightStars(bright, a0, d0, 2.6) : []), a0, d0, scale, w, h); if (b) map = asMap(b, a0, d0, scale); } if (!map) return { ...out, why: 'map' };
+  const fw = S.filter(s => s.fw && s.peak < 40000).map(s => s.fw), r = Math.max(3.5, Math.min(7, 1.45 * (fw.length ? med(fw) : 2.8))), at2 = (ra, de) => { const q = map.px(ra, de); if (!q || q[0] < 20 || q[1] < 20 || q[0] > w - 20 || q[1] > h - 20) return null; let b = null, bd = 7; for (const s of S) { const d = Math.hypot(s.x - q[0], s.y - q[1]); if (d < bd) { bd = d; b = s; } } return { q, s: b }; };
+  // light from a close neighbour that would spill into the measuring circle
+  const spill = s => { let k = 0; for (const o of S) { if (o === s) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < r * 2.6) k += o.F / s.F * (d < r ? 1 : .35); } return k; };
+  for (const v of near) { const p = at2(v.ra, v.de); if (!p) continue; const o = { id: v.id, x: r2(p.q[0]), y: r2(p.q[1]) }, C = [];
+    for (const [nm, ra, de, V, lab] of v.c) { const q = at2(ra, de); if (!q || !q.s) continue; const m = aper(g, w, h, q.s.x, q.s.y, r); if (!m || m.F <= 0 || m.pk > FULL || spill(q.s) > .05 || m.e / m.F > .08) continue; C.push({ nm, lab, V, m: -2.5 * Math.log10(m.F), x: q.s.x, y: q.s.y }); }
+    if (C.length < 3) { o.why = 'comps'; out.stars.push(o); continue; }
+    const m = p.s ? aper(g, w, h, p.s.x, p.s.y, r) : aper(g, w, h, p.q[0], p.q[1], r); if (!m) continue; const im = m.F > 0 ? -2.5 * Math.log10(m.F) : null, z0 = med(C.map(c => c.V - c.m)), rough = im == null ? 99 : im + z0;
+    if (m.pk > FULL) { out.stars.push({ ...o, why: 'burnt', mag: r2(rough) }); continue; }
+    if (!p.s || m.F < 4 * m.e) { out.stars.push({ ...o, why: 'faint', lim: r2(z0 - 2.5 * Math.log10(4 * m.e)) }); continue; }
+    // the check star: the comparison star closest in brightness, kept out of the sum and measured like the target
+    const K = C.slice().sort((a, b) => Math.abs(a.V - rough) - Math.abs(b.V - rough))[0]; let E = C.filter(c => c !== K).sort((a, b) => Math.abs(a.V - rough) - Math.abs(b.V - rough)).slice(0, 10), z = med(E.map(c => c.V - c.m)); const mad = 1.4826 * med(E.map(c => Math.abs(c.V - c.m - z)));
+    if (E.length > 4) { E = E.filter(c => Math.abs(c.V - c.m - z) < Math.max(.12, 3 * mad)); z = med(E.map(c => c.V - c.m)); } const sd = E.length > 1 ? Math.sqrt(E.reduce((q, c) => q + (c.V - c.m - z) ** 2, 0) / (E.length - 1)) : .1, k3 = q => Math.round(q * 1000) / 1000, sp = spill(p.s);
+    out.stars.push({ ...o, x: r2(p.s.x), y: r2(p.s.y), mag: k3(im + z), err: k3(Math.hypot(sd, 1.0857 * m.e / m.F, .01)), nc: E.length, k: [K.nm, K.lab, K.V, k3(K.m + z)], near: sp > .04 ? r2(sp) : undefined, cs: E.concat(K).map(c => [Math.round(c.x), Math.round(c.y), c.lab]) }); }
+  // a small picture around the first star, for the finder: 240 x 150 pixels, stretched
+  const s0 = out.stars[0]; if (s0) { const W = 240, Hh = 150, x0 = Math.round(Math.max(0, Math.min(w - W * 2, s0.x - W))), y0 = Math.round(Math.max(0, Math.min(h - Hh * 2, s0.y - Hh))), sky = med(G.L), sg = grain(df), px = new Uint8Array(W * Hh); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = (y0 + y * 2) * w + x0 + x * 2, v = (Math.max(g[i], g[i + 1], g[i + w], g[i + w + 1]) - at(G, w, h, x0 + x * 2, y0 + y * 2)) / sg - 2; px[y * W + x] = Math.max(0, Math.min(255, 62 * Math.asinh(Math.max(0, v) / 6))); } out.cut = { x: x0, y: y0, w: W, h: Hh, k: 2, px }; }
+  return out; }
+root.Measure = { parse, measure, vary };
 // in the app this file runs as a background worker, so measuring never holds up the screen
-if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) root.onmessage = e => { const { id, buf, refs, bright, t } = e.data; let m = null; try { m = measure(buf, refs, bright, t); } catch (x) { } postMessage({ id, m }); };
+if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope) root.onmessage = e => { const { id, buf, refs, bright, t, vars } = e.data; let m = null, v = null; try { m = measure(buf, refs, bright, t); } catch (x) { } if (vars) try { v = vary(buf, refs, bright, vars); delete v.cut; } catch (x) { } postMessage({ id, m, v }); };
 })(typeof window === 'undefined' ? globalThis : window);
