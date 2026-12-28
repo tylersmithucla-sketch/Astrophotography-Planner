@@ -1,4 +1,4 @@
-// The Learn tab's journeys. Exposes window.Course = { list, projects, tex }.
+// The Learn tab's journeys. Exposes window.Course = { list, projects, h }; course-scopes.js adds the second journey with the same helpers (h).
 // Each chapter is short HTML built from a few helpers. Equations are written in a small TeX-like form and drawn as MathML, so they
 // work offline. {ph:ID|caption} is a slot for the owner's own photo of that target; {play:name} is a slot for something to play with (course-ui.js).
 // Constants: CODATA 2018 and IAU 2015. Every worked number is recomputed by the checks described in DESIGN.md.
@@ -17,7 +17,7 @@ function tex(src) {
       if (m[1] === 'frac') { const a = group(), b = group(); return `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`; }
       if (m[1] === 'sqrt') return `<msqrt>${group()}</msqrt>`;
       if (m[1] === 'text') return `<mtext>${esc(raw()).replace(/ /g, '\u00a0')}</mtext>`;
-      if (m[1] === 'log') return '<mi>log</mi><mspace width="0.2em"/>';
+      if (/^(log|cos|sin)$/.test(m[1])) return `<mi>${m[1]}</mi><mspace width="0.2em"/>`;
       throw new Error('tex ' + m[0]);
     }
     if (c === '{') { i++; const r = row('}'); i++; return `<mrow>${r}</mrow>`; }
@@ -232,5 +232,5 @@ const projects = [
    + p('The absolute magnitude at the turn-off gives $L$, with the Sun at 4.7 in the light Gaia measures:') + eq('L = 10^{0.4 (4.7 - M_{\\text{turn-off}})}')
    + deep('*Where 0.71 comes from.* If $L = M^{3.5}$ then $M = L^{1/3.5} = L^{0.286}$. So', '=\\frac{M}{L} = L^{0.286 - 1} = L^{-0.71}', '*How good is it?* Within a factor of two, usually. Real stars mix their fuel, spin, and brighten before they leave the line. Professionals fit computer-made curves to the whole diagram instead of one point.', '*The strays.* Look for a few blue stars above the bend, where nothing should be left. They are *blue stragglers*, probably two stars that merged or one that stole gas from its partner.') }
 ];
-window.Course = { list: [{ id: 'colour', t: 'Light and colour', s: 'What starlight says, and how to read it', ch: LIGHT }], projects, tex };
+window.Course = { h: { p, h, eq, def, steps, ex, why, tryit, deep, play, ph }, list: [{ id: 'colour', pic: ['IC 1805', 'M42', 'M8', 'NGC 281', 'NGC 7000'], t: 'Light and colour', s: 'What starlight says, and how to read it', ch: LIGHT }], projects };
 })();
