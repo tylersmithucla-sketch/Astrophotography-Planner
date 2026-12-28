@@ -1,0 +1,22 @@
+// Supernova watch: compares a galaxy photo with an old sky survey and keeps what is new inside the galaxies.
+// index.html decides when to look and shows the result; the picture tools come from course-ui.js.
+(function () {
+const R = Math.PI / 180, r2 = Math.log10;
+// where a place in the sky lands in the photo, and back (o.at from measure.js: middle, turn, arcseconds a pixel)
+const px = (o, ra, de) => { const t = o.at, a = (ra - t.ra) * R, D = Math.cos(a) * Math.cos(t.de * R) * Math.cos(de * R) + Math.sin(t.de * R) * Math.sin(de * R); if (D < .9) return null; const s = t.as / 3600 * R, xi = Math.cos(de * R) * Math.sin(a) / D / s, et = (Math.cos(t.de * R) * Math.sin(de * R) - Math.sin(t.de * R) * Math.cos(de * R) * Math.cos(a)) / D / s, S = Math.sin(t.turn * R), C = Math.cos(t.turn * R); return [o.w / 2 + et * S - xi * C, o.h / 2 - et * C - xi * S]; };
+const sky = (o, x, y) => { const t = o.at, s = t.as / 3600 * R, S = Math.sin(t.turn * R), C = Math.cos(t.turn * R), X = (x - o.w / 2) * s, Y = (o.h / 2 - y) * s, et = X * S + Y * C, xi = Y * S - X * C, d0 = t.de * R, q = Math.cos(d0) - et * Math.sin(d0); return [((t.ra + Math.atan2(xi, q) / R) % 360 + 360) % 360, Math.atan2(Math.sin(d0) + et * Math.cos(d0), Math.hypot(xi, q)) / R]; };
+const sep = (a, b) => Math.hypot((((a[0] - b[0] + 540) % 360) - 180) * Math.cos(b[1] * R), a[1] - b[1]) * 3600;
+// the galaxies in the frame: a circle around each, a little wider than the galaxy
+const inFrame = (o, cat) => cat.map(g => { const q = px(o, g.ra, g.de), r = Math.max(90, (g.a || 3) * 33) / o.at.as; return q && q[0] > -r && q[1] > -r && q[0] < o.w + r && q[1] < o.h + r ? { id: g.id, x: q[0], y: q[1], r } : null; }).filter(Boolean);
+const pic = (T, u, o) => T.loadX(T.HIPS(u[0], 1440, Math.round(1440 * o.h / o.w), o.at.as * o.w / 3600, o.at.ra, o.at.de, -o.at.turn, u[1]));
+window.NewStar = { sky, sep, px,
+  // {why:'south'|'align'} when it can't be done, else {im: the survey, N: {out, seen, floor}, gal}; throws when offline
+  async compare(o, cat) { const T = CourseUI.tools, gw = 1440, gh = Math.round(gw * o.h / o.w), [im, deep] = await Promise.all([['CDS/P/PanSTARRS/DR1/color-i-r-g'], ['CDS/P/PanSTARRS/DR1/g', [0, 30000, 'log']]].map(u => pic(T, u, o))), g = T.greyOf(deep, gw, gh).map(v => (1001 ** (v / 255) - 1) * 30);
+    if (Float32Array.from(g).sort()[g.length * .9 | 0] < 1) return { why: 'south' }; const N = T.fresh(o, g, gw, gh); if (N.out.length > 12) return { why: 'align' };
+    const gal = inFrame(o, cat); N.out = N.out.map(q => ({ q, g: gal.filter(c => Math.hypot(c.x - q[0], c.y - q[1]) < c.r).sort((a, b) => a.r - b.r)[0] })).filter(l => l.g).map(l => Object.assign(l.q, { g: l.g.id })); return { im, N, gal }; },
+  // what is kept with the photo: places, brightness and two small cut-outs of each
+  async look(o, cat) { if (!o || !o.pic) return { v: 1, why: 'file' }; if (!o.at) return { v: 1, why: 'few' }; const K = await this.compare(o, cat); if (K.why) return { v: 1, why: K.why }; const lim = o.zp == null ? null : +(o.zp - 2.5 * r2(K.N.floor)).toFixed(1), res = { v: 1, n: K.N.seen + K.N.out.length, lim, out: [] }; if (!K.N.out.length) return res;
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = o.pic.w; c.height = o.pic.h; x.putImageData(new ImageData(o.pic.px, o.pic.w, o.pic.h), 0, 0);
+    const cut = (src, k, X, Y, calm) => { const d = document.createElement('canvas'), z = d.getContext('2d'), h = 180 / o.at.as; d.width = d.height = 240; z.fillStyle = '#000'; z.fillRect(0, 0, 240, 240); z.drawImage(src, (X - h) * k, (Y - h) * k, 2 * h * k, 2 * h * k, 0, 0, 240, 240); if (calm) { const I = z.getImageData(0, 0, 240, 240), a = I.data, L = []; for (let i = 0; i < a.length; i += 4) L.push((a[i] + a[i + 1] + a[i + 2]) / 3); const lo = L.slice().sort((p, q) => p - q)[L.length * .35 | 0]; for (let i = 0; i < a.length; i += 4) { const m = L[i / 4], k = 255 * Math.pow(Math.max(0, m - lo) / Math.max(1, 255 - lo), 1.35); for (let c = 0; c < 3; c++) a[i + c] = k + (a[i + c] - m) * .12; } z.putImageData(I, 0, 0); } return d.toDataURL('image/jpeg', .8); };
+    for (const q of K.N.out.slice(0, 3)) { const [ra, de] = sky(o, q[0], q[1]); res.out.push({ ra: +ra.toFixed(5), de: +de.toFixed(5), g: q.g, mag: o.zp == null ? null : +(o.zp - 2.5 * r2(q[2])).toFixed(1), a: cut(c, c.width / o.w, q[0], q[1], true), b: cut(K.im, K.im.width / o.w, q[0], q[1]) }); } return res; } };
+})();

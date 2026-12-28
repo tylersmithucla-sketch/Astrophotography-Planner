@@ -122,6 +122,15 @@ Rows of controls span the full content width and line up with the cards above an
 - Measurements are stored with the photo (`p.m`) and sync by themselves. They don't count as an edit.
 - New Dwarf sessions are measured on their own. Older ones wait until asked, because each original is about 11 MB.
 
+## Supernova watch
+
+- `newstar.js` compares each new galaxy photo with Pan-STARRS (2010 to 2015) by itself, after a Dwarf session has arrived. Older photos only when asked, with one button in the session report.
+- Only stars inside a galaxy count: a circle 10% wider than the galaxy. Outside it false alarms are common; inside there were none in the owner's real photos.
+- Silent when there is nothing. A find is one note above the evening's targets on Tonight, for 30 days or until it is turned down.
+- Never call it a supernova. The title is a question, and the page says what a false alarm looks like.
+- The same place on a second night is the strongest sign, so the page says so. A place turned down once stays quiet in every photo.
+- Kept with the photo (`p.sn`), with two small cut-outs, and syncs like the session score. The sky survey only gets the place in the sky, never the photo.
+
 ## Stars that change brightness
 
 - A tab of its own in camera mode. Five stars at most, in the order of the evening, and at most two of a kind.
@@ -156,7 +165,7 @@ Rows of controls span the full content width and line up with the cards above an
 - A dark cloud is weighed by star counts in two circles the owner can drag. No weight is given unless the dark one holds under half as many stars as the clear one, and it is always "at least". On one real photo the dark gulf of the North America Nebula gave 870 Suns or more; the Heart and Pacman photos show too little difference and give none.
 - A nebula's age is its radius over a known speed: 10 km/s for gas round young stars, measured speeds for planetary nebulae. The page says how rough that is.
 - Giant stars' widths come from colour, brightness and distance. With accepted heats the sums are within 1% to 18% of measured widths.
-- The supernova hunt compares the brightness of each star in a galaxy photo with Pan-STARRS (green). A circle needs 1.6 magnitudes more than expected and nothing bright in the survey. On 14 real photos that gave 8 false circles in about 7,700 stars; made-up stars of magnitude 13 in M51, M81 and M101 were found 6 to 9 times in 10. The page always says that a circle is most likely a false alarm.
+- The supernova hunt uses the same comparison as Supernova watch: 1.6 magnitudes more than expected and nothing bright in the survey. Made-up stars of magnitude 13 in big galaxies are found 7 to 9 times in 10, in small ones about 2 in 10. The page always says that a circle is most likely a false alarm.
 - The Crab's growth uses two dated surveys. The older one's date (1994, give or take 2 years) was worked out from star drift.
 - Sound plays only after a tap and stops when the page changes.
 - Other worlds in your photos marks stars from `worlds.json` (about 1,540 planet stars to magnitude 13.5). Gold only if the photo really shows a star within 7 pixels of the place; grey if it is too faint. On one real Beehive photo it marks K2-100 and Pr0211.
