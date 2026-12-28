@@ -133,3 +133,13 @@ Rows of controls span the full content width and line up with the cards above an
 - Honest results only: a star that is burnt out, too faint or crowded by a neighbour gets one plain line saying so, with the fix. Unsteady measurements are shown but stay out of the report.
 - The AAVSO report uses their extended format: plain green (TG), not transformed, against their own comparison stars with a check star. The observer code is asked for once, only when a report is made.
 - Measurements are stored with the photo (`p.vs`) and sync by themselves, like the session score.
+
+## Learn
+- The fifth tab. It opens on a cover made from the owner's own nebula photo, one button (Start, Continue or Read again), the chapters, then the projects.
+- A journey appears only once every chapter and project in it is finished. No streaks, points, badges, quizzes or video.
+- Text lives in `course.js`, screens and things to play with in `course-ui.js`. Each chapter: something to play with first, then short paragraphs with real equations, worked examples, problems with folded answers, and a folded Go deeper. First-year college level, plain words.
+- Equations are MathML, so they work offline and follow the text colour. Every number in a worked example has to come out when you do the sum.
+- Pictures are the owner's own photo when there is one, else the sky survey, and always say which. A made-up picture says Simulated.
+- Reading is never disturbed: a sync does not redraw an open chapter, and chapters don't swipe sideways.
+- Star temperatures come from unfiltered originals only. The colour scale is set by catalogue stars in the same photo (slope 0.83 for the Dwarf Mini). Left out one at a time, 60 star measurements were typically 1.8% off (median), 90% within 10%. Photos with fewer than three known stars say so instead of guessing.
+- Exposure tips stay on Tonight.

@@ -367,7 +367,7 @@ footer{color:var(--mute);font-size:13px}
 nav#nav{display:none}
 .top .wrap{padding:8px 16px}
 .brand{font-size:17px}
-.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--solid) 88%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--solid) 88%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:50px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500;border-radius:12px}
 .tabbar a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current]{color:var(--ink)}
@@ -754,6 +754,25 @@ body{background:linear-gradient(var(--bg) var(--toph,58px),transparent calc(var(
 /* calmer Tonight */
 #cloudsel{border-radius:999px;border:1px solid var(--line);background:rgba(120,160,255,.08);padding:6px 12px;font-size:13px;color:var(--ink)}
 .picks .pcard,.picks>*{box-shadow:0 6px 22px rgba(0,0,0,.28)}
+/* Learn */
+.learning #geobar,.learning #samplebar{display:none}
+#v-learn .wrap.lread{max-width:680px}.lhero{position:relative;height:min(500px,58vh);border-radius:24px;overflow:hidden;background:#02050f;display:flex;align-items:flex-end}.lhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.lhero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(4,10,28,.95))}.lhero>div{position:relative;z-index:1;width:100%;padding:20px}.lhero h2{font-size:38px;color:#fff}.lhero p{margin:8px 0 18px;color:#c9d5f2}.lhero .btn,.lnext{display:flex;align-items:center;justify-content:center;min-height:50px;width:100%;text-decoration:none;font-size:17px;border-radius:999px}
+.lrows{display:grid}.lrows a{display:flex;align-items:center;gap:14px;min-height:72px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}.lrows a:last-child{border:0}.lrows i{font-style:normal;width:20px;flex:none;text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}.lrows i.ok{color:var(--acc)}.lrows b{flex:1;font-weight:500;font-size:17px;line-height:1.3}.lrows small{display:block;color:var(--mute);font-weight:400;font-size:14px;margin-top:2px}.lrows canvas{width:72px;height:48px!important;border-radius:10px;flex:none}.lrows u{width:8px;height:8px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px;flex:none}
+@media(min-width:900px){.lcols{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}.lhero{height:640px;position:sticky;top:90px}}
+.lch{line-height:1.55;font-size:17px}.lch h2{font-size:32px;margin:4px 0 10px}.lch p{margin:12px 0 0}.lch .llead{font-size:18px;color:color-mix(in srgb,var(--ink) 86%,var(--mute));margin:0}.lnum{color:var(--mute);font-size:15px;display:block}.lback{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--acc);text-decoration:none;font-size:16px}.lback::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg);margin-left:3px}
+.lch .uph3{margin-top:32px}.lh4{margin:4px 0 0;font:600 19px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em}.lch math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math",math;font-size:1.08em}
+.leq{margin:14px 0;padding:18px 10px;border-radius:18px;background:var(--surf);border:1px solid var(--line);font-size:23px;overflow-x:auto}.lst{margin:12px 0;font-size:20px;overflow-x:auto;padding:2px 0}.leq math,.lst math{margin:0 auto}
+.ldef{display:grid;grid-template-columns:max-content 1fr;gap:7px 16px;margin:14px 0 0}.ldef dd{margin:0;color:color-mix(in srgb,var(--ink) 70%,var(--mute));line-height:1.45}
+.ltry{margin:8px 0 0;padding:0;list-style:none;counter-reset:q}.ltry>li{counter-increment:q;position:relative;padding:14px 0 4px 30px;border-bottom:1px solid var(--line)}.ltry>li:last-child{border:0}.ltry>li::before{content:counter(q);position:absolute;left:2px;top:14px;color:var(--mute);font-variant-numeric:tabular-nums}.ltry p:first-child{margin:0}.lch .ldeep p{margin:0 0 12px}.lmore{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+.lplay{margin:20px -16px 22px;background:#02050f;border-block:1px solid var(--line);padding-bottom:14px;overflow:hidden}.lplay canvas{display:block;width:100%}@media(min-width:720px){.lplay{margin-inline:0;border:1px solid var(--line);border-radius:20px}}
+.lnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 0}.lnums.l3{grid-template-columns:repeat(3,1fr)}.lnums b{display:block;font:600 28px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.lnums.l3 b{font-size:20px}.lnums small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}.lnums>div:last-child{text-align:right}.lnums.l3>div:nth-child(2){text-align:center}
+.lrng{display:block;padding:8px 16px 0}.lrng span{display:block;font-size:13px;color:var(--mute);margin-bottom:-6px}.lrng input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;display:block;touch-action:none}.lrng input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--tr,var(--line2))}.lrng input::-moz-range-track{height:8px;border-radius:4px;background:var(--tr,var(--line2))}.lrng input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.6)}.lrng input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff}
+.lpills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 16px 0}.lpills::-webkit-scrollbar{display:none}.lpills button{flex:none;min-height:44px;padding:0 15px;border:0;border-radius:999px;background:var(--surf2);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:500 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;cursor:pointer}.lpills button[aria-pressed=true]{background:rgba(120,160,255,.24);box-shadow:inset 0 0 0 1.5px var(--line2),inset 0 0 0 1px rgba(255,255,255,.35)}.lplay>.lpills:first-child{padding:12px 16px}.lcmp{margin:0 -16px}.lrow{display:flex;align-items:center;padding-left:16px;color:var(--mute);font-size:14px}.lrow span{width:38px;padding-top:8px}.lrow .lpills{padding-left:0}.lrow .lpills button{min-width:46px;padding:0 8px}
+.lsim{padding:6px 16px 0;color:var(--mute);font-size:13px;margin:0!important}.lwait{min-height:200px;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}.lempty{padding:20px;border-radius:18px;background:var(--surf);border:1px solid var(--line);margin-top:18px}.lempty p{margin:0}
+.lph{display:grid;gap:10px;margin:22px 0 6px}.lph[data-n="2"]{grid-template-columns:1fr 1fr}.lph figure{margin:0;border-radius:4px}.lph figure>span{display:block;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#02050f}.lph[data-n="2"] figure>span{aspect-ratio:1}.lph img{width:100%;height:100%;object-fit:cover;display:block}.lph .star img{transform:scale(3.4)}.lph figcaption{margin-top:8px;font-size:15px;line-height:1.4}.lph small{color:var(--mute);font-size:13px}.lph .tap{cursor:pointer}
+.lthumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:16px -16px 0;padding:2px 16px}.lthumbs::-webkit-scrollbar{display:none}.lthumbs button{flex:none;width:84px;height:56px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#02050f;cursor:pointer}.lthumbs button[aria-pressed=true]{box-shadow:0 0 0 2px #fff}.lthumbs img{width:100%;height:100%;object-fit:cover;display:block}.lthumbs+.lplay{margin-top:12px}
+.lfacts>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.lfacts>div:last-child{border:0}.lfacts span{color:var(--mute)}.lfacts b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.lplan{margin-top:8px}.lnext{margin-top:34px}
+:root.red .lhero img,:root.red .lph img,:root.red .lthumbs img,:root.red .lplay canvas,:root.red .lrows canvas{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-45deg) brightness(.55)}:root.red .lhero h2,:root.red .lhero p{color:var(--ink)}:root.red .lplay,:root.red .leq{background:#000}:root.red .lhero::after{background:linear-gradient(transparent 35%,#000)}:root.red .lrng input{--tr:var(--line2)!important}:root.red .lrng input::-webkit-slider-thumb{background:var(--acc)}:root.red .lnums b{color:var(--ink)!important}:root.red .lpills button[aria-pressed=true]{background:rgba(255,0,0,.2);box-shadow:inset 0 0 0 1.5px var(--acc)}:root.red .lthumbs button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
 /* slideshow */
 .slides{position:fixed;inset:0;z-index:99999;background:#000;cursor:none;overflow:hidden}.slides:not(.idle){cursor:default}
 .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease}.slides img.on{opacity:1}
@@ -852,7 +871,7 @@ body.svopen{overflow:hidden}
 <button class="btn pri" id="wgo" type="button">Start exploring</button></div></div>
 <header class="top"><div class="wrap">
   <div class="drow" id="topdate"><button class="arr" id="prevn" aria-label="Previous night">‹</button><label class="ndate"><span id="nighttitle">Tonight</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="nightdate" aria-label="Pick a night"></label><button class="arr" id="nextn" aria-label="Next night">›</button></div><div class="ptitle" id="ptitle" hidden><h1></h1><button class="tplus" id="lphoto" hidden aria-label="Add photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  <nav id="nav"><a href="#tonight">Tonight</a><a href="#events">Upcoming</a><a href="#targets">Targets</a><a href="#log">Gallery</a></nav>
+  <nav id="nav"><a href="#tonight">Tonight</a><a href="#events">Upcoming</a><a href="#targets">Targets</a><a href="#log">Gallery</a><a href="#learn">Learn</a></nav>
   <div class="tools"><div class="seg modesw" id="modeseg" role="group" aria-label="Mode"><button data-m="photo" aria-pressed="true" aria-label="Photograph" title="Photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button data-m="visual" aria-pressed="false" aria-label="Observe" title="Observe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="btn sm iconbtn" id="skybtn" aria-label="Sky view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M3 18h18"/><circle cx="12" cy="8" r="1.2" fill="currentColor"/><circle cx="7.5" cy="11" r=".9" fill="currentColor"/><circle cx="16.5" cy="10.5" r=".9" fill="currentColor"/></svg><span class="lbl">Sky view</span></button><button class="btn sm iconbtn" id="redbtn" aria-pressed="false" aria-label="Red light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#ff3b2f"/></svg><span class="lbl">Red light</span></button><a class="btn sm iconbtn" id="gearbtn" href="#setup" aria-label="Gear and location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Gear</span></a></div>
 </div></header>
 <div class="sample" id="geobar" hidden><span id="geobartxt"></span> <button id="geobtn">Use my location</button><details id="geohelp" style="margin-top:6px;text-align:left;max-width:640px;margin-inline:auto"><summary style="cursor:pointer">How to allow location</summary><ol style="margin:6px 0 0;padding-left:20px">
@@ -962,6 +981,7 @@ body.svopen{overflow:hidden}
   </div>
 </div></section>
 
+<section id="v-learn" class="band" hidden><div class="wrap" id="learnbox"></div></section>
 <section id="v-setup" class="band" hidden><div class="wrap">
   <div class="row" style="justify-content:space-between"><h2>Gear and location</h2><button class="btn sm" id="setupdone">Done</button></div><p class="mute">Your site and gear drive every pick, plan and framing preview. <span id="syncnote"></span></p><p style="margin:6px 0 0"><a href="widget/" style="color:var(--sup)">Add a home-screen widget (iPhone) →</a> · <a href="#" id="aboutthule" style="color:var(--sup)">About Thule</a></p>
   <div class="panel" style="margin-top:16px"><h3>Tonight’s list</h3>
@@ -1039,6 +1059,7 @@ body.svopen{overflow:hidden}
 <a href="#events"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Upcoming</a>
 <a href="#targets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Targets</a>
 <a href="#log"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 16l5-5 4 4 2.5-2.5 5.5 5.5"/><circle cx="15.5" cy="9" r="1.4"/></svg>Gallery</a>
+<a href="#learn"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg>Learn</a>
 </nav>
 <input type="file" id="pfile" multiple hidden>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sht"><header class="shead"><button class="shx" id="shx" aria-label="Close">×</button><div class="sht" id="sht"></div><span></span></header><div class="sbody" id="sbody"></div><footer class="sfoot" id="sfoot"></footer></div>
@@ -1055,6 +1076,8 @@ body.svopen{overflow:hidden}
 <script src="eye.js?v=1"></script>
 <script src="vary.js?v=1"></script>
 <script src="moon.js?v=1"></script>
+<script src="course.js?v=1"></script>
+<script src="course-ui.js?v=1"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
 {
@@ -2942,15 +2965,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(D
 setInterval(()=>{if(!document.hidden&&WX.src==='live')loadWeather()},60*60000);
 
 /* ---------- routing and wiring ---------- */
-const DREW=new Set();const VIEWS=['tonight','events','targets','log','setup'];let view='tonight';
+const DREW=new Set();const VIEWS=['tonight','events','targets','log','learn','setup'];let view='tonight',learnSub='';
 function refresh(){
   $('#samplebar').hidden=!P.sample;{const w=$('#gosync-w');if(w)w.hidden=!!ghCfg()}$('#hidecap').checked=!!P.prefs.hideCap;
   syncMode();fillRigSelect($('#rigsel'),curRigId(),MODE()==='visual'?'visual':'imaging');curEvals=[];
-  DREW.add(view);if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else renderSetup();
+  DREW.add(view);if(view==='tonight')renderTonight();else if(view==='events')renderEvents();else if(view==='targets')renderTargets();else if(view==='log')renderLog();else if(view==='learn')renderLearn();else renderSetup();
 }
+/* Learn: the pages are in course-ui.js. A chapter is left alone while you read it, even when a sync redraws the app */
+let learnAt=null;
+function renderLearn(again){const v=$('#learnbox');if(!window.CourseUI)return;if(learnSub&&learnAt===learnSub&&!again)return;learnAt=learnSub;CourseUI.render(v,learnSub)}
+const notRaw=p=>!!(p.m&&p.m.duo)||/duo|dual/i.test([(CAPS.find(c=>c.id===p.cap)||{}).filter,p.name].join(' '));
+if(window.CourseUI)CourseUI.init({esc,photos:i=>photosFor(i),find:findTarget,name:o=>shortName(o),pname:p=>{const t=findTarget(p.target);return t?shortName(t):({'HD 87901':'Regulus','HD 62509':'Pollux'})[p.target]||p.target},
+  rate:p=>{const c=CAPS.find(x=>x.id===p.cap);return (c?capStars(c):0)+(mOk(p)&&p.m.ns?Math.min(.9,p.m.ns/2000):0)},url:(p,k)=>purl(p,k==='thumb'||!p.full?'thumb':'full'),day:k=>nightLong(k),sky:skyUrl,hero:heroUrl,open:id=>openDetail(id),
+  state:()=>{const s=(P.sample?LS.get('anp.learn'):P.prefs.learn)||{};return {at:s.at||'',done:{...(s.done||{})}}},keep:s=>{if(P.sample){LS.set('anp.learn',s);return}P.prefs.learn=s;saveProfile()},
+  originals:()=>PH.filter(p=>canMeasure(p)&&!BODYKM[p.target]&&p.target!=='Unknown'),duo:notRaw,colours:(...a)=>colourPhoto(...a)});
 function route(){if(document.body.classList.contains('open'))closeDetail();let h=location.hash.slice(1);
   // #t=<id>: older widget links; open the main Tonight page
-  if(/^t=/.test(h)){history.replaceState(null,'','#tonight');h='tonight'}view=VIEWS.includes(h)?h:'tonight';$('#topdate').hidden=view!=='tonight';{const T={events:'Upcoming',targets:'Targets',log:'Gallery'}[view];$('#ptitle').hidden=!T;if(T)$('#ptitle h1').textContent=T;$('#lphoto').hidden=view!=='log'}VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});refresh();window.scrollTo(0,0)}
+  if(/^t=/.test(h)){history.replaceState(null,'','#tonight');h='tonight'}learnSub='';if(h.startsWith('learn/')){learnSub=h.slice(6);h='learn'}view=VIEWS.includes(h)?h:'tonight';$('#topdate').hidden=view!=='tonight';{const T={events:'Upcoming',targets:'Targets',log:'Gallery',learn:'Learn'}[view];$('#ptitle').hidden=!T;if(T)$('#ptitle h1').textContent=T;$('#lphoto').hidden=view!=='log'}VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==view});document.querySelectorAll('#nav a,#tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.body.classList.toggle('learning',view==='learn');refresh();window.scrollTo(0,0)}
 /* a "connect another device" link: #sync=... sets up GitHub sync and then goes on to the log */
 function takeSyncLink(){const m=/^#sync=([A-Za-z0-9+\/=_-]+)$/.exec(location.hash);if(!m)return false;
   try{const v=JSON.parse(atob(m[1]));if(v&&v.t&&v.o&&v.r){history.replaceState(null,'',location.pathname+'#log');const old=LS.get('anp.gh');
@@ -3023,8 +3054,8 @@ const inAlbum=()=>lPane==='photos'&&!!document.querySelector('#pgrid .albv');
 pager(document.querySelector('#v-log .lpane[data-p=coll]'),{outer:true,now:true,keys:()=>['dig','buy'],cur:()=>collTab,el:()=>$(collTab==='buy'?'#buybox':'#collbox'),
  peek:k=>{const g=$(k==='buy'?'#buybox':'#collbox');g.hidden=false;if(!g.innerHTML)k==='buy'?renderBuys():renderColl();return g},unpeek:(k,g)=>{g.hidden=k!==collTab},go:k=>setCollTab(k)});
 // the four main tabs: swiping past the last of a screen's own tabs carries on to the next one
-{const DRAW={tonight:()=>renderTonight(),events:()=>renderEvents(),targets:()=>renderTargets(),log:()=>renderLog()},sec=k=>$('#v-'+k);
- pager(document.querySelector('main'),{now:true,ok:()=>!!DRAW[view]&&!document.body.classList.contains('open')&&!(view==='log'&&(lPane==='add'||inAlbum())),keys:()=>Object.keys(DRAW),cur:()=>view,el:()=>sec(view),
+{const DRAW={tonight:()=>renderTonight(),events:()=>renderEvents(),targets:()=>renderTargets(),log:()=>renderLog(),learn:()=>renderLearn()},sec=k=>$('#v-'+k);
+ pager(document.querySelector('main'),{now:true,ok:()=>!!DRAW[view]&&!learnSub&&!document.body.classList.contains('open')&&!(view==='log'&&(lPane==='add'||inAlbum())),keys:()=>Object.keys(DRAW),cur:()=>view,el:()=>sec(view),
   top:el=>el.offsetTop+scrollY,peek:k=>{const g=sec(k);g.hidden=false;if(!DREW.has(k)){DREW.add(k);DRAW[k]()}return g},unpeek:(k,g)=>{g.hidden=k!==view},go:k=>{history.pushState(null,'','#'+k);route()}});
  // draw the neighbours once, while nothing else is happening, so the first swipe shows them right away
  const idle=()=>{const k=Object.keys(DRAW).find(k=>!DREW.has(k));if(!k||document.hidden)return;DREW.add(k);try{DRAW[k]()}catch(e){}setTimeout(idle,900)};if(matchMedia('(pointer:coarse)').matches)setTimeout(idle,4000)}
@@ -3409,7 +3440,7 @@ function purl(p,k){k=k||'thumb';const key=p.id+'|'+k+'|'+(p.at||0);if(!PURL.has(
 function dropUrls(id){for(const [k,u] of PURL)if(k.startsWith(id+'|')){PURL.delete(k);setTimeout(()=>URL.revokeObjectURL(u),60000)}}
 const sortedPhotos=()=>[...PH].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.added||0)-(a.added||0));
 const photosFor=id=>sortedPhotos().filter(p=>{const t=findTarget(p.target);return t?t.id===id:p.target===id});
-async function loadPhotos(){try{PH=await PDB.all()}catch(e){PH=[]}if(view==='log')renderLog()}
+async function loadPhotos(){try{PH=await PDB.all()}catch(e){PH=[]}if(view==='log')renderLog();else if(view==='learn'&&scrollY<60)renderLearn(true)}
 async function savePhoto(p){dropUrls(p.id);const i=PH.findIndex(x=>x.id===p.id);if(i>=0)PH[i]=p;else PH.push(p);await PDB.put(p)}
 let DEL=LS.get('anp.del')||{};
 const tomb=id=>{DEL[id]=Date.now();LS.set('anp.del',DEL)};
@@ -3885,9 +3916,9 @@ const rankStars=c=>c?capStars(c)||3.5:0; // not scored yet: between OK and Good
 function repTarget(p){const o=findTarget(p.target),c=CAPS.find(x=>x.id===p.cap),n=c&&+c.count||0;if(BODYKM[p.target])return {kind:'body',n};
   return o&&o.ra!=null&&o.dec!=null?{ra:o.ra*15,dec:+o.dec,a:o.a,b:o.b,mag:GROUP.gal.includes(o.type)&&o.mag!=null?o.mag:null,n,kind:GROUP.gal.includes(o.type)||GROUP.neb.includes(o.type)?'glow':'stars'}:{kind:'stars',n}}
 const MJ=new Map(),MBAD=new Set();let MW=null,MREF=null;
-function measureBuf(buf,t,vars){return new Promise(ok=>{
+function measureBuf(buf,t,vars,col){return new Promise(ok=>{
   if(!MW){const w=MW=new Worker('measure.js');w.q=new Map();w.i=0;w.onmessage=e=>{const f=w.q.get(e.data.id);w.q.delete(e.data.id);if(f)f(e.data)};w.onerror=()=>{for(const f of w.q.values())f({m:null});w.q.clear();if(MW===w)MW=null}}
-  const id=++MW.i;MW.q.set(id,ok);const [refs,bright]=MREF||[];MW.postMessage({id,buf,refs,bright,t,vars},[buf])})}
+  const id=++MW.i;MW.q.set(id,ok);const [refs,bright]=MREF||[];MW.postMessage({id,buf,refs,bright,t,vars,col},[buf])})}
 const measRefs=()=>MREF?Promise.resolve():Promise.all(['phot-stars.bin','sky-stars.bin'].map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))).then(a=>{MREF=a});
 function measurePhoto(p){if(MJ.has(p.id))return MJ.get(p.id);
   const j=(async()=>{const src=p.orig||await ghRaw(`photos/${p.id}-original.${p.oext}`),buf=await src.arrayBuffer();try{await measRefs()}catch(e){throw new Error('Couldn’t load the star list. Try again when you’re online.')}
@@ -3896,6 +3927,10 @@ function measurePhoto(p){if(MJ.has(p.id))return MJ.get(p.id);
     const cur=PH.find(x=>x.id===p.id);if(!cur)return null;
     cur.m={...m,k:t.kind==='body'?'b':t.kind==='glow'?'g':'s',t:cur.target,o,at:Date.now()};varyKeep(cur,v,o);await PDB.put(cur);return cur.m})().finally(()=>MJ.delete(p.id));
   MJ.set(p.id,j);return j}
+// star colours in one original, for the Learn projects
+let CREF=null;
+async function colourPhoto(p,hot,mem){const src=p.orig||await ghRaw(`photos/${p.id}-original.${p.oext}`),buf=await src.arrayBuffer();try{await measRefs();if(!CREF)CREF=await fetch('colour-stars.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})}catch(e){throw new Error('Couldn’t load the star list. Try again when you’re online.')}
+  return (await measureBuf(buf,null,null,{stars:CREF,hot,mem})).m}
 // new Dwarf sessions are scored by themselves after they arrive; older ones when you ask
 async function measureNew(){if(!ghCfg()||MJ.size)return;const since=+LS.get('anp.msince')||0;if(!since){LS.set('anp.msince',Date.now());return}
   let n=0;for(const p of PH.filter(p=>(p.added||0)>since&&canMeasure(p)&&!mOk(p)&&!MBAD.has(p.id)).slice(0,6)){try{if(await measurePhoto(p)){n++;varySay(p)}else MBAD.add(p.id)}catch(e){break}}
@@ -5050,7 +5085,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v106';
+const APPV='anp-v107';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
