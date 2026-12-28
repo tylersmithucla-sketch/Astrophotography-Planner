@@ -17,7 +17,7 @@ function tex(src) {
       if (m[1] === 'frac') { const a = group(), b = group(); return `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`; }
       if (m[1] === 'sqrt') return `<msqrt>${group()}</msqrt>`;
       if (m[1] === 'text') return `<mtext>${esc(raw()).replace(/ /g, '\u00a0')}</mtext>`;
-      if (/^(log|cos|sin)$/.test(m[1])) return `<mi>${m[1]}</mi><mspace width="0.2em"/>`;
+      if (/^(log|cos|sin|tan)$/.test(m[1])) return `<mi>${m[1]}</mi><mspace width="0.2em"/>`;
       throw new Error('tex ' + m[0]);
     }
     if (c === '{') { i++; const r = row('}'); i++; return `<mrow>${r}</mrow>`; }
