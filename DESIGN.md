@@ -85,6 +85,7 @@ Rows of controls span the full content width and line up with the cards above an
 
 ## Teaching
 - A target's About tab leads with distance and true size, then how it works, what the colours mean, what the camera catches, and what to look for. The words live in `learn.js`, the pictures in `light.js`.
+- Below that, Then / Now / Next tells its life story in three short lines, and "How we know" gives its discovery and one later finding. The longer physics stays folded behind **Go deeper**, one per section. That text lives in `deep.js`: one entry per target, on top of shared text for its type. Add an entry whenever a target is added.
 - Say what powers this one target first (its star, its temperature, its age), then the physics of its type. Two to five sentences in all.
 - The light strip shows the target's light above the light that gets in its way: town glow for a camera, the eye's own night vision for an eyepiece. White boxes mark the filter. Planets show sunlight above what the planet sends back.
 - "What your camera catches" is a simulation from photon counts worked out for the owner's lens, pixels and sky, and checked against measured stacks. Always say it is simulated, and hide the pictures when the sky photo can't load.
