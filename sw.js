@@ -3,7 +3,7 @@
 const CACHE = 'anp-v119', IMG = 'anp-img';
 const IMG_HOSTS = ['alasky.cds.unistra.fr', 'upload.wikimedia.org'];
 const SHELL = ['./', './index.html', './astronomy.browser.min.js', './img.js', './sky.js', './globe.js', './learn.js', './deep.js', './light.js', './eye.js', './eye-stars.bin', './eye-glow.webp', './vary.js', './vary.json', './measure.js', './moon.js', './course.js', './course-scopes.js', './course-sky.js', './course-gravity.js', './course-solar.js', './course-far.js', './course-inside.js', './course-lives.js', './course-ends.js', './course-worlds.js', './newstar.js', './worlds.json', './sun-pair.json', './sun-a.jpg', './sun-b.jpg', './course-ui.js', './clusters.json', './sky-stars.bin', './sky-mw.jpg', './planets/moon.jpg', './planets/mercury.jpg', './planets/mars.jpg', './planets/jupiter.jpg', './planets/neptune.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== IMG).map(k => caches.delete(k)))));
   self.clients.claim();
@@ -23,5 +23,6 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(r => {
     const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+    // the page asks for course.js?v=4, but the copy saved on install has no ?v, so match without it too
+  }).catch(() => caches.match(e.request).then(r => r || caches.match(e.request, { ignoreSearch: true })).then(r => r || caches.match('./index.html'))));
 });
