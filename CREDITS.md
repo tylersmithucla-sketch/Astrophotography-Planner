@@ -22,6 +22,7 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Star types, temperatures, ages and wind speeds in `learn.js`: checked in December 2026 against published papers and pages from NASA, ESA, NOIRLab and Wikipedia. The words were written for Thule.
 - Star colours for Learn (`colour-stars.bin`): 103,314 stars from the Hipparcos catalogue (ESA), taken from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn, BSD 3-Clause.
 - Star clusters for Learn (`clusters.json`): members, distances, dust and ages from Cantat-Gaudin et al. 2020 (A&A 640, A1), measured by Gaia (ESA/Gaia/DPAC).
+- The two example pictures of the Sun in Learn (`sun-a.jpg`, `sun-b.jpg`): continuum images from 5 and 8 July 2014, courtesy of NASA/SDO and the HMI science team, made smaller and slightly blurred. Accepted spin of sunspots: Howard, Gilman & Gilman 1984.
 - Colour to temperature: Ballesteros 2012 (EPL 97, 34008). The words, drawings and problems in the `course` files were written for Thule. Sun, Moon and planet positions: Astronomy Engine (Don Cross, MIT).
 - Discovery credits, life stories and later findings in `deep.js`: checked in December 2026 against each target's Wikipedia page (CC BY-SA 4.0), with some discovery dates from [Deep⋆Sky Corner](https://www.deepskycorner.ch). The wording is our own.
 - Sky photos behind "What your camera catches": DSS2 colour, CDS Strasbourg hips2fits.
