@@ -1,21 +1,8 @@
 'use strict';
-// A turning planet: a real spacecraft map (or a drawn one, where no true-colour map exists) on a lit globe, with Saturn's rings
+// A turning planet: a real spacecraft map (or, for Venus, Saturn and Uranus, one drawn from their known colours, since no true-colour map exists) on a lit globe, with Saturn's rings
 (()=>{
 // flat: squash at the poles. air: glow colour at the rim. rough: 1 for bare rock (even brightness), 0 for cloud (darkens to the edge)
 const B={Earth:{gain:1.1,rough:.35,air:[.42,.66,1,.42]},Moon:{gain:1.25,rough:1,amb:.012},Mercury:{gain:1.1,rough:1},Venus:{gain:1.2,air:[1,.96,.86,.35]},Mars:{gain:1.3,rough:.6,air:[.95,.78,.62,.14]},Jupiter:{gain:1.15,flat:.935},Saturn:{gain:1.1,flat:.902,ring:1},Uranus:{gain:1.05,flat:.977,air:[.7,.95,1,.3]},Neptune:{gain:1.05,flat:.983,air:[.62,.82,1,.28]}};
-const R=(a,b,t)=>a+(b-a)*t,H=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
-const vn=(x,y,w)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),m=n=>((n%w)+w)%w;return R(R(H(m(i),j),H(m(i+1),j),u),R(H(m(i),j+1),H(m(i+1),j+1),u),v)};
-const fbm=(x,y,w)=>vn(x,y,w)*.55+vn(x*2,y*2+9,w*2)*.28+vn(x*4,y*4+5,w*4)*.17;
-const pal=(P,t)=>{for(let i=1;i<P.length;i++)if(t<=P[i][0]){const a=P[i-1],b=P[i],k=(t-a[0])/(b[0]-a[0]),s=k*k*(3-2*k);return [1,2,3].map(c=>R(a[c],b[c],s))}return P[P.length-1].slice(1)};
-const SAT=[[0,128,132,120],[.06,150,146,122],[.16,186,168,126],[.24,206,184,136],[.3,190,164,116],[.36,222,200,150],[.42,204,176,124],[.47,238,220,174],[.53,240,224,180],[.58,206,178,128],[.65,220,196,146],[.72,194,168,120],[.82,200,180,136],[.93,166,156,126],[1,140,138,120]];
-const URA=[[0,214,234,236],[.2,202,228,232],[.45,184,218,226],[.7,176,212,222],[1,170,206,218]];
-function drawn(n){const w=1024,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=i/w,v=j/h,k=(j*w+i)*4;let q;
-    if(n==='Saturn'){const wob=(fbm(u*12,v*46,12)-.5)*.007;q=pal(SAT,v+wob);q=q.map((z,c)=>R([206,188,152][c],z,.72));const s=1+(vn(3,v*150,99)-.5)*.045+(fbm(u*10,v*90,10)-.5)*.03;q=q.map(z=>z*s)}
-    else if(n==='Uranus'){q=pal(URA,v);const s=1+(vn(3,v*22,99)-.5)*.025;q=q.map(z=>z*s)}
-    else{const a=Math.abs(v-.5),t=u*8+a*7,f=fbm(t,v*13+fbm(t*2,v*8,16)*1.6,8),s=.965+f*.05;q=[240*s,231*s,206*(s-.01)]}
-    d.data[k]=q[0];d.data[k+1]=q[1];d.data[k+2]=q[2];d.data[k+3]=255}
-  x.putImageData(d,0,0);return c}
 const VS='attribute vec2 a;varying vec2 p;uniform vec2 ext;void main(){p=a*ext;gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;varying vec2 p;uniform sampler2D map;uniform float amb,spin,tilt,roll,flatt,gain,rough,ring,px,bump;uniform vec3 sun;uniform vec4 air;
 float h1(float x){return fract(sin(x*91.7)*4375.85);}float n1(float x){float i=floor(x),f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
@@ -47,19 +34,19 @@ window.makeGlobe=(cv)=>{const gl=cv.getContext('webgl',{alpha:true,premultiplied
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
   const T=new Map(),U=n=>gl.getUniformLocation(P,n),tex=(key,src)=>{if(T.has(key))return T.get(key);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);T.set(key,t);return t};
   // R: globe radius in canvas pixels
-  return {draw(n,o){const q=B[n],w=cv.width,h=cv.height,r=o.R;gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex(o.key||n,o.src||(T.has(n)?null:drawn(n))));
+  return {draw(n,o){const q=B[n],w=cv.width,h=cv.height,r=o.R;gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex(o.key||n,o.src));
     gl.uniform2f(U('ext'),w/2/r,h/2/r);for(const [k,v] of Object.entries({spin:o.spin||0,tilt:o.tilt||0,roll:o.roll||0,flatt:q.flat||1,gain:q.gain*(o.gain||1),rough:q.rough||0,amb:q.amb||.006,ring:o.bare?0:q.ring||0,px:1/r,bump:o.bump||0}))gl.uniform1f(U(k),v);
     gl.uniform3f(U('sun'),...(o.sun||[.5,.25,.83]));gl.uniform4f(U('air'),...(q.air||[0,0,0,0]));gl.drawArrays(gl.TRIANGLES,0,3)},free(){const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}}};
 })();
 // One shared globe for the whole app: Sky view, the planet list and the planet pages
-window.Planets=(()=>{let G=null,cv=null;const maps=new Map(),wait=new Map(),DR=['Venus','Saturn','Uranus'];
-  const map=(b,cb)=>{if(DR.includes(b))return {drawn:true,t0:1};let i=maps.get(b);if(!i){i=new Image();maps.set(b,i);wait.set(b,[]);i.onload=()=>{i.t0=performance.now();wait.get(b).splice(0).forEach(f=>f())};i.onerror=()=>{maps.delete(b);wait.get(b).splice(0)};i.src=`planets/${b.toLowerCase()}.jpg`}if(cb&&!i.t0)wait.get(b).push(cb);return i};
+window.Planets=(()=>{let G=null,cv=null;const maps=new Map(),wait=new Map();
+  const map=(b,cb)=>{let i=maps.get(b);if(!i){i=new Image();maps.set(b,i);wait.set(b,[]);i.onload=()=>{i.t0=performance.now();wait.get(b).splice(0).forEach(f=>f())};i.onerror=()=>{maps.delete(b);wait.get(b).splice(0)};i.src=`planets/${b.toLowerCase()}.jpg`}if(cb&&!i.t0)wait.get(b).push(cb);return i};
   const get=()=>{if(G===null){try{cv=document.createElement('canvas');cv.addEventListener('webglcontextlost',()=>{G=null});G=makeGlobe(cv)||false}catch(e){G=false}}return G};
   // a square picture of the planet, S pixels wide with a globe of radius r; s is seconds of circling, ph the Moon's phase angle
   const shot=(b,S,r,s,ph,sun)=>{const m=map(b),g=get();if(!g||!m.t0)return null;if(cv.width!==S)cv.width=cv.height=S;const K=Math.PI/180;
-    g.draw(b,{src:m.drawn?null:m,R:r,spin:({Mars:1,Jupiter:-1}[b]||0)+s*.13,tilt:(b==='Saturn'?.36:.12)+Math.sin(s/7)*.12,roll:b==='Saturn'?-.22:.08,sun:sun||(b==='Moon'&&ph!=null?[Math.sin(ph*K),0,-Math.cos(ph*K)]:[.45,.25,.85])});return cv};
+    g.draw(b,{src:m,R:r,spin:({Mars:1,Jupiter:-1}[b]||0)+s*.13,tilt:(b==='Saturn'?.36:.12)+Math.sin(s/7)*.12,roll:b==='Saturn'?-.22:.08,sun:sun||(b==='Moon'&&ph!=null?[Math.sin(ph*K),0,-Math.cos(ph*K)]:[.45,.25,.85])});return cv};
   // one still picture, with the real tilt and sunlight
-  const still=(b,S,r,o)=>{const m=map(b),g=get();if(!g||!m.t0)return null;if(cv.width!==S)cv.width=cv.height=S;g.draw(b,{src:m.drawn?null:m,R:r,...o});return cv};
+  const still=(b,S,r,o)=>{const m=map(b),g=get();if(!g||!m.t0)return null;if(cv.width!==S)cv.width=cv.height=S;g.draw(b,{src:m,R:r,...o});return cv};
   // fill a canvas on the page; turn: keep it turning while it is shown
   const paint=(c,b,ph,turn)=>{const t0=performance.now(),go=()=>{if(!c.isConnected)return;const o=shot(b,c.width,c.width*(b==='Saturn'?.212:.485),turn?(performance.now()-t0)/1000:0,ph);if(!o)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.width);x.drawImage(o,0,0);if(turn)requestAnimationFrame(go)};
     if(map(b,go).t0)go()};
