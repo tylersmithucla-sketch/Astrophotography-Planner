@@ -42,6 +42,7 @@ These used to be printed at the bottom of every page and in a few panes. They ar
 - Discovery credits, life stories and later findings in `deep.js`: checked in December 2026 against each target's Wikipedia page (CC BY-SA 4.0), with some discovery dates from [Deep⋆Sky Corner](https://www.deepskycorner.ch). The wording is our own.
 - Sky photos behind "What your camera catches": DSS2 colour, CDS Strasbourg hips2fits.
 - Print and framing: Prodigi (see `worker/`).
+- Places and dates of the objects marked on the owner's photos in Learn (`shown.js`): OpenNGC (CC BY-SA 4.0) and Wikipedia (CC BY-SA 4.0), in our own words.
 
 ## Notes that used to appear on screen
 - Times are shown in the site's time zone, set in Setup.
