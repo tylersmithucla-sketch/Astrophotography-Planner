@@ -2,7 +2,7 @@
 // A turning planet: a real spacecraft map (or a drawn one, where no true-colour map exists) on a lit globe, with Saturn's rings
 (()=>{
 // flat: squash at the poles. air: glow colour at the rim. rough: 1 for bare rock (even brightness), 0 for cloud (darkens to the edge)
-const B={Moon:{gain:1.25,rough:1,amb:.012},Mercury:{gain:1.1,rough:1},Venus:{gain:1.2,air:[1,.96,.86,.35]},Mars:{gain:1.3,rough:.6,air:[.95,.78,.62,.14]},Jupiter:{gain:1.15,flat:.935},Saturn:{gain:1.1,flat:.902,ring:1},Uranus:{gain:1.05,flat:.977,air:[.7,.95,1,.3]},Neptune:{gain:1.05,flat:.983,air:[.62,.82,1,.28]}};
+const B={Earth:{gain:1.1,rough:.35,air:[.42,.66,1,.42]},Moon:{gain:1.25,rough:1,amb:.012},Mercury:{gain:1.1,rough:1},Venus:{gain:1.2,air:[1,.96,.86,.35]},Mars:{gain:1.3,rough:.6,air:[.95,.78,.62,.14]},Jupiter:{gain:1.15,flat:.935},Saturn:{gain:1.1,flat:.902,ring:1},Uranus:{gain:1.05,flat:.977,air:[.7,.95,1,.3]},Neptune:{gain:1.05,flat:.983,air:[.62,.82,1,.28]}};
 const R=(a,b,t)=>a+(b-a)*t,H=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
 const vn=(x,y,w)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),m=n=>((n%w)+w)%w;return R(R(H(m(i),j),H(m(i+1),j),u),R(H(m(i),j+1),H(m(i+1),j+1),u),v)};
 const fbm=(x,y,w)=>vn(x,y,w)*.55+vn(x*2,y*2+9,w*2)*.28+vn(x*4,y*4+5,w*4)*.17;
@@ -48,7 +48,7 @@ window.makeGlobe=(cv)=>{const gl=cv.getContext('webgl',{alpha:true,premultiplied
   const T=new Map(),U=n=>gl.getUniformLocation(P,n),tex=(key,src)=>{if(T.has(key))return T.get(key);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);T.set(key,t);return t};
   // R: globe radius in canvas pixels
   return {draw(n,o){const q=B[n],w=cv.width,h=cv.height,r=o.R;gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex(o.key||n,o.src||(T.has(n)?null:drawn(n))));
-    gl.uniform2f(U('ext'),w/2/r,h/2/r);for(const [k,v] of Object.entries({spin:o.spin||0,tilt:o.tilt||0,roll:o.roll||0,flatt:q.flat||1,gain:q.gain*(o.gain||1),rough:q.rough||0,amb:q.amb||.006,ring:q.ring||0,px:1/r,bump:o.bump||0}))gl.uniform1f(U(k),v);
+    gl.uniform2f(U('ext'),w/2/r,h/2/r);for(const [k,v] of Object.entries({spin:o.spin||0,tilt:o.tilt||0,roll:o.roll||0,flatt:q.flat||1,gain:q.gain*(o.gain||1),rough:q.rough||0,amb:q.amb||.006,ring:o.bare?0:q.ring||0,px:1/r,bump:o.bump||0}))gl.uniform1f(U(k),v);
     gl.uniform3f(U('sun'),...(o.sun||[.5,.25,.83]));gl.uniform4f(U('air'),...(q.air||[0,0,0,0]));gl.drawArrays(gl.TRIANGLES,0,3)},free(){const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}}};
 })();
 // One shared globe for the whole app: Sky view, the planet list and the planet pages
