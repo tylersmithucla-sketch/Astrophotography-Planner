@@ -781,6 +781,8 @@ body{background:linear-gradient(var(--bg) var(--toph,58px),transparent calc(var(
 .lfacts>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.lfacts>div:last-child{border:0}.lfacts .lhost span{line-height:1.5}.lfacts .lhost b{color:var(--ink);text-align:left}.lfacts span{color:var(--mute)}.lfacts b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.lplan{margin-top:8px}.lnext{margin-top:34px}
 .lin{margin:30px 0 6px}.lin .uph3{margin:0 0 2px}.lin .lh4{margin-bottom:12px}.lpic{position:relative;border-radius:18px;overflow:hidden;overflow:clip;background:#000;width:100%;max-width:640px}.lpic img,.lclose img{position:absolute;max-width:none;height:auto;display:block}.lpic.sun img,.lclose.sun img{filter:grayscale(1)}.lthumbs img.sun{filter:grayscale(1) brightness(1.35)}
 .lpin{position:absolute;width:44px;height:44px;border-radius:50%;margin:-22px 0 0 -22px;padding:0;border:0;background:none;-webkit-tap-highlight-color:transparent}.lpin::before{content:"";position:absolute;inset:8px;border-radius:50%;border:2px solid #ffcf7a;box-shadow:0 0 0 1px rgba(2,5,15,.5),inset 0 0 0 1px rgba(2,5,15,.35);transition:transform .2s}.lpin b{position:absolute;right:-1px;top:-1px;width:19px;height:19px;border-radius:50%;background:rgba(5,10,26,.86);color:#ffcf7a;font:700 12px/19px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif}.lpin[aria-pressed=true]{z-index:2}.lpin[aria-pressed=true]::before{transform:scale(1.14);border-width:2.5px}.lpin[aria-pressed=true] b{background:#ffcf7a;color:#050a1a}
+.ltrack{display:flex;gap:12px;margin:0 -16px;padding:0 16px;scroll-snap-type:x mandatory;scroll-padding:0 16px;overscroll-behavior-x:contain;outline:0}.lslide{flex:none;width:100%;max-width:640px;scroll-snap-align:start}.lin.many .lslide{width:calc(100% - 26px)}
+.ldots{display:flex;justify-content:center;align-items:center;gap:17px;max-width:640px;-webkit-tap-highlight-color:transparent}.lin.many .ldots{height:44px;cursor:pointer}.ldots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.28;transition:opacity .2s}.ldots i[aria-current]{opacity:1}.lin.many .lsay{margin-top:0}
 .lday{display:block;color:var(--mute);font-size:13px;margin:8px 0 0}.lsay{margin-top:14px}.lsay p{margin:12px 0 0}.lone{display:flex;gap:14px;align-items:center}.lclose{position:relative;flex:none;width:76px;height:76px;border-radius:14px;overflow:hidden;overflow:clip;background:#000}.lbig{display:block;font:700 23px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;color:#ffcf7a;margin-bottom:2px}
 .lmarks{list-style:none;margin:14px 0 0;padding:0}.lmarks li{display:flex;gap:12px;padding:16px 0;border-top:1px solid var(--line)}.lmarks li>i{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffcf7a;color:#ffcf7a;font:700 13px/24px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;text-align:center}.lmarks li.on>i{background:#ffcf7a;color:#050a1a}.lmarks li>div{flex:1;min-width:0}.lmarks .lbig{font-size:18px;margin:2px 0 0}.lmarks p{margin:4px 0 0}.lmarks a{display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:600;text-decoration:none}.lshown .llead{margin-bottom:16px}
 .lown a{flex:none;width:112px;text-decoration:none;color:var(--ink)}.lown img{width:112px!important;height:76px!important;object-fit:cover;border-radius:12px;display:block}.lown small{display:block;margin-top:6px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1106,8 +1108,8 @@ body.svopen{overflow:hidden}
 <script src="course-worlds.js?v=2"></script>
 <script src="course-galaxies.js?v=1"></script>
 <script src="course-universe.js?v=2"></script>
-<script src="shown.js?v=1"></script>
-<script src="course-ui.js?v=18"></script>
+<script src="shown.js?v=2"></script>
+<script src="course-ui.js?v=19"></script>
 <script src="newstar.js?v=1"></script>
 <script>if(!window.Astronomy)document.write('<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"><\/script>')</script>
 <script>
@@ -3993,13 +3995,13 @@ function repNew(p){if(!window.NewStar||!snGal(p))return '';if(!snOk(p))return re
   const s=p.sn,L=snOpen(p);if(s.why)return repCard('Supernova watch',`<p>${SNWHY[s.why]||SNWHY.file}</p>`);
   return L.length?repCard('Supernova watch',`<p class="rbig">${L.length===1?'1 star':L.length+' stars'} <small>that ${L.length===1?'wasn’t':'weren’t'} there before</small></p><button type="button" class="btn sm" id="snsee">See ${L.length===1?'it':'them'}</button>`):repCard('Supernova watch',`<p class="rbig">Nothing new</p><p>${s.n.toLocaleString()} stars compared with a survey from 2010 to 2015${s.lim!=null?`, down to magnitude ${s.lim.toFixed(1)}`:''}.</p>`,'A star that blows up shows as a dot that wasn’t there before. A big spiral has one every 30 to 100 years.')}
 // where things are in a photo, worked out from the copy on this device: the stars, the Moon's map, the Sun's edge or Jupiter's moons. Nothing is downloaded
-const ONSKY={'HD 87901':[152.093,11.967],'HD 62509':[116.329,28.026]};
+const ONSKY={'IC 356':[61.945,69.813],'UGC 2855':[57.09,70.13],'HD 87901':[152.093,11.967],'HD 62509':[116.329,28.026]};
 async function placePhoto(p){if(!p.full)return null;
-  if(p.target==='Moon'){const m=await moonFit(p);return m&&{w:m.W,h:m.H,x:m.T.x,y:m.T.y,r:m.T.r,moon:k=>{const f=Array.isArray(k)?{lat:k[0],lon:k[1]}:MoonMap.F.find(f=>f.n===k);return f&&MoonMap.place(f,m.T,m.V)}}}
+  if(p.target==='Moon'){const m=await moonFit(p);return m&&{w:m.W,h:m.H,x:m.T.x,y:m.T.y,r:m.T.r,V:m.V,moon:k=>{const f=Array.isArray(k)?{lat:k[0],lon:k[1]}:MoonMap.F.find(f=>f.n===k);return f&&MoonMap.place(f,m.T,m.V)}}}
   const t=findTarget(p.target),c=ONSKY[p.target]||t&&t.ra!=null&&[t.ra*15,+t.dec],body=p.target==='Sun'||p.target==='Jupiter';if(!c&&!body)return null;
   const K=p.id+':'+p.full.size,S=LS.get('anp.wc')||{};if(S[K]){const [w,h,ra,de,turn,as,grey]=S[K];return {w,h,grey,at:{ra,de,turn,as}}}
   const b=await createImageBitmap(p.full),cv=document.createElement('canvas'),w=cv.width=b.width,h=cv.height=b.height,x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);b.close&&b.close();const px=x.getImageData(0,0,w,h).data,H={XPIXSZ:2.9,FOCALLEN:150};let gs=0;for(let i=0;i<px.length;i+=404)gs+=Math.abs(px[i]-px[i+1])+Math.abs(px[i+2]-px[i+1]);const grey=gs/(px.length/404)<1.5?1:0;
-  if(body){const at=(p.name||'').match(/(\d{4}-\d\d-\d\d)-(\d\d)-(\d\d)-(\d\d)/);H['DATE-OBS']=p.m&&p.m.end||(at?`${at[1]}T${at[2]}:${at[3]}:${at[4]}`:p.target==='Sun'?p.date+'T12:00:00':'');if(!H['DATE-OBS'])return null}else{H.RA=c[0];H.DEC=c[1];if(ONSKY[p.target])H.LONE=1;await measRefs();await colRef()}
+  if(body){const at=(p.name||'').match(/(\d{4}-\d\d-\d\d)-(\d\d)-(\d\d)-(\d\d)/);H['DATE-OBS']=p.m&&p.m.end||(at?`${at[1]}T${at[2]}:${at[3]}:${at[4]}`:p.target==='Sun'?p.date+'T12:00:00':'');if(!H['DATE-OBS'])return null}else{H.RA=c[0];H.DEC=c[1];if(/^HD /.test(p.target))H.LONE=1;await measRefs();await colRef()}
   const {m}=await measureBuf({px,w,h,H},null,null,p.target==='Sun'?{sun:1}:p.target==='Jupiter'?{jup:1}:{field:1,map:1,stars:CREF});if(!m||m.why)return null;
   if(body){const q=document.createElement('canvas');q.width=m.pic.w;q.height=m.pic.h;q.getContext('2d').putImageData(new ImageData(m.pic.px,m.pic.w,m.pic.h),0,0);const o={...m,pic:null,src:q.toDataURL('image/jpeg',.92)};return p.target==='Sun'?{w:m.w,h:m.h,sun:{...o,X:m.cx,Y:m.cy}}:{w,h,jup:o}}
   if(!m.at)return null;const k=Object.keys(S);while(k.length>150)delete S[k.shift()];S[K]=[w,h,+m.at.ra.toFixed(5),+m.at.de.toFixed(5),+m.at.turn.toFixed(3),+m.at.as.toFixed(4),grey];LS.set('anp.wc',S);return {w,h,grey,at:m.at}}
@@ -5176,7 +5178,7 @@ window.addEventListener('online',()=>{if(ghCfg())ghSync()});
    newer Thule has been published and reload into it when nothing is open. */
 const VER={h:null,at:0,want:false};
 // this copy's version; matches the cache name in sw.js. Compared with the published page, so a copy opened from cache still notices it is old.
-const APPV='anp-v125';
+const APPV='anp-v126';
 const verHash=async()=>{try{const r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const m=t.match(/const APPV='([^']+)'/);return {h:h+':'+t.length,v:m&&m[1]}}catch(e){return null}};
 const busyNow=()=>(typeof ST!=='undefined'&&ST.dirty)||document.body.classList.contains('open')||view==='setup'||document.body.classList.contains('sheeton')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function checkVer(){if(location.protocol==='file:')return;VER.at=Date.now();const h=await verHash();if(!h)return;const live=h.v;
