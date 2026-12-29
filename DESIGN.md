@@ -178,4 +178,7 @@ Rows of controls span the full content width and line up with the cards above an
 - A drawing that exaggerates something says so.
 - The Moon and Jupiter are drawn from their maps in natural colour, at their true size in the view.
 - Exposure tips stay on Tonight.
+- Learn drawings share one brush at the top of the interactives in `course-ui.js`: `disc` for stars (coloured by temperature, slowly boiling), `ball` and `planet` for worlds (the app's real maps, lit from where the star is), `bead` for particles, `spectrum` for colour strips, `space` for a quiet starfield, `pix` for clouds, wrecks and galaxies worked out pixel by pixel once and then kept. Use these, not flat circles.
+- Any drawing that reads `clock()` keeps moving while it is on screen, and stops off screen or when the phone asks for less motion. Motion is slow and shows something true; it never replaces a control. Drawings not to scale still say so.
+- A picture must not give away a project's answer (the star-ball map shows no Galaxy behind it).
 - On a phone, only `main` scrolls in Learn, between the two bars. The page itself stays still, because on the iPhone both bars scrolled away with it.
